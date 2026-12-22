@@ -104,6 +104,7 @@ function tecladoT(svg, mao, aoTocar){
   const G = {}; let dir = 'open', formaEl = null; const arcos = [];
   L.forEach(b=>{
     const g = svgEl('g', {class:'tq-bt', transform:`translate(${b.x} ${b.y})`, tabindex:'0', role:'button'}, camadaB);
+    svgEl('circle', {class:'tq-mira', r:'.48'}, g); // a área de toque é maior que o botão
     svgEl('circle', {class:'tq-sombra', r:T_R, cy:'.05'}, g);
     const corpo = svgEl('g', {class:'tq-corpo'}, g);
     svgEl('circle', {r:T_R, fill:ref('p')}, corpo);
@@ -115,7 +116,7 @@ function tecladoT(svg, mao, aoTocar){
     g.addEventListener('click', aperta);
     g.addEventListener('keydown', e=>{ if(e.key==='Enter' || e.key===' '){ e.preventDefault(); aperta(); } });
   });
-  const rotular = ()=>{ for(const id in G){ const x = G[id], txt = x.rot || noteName(x.b[dir]); x.t.textContent = txt; x.g.setAttribute('aria-label', txt); } };
+  const rotular = ()=>{ for(const id in G){ const x = G[id], txt = x.rot || noteName(x.b[dir]), [, nome, oit] = txt.match(/^(.*?)(\d?)$/); x.t.textContent = nome; if(oit) svgEl('tspan', {class:'tq-oit', dy:'.05'}, x.t).textContent = oit; x.g.setAttribute('aria-label', txt); } };
   const rotularSeLivre = ()=>{ if(!svg.classList.contains('trocando')) rotular(); }; // na troca do fole, o texto muda escondido
   rotular();
   const zera = p=>{ p.getAnimations().forEach(a=>a.cancel()); p.style.strokeDasharray = ''; p.style.strokeDashoffset = ''; };
@@ -224,11 +225,16 @@ function instrumentoT(el, o){
   return inst;
 }
 
-// Seletores (chips): itens [{v, rot, title}]; devolve {marca(v)}
+// Seletores (chips): itens [{v, rot, title}]; devolve {marca(v)}. Com seis ou mais, viram uma fita com as setas ‹ e ›: no celular ela
+// anda para o lado e o escolhido fica sempre à vista.
 function chipsT(el, itens, atual, aoEscolher){
+  if(itens.length >= 6){
+    const fora = el; fora.classList.add('tq-fita'); fora.innerHTML = `<button type="button" class="tq-anda" data-anda="-1" aria-label="${t('Anterior')}">${cnTocar(CN_ICO.menos)}</button><div></div><button type="button" class="tq-anda" data-anda="1" aria-label="${t('Próxima')}">${cnTocar(CN_ICO.mais)}</button>`; el = fora.children[1];
+    fora.addEventListener('click', e=>{ const a = e.target.closest('[data-anda]'); if(!a) return; const k = itens.findIndex(x=>{ const c = el.querySelector('.tq-chip.on'); return c && c.dataset.v===String(x.v); }), n = itens[(k + +a.dataset.anda + itens.length) % itens.length]; marca(n.v); aoEscolher(String(n.v)); });
+  }
   el.classList.add('tq-chips');
   el.innerHTML = itens.map(x=>`<button type="button" class="tq-chip" data-v="${x.v}"${x.title ? ` title="${x.title}"` : ''}>${x.rot}</button>`).join('');
-  const marca = v=>el.querySelectorAll('.tq-chip').forEach(c=>{ const on = c.dataset.v===String(v); c.classList.toggle('on', on); c.setAttribute('aria-pressed', String(on)); });
+  const marca = v=>el.querySelectorAll('.tq-chip').forEach(c=>{ const on = c.dataset.v===String(v); c.classList.toggle('on', on); c.setAttribute('aria-pressed', String(on)); if(on && el.scrollWidth > el.clientWidth) el.scrollTo({left:c.offsetLeft - (el.clientWidth - c.offsetWidth)/2, behavior:tRM() ? 'auto' : 'smooth'}); });
   el.addEventListener('click', e=>{ const c = e.target.closest('[data-v]'); if(!c) return; marca(c.dataset.v); aoEscolher(c.dataset.v); });
   marca(atual);
   return {marca};
@@ -325,7 +331,7 @@ function testeT(el, x, ctx){
       <div class="tq-linha"><button class="btn sec" type="button" data-refazer>${tf('ui.refazer')}</button></div>`;
     entraT(box);
     requestAnimationFrame(()=>requestAnimationFrame(()=>{ const v = box.querySelector('.tq-anel-g .valor'); if(v) v.style.strokeDashoffset = C*(1-certas/5); }));
-    if(passou){ const novo = !state.progress.teoria[x.id]; state.progress.teoria[x.id] = true; saveProgress(); logPractice('licao'); ctx.aoConcluir && ctx.aoConcluir(novo); comemorar(); }
+    if(passou){ const novo = !state.progress.teoria[x.id], r = revLe('t' + x.id); revPoe('t' + x.id, r ? r.k : 0); state.progress.teoria[x.id] = true; saveProgress(); logPractice('licao'); ctx.aoConcluir && ctx.aoConcluir(novo); comemorar(); }
   }
   box.addEventListener('click', e=>{
     const P = qz.qs[Math.min(qz.i, 4)];
@@ -358,15 +364,24 @@ function ctxTopico(){
     // "Ver no laboratório": mostra o exemplo da pergunta lá; o botão do pé volta para a pergunta
     irAoLab(cfg){ palcoTeoria.desvia(palcoTeoria.cenas.findIndex(s=>s.v==='lab')); if(this.lab.mostra) setTimeout(()=>this.lab.mostra(cfg), tRM() ? 0 : 450); }};
 }
-CN_PECAS.lab = el => { el.classList.add('tq'); return {mostra(){ const c = ctxTopico(); if(c.lab) return; pararRelogiosT(); el.innerHTML = '<div class="tq-lab"></div>'; c.lab = TEORIA[c.indice].lab(el.firstElementChild, c) || {}; }, sai:pararRelogiosT}; };
+CN_PECAS.lab = el => { el.classList.add('tq'); return {mostra(){ const c = ctxTopico(); if(c.lab) return; pararRelogiosT(); el.innerHTML = `<div class="tq-lab" data-topico="${TEORIA[c.indice].id}"></div>`; c.lab = TEORIA[c.indice].lab(el.firstElementChild, c) || {}; }, sai:pararRelogiosT}; };
 CN_PECAS.teste = el => { el.classList.add('tq'); return {mostra(){ const c = ctxTopico(); if(c.teste) return; el.innerHTML = '<div class="tq-teste"></div>'; c.teste = testeT(el.firstElementChild, TEORIA[c.indice], c); }, sai:pararRelogiosT}; };
 CN_FORMA.lab = CN_FORMA.teste = () => 'todo';
 function cenasTopico(i){
   const x = TEORIA[i];
-  return [...TEORIA_CENAS[x.id],
+  return [...TEORIA_CENAS[x.id], ...(MUSICA_TEORIA[x.id] ? [{v:'fita', o:MUSICA_TEORIA[x.id], t:MUSICA_TEORIA[x.id].t}] : []),
     {v:'lab', t:()=>`${cnTexto(['Agora mexa.','Ahora probá.','Now try it.'])}|${tf(x.id + '.lab')}`},
     {v:'teste', exige:1, t:()=>`${cnTexto(['Cinco perguntas.','Cinco preguntas.','Five questions.'])}|${tf('ui.teste.sub')}`},
-    {v:'fole', fim:1, t:TEORIA_FIM[x.id]}];
+    {v:'resumo', fim:1, t:TEORIA_FIM[x.id]}];
+}
+// a revisão de um tópico: uma pergunta de escolher (sem som, sem pauta), das mesmas do teste, em faixas
+function revisaoTeoria(i, fim){
+  const x = TEORIA[i], gens = embaralha(x.perguntas.slice()); let P = null;
+  for(let k=0; k<gens.length*4 && !P; k++){ const y = gens[k % gens.length](); if(y.tipo==='opcoes' && !y.pauta && !y.html && y.o) P = y; } if(!P) return null;
+  let errou = false, foi = false; const c = ()=>palcoTeoria.ctx;
+  return {v:'faixas', exige:1, h:()=>P.q.replace(/<[^>]+>/g, ''), p:()=>t('Do tópico {}: {}', i+1, tituloT(x)), o:{ops:P.o, a:P.a, responde(ok, k){ vibrar(ok ? 'ok' : 'erro');
+    if(!ok){ errou = true; c().diz(P.erros && P.erros[k] || t('Ainda não. Tente outra.'), false); return; }
+    c().luz('certo', 2200); if(foi) return; foi = true; c().diz(`${(P.pq && P.pq.texto) || ''} <span class="cn-dura">${fim(!errou)}</span>`); c().feito(); }}};
 }
 function renderTeoria(direto){
   if(typeof teoriaAtual === 'string'){ const k = TEORIA.findIndex(x=>x.id===teoriaAtual); teoriaAtual = k < 0 ? 0 : k; } // abrirTeoria('intervalos')
@@ -377,7 +392,8 @@ function renderTeoria(direto){
     grupos:()=>TEORIA_MODULOS.map(m=>({t:nomeModT(m), itens:m.topicos.map(id=>TEORIA.findIndex(x=>x.id===id))})), feito, concluir(){},
     aoAbrir(i){ teoriaAtual = i; tqTopicoCtx = null; }, cenas:cenasTopico, falta:()=>t('Acerte 4 das 5 perguntas do teste para este tópico contar como feito.'),
     completo:i=>`${textoT(TEORIA[i])}<h4>${tf('ui.band')}</h4>${textoT(TEORIA[i], 'band')}`,
-    pratica:i=>TEORIA[i].pratica.map(([nome, f])=>[tf(nome), f])
+    pratica:i=>TEORIA[i].pratica.filter(([nome])=>!(cnPonteTeoria(TEORIA[i].id) && nome.startsWith('ui.p.licao'))).map(([nome, f])=>[tf(nome), f]),
+    id:i=>'t' + TEORIA[i].id, revisao:revisaoTeoria, ponte:i=>cnPonteTeoria(TEORIA[i].id), antes:i=>cnAntesTeoria(TEORIA[i].id)
   });
   const comecou = store.get('cenas', {}).teoria || TEORIA.some((_, i)=>feito(i));
   if(direto || !comecou) P.abre(teoriaAtual); else if(P.modo) P.volta(); else P.lista();

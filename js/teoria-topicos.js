@@ -589,10 +589,11 @@ topicoT({id:'intervalos',
     const q = s=>el.querySelector(s), rel = relogioT(), S = {pauta:q('.tq-pauta-box'), rel};
     const lab = {base:BASES_IV[0], iv:INTERVALOS[3]};
     const inst = instrumentoT(q('.tq-inst'), {mao:'right', aoTocar:(b, d)=>{
-      const s = b[d] - lab.base.m;
-      if(s >= 1 && s <= 12){ lab.iv = ivDe(s); chI.marca(lab.iv.k); mostra(true); return; }
-      rel.limpa(); tSom(b[d], 0, .5); inst.tec.onda(b.id);
-      inst.nota(s===0 ? tf('iv.bt.base', nomeTon(lab.base)) : tf('iv.bt.fora', noteName(b[d]), nomeTon(lab.base) + (Math.floor(lab.base.m/12)-1), noteName(lab.base.m+1), noteName(lab.base.m+12)));
+      // tocar num botão muda a nota de partida; o intervalo escolhido continua o mesmo
+      const m = b[d], letra = T_NAT.indexOf(pcDe(m));
+      if(letra >= 0 && m <= 77 && inst.tec.botoes(m + lab.iv.s).length){ lab.base = {m, letra}; chB.marca(BASES_IV.findIndex(x=>x.m===m)); mostra(true); return; }
+      rel.limpa(); tSom(m, 0, .5); inst.tec.onda(b.id);
+      inst.nota(tf(letra < 0 ? 'iv.bt.sinal' : 'iv.bt.alta', noteName(m)));
     }, aoTrocarFole:(novo, velho)=>trocaFole(novo, velho)});
     const nomeBase = ()=>nomeG(grafa(lab.base.m, lab.base.letra));
     function letrasAte(k){

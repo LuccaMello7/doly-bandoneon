@@ -33,7 +33,7 @@ function pautaSVG(clave, notas, W=360){
 // Os caminhos partem do endereço deste arquivo, porque as páginas es/ e en/ carregam o app com "../".
 const BASE_APP = ((document.currentScript && document.currentScript.src) || '').replace(/js\/teoria\.js(\?.*)?$/, '');
 // As aulas (Lições e Teoria) só são baixadas quando a aba abre. Cada arquivo é pedido uma vez; os .js executam na ordem da lista.
-const CENAS_ARQUIVOS = ['css/cenas.css', 'js/notacao.js', 'js/cenas.js'];
+const CENAS_ARQUIVOS = ['css/cenas.css', 'js/notacao.js', 'js/cenas.js', 'js/aulas-dados.js', 'js/cenas-mais.js'];
 const LICOES_ARQUIVOS = [...CENAS_ARQUIVOS, 'js/cenas-terra.js', 'js/licoes-cenas.js'];
 const TEORIA_ARQUIVOS = [...CENAS_ARQUIVOS, 'css/teoria.css', 'js/teoria-textos.js', 'js/teoria-frases.js', 'js/teoria-kit.js', 'js/teoria-topicos.js', 'js/teoria-cenas.js'];
 const arquivosPedidos = {};

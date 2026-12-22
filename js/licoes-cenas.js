@@ -3,6 +3,8 @@
 // Formato em js/cenas.js. {q:n, t:[…]} é a pergunta n da lição e t é a frase que aparece quando a pessoa acerta.
 // Os três idiomas ficam lado a lado: [português, espanhol, inglês]. A ordem é a de LESSONS.
 const licaoTarefa = (i, fim) => ({v:'teclas', o:{passos:{id:i, p:TAREFAS_LICAO[i].passos, fim}}});
+// o desenho da clave ao lado do nome dela (a clave de dó e "nenhuma" ficam só com o nome)
+const clavesNasOpcoes = ops => ops.map((x, k)=>k < 2 ? `${x}<b class="cn-clave" aria-hidden="true">${k ? '𝄢' : '𝄞'}</b>` : x);
 const LICOES_CENAS = [
 /* 1. O que é o bandoneon */
 [
@@ -56,8 +58,8 @@ const LICOES_CENAS = [
  {v:'pauta', o:{clave:'sol', n:['E4','G4','B4','D5','F5']}, t:['As linhas da clave de sol.|De baixo para cima: [n64], [n67], [n71], [n74] e [n77].|Toque em cada uma.', 'Las líneas de la clave de sol.|De abajo hacia arriba: [n64], [n67], [n71], [n74] y [n77].|Tocá cada una.', 'The treble clef lines.|From bottom to top: [n64], [n67], [n71], [n74] and [n77].|Tap each one.']},
  {v:'pauta', o:{clave:'fa', n:['G2','B2','D3','F3','A3']}, t:['As linhas da clave de fá.|De baixo para cima: [n43], [n47], [n50], [n53] e [n57].|Toque em cada uma.', 'Las líneas de la clave de fa.|De abajo hacia arriba: [n43], [n47], [n50], [n53] y [n57].|Tocá cada una.', 'The bass clef lines.|From bottom to top: [n43], [n47], [n50], [n53] and [n57].|Tap each one.']},
  {...licaoTarefa(4, ['Da pauta para o botão: é isso que é ler.','Del pentagrama al botón: eso es leer.','From the staff to the button: that is reading.']), t:['Ache a 2ª linha no bandoneon.|Na clave de sol, a 2ª linha é o [n67].', 'Encontrá la 2.ª línea en el bandoneón.|En clave de sol, la 2.ª línea es el [n67].', 'Find the 2nd line on the bandoneon.|In the treble clef, the 2nd line is [n67].']},
- {q:0, t:['Fá para os graves, sol para os agudos.','Fa para los graves, sol para los agudos.','Bass for the low notes, treble for the high ones.']},
- {q:1, t:['Dela vem o nome: clave de sol.','De ahí viene el nombre: clave de sol.','That is why it is also called the G clef.']},
+ {q:0, ops:clavesNasOpcoes, t:['Fá para os graves, sol para os agudos.','Fa para los graves, sol para los agudos.','Bass for the low notes, treble for the high ones.']},
+ {q:1, toca:[7], mao:'right', t:['Dela vem o nome: clave de sol.','De ahí viene el nombre: clave de sol.','That is why it is also called the G clef.']},
 ],
 /* 6. Ritmos do tango */
 [
@@ -104,7 +106,7 @@ const LICOES_CENAS = [
  {v:'teclas', o:{mao:'left', fole:1, luz:1, n:['A3','C4','E4'], ouvir:'acorde'}, t:['Uma forma abrindo. Outra fechando.|Este é o [#57m:57,60,64]. Aprenda nas duas direções, e depois [#50m:50,53,57], [#527:52,56,59,62] e [#48:48,52,55].|Troque o fole e veja a forma mudar.', 'Una forma abriendo. Otra cerrando.|Este es el [#57m:57,60,64]. Aprendelo en las dos direcciones, y después [#50m:50,53,57], [#527:52,56,59,62] y [#48:48,52,55].|Cambiá el fuelle y mirá cómo cambia la forma.', 'One shape opening. Another closing.|This is [#57m:57,60,64]. Learn it both ways, then [#50m:50,53,57], [#527:52,56,59,62] and [#48:48,52,55].|Switch the bellows and watch the shape change.']},
  {v:'batida', o:{bpm:84, l:[{f:2, r:['baixo','bajo','bass'], ms:[45]}, {f:1, r:['acorde','acorde','chord'], ms:[57,60,64]}, {f:1, r:['acorde','acorde','chord'], ms:[57,60,64]}, {f:1, r:['acorde','acorde','chord'], ms:[57,60,64]}]}, t:['Baixo, acorde, acorde, acorde.|No tango, a mão esquerda costuma tocar o baixo no tempo forte e o acorde nos outros.', 'Bajo, acorde, acorde, acorde.|En el tango, la mano izquierda suele tocar el bajo en el tiempo fuerte y el acorde en los otros.', 'Bass, chord, chord, chord.|In tango, the left hand usually plays the bass on the strong beat and the chord on the others.']},
  {...licaoTarefa(8, ['Você montou um acorde de [#57m:57,60,64].','Armaste un acorde de [#57m:57,60,64].','You have built an [#57m:57,60,64] chord.']), t:['Monte o seu acorde.|Uma nota de cada vez, na mão esquerda.', 'Armá tu acorde.|Una nota por vez, en la mano izquierda.', 'Build your own chord.|One note at a time, in the left hand.']},
- {q:0, t:['A fundamental, a terça menor e a quinta: [57,60,64:57,60,64].','La fundamental, la tercera menor y la quinta: [57,60,64:57,60,64].','The root, the minor third and the fifth: [57,60,64:57,60,64].']},
+ {q:0, toca:[9,0,4], mao:'left', t:['A fundamental, a terça menor e a quinta: [57,60,64:57,60,64].','La fundamental, la tercera menor y la quinta: [57,60,64:57,60,64].','The root, the minor third and the fifth: [57,60,64:57,60,64].']},
  {q:1, t:['Botões diferentes, o mesmo acorde.','Botones diferentes, el mismo acorde.','Different buttons, the same chord.']},
 ],
 /* 10. Duas mãos */

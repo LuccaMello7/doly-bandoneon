@@ -7,13 +7,14 @@
 // Uma cena é {v:'peça', o:{opções da peça}, t:[pt, es, en]}. O texto é 'Título|Frase|O que fazer', e nele [60] vira um
 // botão "Dó4" que toca, [n60] só "Dó", [b70] "Si♭"; [acorde:57,60,64] toca as três, [#57m:57,60,64] se escreve "Lám" e
 // [57,60,64:57,60,64], "Lá-Dó-Mi". {q:0, t:[explicação]} é a
-// pergunta 0 da lição. exige:1 marca o que precisa ser feito para a aula contar como feita.
+// pergunta 0 da lição; com toca:[7], responde-se tocando (7 = Sol). exige:1 marca o que precisa ser feito para a aula contar
+// como feita. Revisão, microfone, glossário, voz e os trechos de música ficam em js/cenas-mais.js.
 const CN_LINGUA = {pt:0, es:1, en:2};
 const cnTexto = a => typeof a==='function' ? a() : Array.isArray(a) ? a[CN_LINGUA[state.lang]] ?? a[0] : a ?? '';
 const cnLim = (v, a, b) => Math.max(a, Math.min(b, v));
 const cnEl = (tag, cls, html) => { const e = document.createElement(tag); if(cls) e.className = cls; if(html != null) e.innerHTML = html; if(tag==='button') e.type = 'button'; return e; };
 const cnTocar = ico => `<svg class="cn-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${ico}"/></svg>`;
-const CN_ICO = {lista:'M4 7h16M4 12h16M4 17h10', volta:'M15 5l-7 7 7 7', ler:'M4 5.5c3-1 6-.6 8 1 2-1.6 5-2 8-1V19c-3-1-6-.6-8 1-2-1.6-5-2-8-1zM12 6.5V20', ouvir:'M8 5v14l11-7z', x:'M6 6l12 12M18 6L6 18'};
+const CN_ICO = {lista:'M4 7h16M4 12h16M4 17h10', volta:'M15 5l-7 7 7 7', ler:'M4 5.5c3-1 6-.6 8 1 2-1.6 5-2 8-1V19c-3-1-6-.6-8 1-2-1.6-5-2-8-1zM12 6.5V20', ouvir:'M8 5v14l11-7z', voz:'M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4 4 0 0 1 0 6M18 6.5a7.6 7.6 0 0 1 0 11', mic:'M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21', menos:'M15 6l-6 6 6 6', mais:'M9 6l6 6-6 6', x:'M6 6l12 12M18 6L6 18'};
 // 'C4', 'F#4', 'Bb4' ou o número MIDI → a nota com a grafia certa (js/notacao.js)
 function cnNota(x){
   if(typeof x === 'number') return grafaSust(x);
@@ -24,9 +25,10 @@ const cnNome = m => /^b/.test(m) ? nomeG(grafaBem(+m.slice(1)), false) : /^n/.te
 const cnRico = s => String(s).replace(/\[([^\]:]+)(?::([\d,]+))?\]/g, (_, r, ms) =>
   `<button type="button" class="cn-toca" data-ms="${ms || r.replace(/\D/g, '')}">${!ms ? cnNome(r) : r.startsWith('#') ? cnNome('n' + r.slice(1, 3)) + r.slice(3) : /^\d/.test(r) ? r.split(',').map(m=>cnNome('n' + m)).join('-') : r}</button>`);
 // notas juntas: quando = segundos a partir de agora
-function cnSom(ms, quando=0, dur=.75, pico){ const c = ac(), pk = pico || (ms.length > 2 ? .09 : ms.length > 1 ? .12 : .16); ms.forEach(m=>playNote(m, dur, null, c.currentTime + .03 + quando, pk)); }
+function cnSom(ms, quando=0, dur=.75, pico){ cnCala(quando + dur); const c = ac(), pk = pico || (ms.length > 2 ? .09 : ms.length > 1 ? .12 : .16); ms.forEach(m=>playNote(m, dur, null, c.currentTime + .03 + quando, pk)); }
 // uma nota com o volume andando de "de" até "ate" (0 a 1): crescendo, acento, arrastre
 function cnRampa(m, quando, dur, de, ate){
+  cnCala(quando + dur);
   const c = ac(), t0 = c.currentTime + .03 + quando, v = makeReed(m, m < 57 ? 'left' : 'right', .24*de, t0), g = v.out.gain;
   g.setValueAtTime(.24*de, t0 + Math.min(.05, dur*.3)); g.linearRampToValueAtTime(.24*ate, t0 + dur); g.setTargetAtTime(0, t0 + dur, .04);
   v.oscs.forEach(o=>o.stop(t0 + dur + .5));
@@ -34,24 +36,25 @@ function cnRampa(m, quando, dur, de, ate){
 
 /* ---------- o palco ---------- */
 // cfg: {tipo, tit(), grupos() → [{t, itens:[i]}], total, titulo(i), rotulo(i), cenas(i), completo(i), feito(i), concluir(i),
-//       pratica(i) → [[nome, função]], aoAbrir(i), aoSair()}
+//       pratica(i) → [[nome, função]], aoAbrir(i), id(i) → chave da revisão, revisao(i, fim) → uma cena de pergunta,
+//       ponte(i) e antes(i) → [nome, função] ou null (o mesmo assunto na outra aba)}
 const cnPalcos = [];
 function criarPalco(raiz, cfg){
   raiz.className = 'cn'; raiz.setAttribute('translate', 'no');
-  raiz.innerHTML = `<div class="cn-barra"><button type="button" class="cn-bt cn-lista"></button><span class="cn-esp"></span><button type="button" class="cn-bt cn-aa"></button><button type="button" class="cn-bt cn-abre-ler"></button></div>
+  raiz.innerHTML = `<div class="cn-barra"><button type="button" class="cn-bt cn-lista"></button><span class="cn-esp"></span><button type="button" class="cn-bt cn-voz" aria-pressed="false" hidden></button><button type="button" class="cn-bt cn-aa"></button><button type="button" class="cn-bt cn-abre-ler"></button></div>
     <div class="cn-cena"><div class="cn-pecas"></div><div class="cn-texto" aria-live="polite"></div></div>
     <div class="cn-pe"><div class="cn-pregas"></div><button type="button" class="cn-bt cn-volta"></button><button type="button" class="cn-bt cn-prox"></button></div>
     <div class="cn-ler" hidden></div><div class="cn-rol" hidden></div>`;
   const q = s=>raiz.querySelector(s), cena = q('.cn-cena'), caixa = q('.cn-pecas'), texto = q('.cn-texto');
-  const P = {raiz, cfg, i:0, n:0, cenas:[], ok:new Set(), pecas:{}, modo:'', peca:null}; let relogios = [], luzT = 0, desvio = null, altTexto = 0;
+  const P = {raiz, cfg, i:0, n:0, cenas:[], ok:new Set(), pecas:{}, modo:'', peca:null, rev:null}; let relogios = [], luzT = 0, desvio = null, altTexto = 0;
   const rel = {depois(ms, f){ relogios.push(setTimeout(f, ms)); }, limpa(){ relogios.forEach(clearTimeout); relogios = []; }};
   const atual = () => P.cenas[P.n] || {};
   const cel = () => cena.clientWidth < 860;
-  const ctx = P.ctx = {raiz, rel, cel, cena:atual,
+  const ctx = P.ctx = {raiz, rel, cel, cena:atual, P,
     // a tela inteira acende com a cor do fole: azul abrindo, laranja fechando, lilás no acerto
     luz(d, ms=1200){ raiz.dataset.luz = d; clearTimeout(luzT); if(ms) luzT = setTimeout(()=>{ raiz.dataset.luz = ''; }, ms); },
     diz(html, ok){ const p = texto.querySelector('.cn-pq'); if(!p) return; p.className = 'cn-pq' + (ok===false ? ' nao' : '') + (html ? ' on' : ''); p.innerHTML = html || ''; if(texto.offsetHeight!==altTexto && (cel() || cena.dataset.forma==='cima')) encaixa(); altTexto = texto.offsetHeight; },
-    feito(){ if(atual().exige && !P.ok.has(P.n)){ P.ok.add(P.n); if(P.cenas.every((s, k)=>!s.exige || P.ok.has(k))) cfg.concluir(P.i); } botoes(); },
+    feito(){ if(atual().exige && !P.ok.has(P.n)){ P.ok.add(P.n); if(!P.rev && P.cenas.every((s, k)=>!s.exige || P.ok.has(k))) cfg.concluir(P.i); } botoes(); },
     // um botão debaixo do texto ("Ouvir") ou uma fila de escolhas
     acao(rot, f, ico='ouvir'){ const b = cnEl('button', 'cn-bt cn-acao', (ico ? cnTocar(CN_ICO[ico]) : '') + `<span>${rot}</span>`); b.onclick = f; texto.querySelector('.cn-acoes').append(b); return b; },
     escolhas(rots, k, f){ const d = cnEl('div', 'cn-escolhas'); rots.forEach((r, i)=>{ const b = cnEl('button', 'cn-chip', r); b.onclick = ()=>{ marca(i); f(i); }; d.append(b); });
@@ -83,8 +86,8 @@ function criarPalco(raiz, cfg){
   vigia.observe(cena); window.addEventListener('resize', altura);
 
   function botoes(){
-    const s = atual(), nx = q('.cn-prox'), falta = s.exige && !P.ok.has(P.n) && !cfg.feito(P.i);
-    nx.hidden = !!s.fim && !desvio; nx.textContent = desvio ? t('Voltar à pergunta') : t(falta ? 'Pular' : 'Continuar');
+    const s = atual(), nx = q('.cn-prox'), falta = s.exige && !P.ok.has(P.n) && (P.rev || !cfg.feito(P.i)), ultRev = P.rev && P.n===P.cenas.length - 1;
+    nx.hidden = !!s.fim && !desvio; nx.textContent = desvio ? t('Voltar à pergunta') : falta ? t('Pular') : ultRev ? t(P.rev.aula ? 'Ir para a aula' : 'Voltar às aulas') : t('Continuar');
     q('.cn-volta').disabled = P.n===0;
   }
   function pregas(){
@@ -93,54 +96,69 @@ function criarPalco(raiz, cfg){
       b.setAttribute('aria-label', t('Cena {} de {}', i+1, P.cenas.length) + ': ' + h); b.title = h; if(i===P.n) b.setAttribute('aria-current', 'step'); b.onclick = ()=>P.vai(i); L.append(b); });
   }
   const tituloCena = s => s.fim ? t('Fim da aula') : s.h ? s.h() : cnRico(cnTexto(s.t).split('|')[0]).replace(/<[^>]+>/g, '');
+  // a luz do fundo anda com a aula (e muda de lugar com a forma da cena); as pregas abrem um pouco a cada cena
+  function fundo(s){ const k = P.cenas.length > 1 ? P.n/(P.cenas.length - 1) : 0, f = cena.dataset.forma, x = cel() ? 12 + 76*k : f==='lado' ? 60 + 14*Math.sin(P.n*2.1) : f==='sangra' ? 78 : f==='todo' ? 88 : 18 + 64*k, y = cel() ? 66 : f==='lado' ? 50 + 12*Math.cos(P.n*1.7) : f==='sangra' ? 50 : f==='todo' ? 30 : 74;
+    const st = raiz.style; st.setProperty('--lx', x.toFixed(1) + '%'); st.setProperty('--ly', y.toFixed(1) + '%'); st.setProperty('--prega', (s.fim && !P.rev ? 96 : 16 + 56*k).toFixed(1) + 'px'); }
   function mostra(){
-    rel.limpa(); const s = atual(); ctx.luz('', 0);
-    let [h, p, dica] = cnTexto(s.t).split('|'); if(s.h){ p = ''; dica = ''; h = s.h(); } if(s.o && s.o.passos) dica = ' ';
+    rel.limpa(); cnVozPara(); cnVerbeteFecha(raiz); cnMicSolta(); const s = atual(); ctx.luz('', 0);
+    let [h, p, dica] = cnTexto(s.t).split('|'); if(s.h){ p = s.p ? s.p() : ''; dica = s.d ? s.d() : ''; h = s.h(); } if(s.o && s.o.passos) dica = ' ';
     const faltam = s.fim && !cfg.feito(P.i) ? P.cenas.map((x, k)=>x.exige && !P.ok.has(k) ? k : -1).filter(k=>k >= 0) : [];
     if(faltam.length){ h = t('Quase lá.'); p = cfg.falta ? cfg.falta() : t(faltam.length===1 ? 'Falta uma resposta para esta aula contar como feita.' : 'Faltam {} respostas para esta aula contar como feita.', faltam.length); }
-    cena.dataset.forma = s.f || (CN_FORMA[s.v] || (()=>'lado'))(s.o || {}); cena.dataset.peca = s.v; cena.scrollTop = 0;
+    cena.dataset.forma = s.f || (CN_FORMA[s.v] || (()=>'lado'))(s.o || {}); cena.dataset.peca = s.v; cena.dataset.perg = s.h ? '1' : ''; cena.scrollTop = 0; fundo(s);
     texto.innerHTML = `<h3 class="cn-h${h.length > 38 && !s.fim ? ' longo' : ''}">${h.split(' ').map((w, i)=>`<span style="--i:${i}">${cnRico(w)}</span>`).join(' ')}</h3>${p ? `<p class="cn-p">${cnRico(p)}</p>` : ''}
       <div class="cn-fala${s.fim ? ' vazia' : ''}">${dica ? `<p class="cn-dica">${cnRico(dica)}</p>` : ''}<p class="cn-pq"></p></div><div class="cn-acoes"></div>`;
+    const cp = texto.querySelector('.cn-p'); if(cp && !s.fim && s.v!=='lab' && s.v!=='teste') cnGlossario(cp, 1, h);
+    if(P.rev && P.n===0 && P.rev.aula){ const b = cnEl('button', 'cn-bt', t('Ir direto para a aula')); b.onclick = P.rev.depois; texto.querySelector('.cn-acoes').append(b); }
+    const ant = !P.rev && P.n===0 && cfg.antes && cfg.antes(P.i); if(ant){ const b = cnEl('button', 'cn-bt', ant[0]); b.onclick = ant[1]; texto.querySelector('.cn-acoes').append(b); }
     if(s.fim){
       const A = texto.querySelector('.cn-acoes'), ult = P.i===cfg.total-1;
       if(faltam.length){ const b = cnEl('button', 'cn-bt', t(cfg.falta ? 'Voltar ao teste' : 'Voltar às perguntas')); b.onclick = ()=>P.vai(faltam[0]); A.append(b); }
-      else { const b = cnEl('button', 'btn-vai', `<span>${ult ? t('Ver todas as aulas') : `${t('Próxima')}: ${cfg.titulo(P.i+1)}`}</span><svg aria-hidden="true"><use href="#i-arrow"/></svg>`); b.onclick = ()=>ult ? P.lista() : P.abre(P.i+1); A.append(b); }
-      cfg.pratica(P.i).forEach(([nome, f])=>{ const b = cnEl('button', 'cn-bt', nome); b.onclick = f; A.append(b); });
+      else { const b = cnEl('button', 'btn-vai', `<span>${ult ? t('Ver todas as aulas') : `${t('Próxima')}: ${cfg.titulo(P.i+1)}`}</span><svg aria-hidden="true"><use href="#i-arrow"/></svg>`); b.onclick = ()=>ult ? P.lista() : revAntes(P, P.i+1); A.append(b); }
+      [...cfg.pratica(P.i), (cfg.ponte || (()=>null))(P.i)].filter(Boolean).forEach(([nome, f])=>{ const b = cnEl('button', 'cn-bt', nome); b.onclick = f; A.append(b); });
     }
     let pc = P.pecas[s.v];
     if(!pc){ const el = cnEl('div', 'cn-peca cn-' + s.v); caixa.append(el); pc = P.pecas[s.v] = {el, api:CN_PECAS[s.v](el, ctx)}; }
     if(P.peca && P.peca!==pc && P.peca.api.sai) P.peca.api.sai();
     P.peca = pc; for(const k in P.pecas) P.pecas[k].el.classList.toggle('on', P.pecas[k]===pc);
-    pc.api.mostra(s.o || {}, s); altTexto = texto.offsetHeight; encaixa(); pregas(); botoes();
-    q('.cn-lista').innerHTML = cnTocar(CN_ICO.lista) + `<span>${cfg.rotulo(P.i)}</span>`; q('.cn-lista').setAttribute('aria-label', `${t('Todas as aulas')}. ${cfg.rotulo(P.i)}`);
+    pc.api.mostra(s.o || {}, s); if(!cnMic.f) cnMicDesliga(); altTexto = texto.offsetHeight; encaixa(); pregas(); botoes();
+    const rot = P.rev ? t('Aquecimento: {} de {}', P.n+1, P.cenas.length) : cfg.rotulo(P.i); raiz.dataset.rev = P.rev ? '1' : '';
+    q('.cn-lista').innerHTML = cnTocar(CN_ICO.lista) + `<span>${rot}</span>`; q('.cn-lista').setAttribute('aria-label', `${t('Todas as aulas')}. ${rot}`);
+    q('.cn-voz').innerHTML = cnTocar(CN_ICO.voz) + `<span>${t('Ouvir o texto')}</span>`; q('.cn-voz').title = t('Ouvir o texto'); q('.cn-voz').setAttribute('aria-label', t('Ouvir o texto')); cnVozBotoes();
     q('.cn-aa').innerHTML = '<b>A</b><b>A</b>'; q('.cn-aa').setAttribute('aria-label', t('Tamanho da letra')); q('.cn-aa').title = t('Tamanho da letra');
     q('.cn-abre-ler').innerHTML = cnTocar(CN_ICO.ler) + `<span>${t('Texto completo')}</span>`; q('.cn-abre-ler').title = t('Texto completo');
     q('.cn-volta').innerHTML = cnTocar(CN_ICO.volta); q('.cn-volta').setAttribute('aria-label', t('Voltar'));
-    store.set('cenas', {...store.get('cenas', {}), [cfg.tipo]:{i:P.i, n:P.n}});
+    if(!P.rev) store.set('cenas', {...store.get('cenas', {}), [cfg.tipo]:{i:P.i, n:P.n}});
   }
-  function modo(m){ P.modo = m; raiz.dataset.modo = m; document.body.dataset.cena = m; q('.cn-ler').hidden = m!=='ler'; q('.cn-rol').hidden = m!=='rol'; if(m!=='cena') rel.limpa(); altura(); }
+  function modo(m){ if(m!=='cena'){ cnVozPara(); cnMicDesliga(); } cnVerbeteFecha(raiz); P.modo = m; raiz.dataset.modo = m; document.body.dataset.cena = m; q('.cn-ler').hidden = m!=='ler'; q('.cn-rol').hidden = m!=='rol'; if(m!=='cena') rel.limpa(); altura(); }
   Object.assign(P, {
-    abre(i, n=0){ if(P.peca && P.peca.api.sai) P.peca.api.sai(); P.i = cnLim(i, 0, cfg.total-1); P.ok = new Set(); desvio = null; altTexto = 0; cfg.aoAbrir && cfg.aoAbrir(P.i, P);
+    abre(i, n=0){ if(P.peca && P.peca.api.sai) P.peca.api.sai(); P.rev = null; raiz.style.setProperty('--ida', 1); P.i = cnLim(i, 0, cfg.total-1); P.ok = new Set(); desvio = null; altTexto = 0; cfg.aoAbrir && cfg.aoAbrir(P.i, P);
       P.cenas = cfg.cenas(P.i); P.n = cnLim(n, 0, P.cenas.length-1); modo('cena'); mostra(); window.scrollTo(0, 0); },
-    vai(n){ if(desvio != null){ n = desvio; desvio = null; } n = cnLim(n, 0, P.cenas.length-1); if(n===P.n && P.modo==='cena') return; P.n = n; modo('cena'); mostra(); },
+    // o aquecimento: perguntas de aulas já feitas; depois() abre a aula nova ou volta à lista
+    revisa(itens, depois, aula){ const cenas = itens.map(x=>x.cena()).filter(Boolean); if(!cenas.length){ depois(); return; }
+      if(P.peca && P.peca.api.sai) P.peca.api.sai(); P.rev = {itens, depois, aula}; P.ok = new Set(); desvio = null; altTexto = 0; P.cenas = cenas; P.n = 0; modo('cena'); mostra(); window.scrollTo(0, 0); },
+    vai(n){ if(desvio != null){ n = desvio; desvio = null; } if(P.rev && n >= P.cenas.length){ P.rev.depois(); return; } n = cnLim(n, 0, P.cenas.length-1); if(n===P.n && P.modo==='cena') return; raiz.style.setProperty('--ida', n < P.n ? -1 : 1); P.n = n; modo('cena'); mostra(); },
     // vai a outra cena e volta depois ("Ver no laboratório")
     desvia(n){ const de = P.n; desvio = null; P.vai(n); desvio = de; botoes(); },
     // mudou o idioma ou o nome das notas
-    redesenha(){ if(!raiz.offsetParent){ P.velho = true; return; } if(P.modo==='rol'){ P.lista(); return; } const ler = P.modo==='ler'; P.cenas = cfg.cenas(P.i); P.modo = 'cena'; mostra(); modo(ler ? 'ler' : 'cena'); if(ler) P.ler(); },
-    lista(){ modo('rol'); cnLista(P, q('.cn-rol')); window.scrollTo(0, 0); },
+    redesenha(){ if(!raiz.offsetParent){ P.velho = true; return; } if(P.modo==='rol'){ P.lista(); return; } const ler = P.modo==='ler'; P.cenas = P.rev ? P.rev.itens.map(x=>x.cena()).filter(Boolean) : cfg.cenas(P.i); P.modo = 'cena'; mostra(); modo(ler ? 'ler' : 'cena'); if(ler) P.ler(); },
+    lista(){ if(P.rev){ P.rev = null; P.cenas = []; } modo('rol'); cnLista(P, q('.cn-rol')); window.scrollTo(0, 0); },
     ler(){ modo('ler'); cnLer(P, q('.cn-ler')); window.scrollTo(0, 0); },
     fecha(){ if(!P.cenas.length) P.abre(P.i); else { modo('cena'); encaixa(); } },
-    sai(){ rel.limpa(); if(P.peca && P.peca.api.sai) P.peca.api.sai(); },
+    sai(){ rel.limpa(); cnVozPara(); cnMicDesliga(); if(P.peca && P.peca.api.sai) P.peca.api.sai(); },
+    titulo:s=>tituloCena(s),
     volta(){ document.body.dataset.cena = P.modo; if(P.velho){ P.velho = false; P.redesenha(); return; } if(P.modo==='cena' && P.cenas.length && P.peca && P.peca.api.volta) P.peca.api.volta(); altura(); encaixa(); }, // a aba abriu de novo
     encaixa, altura, botoes, atual});
   q('.cn-prox').onclick = ()=>P.vai(P.n+1); q('.cn-volta').onclick = ()=>P.vai(P.n-1);
   q('.cn-lista').onclick = ()=>P.lista(); q('.cn-abre-ler').onclick = ()=>P.ler();
+  q('.cn-voz').onclick = e=>cnVozLe([...texto.querySelectorAll('.cn-h,.cn-p,.cn-pq.on,.cn-dica')].filter(x=>getComputedStyle(x).visibility!=='hidden' && x.textContent.trim()), e.currentTarget);
   q('.cn-aa').onclick = ()=>{ cnLetra((cnLeitura.letra % 3) + 1); encaixa(); };
+  raiz.addEventListener('click', e=>{ const g = e.target.closest('.cn-termo'); if(g) cnVerbete(raiz, g); else if(!e.target.closest('.cn-verbete')) cnVerbeteFecha(raiz); });
   raiz.addEventListener('click', e=>{ const b = e.target.closest('.cn-toca'); if(!b) return; const ms = b.dataset.ms.split(',').map(Number);
     cnSom(ms, 0, ms.length > 1 ? 1.2 : .8); b.classList.add('on'); setTimeout(()=>b.classList.remove('on'), 700);
     if(P.modo==='cena'){ ctx.luz('open', 900); if(P.peca && P.peca.api.toca) P.peca.api.toca(ms); } });
   document.addEventListener('keydown', e=>{
     if(!raiz.offsetParent || e.ctrlKey || e.metaKey || e.altKey || ['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName) || document.querySelector('dialog[open]') || e.target.closest('#subnav')) return;
+    if(e.key==='Escape' && raiz.querySelector('.cn-verbete')){ cnVerbeteFecha(raiz); return; }
     if(e.key==='Escape' && P.modo!=='cena' && P.cenas.length){ P.fecha(); return; }
     if(P.modo!=='cena') return;
     if(e.key==='ArrowRight' && !q('.cn-prox').hidden){ e.preventDefault(); P.vai(P.n+1); } else if(e.key==='ArrowLeft'){ e.preventDefault(); P.vai(P.n-1); }
@@ -155,12 +173,14 @@ function cnLetra(n){ cnLeitura.letra = n; store.set('leitura', cnLeitura); docum
 
 /* ---------- todas as aulas: o bandoneon abre um pouco a cada aula feita ---------- */
 function cnLista(P, el){
-  const c = P.cfg, feitas = Array.from({length:c.total}, (_, i)=>c.feito(i)).filter(Boolean).length, salvo = (store.get('cenas', {})[c.tipo]) || {};
+  const c = P.cfg, devidas = revDevidas(c), feitas = Array.from({length:c.total}, (_, i)=>c.feito(i)).filter(Boolean).length, salvo = (store.get('cenas', {})[c.tipo]) || {};
   let i0 = salvo.i ?? 0; if(c.feito(i0)){ const k = Array.from({length:c.total}, (_, i)=>i).find(i=>!c.feito(i)); i0 = k ?? 0; }
   el.innerHTML = `<div class="cn-rol-lado"><h3 class="cn-h">${c.tit()}</h3><p class="cn-p">${feitas ? t('{} de {} feitas.', feitas, c.total) + ' ' : ''}${t('O bandoneon abre um pouco a cada aula que você termina.')}</p>
-    <button type="button" class="btn-vai cn-segue"><span>${t(salvo.i==null ? 'Começar' : 'Continuar')}: ${c.titulo(i0)}</span><svg aria-hidden="true"><use href="#i-arrow"/></svg></button><div class="cn-rol-band" aria-hidden="true"></div></div>
-    <div class="cn-rol-itens">${c.grupos().map(g=>`${g.t ? `<h4>${g.t}</h4>` : ''}<ol>${g.itens.map(i=>`<li><button type="button" data-i="${i}" class="${c.feito(i) ? 'feito' : ''}${i===i0 ? ' atual' : ''}"${i===i0 ? ' aria-current="true"' : ''}><i>${i+1}</i><span>${c.titulo(i)}</span>${c.feito(i) ? `<em>${t('feita')}</em>` : ''}</button></li>`).join('')}</ol>`).join('')}</div>`;
-  el.querySelector('.cn-segue').onclick = ()=>P.abre(i0, salvo.i===i0 && !c.feito(i0) ? salvo.n : 0);
+    <button type="button" class="btn-vai cn-segue"><span>${t(salvo.i==null ? 'Começar' : 'Continuar')}: ${c.titulo(i0)}</span><svg aria-hidden="true"><use href="#i-arrow"/></svg></button>${devidas.length ? `<button type="button" class="cn-bt cn-revisa">${devidas.length===1 ? t('Revisar uma pergunta') : t('Revisar {} perguntas', devidas.length)}</button>` : ''}
+    ${feitas ? `<p class="cn-rol-nota"><i class="cn-lamp" style="--v:.35" aria-hidden="true"></i>${t('A luz de cada aula enfraquece com os dias. Revisar acende de novo.')}</p>` : ''}<div class="cn-rol-band" aria-hidden="true"></div></div>
+    <div class="cn-rol-itens">${c.grupos().map(g=>`${g.t ? `<h4>${g.t}</h4>` : ''}<ol>${g.itens.map(i=>`<li><button type="button" data-i="${i}" class="${c.feito(i) ? 'feito' : ''}${i===i0 ? ' atual' : ''}"${i===i0 ? ' aria-current="true"' : ''}><i>${i+1}</i><span>${c.titulo(i)}</span>${c.feito(i) ? `<em>${t(devidas.includes(i) ? 'rever hoje' : 'feita')}</em><i class="cn-lamp" style="--v:${revLuz(c.id(i)).toFixed(2)}" aria-hidden="true"></i>` : ''}</button></li>`).join('')}</ol>`).join('')}</div>`;
+  el.querySelector('.cn-segue').onclick = ()=>revAntes(P, i0, salvo.i===i0 && !c.feito(i0) ? salvo.n : 0);
+  const rv = el.querySelector('.cn-revisa'); if(rv) rv.onclick = ()=>P.revisa(revItens(P, devidas), ()=>P.lista());
   el.querySelectorAll('[data-i]').forEach(b=>{ b.onclick = ()=>P.abre(+b.dataset.i); });
   const band = criarBandoneon(el.querySelector('.cn-rol-band')); band.abrir(.04, 0); setTimeout(()=>band.abrir(.04 + .94*feitas/c.total, 1400), 250);
 }
@@ -184,11 +204,12 @@ function cnLer(P, el){
   const c = P.cfg, i = P.i; el.dataset.noite = cnLeitura.noite ? '1' : '';
   el.innerHTML = `<div class="cn-ler-barra"><button type="button" class="cn-bt cn-ler-sai">${cnTocar(CN_ICO.volta)}<span>${t('Voltar à aula')}</span></button><span class="cn-esp"></span>
       ${[1,2,3].map(n=>`<button type="button" class="cn-tam" data-l="${n}" aria-label="${t(n===1 ? 'Letra normal' : n===2 ? 'Letra maior' : 'Letra bem maior')}" aria-pressed="${cnLeitura.letra===n}">A</button>`).join('')}
-      <button type="button" class="cn-noite" aria-pressed="${cnLeitura.noite}">${t('Noite')}</button></div>
+      <button type="button" class="cn-noite" aria-pressed="${cnLeitura.noite}">${t('Noite')}</button>
+      <button type="button" class="cn-voz" aria-pressed="false" hidden>${cnTocar(CN_ICO.voz)}<span>${t('Ouvir o texto')}</span></button></div>
     <div class="cn-ler-corpo"><header><p>${c.rotulo(i)}</p><h3>${c.titulo(i)}</h3><p class="cn-ler-dica">${t('As notas sublinhadas tocam.')}</p></header><article>${c.completo(i)}</article></div>
     <nav class="cn-ler-nav">${i ? `<button type="button" data-p="-1"><small>${t('Anterior')}</small>${c.titulo(i-1)}</button>` : '<span></span>'}${i < c.total-1 ? `<button type="button" data-p="1"><small>${t('Próxima')}</small>${c.titulo(i+1)}</button>` : ''}</nav>`;
-  const art = el.querySelector('article'); cnNotasDoTexto(art); el.querySelector('.cn-ler-dica').hidden = !art.querySelector('.cn-toca');
-  el.querySelector('.cn-ler-sai').onclick = ()=>P.fecha();
+  const art = el.querySelector('article'); cnNotasDoTexto(art); cnGlossario(art, 8, c.titulo(i)); cnVozBotoes(); el.querySelector('.cn-ler-dica').hidden = !art.querySelector('.cn-toca');
+  el.querySelector('.cn-ler-sai').onclick = ()=>P.fecha(); el.querySelector('.cn-voz').onclick = e=>cnVozLe([...art.querySelectorAll('p,li,h4')].filter(x=>x.textContent.trim()), e.currentTarget);
   el.querySelectorAll('.cn-tam').forEach(b=>{ b.onclick = ()=>cnLetra(+b.dataset.l); });
   el.querySelector('.cn-noite').onclick = e=>{ cnLeitura.noite = !cnLeitura.noite; store.set('leitura', cnLeitura); el.dataset.noite = cnLeitura.noite ? '1' : ''; e.currentTarget.setAttribute('aria-pressed', String(cnLeitura.noite)); };
   el.querySelectorAll('[data-p]').forEach(b=>{ b.onclick = ()=>{ P.abre(i + +b.dataset.p); P.ler(); }; });
@@ -263,9 +284,9 @@ CN_PECAS.mapa = (el, ctx)=>{
 // Palavras enormes que respiram (nomes para ouvir). o: {l:[…]}
 CN_PECAS.nomes = el => ({caixa:true, mostra(o){ el.innerHTML = `<ul style="--n:${o.l.length}">${o.l.map((x, i)=>`<li style="--i:${i}">${cnTexto(x)}</li>`).join('')}</ul>`; }});
 
-// A resposta em faixas que enchem a tela. o: {ops, a, responde(ok, i)}
+// A resposta em faixas que enchem a tela. o: {ops, a, ordem:[posições das opções], som:[o que cada opção toca], responde(ok, i)}
 CN_PECAS.faixas = el => ({caixa:true, mostra(o){ el.innerHTML = ''; el.style.setProperty('--n', o.ops.length); el.classList.toggle('longas', o.ops.some(x=>x.length > 18));
-  o.ops.forEach((x, i)=>{ const b = cnEl('button', '', `<span>${x}</span>`); b.onclick = ()=>{ const ok = i===o.a; b.className = ok ? 'certo' : 'nao'; o.responde(ok, i); }; el.append(b); }); }});
+  (o.ordem || o.ops.map((_, i)=>i)).forEach((i, j)=>{ const x = o.ops[i], b = cnEl('button', '', `<span>${x}</span>`); b.dataset.k = i; b.style.setProperty('--i', j); b.onclick = ()=>{ const ok = i===o.a; b.className = ok ? 'certo' : 'nao'; o.responde(ok, i); }; el.append(b); }); }});
 
 // Uma lista de palavras grandes: tocar numa explica (e toca). o: {l:[{t, d, s:[[notas], …], curto}]}
 CN_PECAS.palavras = (el, ctx) => ({caixa:true, mostra(o){ el.innerHTML = ''; el.style.setProperty('--n', o.l.length); el.classList.toggle('longas', o.l.some(x=>cnTexto(x.t).length > 18));
@@ -330,9 +351,10 @@ CN_PECAS.pauta = (el, ctx)=>{
 /* Os botões do bandoneon. No arranjo 'mapa' ficam no lugar de verdade (o mapa da pessoa); em 'escada', 'fila', 'piano' e 'torre'
    só as notas pedidas aparecem, voam para o lugar e continuam sendo os mesmos botões.
    o: {arr, mao:'right'|'left'|'duas', dir, n:['C4', …], luz:1 (acende n no mapa), fole:1, maos:1, passos (tarefa), conta:n,
-       elos:'T S'|'semi', sub:[…], todas:[de, ate], esc:[{t, d, n, sub}], ouvir:'seq'|'acorde', aoTocar(m, ok, api)} */
+       elos:'T S'|'semi', sub:[…], todas:[de, ate], esc:[{t, d, n, sub}], ouvir:'seq'|'acorde', aoTocar(m, ok, api),
+       resp:{toca:[alturas, 0 = Dó], responde(ok, altura)} (a resposta é tocar)} */
 CN_PECAS.teclas = (el, ctx)=>{
-  let o = {}, dir = 'open', mao = 'right', modo = 'mapa', notas = [], K = {}, mapaDe = '', area = null, elos = [], segs = [], tar = null, conta = null, registros = [];
+  let o = {}, dir = 'open', mao = 'right', modo = 'mapa', notas = [], K = {}, mapaDe = '', area = null, elos = [], segs = [], tar = null, conta = null, resp = null, registros = [];
   const placas = {left:cnEl('div', 'ct-placa'), right:cnEl('div', 'ct-placa')}; el.append(placas.left, placas.right);
   const nomeK = k => k.rot || noteName(k.m ?? k.b[dir]), midiK = k => k.m ?? k.b[dir];
   function cria(chave, b, h, m){ const e = cnEl('button', 'ct'), k = K[chave] = {e, b, h, m, rot:null}; const vai = ()=>toca(k); e.onpointerdown = ev=>{ if(ev.button) return; k.ja = 1; vai(); }; e.onclick = ()=>{ if(!k.ja) vai(); k.ja = 0; }; el.append(e); return k; }
@@ -342,7 +364,7 @@ CN_PECAS.teclas = (el, ctx)=>{
   function marca(k, cls, ms){ k.e.classList.add(cls); if(ms) setTimeout(()=>k.e.classList.remove(cls), ms); }
   function toca(k){
     const m = midiK(k); if(m==null) return; cnSom([m], 0, .75); acende(k); ctx.luz(dir, 900); vibrar('toque');
-    if(tar) passoTarefa(k, m); else if(conta){ conta[dir]++; diConta(m); } else if(o.aoTocar) o.aoTocar(m, k, {diz:(x, ok)=>ctx.diz(cnRico(cnTexto(x)), ok), marca:(c, ms)=>marca(k, c, ms), certo:()=>{ marca(k, 'certo', 1600); ctx.luz('certo', 1800); ctx.feito(); }});
+    if(tar) passoTarefa(k, m); else if(resp) passoResp(k, m); else if(conta){ conta[dir]++; diConta(m); } else if(o.aoTocar) o.aoTocar(m, k, apiCerto(k));
     else if(modo==='mapa' && k.b){ const d2 = dir==='open' ? 'close' : 'open'; if(o.par) ctx.diz(t(dir==='open' ? '{} abrindo, {} fechando.' : '{} fechando, {} abrindo.', noteName(m), noteName(k.b[d2]))); }
   }
   // tarefa da lição (TAREFAS_LICAO): um passo de cada vez, na mão e no fole pedidos
@@ -354,6 +376,14 @@ CN_PECAS.teclas = (el, ctx)=>{
       else { ctx.diz(''); ctx.rel.depois(650, mostraPasso); } }
     else { marca(k, 'nao', 700); ctx.diz(t('Esse é {}. Tente de novo.', noteName(m)), false); if(++tar.erros >= 2){ const alvo = Object.values(K).find(x=>x.b && x.h===p.mao && x.b[p.dir]===p.midi); if(alvo) marca(alvo, 'guia', 2600); } }
   }
+  // a pergunta que se responde tocando: cada nota certa fica acesa até faltarem zero
+  function passoResp(k, m, mic){ const pc = m%12; if(resp.fim) return;
+    if(resp.toca.includes(pc)){ marca(k, 'certo'); resp.tem.add(pc); resp.fim = resp.tem.size===resp.toca.length; if(resp.fim) resp.responde(true); else { ctx.luz('certo', 900); ctx.diz(t('Achou {} de {}.', resp.tem.size, resp.toca.length)); } }
+    else if(mic) ctx.diz(t('Ouvi {}.', noteName(m))); else { marca(k, 'nao', 700); resp.responde(false, pc); } }
+  // o microfone ouviu m: vale como o botão dessa nota na mão e no fole da tela (o som não diz o lado do fole)
+  function ouviu(m){ const alvo = tar && tar.p[tar.i], L = Object.values(K).filter(k=>k.b && maos().includes(k.h)), q = alvo && alvo.midi!=null && micMatches(m, alvo.midi) ? alvo.midi : m, k = L.find(x=>x.b[dir]===q) || (alvo && alvo.midi==null ? null : L.find(x=>micMatches(m, x.b[dir])));
+    if(!k){ ctx.diz(t('Ouvi {}.', noteName(m))); return; } acende(k, dir, 700); if(resp) passoResp(k, k.b[dir], true); else if(tar){ if(alvo && (alvo.midi==null || q===alvo.midi)) passoTarefa(k, q); else ctx.diz(t('Ouvi {}.', noteName(m))); } else if(o.aoTocar) o.aoTocar(k.b[dir], k, apiCerto(k)); }
+  const apiCerto = k => ({diz:(x, ok)=>ctx.diz(cnRico(cnTexto(x)), ok), marca:(c, ms)=>marca(k, c, ms), certo:()=>{ marca(k, 'certo', 1600); ctx.luz('certo', 1800); ctx.feito(); }});
   function diConta(m){ const n = o.conta, ok = conta.open >= n && conta.close >= n; ctx.diz(`<b>${noteName(m)}</b> · ` + t('Abrindo: {}/{} · Fechando: {}/{}', Math.min(n, conta.open), n, Math.min(n, conta.close), n)); if(ok) ctx.feito(); }
   // qual botão mostra cada nota pedida: o da mão direita abrindo ou, sem ele, qualquer um que dê a nota; se não houver, um avulso
   function acha(g){ const tenta = [['right', 'open'], ['left', 'open']]; for(const [h, d] of tenta){ const b = state.layout[h].find(x=>x[d]===g.m && !Object.values(K).some(k=>k.uso && k.b===x)); if(b){ return K[h + b.id]; } } return K['x' + g.m] || cria('x' + g.m, null, 'right', g.m); }
@@ -403,7 +433,7 @@ CN_PECAS.teclas = (el, ctx)=>{
     toca(ms){ const vis = Object.values(K).filter(k=>!k.e.classList.contains('fora')); ms.forEach(m=>{ const k = vis.find(x=>midiK(x)===m && x.e.classList.contains('guia')) || vis.find(x=>midiK(x)===m); if(k) acende(k, dir, 900); }); },
     sai(){ solta(); }, volta(){ registra(); },
     mostra(x){
-      monta(); o = x.esc ? {...x, ...x.esc[0]} : x; dir = o.dir || 'open'; mao = o.mao || 'right'; modo = o.arr || 'mapa'; tar = x.passos ? {...x.passos, i:0, erros:0} : null; conta = x.conta ? {open:0, close:0} : null;
+      monta(); o = x.esc ? {...x, ...x.esc[0]} : x; dir = o.dir || 'open'; mao = o.mao || 'right'; modo = o.arr || 'mapa'; tar = x.passos ? {...x.passos, i:0, erros:0} : null; conta = x.conta ? {open:0, close:0} : null; resp = x.resp ? {...x.resp, tem:new Set()} : null;
       for(const c in K) K[c].e.classList.remove('guia', 'apagado', 'certo', 'nao', 'sus'); segs.forEach(s=>s.remove()); segs = [];
       const arruma = ()=>{ if(modo!=='mapa') poeNotas(o.todas ? Array.from({length:o.todas[1] - o.todas[0] + 1}, (_, i)=>o.todas[0] + i) : o.n); };
       if(o.maos){ const d = cnEl('div', 'cn-seg'); for(const h of ['left','right']){ const b = cnEl('button', h, t(h==='left' ? 'Mão esquerda' : 'Mão direita')); b.onclick = ()=>{ mao = h; atualiza(); }; d.append(b); } d.marca = v=>[...d.children].forEach(b=>b.setAttribute('aria-pressed', String(b.classList.contains(v)))); el.append(d); segs.push(d); }
@@ -411,5 +441,6 @@ CN_PECAS.teclas = (el, ctx)=>{
       arruma(); area = ctx.area(); if(tar) mostraPasso(); else atualiza();
       if(x.esc) ctx.escolhas(x.esc.map(y=>cnTexto(y.t)), 0, i=>{ o = {...x, ...x.esc[i]}; arruma(); atualiza(); if(x.esc[i].d) ctx.diz(cnRico(cnTexto(x.esc[i].d))); if(o.ouvir) ouvir(); });
       if(o.ouvir) ctx.acao(t('Ouvir'), ouvir);
+      if(tar || resp || o.aoTocar) cnMicBotao(ctx, ouviu);
     }};
 };

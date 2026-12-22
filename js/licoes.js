@@ -121,16 +121,25 @@ const textoPasso = p => p.midi==null ? `Toque qualquer botão da ${p.mao==='left
 let curLesson = 0, palcoLicoes = null, licaoPedida = false;
 const lessonTr = i => (typeof LICOES_TRAD!=='undefined' && LICOES_TRAD[state.lang] && LICOES_TRAD[state.lang][i]) || LESSONS[i];
 const tituloLicao = i => lessonTr(i).title.replace(/^\d+\.\s*/, '');
-// Uma pergunta da lição vira cena: a resposta em faixas (ou nos países do mapa), com uma frase de explicação em seguida.
-function cenaPergunta(i, s){
-  const T = lessonTr(i).quiz[s.q], certa = LESSONS[i].quiz[s.q].a;
-  return {v:s.v || 'faixas', exige:1, h:()=>T.q, o:{ops:T.o, a:certa, responde(ok){
+// Uma pergunta da lição vira cena: a resposta em faixas embaralhadas, nos países do mapa ou tocada nos botões (s.toca). A certa
+// explica em uma frase; cada errada tem o seu comentário (LICOES_ERROS, em js/aulas-dados.js). fim(deUma): só na revisão,
+// devolve uma frase a mais; deUma diz se a pessoa acertou de primeira.
+function cenaPergunta(i, s, fim){
+  const T = lessonTr(i).quiz[s.q], certa = LESSONS[i].quiz[s.q].a, erros = LICOES_ERROS[i][s.q], ordem = T.o.map((_, k)=>k); let errou = false, foi = false;
+  for(let k=ordem.length-1; k>0; k--){ const j = Math.floor(Math.random()*(k+1)); [ordem[k], ordem[j]] = [ordem[j], ordem[k]]; }
+  const responde = (ok, k)=>{
     const c = palcoLicoes.ctx; vibrar(ok ? 'ok' : 'erro');
-    if(ok){ c.luz('certo', 2200); c.diz(cnRico(cnTexto(s.t))); c.feito(); } else c.diz(t('Ainda não. Tente outra.'), false);
-  }}};
+    if(!ok){ errou = true; c.diz(cnRico(cnTexto(erros[k] || erros.outra || t('Ainda não. Tente outra.'))), false); return; }
+    c.luz('certo', 2200); if(foi) return; foi = true; c.diz(cnRico(cnTexto(s.t)) + (fim ? ` <span class="cn-dura">${fim(!errou)}</span>` : '')); c.feito(); };
+  const base = {exige:1, h:()=>T.q, p:fim && (()=>t('Da lição {}: {}', i+1, tituloLicao(i)))};
+  if(s.toca) return {...base, v:'teclas', d:()=>t(s.toca.length > 1 ? 'Responda tocando as notas, em qualquer ordem.' : 'Responda tocando a nota.'), o:{mao:s.mao, dir:'open', resp:{toca:s.toca, responde}}};
+  return {...base, v:s.v || 'faixas', o:{ops:s.ops ? s.ops(T.o) : T.o, a:certa, ordem, responde}};
 }
+// a revisão de uma lição: uma das perguntas dela, sorteada
+const revisaoLicao = (i, fim) => { const qs = LICOES_CENAS[i].filter(s=>s.q!=null), s = qs[Math.floor(Math.random()*qs.length)]; return s ? cenaPergunta(i, s, fim) : null; };
 // A lição é concluída quando todas as perguntas foram acertadas (e, na lição 3, o exercício feito)
 function concluirLicao(i){
+  const r = revLe('l' + i); revPoe('l' + i, r ? r.k : 0); // refazer a lição também acende a lâmpada dela
   if(state.progress.lessons[i]) return;
   state.progress.lessons[i] = true; saveProgress(); logPractice('licao'); comemorar();
 }
@@ -139,9 +148,9 @@ function montarPalcoLicoes(){
   return palcoLicoes = criarPalco($('#licoesApp'), {
     tipo:'licoes', total:LESSONS.length, tit:()=>t('Lições'), titulo:tituloLicao, rotulo:i=>t('Lição {} de {}', i+1, LESSONS.length),
     grupos:()=>[{itens:LESSONS.map((_, i)=>i)}], feito:i=>!!state.progress.lessons[i], concluir:concluirLicao, aoAbrir:i=>{ curLesson = i; },
-    cenas:i=>[...LICOES_CENAS[i].map(s=>s.q==null ? s : cenaPergunta(i, s)), {v:'fole', fim:1, t:[LICOES_FIM[0][i], LICOES_FIM[1][i], LICOES_FIM[2][i]]}],
+    cenas:i=>[...LICOES_CENAS[i].map(s=>s.q==null ? s : cenaPergunta(i, s)), {v:'resumo', fim:1, t:[LICOES_FIM[0][i], LICOES_FIM[1][i], LICOES_FIM[2][i]]}],
     completo:i=>lessonTr(i).html.replace(/<div id="lessonKbd"><\/div>/, ''),
-    pratica:i=>(LICOES_PRATICA[i] || []).map(([nome, f])=>[cnTexto(nome), f])
+    pratica:i=>(LICOES_PRATICA[i] || []).map(([nome, f])=>[cnTexto(nome), f]), id:i=>'l' + i, revisao:revisaoLicao, ponte:cnPonteLicao
   });
 }
 // Abre a lição curLesson na primeira cena. Chamada também antes de a aba aparecer: aí ela só fica marcada.

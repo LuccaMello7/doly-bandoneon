@@ -38,7 +38,7 @@ Object.assign(TF.pt, {
 'compasso.lab':'Escolha o compasso, aperte Tocar e toque junto: bata no botão aceso a cada tempo. O 1, o tempo forte, brilha mais.',
 'dinamica.lab':'Escolha uma dinâmica ou um sinal e ouça. O medidor mostra quanta pressão o fole precisa.',
 'ritmo.lab':'Escolha o padrão: ele aparece escrito, a grade mostra onde caem os acentos e a mão esquerda marca o acorde de Lá menor.',
-'intervalos.lab':'Escolha a nota de partida e o intervalo. Conte as notas e os semitons; a seta mostra o desenho no teclado. Troque o fole para ver o desenho mudar.',
+'intervalos.lab':'Toque num botão para mudar a nota de partida e escolha o intervalo. A seta mostra o desenho; troque o fole e ele muda.',
 'escalas.lab':'Escolha a tônica: a escala sobe na pauta e no teclado, passo a passo, com os tons e os semitons.',
 'menores.lab':'Escolha a tônica e o tipo de escala menor. Ao trocar o tipo, veja quais notas mudam na pauta e no teclado.',
 'armadura.lab':'Toque numa tonalidade do ciclo: ele gira, a armadura aparece na pauta e a seta mostra a quinta acima, que é a próxima casa.',
@@ -81,7 +81,7 @@ Object.assign(TF.es, {
 'compasso.lab':'Elegí el compás, apretá Tocar y tocá junto: golpeá el botón encendido en cada tiempo. El 1, el tiempo fuerte, brilla más.',
 'dinamica.lab':'Elegí una dinámica o un signo y escuchá. El medidor muestra cuánta presión necesita el fuelle.',
 'ritmo.lab':'Elegí el patrón: aparece escrito, la grilla muestra dónde caen los acentos y la mano izquierda marca el acorde de La menor.',
-'intervalos.lab':'Elegí la nota de partida y el intervalo. Contá las notas y los semitonos; la flecha muestra el dibujo en el teclado. Cambiá el fuelle para ver cómo cambia el dibujo.',
+'intervalos.lab':'Tocá un botón para cambiar la nota de partida y elegí el intervalo. La flecha muestra el dibujo; cambiá el fuelle y el dibujo cambia.',
 'escalas.lab':'Elegí la tónica: la escala sube en el pentagrama y en el teclado, paso a paso, con los tonos y los semitonos.',
 'menores.lab':'Elegí la tónica y el tipo de escala menor. Al cambiar el tipo, mirá qué notas cambian en el pentagrama y en el teclado.',
 'armadura.lab':'Tocá una tonalidad del círculo: gira, la armadura aparece en el pentagrama y la flecha muestra la quinta de arriba, que es la casilla siguiente.',
@@ -124,7 +124,7 @@ Object.assign(TF.en, {
 'compasso.lab':'Pick the time signature, press Play and play along: tap the lit button on every beat. Beat 1, the strong beat, glows brighter.',
 'dinamica.lab':'Pick a dynamic or a sign and listen. The meter shows how much pressure the bellows need.',
 'ritmo.lab':'Pick a pattern: it appears written out, the grid shows where the accents fall and the left hand marks an A minor chord.',
-'intervalos.lab':'Pick the starting note and the interval. Count the notes and the semitones; the arrow shows the shape on the keyboard. Switch the bellows to see the shape change.',
+'intervalos.lab':'Tap a button to change the starting note, then pick the interval. The arrow shows the shape; switch the bellows and it changes.',
 'escalas.lab':'Pick the tonic: the scale climbs the staff and the keyboard step by step, with its whole and half steps.',
 'menores.lab':'Pick the tonic and the kind of minor scale. When you switch the kind, watch which notes move on the staff and on the keyboard.',
 'armadura.lab':'Tap a key on the circle: it turns, the key signature appears on the staff and the arrow shows the fifth above, which is the next key round.',
@@ -631,7 +631,7 @@ Object.assign(TF.en, {
 Object.assign(TF.pt, {
 // 8. Intervalos
 'iv.partida':'Nota de partida', 'iv.intervalo':'Intervalo', 'iv.notas':'notas', 'iv.semis':'semitons', 'iv.leg.semis':'Régua: semitons', 'iv.leg.notas':'Embaixo: notas', 'iv.ouvir':'Ouvir o intervalo',
-'iv.bt.base':'Esta é a nota de partida, <b>{}</b>.', 'iv.bt.fora':'<b>{}</b> fica fora da oitava acima de {}. Toque um botão entre {} e {}.',
+'iv.bt.sinal':'<b>{}</b> tem sinal. Para partir dela, comece pelas notas sem ♯ nem ♭.', 'iv.bt.alta':'De <b>{}</b> não cabe este intervalo. Toque uma nota mais grave.',
 'iv.leg.iguais':'<b>{}</b> e <b>{}</b> ficam nos mesmos botões abrindo e fechando.',
 'iv.leg.muda':'Abrindo e fechando, <b>{}</b> e <b>{}</b> ficam em botões diferentes: mesmo som, outro desenho. Troque o fole para ver.',
 'iv.leg.um':'<b>{}</b> fica no mesmo botão nas duas direções; <b>{}</b> muda de lugar. Troque o fole para ver.',
@@ -732,7 +732,7 @@ Object.assign(TF.pt, {
 });
 Object.assign(TF.es, {
 'iv.partida':'Nota de partida', 'iv.intervalo':'Intervalo', 'iv.notas':'notas', 'iv.semis':'semitonos', 'iv.leg.semis':'Regla: semitonos', 'iv.leg.notas':'Abajo: notas', 'iv.ouvir':'Escuchar el intervalo',
-'iv.bt.base':'Esta es la nota de partida, <b>{}</b>.', 'iv.bt.fora':'<b>{}</b> queda fuera de la octava de arriba de {}. Tocá un botón entre {} y {}.',
+'iv.bt.sinal':'<b>{}</b> lleva signo. Como partida, elegí una nota sin ♯ ni ♭.', 'iv.bt.alta':'Desde <b>{}</b> no entra este intervalo. Tocá una nota más grave.',
 'iv.leg.iguais':'<b>{}</b> y <b>{}</b> están en los mismos botones abriendo y cerrando.',
 'iv.leg.muda':'Abriendo y cerrando, <b>{}</b> y <b>{}</b> están en botones distintos: mismo sonido, otro dibujo. Cambiá el fuelle para verlo.',
 'iv.leg.um':'<b>{}</b> queda en el mismo botón en las dos direcciones; <b>{}</b> cambia de lugar. Cambiá el fuelle para verlo.',
@@ -829,7 +829,7 @@ Object.assign(TF.es, {
 });
 Object.assign(TF.en, {
 'iv.partida':'Starting note', 'iv.intervalo':'Interval', 'iv.notas':'notes', 'iv.semis':'semitones', 'iv.leg.semis':'Ruler: semitones', 'iv.leg.notas':'Below: notes', 'iv.ouvir':'Hear the interval',
-'iv.bt.base':'This is the starting note, <b>{}</b>.', 'iv.bt.fora':'<b>{}</b> is outside the octave above {}. Tap a button between {} and {}.',
+'iv.bt.sinal':'<b>{}</b> has a sign. For the starting note, pick one with no ♯ or ♭.', 'iv.bt.alta':'This interval does not fit above <b>{}</b>. Tap a lower note.',
 'iv.leg.iguais':'<b>{}</b> and <b>{}</b> are on the same buttons opening and closing.',
 'iv.leg.muda':'Opening and closing, <b>{}</b> and <b>{}</b> are on different buttons: same sound, different shape. Switch the bellows to see.',
 'iv.leg.um':'<b>{}</b> stays on the same button both ways; <b>{}</b> moves. Switch the bellows to see.',

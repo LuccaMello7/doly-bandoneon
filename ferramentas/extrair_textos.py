@@ -14,7 +14,7 @@ from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
 ATRIBUTOS = ('title', 'aria-label', 'alt', 'placeholder')
-IGNORAR_JS = {'i18n.js', 'i18n-textos.js', 'licoes-traducao.js', 'base.js', 'teoria-textos.js', 'teoria-frases.js', 'licoes-cenas.js', 'teoria-cenas.js', 'cenas-terra.js',  # as aulas e a teoria tem as três línguas lado a lado (testes conferem)
+IGNORAR_JS = {'i18n.js', 'i18n-textos.js', 'licoes-traducao.js', 'base.js', 'teoria-textos.js', 'teoria-frases.js', 'licoes-cenas.js', 'aulas-dados.js', 'teoria-cenas.js', 'cenas-terra.js',  # as aulas e a teoria tem as três línguas lado a lado (testes conferem)
              
               'goatcounter.js', 'moldura.js'}  # goatcounter.js: cópia do contador, só mensagens de console em inglês
 norm = lambda s: re.sub(r'\s+', ' ', s).strip()
@@ -24,7 +24,7 @@ norm = lambda s: re.sub(r'\s+', ' ', s).strip()
 NAO_E_TEXTO = [re.compile(p) for p in (
     r'[#>\[\]]', r'^\.', r'^[a-z-]+ (ok|bad)$',            # seletores e classes CSS
     r'^[A-Z]+$', r'^Key[A-Z]$', r'^Space$', r'^NFD$',       # códigos de tecla e afins
-    r'^c[nmtbo]-[a-z-]+( c[nmtbo]-[a-z-]*)*$', r'^var\(--', r'^left:\{\}px', r'^M\{\}[ C]', r'^\{\}\\', # cenas.js: classes, medidas e desenhos
+    r'^c[nmtbo]-[a-z-]+( c[nmtbo]-[a-z-]*)*$', r'^var\(--', r'^left:\{\}(px|;)', r'^A-Za-z', r'^(a,b|p,li),', r'^M\{\}[ C]', r'^\{\}\\', # cenas.js: classes, medidas e desenhos
     r'^hsl\(', r'^META-INF', r'^[\w.]+/[\w.+-]+',           # cores, caminhos, tipos de arquivo
     r'^(título|title):', r'^mão: \{\}$', r'^(direita|esquerda): ',                     # texto-fonte das melodias
     r'^([A-G]|Do|Re|Mi|Fa|Sol|La|Si|Dó|Ré|Fá|Lá)[#♯♭b]?$', r'^CDEFGAB$',  # nomes de notas

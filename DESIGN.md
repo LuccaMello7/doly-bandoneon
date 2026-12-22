@@ -322,7 +322,14 @@ Uma ideia por tela: um título enorme, uma ou duas frases e uma coisa grande par
 - **As peças** (`CN_PECAS`): o bandoneon de puxar, os botões (no lugar, em fila, em escada ou em torre), a pauta, o mapa, as faixas de resposta, a batida, o desenho do som. Clicar sempre responde: som, luz e uma frase curta. Nada toca sozinho.
 - **Texto da cena:** título de até cinco palavras, no máximo duas frases curtas e, em negrito, o que fazer. O que não couber fica no Texto completo. A cena nunca diz algo que o texto completo não diga.
 - **Notas no texto** (`.cn-toca`): sublinhadas em lavanda, tocam no clique e acendem na peça.
-- **Perguntas:** faixas da altura da tela, ou os países no mapa. A certa enche de lilás e explica em uma frase; a errada só apaga, e pode tentar de novo.
+- **Perguntas:** faixas da altura da tela (em ordem sorteada), os países no mapa ou os botões do bandoneon, quando a resposta é uma nota. A certa enche de lilás e explica em uma frase; a errada diz por que não é aquela, e pode tentar de novo.
+- **A luz anda:** o brilho do fundo muda de lugar de uma cena para a outra, e atrás dele as pregas do fole (listras a 7% de osso) começam juntas e se abrem conforme a aula avança (`--lx`, `--ly`, `--prega`). As peças entram pelo lado para onde a pessoa vai (`--ida`).
+- **Lâmpadas da revisão:** na lista, cada aula feita tem uma luz lilás que enfraquece com os dias. Acertar a pergunta de revisão acende de novo. Uma aula feita nunca deixa de estar feita.
+- **O fim** mostra o que a pessoa viu, uma ideia por linha (tocar volta à cena), e uma lâmpada por pergunta.
+- **Trecho de música** (`.cn-fita`): blocos de madrepérola com o nome da nota; para a direita é o tempo, para cima é o agudo. Lilás é o que está sendo explicado, azul o que soa.
+- **Palavras com pontinhos** (`.cn-termo`) abrem uma explicação curta: no máximo uma por cena.
+- **Laboratório no celular:** o bandoneon vem primeiro, inteiro, e fica colado no alto. Seis escolhas ou mais viram uma fita com ‹ e ›. Texto de 13px para cima (só o número da oitava, dentro do botão, é menor); controles de 44px ou mais.
+- **Voz e microfone** só por toque. "Ouvir o texto" some quando o aparelho não tem voz no idioma.
 - **O caminho** são as pregas embaixo, uma por cena. Dá para pular tudo; a aula só conta como feita com as perguntas certas, e o fim diz o que falta.
 - **Tamanho da letra** (`--l`: 1, 1,16 e 1,34): vale para as cenas e a leitura e fica guardado. Tamanho novo de texto corrido na aula multiplica por `--l`.
 - **Texto completo** (`.cn-ler`): o único lugar claro do app (papel `#f3f1f8`, tinta `#1c1624`), com a opção Noite, linha de até 36em e as notas que tocam.

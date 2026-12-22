@@ -239,6 +239,10 @@ Teclado novo no celular: `esticar` diz quanto as fileiras se afastam (`medidaTec
     - Mudou uma lição em `LESSONS` → confira a cena dela. Lição nova → cenas, fim e prática nos roteiros.
     - Peça nova: `CN_PECAS.nome = (el, ctx) => ({mostra(o), ajusta(area), sai(), volta()})`, `CN_FORMA` (lado, cima, sangra, todo) e `CN_MIN` (altura mínima no celular).
     - Guardado: `cenas` (onde parou em cada aba) e `leitura` (tamanho da letra e noite).
+    - **cenas-mais.js + aulas-dados.js (v101):** `LICOES_ERROS[lição][pergunta]` tem um comentário por opção errada (pergunta nova → escreva os dela; um teste cobra).
+      `{q, toca:[7], mao}` faz a pergunta ser respondida tocando. `MUSICA_TEORIA[tópico]` são os trechos do repertório (um teste confere nota por nota: nunca escreva de memória).
+      `GLOSSARIO`, `PONTES`. Revisão: `revPoe/revLe/revFalta/revDevidas`, dias em `REV_DIAS` (1, 3, 7, 16, 35); `revAntes` põe até 3 perguntas antes de uma aula nova, uma vez por dia
+      (`revisaDia`); `P.revisa(itens, depois, aula)` usa `cfg.id(i)` e `cfg.revisao(i, fim)`. Microfone: `cnMicBotao(ctx, f)`; `cnCala()` ignora o que o próprio app toca.
   - Teoria: 16 tópicos em 3 módulos (`TEORIA_MODULOS` em teoria-textos.js: Ler a partitura 7, Escalas e tonalidades 5,
     Harmonia 4), aprovados pela maquete de 2026-11-17. teoria.js (sempre carregado) tem só `pautaSVG` (Início e desafios),
     o carregador e o desafio Pauta no bandoneon. O resto vem sob demanda:

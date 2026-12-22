@@ -57,6 +57,7 @@ function onMicNote(m){
   if(currentView==='microfone'){ marcar('mic'); return; }
   if(currentView==='academia'){ acadOuvir(m); return; }
   if(currentView==='eco'){ if(typeof ecoMicNota==='function') ecoMicNota(m); return; }
+  if(currentView==='licoes' || currentView==='teoria'){ if(typeof cnOuviu==='function') cnOuviu(m); return; } // as aulas (cenas-mais.js)
   if(!mel.running || !mel.cur) return;
   const mode = $('#melMode').value;
   if(mode==='wait') melHear(m);
