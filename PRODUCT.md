@@ -63,10 +63,11 @@ Quatro argumentos que o BanDoly sustenta e que devem aparecer sempre:
   - 11 lições em tela cheia, uma ideia por vez, com perguntas e o texto completo a um toque;
   - Teoria: 16 tópicos com laboratório e teste com "Por quê".
 - **Tocar:**
-  - teclado livre;
+  - um palco só, "Tocar no pampa": o céu muda com o fole e uma faixa mostra quanto dura cada nota, em cinco velocidades;
+  - Livre: o que se toca vira estrela, dá para ouvir de novo e guardar como música;
   - Melodias e escalas guiadas, com partitura;
   - Repertório (Melodias): músicas em domínio público prontas, um importador só (MusicXML ou MIDI) e "Deixar mais fácil" (mão, tom, trecho e velocidade);
-  - acordes;
+  - acordes: formas nas duas mãos, sequência de quatro acordes e treino de cinco;
   - Bandoneon real: afinador e calibragem.
 - **Treinar:**
   - desafios: encontre a nota e leitura na pauta;

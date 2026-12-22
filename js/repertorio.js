@@ -2,11 +2,12 @@
 // A aba Melodias tem três telas, uma de cada vez (repTela):
 //   estante   músicas prontas, as da pessoa, a chacarera e as que ainda têm dono (só o que estudar antes)
 //   importar  a única porta de entrada de partituras do app (a Academia também usa esta)
-//   estudo    o tocador (js/melodias.js) com "Deixar mais fácil": mão, tom e trecho
+//   estudo    o palco (js/tocar.js), o tocador (js/melodias.js) e, embaixo, "Deixar mais fácil": mão, tom e trecho
+// O trecho não corta a música: repVolta() diz de onde até onde ela toca e repete.
 // O painel não muda a música guardada: repMonta refaz a partir do texto, com as escolhas de agora (rep.maos, rep.tom,
 // rep.tr) e a velocidade, e o fole e os botões são escolhidos de novo para o que ficou.
-const rep = {tela:'estante', origem:'estante', paraAcademia:false, maos:'both', tom:false, tr:-1, cache:null, score:null,
-             tempos:[], parar:null, agulha:null, folha:null, capa:null, pronta:false};
+const rep = {tela:'estudo', origem:'estante', paraAcademia:false, maos:'both', tom:false, tr:-1, cache:null, score:null,
+             tempos:[], parar:null, folha:null, capa:null, pronta:false};
 
 // Páginas impressas: altura da imagem (largura 1200) e, por linha, [topo, base, barras de compasso], em pontos da imagem
 const REP_PAPEL = {suipacha:{alto:1267, nome:'Partitura impressa de Suipacha, 1921', linhas:[
@@ -21,8 +22,9 @@ function repTela(v){
   rep.tela = v;
   $('#repEstante').hidden = v!=='estante'; $('#repImportar').hidden = v!=='importar'; $('#repEstudo').hidden = v!=='estudo';
   if(currentView!=='melodias') return;
+  tcAtualiza();
   if(v==='estante') repEstante();
-  if(v==='estudo') construirPendentes(); // teclados só têm largura quando a tela está à vista
+  if(v==='estudo'){ construirPendentes(); const k = mel.cur && !mel.running ? melGrupoEm(mel.pos) : -1; if(k>=0) hintGroup(k); } // teclados só têm largura quando a tela está à vista
   if(mudou) window.scrollTo(0, 0);
 }
 // Entrar em Melodias volta à tela em que a pessoa estava; tocar em Melodias de novo volta à estante
@@ -49,22 +51,6 @@ function repTocar(b, rotulo, tocar, fim){
 }
 const repSoa = (midi, dur, mao, quando)=>playNote(midi, dur, mao, Math.max(AC.currentTime, quando));
 
-/* ---------- A fita do fole: azul abrindo, laranja fechando, as notas por cima ---------- */
-// porTela = quantos tempos cabem na largura (0 = a música inteira). Devolve a função que move a agulha (null = some)
-function repFita(el, m, porTela){
-  const tot = m.totalBeats || 1, ns = m.notes.filter(n=>n.btn), gs = m.groups.filter(g=>g.dir); let s = '';
-  const lo = Math.min(...ns.map(n=>n.midi)), hi = Math.max(...ns.map(n=>n.midi)), y = v=>84 - (v-lo)/Math.max(1, hi-lo)*70;
-  for(let i=0; i<gs.length;){
-    let j = i; while(j+1<gs.length && gs[j+1].dir===gs[i].dir) j++;
-    const a = gs[i].t, larg = (j+1<gs.length ? gs[j+1].t : tot) - a;
-    s += `<g class="${gs[i].dir}"><rect x="${a}" y="0" width="${larg}" height="100" opacity=".2"/><rect x="${a}" y="93" width="${larg}" height="7"/></g>`; i = j+1;
-  }
-  for(const n of ns) s += `<rect class="${n.hand}" x="${n.t+.03}" y="${y(n.midi)}" width="${Math.max(.08, n.beats-.08)}" height="6"/>`;
-  el.innerHTML = `<span class="rep-rolo"><span style="width:${porTela ? Math.max(100, tot/porTela*100) : 100}%"><svg viewBox="0 0 ${tot} 100" preserveAspectRatio="none" aria-hidden="true">${s}</svg><i class="rep-agulha"></i></span></span>`;
-  const ag = el.querySelector('.rep-agulha'), rolo = el.firstChild;
-  return t0=>{ ag.classList.toggle('on', t0!=null); if(t0==null) return; ag.style.left = t0/tot*100 + '%';
-    const x = t0/tot*rolo.scrollWidth; if(x<rolo.scrollLeft || x>rolo.scrollLeft + rolo.clientWidth*.85) rolo.scrollLeft = x - rolo.clientWidth*.15; };
-}
 /* ---------- A página impressa, com o compasso da vez marcado ---------- */
 // alto = quanto da página fica à vista, em pontos da imagem. Devolve a função que marca o compasso c (null = nenhum)
 function repPapel(el, id, alto, inicio){
@@ -81,14 +67,13 @@ function repMonta(texto, o={}){
   const m = parseMelody(texto); m.vel = o.vel || 1;
   if(m.hand==='both' && o.maos && o.maos!=='both'){ m.notes = m.notes.filter(n=>n.hand===o.maos); m.hand = o.maos; }
   if(o.max) m.notes = m.notes.sort((a,b)=>a.t-b.t).slice(0, o.max);
-  if(o.ini!=null){ m.notes = m.notes.filter(n=>n.t>=o.ini-EPS && n.t<o.fim-EPS); m.notes.forEach(n=>{ n.beats = Math.min(n.beats, o.fim-n.t); n.t -= o.ini; }); }
   if(o.semis) m.notes.forEach(n=>{ if(!n.rest) n.midi += o.semis; });
   buildTimeline(m); fingerMelody(m); return m;
 }
 // O que a mão faz: notas, botões diferentes, trocas de fole e o passo médio de um botão ao seguinte
-function repMede(m){
-  const ns = m.notes.filter(n=>!n.rest), ok = ns.filter(n=>n.btn), ant = {}; let trocas = 0, dir = null, passo = 0;
-  for(const g of m.groups){ if(!g.dir) continue; if(dir && g.dir!==dir) trocas++; dir = g.dir; }
+function repMede(m, faixa){
+  const dentro = x=>!faixa || (x.t>=faixa[0]-EPS && x.t<faixa[1]-EPS), ns = m.notes.filter(n=>!n.rest && dentro(n)), ok = ns.filter(n=>n.btn), ant = {}; let trocas = 0, dir = null, passo = 0;
+  for(const g of m.groups){ if(!g.dir || !dentro(g)) continue; if(dir && g.dir!==dir) trocas++; dir = g.dir; }
   for(const n of ok){ const p = ant[n.hand]; if(p) passo += Math.hypot(n.btn.x-p.x, n.btn.y-p.y); ant[n.hand] = n.btn; }
   return {notas:ns.length, fora:ns.length-ok.length, trocas, botoes:new Set(ok.map(n=>n.btn.id)).size, passo:ok.length ? passo/ok.length : 0};
 }
@@ -107,39 +92,41 @@ function repPreparar(src, nova){
   if(nova){ Object.assign(rep, {maos:'both', tom:false, tr:-1}); if(rep.score && rep.score.id!==src.id) rep.score = null; }
   const chave = src.text + '|' + rep.maos;
   if(!rep.cache || rep.cache.chave!==chave) rep.cache = {chave, barras:repCompassos(src.text), conf:null, tudo:null};
-  const c = rep.cache, n = c.barras.length-1; let ini = null, fim = null;
-  if(rep.tr>=0 && rep.tr*REP_BARRAS<n){ ini = c.barras[rep.tr*REP_BARRAS]; fim = c.barras[Math.min(n, (rep.tr+1)*REP_BARRAS)]; } else rep.tr = -1;
+  const c = rep.cache; if(rep.tr*REP_BARRAS>=c.barras.length-1) rep.tr = -1;
   if(rep.tom && !c.conf) c.conf = repConfortavel(src.text, rep.maos);
-  const m = repMonta(src.text, {maos:rep.maos, vel:melSpeed(), semis:rep.tom ? c.conf.semis : 0, ini, fim});
-  return Object.assign(m, {id:src.id, builtin:!!src.builtin, text:src.text, ini:ini || 0, semis:rep.tom ? c.conf.semis : 0});
+  const m = repMonta(src.text, {maos:rep.maos, vel:melSpeed(), semis:rep.tom ? c.conf.semis : 0});
+  return Object.assign(m, {id:src.id, builtin:!!src.builtin, text:src.text, semis:rep.tom ? c.conf.semis : 0});
 }
 function repRefaz(){ if(!mel.cur || mel.cur.guide) return; stopMelody(); mel.g = -1; mel.cur = repPreparar(mel.cur); renderMelPlayer(); }
-// Um trecho, ou uma mão só de uma música pronta a duas mãos, é treino: não vira recorde da música
-const repParcial = ()=>!mel.cur.guide && (rep.tr>=0 || (rep.maos!=='both' && mel.cur.builtin));
+// O trecho que se repete, [de, até] em tempos (null = a música inteira)
+function repVolta(){ if(rep.tr<0 || !mel.cur || mel.cur.guide) return null; const b = rep.cache.barras; return [b[rep.tr*REP_BARRAS], b[Math.min(b.length-1, (rep.tr+1)*REP_BARRAS)]]; }
+// Escolher o trecho (painel e palco): a música vai para o começo dele e, se estava tocando, continua
+function repPoeTrecho(k){ const tocava = mel.running; if(tocava) stopMelody(); rep.tr = k; const v = repVolta(); if(v) mel.pos = v[0]; repRefaz(); if(tocava) melComecar(); }
+// Um trecho, começar do meio, ou uma mão só de uma música pronta a duas mãos, é treino: não vira recorde da música
+const repParcial = ()=>!mel.cur.guide && (rep.tr>=0 || mel.parcial || (rep.maos!=='both' && mel.cur.builtin));
 
-/* ---------- O palco do estudo ---------- */
-function repMesa(){ // com duas mãos o teclado precisa da largura toda: o painel desce
-  const m = mel.cur; $('#melFacil').hidden = !!m.guide;
-  $('#repMesa').classList.toggle('larga', !!m.guide || m.hand==='both');
-}
-const repLargura = ()=>innerWidth>=1200 && !$('#repMesa').classList.contains('larga') ? $('#melPlayer').clientWidth - 112 : 0; // o teclado ao lado do painel
+/* ---------- O estudo, embaixo do palco ---------- */
+function repMesa(){ const g = !!mel.cur.guide; $('#melFacil').hidden = g; $('#repMesa').classList.toggle('larga', g); }
 const repTemPapel = ()=>!!REP_PAPEL[mel.cur.id] && !mel.cur.semis; // em outro tom a página não corresponde ao som: entra a pauta
 function repPapelEstudo(){
   const box = $('#melPapel'), mostra = repTemPapel() && $('#melStaffOn').checked; box.hidden = !mostra; rep.folha = null;
-  if(mostra){ const c = repCompassoDe(0); rep.folha = repPapel(box, mel.cur.id, 252, REP_PAPEL[mel.cur.id].linhas[Math.floor(c/4)][0] - 6); }
+  if(mostra){ const c = repCompassoDe(mel.pos); rep.folha = repPapel(box, mel.cur.id, 252, REP_PAPEL[mel.cur.id].linhas[Math.floor(c/4)][0] - 6); }
   return repTemPapel();
 }
-function repCompassoDe(t0){ const b = rep.cache.barras, x = t0 + (mel.cur.ini||0) + EPS; let i = 0; while(i+2<b.length && b[i+1]<=x) i++; return i; }
-function repFitaEstudo(){ const m = mel.cur, tem = m.notes.some(n=>n.btn); $('#melFita').hidden = !tem; rep.agulha = tem ? repFita($('#melFita'), m, innerWidth<860 ? 16 : 32) : null; }
+function repCompassoDe(t0){ const b = rep.cache.barras, x = t0 + EPS; let i = 0; while(i+2<b.length && b[i+1]<=x) i++; return i; }
 function repCursor(g){ // chamada por markCur (js/melodias.js) a cada momento da música
-  const gr = mel.cur.groups[g]; if(rep.agulha) rep.agulha(gr ? gr.t : null); if(rep.folha) rep.folha(gr ? repCompassoDe(gr.t) : null);
+  const gr = mel.cur.groups[g]; tcMelPasso(g); if(rep.folha) rep.folha(gr ? repCompassoDe(gr.t) : null);
 }
 
 /* ---------- Deixar mais fácil ---------- */
 const repMarca = (sel, v)=>$$(sel + ' button').forEach(b=>{ const on = b.dataset.v===String(v); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+function repTomTxt(){ // o que muda no tom mais confortável
+  const {semis:s, menos} = rep.cache.conf, x = Math.abs(s), onde = s<0 ? plural(x, '1 semitom abaixo', `${x} semitons abaixo`) : plural(x, '1 semitom acima', `${x} semitons acima`);
+  return menos>0 ? `${onde}: a mão anda ${menos}% menos.` : `${onde}: menos botões para decorar.`;
+}
 function repPainel(){
   const m = mel.cur; if(m.guide) return;
-  const c = rep.cache, n = c.barras.length-1, b = repMede(m);
+  const c = rep.cache, n = c.barras.length-1, volta = repVolta(), b = repMede(m, volta);
   if(!c.tudo){ const x = repMonta(m.text); c.tudo = {...repMede(x), duas:x.hand==='both'}; }
   const a = c.tudo;
   if(!c.conf) c.conf = repConfortavel(m.text, rep.maos);
@@ -147,23 +134,21 @@ function repPainel(){
   const ops = rep.score ? rep.score.ops : []; $('#mfParteBox').hidden = ops.length<2;
   if(ops.length>1){ $('#mfParte').innerHTML = ops.map((o,i)=>`<option value="${i}">${escHtml(o.nome)}</option>`).join(''); $('#mfParte').value = rep.score.op; }
   $('#mfMaosBox').hidden = !a.duas; repMarca('#mfMaos', rep.maos);
-  const s = c.conf.semis, x = Math.abs(s); $('#mfTom').children[1].disabled = !s; repMarca('#mfTom', rep.tom ? 1 : 0);
-  const onde = s<0 ? plural(x, '1 semitom abaixo', `${x} semitons abaixo`) : plural(x, '1 semitom acima', `${x} semitons acima`);
-  $('#mfTomTxt').textContent = !s ? 'O tom original já é o mais confortável para a mão.' : c.conf.menos>0 ? `${onde}: a mão anda ${c.conf.menos}% menos.` : `${onde}: menos botões para decorar.`;
+  const s = c.conf.semis; $('#mfTom').children[1].disabled = !s; repMarca('#mfTom', rep.tom ? 1 : 0);
+  $('#mfTomTxt').textContent = !s ? 'O tom original já é o mais confortável para a mão.' : repTomTxt();
   $('#mfTrechoBox').hidden = n<=REP_BARRAS;
   $('#mfTrecho').innerHTML = [`<button type="button" data-v="-1">Inteira</button>`, ...Array.from({length:Math.ceil(n/REP_BARRAS)}, (_,k)=>{ const de = k*REP_BARRAS+1, ate = Math.min(n, de+REP_BARRAS-1);
     return `<button type="button" data-v="${k}">${de===ate ? de : `${de}–${ate}`}</button>`; })].join('');
   repMarca('#mfTrecho', rep.tr);
   const linha = (r, de, para)=>`<div><dt>${r}</dt><dd>${de===para ? para : `<span>${de} →</span> ${para}`}</dd></div>`;
   $('#mfConta').innerHTML = linha('Notas', a.notas, b.notas) + linha('Botões diferentes', a.botoes, b.botoes) + linha('Trocas de fole', a.trocas, b.trocas) + linha('Batidas por minuto', m.bpm, Math.round(m.bpm*m.vel));
-  const noTempo = m.vel<1 && b.trocas>repMede(repPreparaNoTempo()).trocas;
+  const noTempo = m.vel<1 && b.trocas>repMede(repMonta(m.text, {maos:rep.maos, semis:m.semis}), volta).trocas;
   $('#mfObs').textContent = noTempo ? 'Mais devagar, o ar acaba antes: por isso há mais trocas de fole.' : ''; $('#mfObs').hidden = !noTempo;
 }
-function repPreparaNoTempo(){ const b = rep.cache.barras, n = b.length-1, m = mel.cur; return repMonta(m.text, {maos:rep.maos, semis:m.semis, ini:rep.tr<0 ? null : m.ini, fim:rep.tr<0 ? null : b[Math.min(n, (rep.tr+1)*REP_BARRAS)]}); }
-const repEscolha = (sel, f)=>$(sel).addEventListener('click', e=>{ const b = e.target.closest('button'); if(!b || b.disabled) return; f(b.dataset.v); repRefaz(); const novo = $(`${sel} [data-v="${b.dataset.v}"]`); if(novo) novo.focus({preventScroll:true}); });
-repEscolha('#mfMaos', v=>{ rep.maos = v; });
-repEscolha('#mfTom', v=>{ rep.tom = v==='1'; });
-repEscolha('#mfTrecho', v=>{ rep.tr = +v; });
+const repEscolha = (sel, f)=>$(sel).addEventListener('click', e=>{ const b = e.target.closest('button'); if(!b || b.disabled) return; f(b.dataset.v); const novo = $(`${sel} [data-v="${b.dataset.v}"]`); if(novo) novo.focus({preventScroll:true}); });
+repEscolha('#mfMaos', v=>{ rep.maos = v; repRefaz(); });
+repEscolha('#mfTom', v=>{ rep.tom = v==='1'; repRefaz(); });
+repEscolha('#mfTrecho', v=>repPoeTrecho(+v));
 $('#melSpeed').addEventListener('change', ()=>{ if(!mel.running) repRefaz(); });
 
 /* ---------- Importar: a única porta ---------- */
@@ -235,11 +220,11 @@ $('#repExemplo').onclick = ()=>repRecebe(new File([repXml(melodiaPronta('ode-dua
 /* ---------- A estante ---------- */
 function repEstante(){
   const suas = minhasMusicas(); $('#repSuas').hidden = !suas.length;
-  $('#repSuasLista').innerHTML = suas.map(m=>`<button type="button" data-mel="${escHtml(m.id)}"><b>${escHtml(m.titulo)}</b><small>${escHtml(m.desc)}</small></button>`).join('');
+  $('#repSuasLista').innerHTML = suas.map(m=>`<button type="button" class="rep-mus" data-mel="${escHtml(m.id)}"><span class="rep-vista" aria-hidden="true">${tcVista(repMonta(m.texto, {max:120}))}</span><span class="rep-mus-txt"><b>${escHtml(m.titulo)}</b><small>${escHtml(m.desc)}</small></span></button>`).join('');
   $$('.rep-pe').forEach(b=>{ b.textContent = noteName(+b.dataset.n); });
   if(rep.pronta) return; rep.pronta = true; // o que só muda com o mapa dos botões (onLayoutChange)
   if(!rep.capa) rep.capa = repPapel($('#repCapa'), 'suipacha', 765, 0);
-  $$('.rep-mus').forEach(b=>{ const m = repMonta(melodiaPronta(b.dataset.mel)), x = repMede(m); repFita(b.querySelector('.rep-fita'), m, 0);
+  $$('.rep-galeria .rep-mus').forEach(b=>{ const m = repMonta(melodiaPronta(b.dataset.mel)), x = repMede(m); b.querySelector('.rep-vista').innerHTML = tcVista(m);
     b.querySelector('.rep-n').textContent = plural(x.trocas, `${x.notas} notas, 1 troca de fole`, `${x.notas} notas, ${x.trocas} trocas de fole`); });
 }
 $('#repOuvir').onclick = e=>repTocar(e.target, 'Ouvir', t0=>{

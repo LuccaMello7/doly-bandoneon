@@ -279,6 +279,6 @@ $('#iniFechoCta').onclick = ()=>$('#heroCta').click();
 $('#iniCaminhoCta').onclick = ()=>$('#heroCta').click();
 $('#iniEcoJogar').onclick = ()=>{ eco.id = ecoDoDia(); store.set('ecoMusica', eco.id); go('eco'); ecoComecar(); };
 $('#iniVerCaminho').onclick = e=>{ e.preventDefault(); $('#iniCaminho').scrollIntoView({behavior: movReduzido() ? 'auto' : 'smooth'}); };
-// o mapa dos botões pode mudar em Teclado → Editar layout
+// o mapa dos botões pode mudar em Livre → Mapa de botões
 ganchosAba.push(nova=>{ if(nova==='inicio'){ iniMontar(); iniGuiaReligar(); renderTrilha(); } else iniBotoes.forEach(iniSoltar); });
 renderTrilha();

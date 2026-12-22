@@ -67,10 +67,14 @@ function chordVoicings(hand, dir, pc, type){
   return out.sort((a,b)=>a.score-b.score).slice(0,4);
 }
 
-const ch = {dir:'open', hand:'left', voicings:[], sel:0, training:false, round:0, score:0, target:null, picked:new Set()};
-const chOpts = hand => ({perRow:1, getDir:()=>ch.dir, onPress:(b,m)=>chordPress(b,m,hand)});
+// As duas mãos aparecem juntas no palco (js/tocar.js): vs = as formas de cada uma, sels = a escolhida em cada uma.
+// hand, voicings e sel são os da mão da vez (a que "Ouvir" toca e, no celular, a que está na tela).
+const ch = {dir:'open', hand:'left', vs:{left:[],right:[]}, sels:{left:0,right:0}, seq:null, seqPc:9,
+            training:false, lista:[], round:0, score:0, achou:new Map(), erros:0, total:0, ajuda:false, trava:false,
+            get voicings(){ return this.vs[this.hand]; }, get sel(){ return this.sels[this.hand]; }, set sel(i){ this.sels[this.hand] = i; }};
+const chOpts = hand => opcoesPalco({getDir:()=>ch.dir, onPress:b=>chordPress(b, hand)});
 const ckL = kb($('#ckLeft'),'left',chOpts('left')), ckR = kb($('#ckRight'),'right',chOpts('right'));
-const chKb = () => ch.hand==='left' ? ckL : ckR;
+const chKb = mao => (mao || ch.hand)==='left' ? ckL : ckR;
 
 function fillChordSelects(){
   const r=$('#chRoot').value||'9', t=$('#chType').value||'menor';
@@ -78,156 +82,95 @@ function fillChordSelects(){
   $('#chType').innerHTML = Object.entries(CHORD_TYPES).map(([k,T])=>`<option value="${k}">${T.name}${T.suf?` (${T.suf})`:''}</option>`).join('');
   $('#chRoot').value=r; $('#chType').value=t;
 }
-function showChord(){
+function chMao(mao){ // a mão da vez
+  if(mao && $('#chHand').value!==mao) $('#chHand').value = mao;
+  ch.hand = $('#chHand').value; $('#chSolo').dataset.ver = ch.hand;
+}
+function chDirecao(d){
+  ch.dir = d; const p = $('#chVira'); p.className = 'dirpill '+d; p.textContent = dirLabel(d);
+  ckL.clearMarks(); ckR.clearMarks(); ckL.refresh(); ckR.refresh(); ckL.retune(); ckR.retune();
+  if(ch.training) tcVirou(); else showChord();
+}
+function showChord(novo){
   if(ch.training) return;
-  const pc=+$('#chRoot').value, type=$('#chType').value;
-  ch.hand=$('#chHand').value; ch.dir=$('#chDir').value;
-  $('#ckLeftWrap').style.display = ch.hand==='left'?'flex':'none';
-  $('#ckRightWrap').style.display = ch.hand==='right'?'flex':'none';
-  ckL.refresh(); ckR.refresh();
-  const T=CHORD_TYPES[type];
+  const pc=+$('#chRoot').value, type=$('#chType').value, T=CHORD_TYPES[type], nomes=notasDoAcorde(pc, type);
+  chMao(); ckL.refresh(); ckR.refresh();
   $('#chTitle').textContent = `${chordName(pc,type)} · ${dirLabel(ch.dir).toLowerCase()}`;
-  const nomes = notasDoAcorde(pc, type);
   $('#chNotes').textContent = 'Notas: ' + T.iv.map((iv,i)=>`${nomes[i].nome} (${T.deg[i]})`).join(' · ');
-  ch.voicings = chordVoicings(ch.hand, ch.dir, pc, type); ch.sel = 0;
-  $('#chVoicings').innerHTML = ch.voicings.length
-    ? ch.voicings.map((v,i)=>`<button class="btn sec voicing ${i===0?'on':''}" data-i="${i}">Opção ${i+1}: ${v.btns.map(b=>nomeNoAcorde(pc, type, b[ch.dir], b[ch.dir])).join(' · ')}${v.rootBass?'':' <small>(inversão)</small>'}${v.omit5?' <small>(sem a 5ª)</small>':''}</button>`).join('')
-    : `<p class="muted">Não encontrei uma forma confortável deste acorde ${dirLabel(ch.dir).toLowerCase()} na mão ${ch.hand==='left'?'esquerda':'direita'}. Tente a outra direção do fole.</p>`;
+  for(const m of ['left','right']){ ch.vs[m] = chordVoicings(m, ch.dir, pc, type); if(novo || ch.sels[m]>=ch.vs[m].length) ch.sels[m] = 0; }
+  $('#chVoicings').innerHTML = ['left','right'].map(m=>`<div><h4>${m==='left'?'Mão esquerda':'Mão direita'}</h4>${ch.vs[m].length
+    ? ch.vs[m].map((v,i)=>`<button class="btn sec voicing" data-m="${m}" data-i="${i}">Opção ${i+1}: ${v.btns.map(b=>nomeNoAcorde(pc, type, b[ch.dir], b[ch.dir])).join(' · ')}${v.rootBass?'':' <small>(inversão)</small>'}${v.omit5?' <small>(sem a 5ª)</small>':''}</button>`).join('')
+    : `<p class="muted">Não encontrei uma forma confortável deste acorde ${dirLabel(ch.dir).toLowerCase()} na mão ${m==='left'?'esquerda':'direita'}. Tente a outra direção do fole.</p>`}</div>`).join('');
   markVoicing();
 }
 function markVoicing(){
-  const k=chKb(); ckL.clearMarks(); ckR.clearMarks();
-  const v=ch.voicings[ch.sel]; if(!v) return;
-  v.btns.forEach(b=>k.mark(b.id,'chord',0));
+  const pc = +$('#chRoot').value; ckL.clearMarks(); ckR.clearMarks();
+  for(const m of ['left','right']){ const v = ch.vs[m][ch.sels[m]]; if(v) v.btns.forEach(b=>{ chKb(m).mark(b.id, 'chord', 0); if(b[ch.dir]%12===pc) chKb(m).mark(b.id, 'raiz', 0); }); }
+  $$('#chVoicings .voicing').forEach(b=>b.classList.toggle('on', +b.dataset.i===ch.sels[b.dataset.m]));
+  tcAc();
 }
+// Uma forma, de uma mão: escolher na constelação ou na lista também toca
+function chEscolhe(mao, i){ chMao(mao); ch.sels[mao] = i; markVoicing(); playChord(false); }
+function chPoe(pc, type){ $('#chRoot').value = pc; $('#chType').value = type; showChord(true); playChord(false); }
 function playChord(arp){
-  const v=ch.voicings[ch.sel]; if(!v) return; ac();
-  const ms=v.btns.map(b=>b[ch.dir]).sort((a,b)=>a-b);
-  ms.forEach((m,i)=>playNote(m, arp?0.5:1.4, ch.hand, AC.currentTime+(arp?i*0.22:0), 0.12));
+  const m = ch.voicings.length ? ch.hand : ch.hand==='left' ? 'right' : 'left', v = ch.vs[m][ch.sels[m]]; if(!v) return; ac();
+  [...v.btns].sort((a,b)=>a[ch.dir]-b[ch.dir]).forEach((b,i)=>{ const atraso = arp ? i*0.22 : 0;
+    playNote(b[ch.dir], arp?0.5:1.4, m, AC.currentTime+atraso, 0.12); setTimeout(()=>chKb(m).mark(b.id, 'down', arp ? 420 : 900), atraso*1000); });
 }
-$('#chVoicings').addEventListener('click', e=>{ const b=e.target.closest('.voicing'); if(!b) return;
-  ch.sel=+b.dataset.i; $$('#chVoicings .voicing').forEach(x=>x.classList.toggle('on',x===b)); markVoicing(); playChord(false); });
-['#chRoot','#chType','#chHand','#chDir'].forEach(id=>$(id).onchange=showChord);
+$('#chVoicings').addEventListener('click', e=>{ const b=e.target.closest('.voicing'); if(b) chEscolhe(b.dataset.m, +b.dataset.i); });
+$('#chRoot').onchange = ()=>{ chSeqPara(); ch.seqPc = +$('#chRoot').value; showChord(true); };
+$('#chType').onchange = ()=>{ chSeqPara(); showChord(true); };
+$('#chHand').onchange = ()=>{ if(ch.training) chMao(); else showChord(); };
+$('#chVira').onclick = ()=>chDirecao(ch.dir==='open'?'close':'open');
 $('#chPlay').onclick=()=>playChord(false);
 $('#chArp').onclick=()=>playChord(true);
 
-// ---------- Treino ----------
-// Só valem botões da mão pedida: um botão da outra mão é recusado com um aviso (não entra na resposta)
-function chordPress(b, m, mao){
-  if(!ch.training) return;
-  if(mao && mao!==ch.hand){
-    $('#chFeed').className='feedback bad';
-    $('#chFeed').textContent = t(ch.hand==='left' ? 'Este acorde é na mão esquerda.' : 'Este acorde é na mão direita.');
-    return;
-  }
-  const k=chKb();
-  if(ch.picked.has(b.id)){ ch.picked.delete(b.id); k.unmark(b.id,'chord'); }
-  else { ch.picked.add(b.id); k.mark(b.id,'chord',0); }
-  chBotoesOuvir();
+// ---------- Sequência: i, iv, V7, i, o caminho mais comum em tom menor ----------
+const chGraus = ()=>[[ch.seqPc,'menor','repouso'], [(ch.seqPc+5)%12,'menor','afasta'], [(ch.seqPc+7)%12,'dom7','pede a volta'], [ch.seqPc,'menor','repouso']];
+function chSeqPara(){ if(!ch.seq) return; clearTimeout(ch.seq.timer); ch.seq = null; tcAc(); }
+function chSequencia(){
+  if(ch.seq){ chSeqPara(); return; }
+  ch.seq = {i:-1};
+  const passo = ()=>{ if(!ch.seq) return; if(++ch.seq.i>3){ ch.seq = null; tcAc(); return; }
+    const [pc, tipo] = chGraus()[ch.seq.i]; ch.seq.timer = setTimeout(passo, 1500/tcVel()); chPoe(pc, tipo); };
+  passo();
 }
-function nextChordRound(){
-  ckL.clearMarks(); ckR.clearMarks(); ch.picked.clear(); chBotoesOuvir();
-  if(ch.round>=10){
-    ch.training=false; $('#chTrainBox').style.display='none'; $('#chExplore').style.display='block';
-    $('#chFeed').className='feedback'; $('#chFeed').textContent=`Fim do treino: ${ch.score}/10`;
-    if(state.progress.chords==null || ch.score>state.progress.chords){ state.progress.chords=ch.score; saveProgress(); }
-    if(ch.score>=8) comemorar();
-    logPractice('acordes');
-    showChord(); return;
-  }
-  const types=$$('#chTrainTypes input:checked').map(i=>i.value); if(!types.length) types.push('maior','menor');
-  let pc, type, dir, vs;
-  do{ pc=rand(12); type=pick(types); dir=pick(['open','close']); vs=chordVoicings(ch.hand,dir,pc,type); }while(!vs.length);
-  Object.assign(ch, {target:{pc,type,vs}, dir, relSel:0, relVer:false}); chMostrarMao(); ckL.refresh(); ckR.refresh(); chRelembre();
-  $('#chTarget').textContent = chordName(pc,type);
-  const p=$('#chTrainDir'); p.className='dirpill '+dir; p.textContent=`${dirLabel(dir)} · mão ${ch.hand==='left'?'esquerda':'direita'}`;
-  $('#chScore').textContent=`Rodada ${ch.round+1}/10 · Acertos: ${ch.score}`;
-}
-$('#chCheck').onclick=()=>{
-  if(!ch.training) return;
-  const {pc,type,vs}=ch.target, L=state.layout[ch.hand], T=CHORD_TYPES[type];
-  const picked=[...ch.picked].map(id=>L.find(b=>b.id===id)).filter(Boolean); // só botões da mão pedida contam
-  const pcs=new Set(picked.map(b=>((b[ch.dir]%12)+12)%12));
-  // Certo = tem fundamental, 3ª e última nota do acorde (a 5ª é opcional nas tétrades) e nenhuma
-  // nota estranha. Dobrar notas vale.
-  const need=new Set(T.iv.map(i=>(pc+i)%12)), core=new Set([0,1,T.iv.length-1].map(k=>(pc+T.iv[k])%12));
-  const extra=[...pcs].filter(p=>!need.has(p)), missing=[...core].filter(p=>!pcs.has(p));
-  const k=chKb();
-  if(picked.length && !extra.length && !missing.length){
-    ch.score++; $('#chFeed').className='feedback ok'; $('#chFeed').textContent='Certo!';
-    picked.forEach(b=>k.mark(b.id,'ok',800));
-  } else {
-    $('#chFeed').className='feedback bad';
-    $('#chFeed').textContent = extra.length ? `Sobrou: ${extra.map(rootName).join(', ')}. Veja uma forma correta.` : `Faltou: ${missing.map(rootName).join(', ')}. Veja uma forma correta.`;
-    vs[0].btns.forEach(b=>k.mark(b.id,'hint',1400));
-  }
-  ac(); picked.forEach((b,i)=>playNote(b[ch.dir],1,ch.hand,AC.currentTime,0.1));
-  ch.round++; setTimeout(nextChordRound, 1500);
-};
-$('#chTrain').onclick=()=>{
-  ac(); ch.hand=$('#chHand').value;
-  Object.assign(ch,{training:true, round:0, score:0});
-  $('#chExplore').style.display='none'; $('#chTrainBox').style.display='block'; $('#chFeed').textContent='';
-  chMostrarMao(); nextChordRound();
-};
-$('#chStop').onclick=()=>{ ch.training=false; $('#chTrainBox').style.display='none'; $('#chExplore').style.display='block'; $('#chFeed').textContent=''; showChord(); };
-fillChordSelects(); showChord();
-// O menu: tônica, tipo, mão e fole viram botões lado a lado (js/menus.js). Durante o treino, uma barra de resumo com "Parar treino"
-segmentar($('#chRoot'), {classe:'menu-seg-notas'}); segmentar($('#chType'), {rotulo:rotuloSimbolo, classe:'menu-seg-tipos'});
-segmentar($('#chHand')); segmentar($('#chDir'), {rotulo:rotuloFole});
-menuEnxuto($('#chMenu'));
-$('#chTrain').addEventListener('click', ()=>{
-  const mao = $('#chHand').options[$('#chHand').selectedIndex];
-  const tipos = $$('#chTrainTypes input:checked').map(i=>i.nextElementSibling.textContent.trim()).join(', ') || t('Maior') + ', ' + t('Menor');
-  $('#chResumoChips').innerHTML = menuChips([[t('Mão'), mao ? mao.textContent.trim() : ''], [t('Tipos'), tipos]]);
-});
 
-// ---------- Relembre: o mapa do acorde pedido, durante o treino ----------
-// Os botões da forma mais compacta (a mesma que o app mostra ao explorar), na cor do fole e com o nome da nota.
-// "Mostrar sempre" ligado (padrão): o mapa aparece em toda rodada; desligado, aparece só se o aluno pedir.
-const chMapaLigado = () => store.get('acordesMapa', true) !== false;
-function chRelembre(){
-  if(!ch.target) return;
-  const {pc, type, vs} = ch.target, dir = ch.dir, mostrar = chMapaLigado() || ch.relVer;
-  $('#chRelTit').textContent = `${chordName(pc, type)} · ${dirLabel(dir).toLowerCase()} · ${maoNome(ch.hand)}`;
-  $('#chRelCorpo').hidden = !mostrar; $('#chRelVer').hidden = mostrar;
-  if(!mostrar) return;
-  const v = vs[ch.relSel % vs.length], L = state.layout[ch.hand], noAcorde = new Set(v.btns.map(b=>b.id));
-  const W = Math.max(...L.map(b=>b.x)), H = Math.max(...L.map(b=>b.y)), svg = $('#chRelMapa');
-  svg.setAttribute('viewBox', `-0.15 -0.15 ${W + 1.3} ${H + 1.3}`);
-  svg.setAttribute('aria-label', t('Mapa da {} com os botões do acorde', maoNome(ch.hand)));
-  svg.innerHTML = L.map(b=>{
-    const on = noAcorde.has(b.id), x = (b.x + .5).toFixed(2), y = (b.y + .5).toFixed(2);
-    return `<circle cx="${x}" cy="${y}" r=".42" class="${on ? 'on ' + dir : ''}"/>`
-      + (on ? `<text x="${x}" y="${y}">${nomeNoAcorde(pc, type, b[dir])}</text>` : '');
-  }).join('');
-  $('#chRelNotas').textContent = t('Notas: {}', notasDoAcorde(pc, type).map(n=>n.nome).join(' · '));
-  $('#chRelPos').textContent = vs.length > 1 ? t('Posição {} de {}', ch.relSel % vs.length + 1, vs.length) : '';
-  $('#chRelOutra').hidden = vs.length < 2;
+// ---------- Treino: cinco acordes, e cada nota certa acende uma estrela ----------
+// Vale em qualquer mão e em qualquer direção do fole. Sem engano, 2 pontos; com engano, 1; com ajuda, 0 (nota de 0 a 10).
+const CH_TREINO = 5;
+$('#chTrain').onclick = ()=>{
+  ac(); chSeqPara(); const types=$$('#chTrainTypes input:checked').map(i=>i.value); if(!types.length) types.push('maior','menor');
+  const lista = []; while(lista.length<CH_TREINO){ const x = [rand(12), pick(types)]; if(!lista.some(y=>y[0]===x[0] && y[1]===x[1])) lista.push(x); }
+  Object.assign(ch, {training:true, lista, round:0, score:0, total:0}); $('#chExplore').hidden = true; $('#chTrainBox').hidden = false; chRodada();
+};
+function chRodada(){ ckL.clearMarks(); ckR.clearMarks(); ch.achou.clear(); Object.assign(ch, {erros:0, ajuda:false, trava:false}); $('#chFeed').textContent = ''; tcAc(); }
+function chSair(){ if(!ch.training) return; ch.training = false; $('#chExplore').hidden = false; $('#chTrainBox').hidden = true; $('#chFeed').className = 'feedback'; $('#chFeed').textContent = ''; showChord(); }
+function chordPress(b, mao){
+  if(!ch.training || ch.trava) return;
+  const [pc, type] = ch.lista[ch.round], ns = notasDoAcorde(pc, type), n = ns.find(x=>x.pc===b[ch.dir]%12), f = $('#chFeed');
+  if(!n){ ch.erros++; ch.total++; chKb(mao).mark(b.id, 'bad', 500); f.className = 'feedback bad'; f.textContent = `${noteName(b[ch.dir])} não é deste acorde.`; return; }
+  chKb(mao).mark(b.id, 'chord', 0); ch.achou.set(n.pc, b[ch.dir]); f.className = 'feedback'; f.textContent = '';
+  if(ch.achou.size<ns.length){ tcAc(); return; }
+  ch.trava = true; ch.score += ch.ajuda ? 0 : ch.erros ? 1 : 2; tcAc(); tcCadentes();
+  const ms = [...ch.achou.values()], lista = ch.lista;
+  setTimeout(()=>{ if(ch.training && ch.lista===lista) ms.forEach(m=>playNote(m, 1.1, undefined, undefined, 0.1)); }, 350);
+  setTimeout(()=>{ if(ch.training && ch.lista===lista) chProxima(); }, 1700);
 }
-$('#chRelOutra').onclick = ()=>{ ch.relSel++; chRelembre(); };
-$('#chRelVer').onclick = ()=>{ ch.relVer = true; chRelembre(); };
-$('#chRelOn').checked = chMapaLigado();
-$('#chRelOn').onchange = ()=>{ store.set('acordesMapa', $('#chRelOn').checked); ch.relVer = false; chRelembre(); };
-
-// ---------- Ouvir os botões marcados, antes de conferir ----------
-// Juntas (o acorde) ou em arpejo, da nota mais grave para a mais aguda: se soar estranho, algo está errado
-function chBotoesOuvir(){ const vazio = !ch.picked.size; $('#chOuvirSel').disabled = vazio; $('#chArpSel').disabled = vazio; }
-function chTocarSelecionadas(arpejo){
-  const L = state.layout[ch.hand], k = chKb();
-  const sel = [...ch.picked].map(id=>L.find(b=>b.id===id)).filter(Boolean).sort((a, b)=>a[ch.dir] - b[ch.dir]);
-  if(!sel.length) return;
-  ac(); const t0 = AC.currentTime + 0.03, passo = 0.34;
-  sel.forEach((b, i)=>{
-    playNote(b[ch.dir], arpejo ? 0.8 : 1.4, ch.hand, t0 + (arpejo ? i * passo : 0), 0.1);
-    setTimeout(()=>k.mark(b.id, 'guia', arpejo ? 320 : 600), arpejo ? i * passo * 1000 : 0); // cada botão brilha quando soa
-  });
+function chProxima(){
+  if(++ch.round<CH_TREINO){ chRodada(); return; }
+  const pontos = ch.score, erros = ch.total;
+  if(state.progress.chords==null || pontos>state.progress.chords){ state.progress.chords = pontos; saveProgress(); }
+  logPractice('acordes'); chSair(); if(pontos>=8) comemorar();
+  tcQuem(t('Cinco acordes!'), t('Pontos: {} de 10', pontos) + '. ' + (erros ? t(plural(erros, '{} engano', '{} enganos'), erros) : t('Nenhum engano')));
 }
-$('#chOuvirSel').onclick = ()=>chTocarSelecionadas(false);
-$('#chArpSel').onclick = ()=>chTocarSelecionadas(true);
-// Durante o treino aparece só o teclado da mão pedida (reforçado a cada rodada)
-function chMostrarMao(){
-  $('#ckLeftWrap').style.display = ch.hand==='left' ? 'flex' : 'none';
-  $('#ckRightWrap').style.display = ch.hand==='right' ? 'flex' : 'none';
-  construirPendentes();
-}
+$('#chDica').onclick = ()=>{
+  if(!ch.training || ch.trava) return; const [pc, type] = ch.lista[ch.round];
+  const m = [ch.hand, ch.hand==='left'?'right':'left'].find(m=>chordVoicings(m, ch.dir, pc, type).length), f = $('#chFeed');
+  if(!m){ f.className = 'feedback'; f.textContent = 'Nesta direção não há uma forma confortável. Vire o fole.'; return; }
+  ch.ajuda = true; chMao(m); chordVoicings(m, ch.dir, pc, type)[0].btns.forEach(b=>chKb(m).mark(b.id, 'hint', 2200));
+};
+ganchosAba.push((v, antes)=>{ if(antes==='acordes' && v!=='acordes'){ chSeqPara(); chSair(); } if(v==='acordes') showChord(); });
+fillChordSelects(); $('#chVira').textContent = dirLabel('open'); // showChord() vem do init.js, quando o palco já existe
+// Tônica, tipo e mão viram botões lado a lado (js/menus.js)
+segmentar($('#chRoot'), {classe:'menu-seg-notas'}); segmentar($('#chType'), {rotulo:rotuloSimbolo, classe:'menu-seg-tipos'}); segmentar($('#chHand'));

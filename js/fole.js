@@ -2,23 +2,28 @@
 // Aba Teclado com simulação do fole. bel.level vai de 0 (fechado) a 1 (todo aberto). Tocar move o
 // fole na direção atual (mais rápido com mais notas). No limite, o som para até inverter a direção
 // ou reposicionar o fole pela válvula de ar. Perto do fim (85%) o fole fica laranja, pulsa e o celular
-// vibra; no fim a mensagem traz o botão "Trocar direção". No modo "Fole sem limite" (opcional, desligado
-// por padrão) o fole volta sozinho para 15% e o som continua: bom para explorar, mas não é como no instrumento.
-const bel = { level:0.15, valve:null, blocked:false, estado:'', livre:store.get('foleLivre', false), last:performance.now() };
+// vibra; no fim a mensagem traz o botão "Trocar direção". Com "Fole vira sozinho" (ligado de início) o som não para no
+// limite, e o fole vira quando a pessoa solta a última nota: nunca corta uma nota no meio. No instrumento não é assim.
+const bel = { level:0.15, valve:null, blocked:false, estado:'', livre:store.get('foleVira', true), last:performance.now() };
 const FOLE_QUASE = 0.85;
 // há teclado de verdade? (classe posta por js/controles.js) Sem ele, os textos não falam de Espaço, A ou F
 const comTeclado = ()=>document.documentElement.classList.contains('tem-teclado');
 const canSound=()=>!bel.blocked;
-const tkOpts={ editable:true, canSound, onPress:(b,m,dir)=>{
+let tkCheia=false, tkAltura; // só o instrumento, na tela inteira (mais abaixo)
+const tkOpts=opcoesPalco({ editable:true, canSound, onPress:(b,m,dir)=>{
+  tcNota(b,m,dir); // o céu desenha (js/tocar.js)
   if(typeof marcar==='function') marcar('teclado');
   const other = dir==='open'?'close':'open';
   $('#keyInfo').innerHTML = `<b>${noteName(m)}</b> (${dirLabel(dir).toLowerCase()}) · o mesmo botão ${dir==='open'?'fechando':'abrindo'} dá <b>${noteName(b[other])}</b>`;
-}};
+}, onRelease:b=>{
+  tcSolta(b);
+  if(bel.livre && !bel.valve && !(tkL.held.size+tkR.held.size) && (state.dir==='open' ? bel.level>=0.97 : bel.level<=0.03)) setDir(state.dir==='open'?'close':'open');
+}}, ()=>tkCheia, ()=>tkAltura);
 const tkL = kb($('#kbLeft'),'left',tkOpts), tkR = kb($('#kbRight'),'right',tkOpts);
 function setDir(d){
   state.dir=d; bel.blocked=false;
   const p=$('#dirPill'); p.className='dirpill '+d; p.textContent = dirLabel(d);
-  tkL.refresh(); tkR.refresh(); tkL.retune(); tkR.retune();
+  tkL.refresh(); tkR.refresh(); tkL.retune(); tkR.retune(); tcVirou();
 }
 $('#dirBtn').onclick=()=>setDir(state.dir==='open'?'close':'open');
 // aviso do fole: o botão dentro da mensagem troca a direção (no celular não há tecla Espaço)
@@ -33,27 +38,23 @@ function avisoFole(estado){
     : (comTeclado() ? 'Fole todo fechado! Troque para abrir (Espaço) ou abra pela válvula (A).' : 'Fole todo fechado! Troque a direção ou abra pela válvula.'))}</span> ${botao}`;
   else w.textContent='';
 }
-// modo livre: ligar explica que no bandoneon de verdade não é assim
+// ligar explica que no bandoneon de verdade não é assim
 function setFoleLivre(v){
-  bel.livre=!!v; store.set('foleLivre', bel.livre);
+  bel.livre=!!v;
   const b=$('#foleLivreBtn'); b.classList.toggle('on', bel.livre); b.setAttribute('aria-pressed', bel.livre);
 }
-$('#foleLivreBtn').onclick=()=>{ setFoleLivre(!bel.livre);
-  if(bel.livre) avisar(t('Fole sem limite: ao chegar no fim, o fole volta sozinho e o som continua. No bandoneon de verdade é preciso trocar a direção.')); };
+$('#foleLivreBtn').onclick=()=>{ setFoleLivre(!bel.livre); store.set('foleVira', bel.livre);
+  if(bel.livre) avisar(t('No fim do fole, ele vira quando você solta a nota. No bandoneon de verdade, quem vira é você.')); };
 setFoleLivre(bel.livre);
-let tkCheia=false;
+if(!palcoLargo()) $('#tkInstrumento').dataset.ver='right'; // no celular, uma mão por vez
+$$('#tkVer [data-ver]').forEach(x=>x.classList.toggle('on', x.dataset.ver===$('#tkInstrumento').dataset.ver));
 // Ver uma mão por vez (no celular sobra espaço e os botões ficam maiores)
 $('#tkVer').addEventListener('click', e=>{
   const b=e.target.closest('[data-ver]'); if(!b) return;
   $$('#tkVer [data-ver]').forEach(x=>x.classList.toggle('on', x===b));
   $('#tkInstrumento').dataset.ver=b.dataset.ver;
-  tkOpts.perRow = b.dataset.ver==='duas' ? undefined : 1; // uma mão sozinha usa a largura toda
   if(tkCheia) ajustarCheia(); else { tkL.build(); tkR.build(); }
 });
-// celular: "Duas mãos | Esquerda | Direita" sobe para junto do teclado (no computador fica nos ajustes)
-{ const casa = $('#tkVer').parentNode, depois = $('#tkVer').nextSibling;
-  const mover = ()=>{ if(tkCheia) return; if(innerWidth<TECLADO_CELULAR) $('.tk-rapido').prepend($('#tkVer')); else casa.insertBefore($('#tkVer'), depois); };
-  mover(); window.addEventListener('resize', mover); }
 // tocar na pílula do fole (ABRINDO/FECHANDO) troca a direção: no celular fica bem entre as mãos
 $('#dirPill').onclick=()=>$('#dirBtn').click();
 
@@ -79,9 +80,9 @@ function ajustarCheia(){
   if(!tkCheia) return;
   tkCard.style.setProperty('--barra', tkBarra.offsetHeight+'px');
   // em pé, o limite é a largura: as fileiras se afastam para encher a altura; deitado, vale o maior botão que cabe
-  delete tkOpts.size; delete tkOpts.alturaMax;
+  delete tkOpts.size; tkAltura=undefined;
   const maos=($('#tkInstrumento').dataset.ver||'duas')==='duas' ? 2 : 1, H=tkCard.clientHeight-tkBarra.offsetHeight-28;
-  if(areaTeclado()<TECLADO_CELULAR && tkCard.clientHeight>tkCard.clientWidth){ $('#tkInstrumento').classList.remove('lado'); tkOpts.alturaMax=(H-12*(maos-1))/maos; }
+  if(areaTeclado()<TECLADO_CELULAR && tkCard.clientHeight>tkCard.clientWidth){ $('#tkInstrumento').classList.remove('lado'); tkAltura=(H-12*(maos-1))/maos; }
   else { tkOpts.size=tamanhoCheia(); tkOpts.diaFator=0.88; } // círculo maior: alvo maior para o dedo
   tkL.build(); tkR.build();
 }
@@ -105,7 +106,7 @@ function sairCheia(){
     const ex=document.exitFullscreen||document.webkitExitFullscreen;
     try{ const p=ex.call(document); if(p && p.catch) p.catch(()=>{}); }catch(e){}
   }
-  delete tkOpts.size; delete tkOpts.diaFator; delete tkOpts.alturaMax; tkL.build(); tkR.build();
+  delete tkOpts.size; delete tkOpts.diaFator; tkAltura=undefined; tkL.build(); tkR.build();
 }
 $$('[data-tk-cheia]').forEach(b=>b.addEventListener('click', entrarCheia));
 $('#tkCheiaSair').onclick=sairCheia;
@@ -140,14 +141,13 @@ function bellowsLoop(now){
   if(rate){
     bel.level += (dir==='open'?1:-1)*rate*dt;
     if(bel.level>=1 || bel.level<=0){
-      if(bel.livre && !bel.valve) bel.level = bel.level>=1 ? 0.15 : 0.85; // modo livre: recomeça e o som segue
-      else bel.level=Math.max(0,Math.min(1,bel.level));
+      bel.level=Math.max(0,Math.min(1,bel.level));
       if(!bel.livre && !bel.valve && notes && !bel.blocked){ bel.blocked=true; tkL.silence(); tkR.silence(); }
     }
   }
   // com a válvula o fole sai do limite e o som volta
   atualizarAvisoFole();
-  $('#bellows').style.width=(30+bel.level*220)+'px';
+  $('#bellows').style.width=(8+bel.level*92)+'%';
   requestAnimationFrame(bellowsLoop);
 }
 requestAnimationFrame(bellowsLoop);
@@ -175,18 +175,3 @@ $('#importBtn').onclick=()=>{
   i.click();
 };
 $('#resetBtn').onclick=()=>{ if(confirm(t('Voltar ao mapa padrão Rheinische 142? Suas edições serão perdidas.'))){ state.layout=makeDefaultLayout(); store.set('layout',state.layout); rebuildAll(); } };
-// Ajustes do teclado: dá para recolher (a escolha fica guardada). Recolhido, o cabeçalho mostra um resumo
-function tkResumo(){
-  const ver = $('#tkVer .on');
-  $('#tkResumo').innerHTML = menuChips([[t('Nomes'), t(state.showLabels ? 'ligados' : 'desligados')], [t('Pressão'), Math.round(pressaoFole * 100) + '%'],
-    [t('Ver'), ver ? ver.textContent.trim() : ''], typeof pc!=='undefined' && pc.ligado && [t('Teclado do computador'), t('ligado')], bel.livre && [t('Fole'), t('sem limite')]]);
-}
-function tkAjustes(aberto){
-  $('#tkMenu').classList.toggle('recolhido', !aberto); $('#tkMenuCorpo').hidden = !aberto;
-  $('#tkMenuCab').setAttribute('aria-expanded', aberto); store.set('tecladoAjustes', aberto);
-  if(!aberto) tkResumo();
-}
-$('#tkMenuCab').onclick = ()=>tkAjustes($('#tkMenuCorpo').hidden);
-['click', 'input'].forEach(ev=>$('#tkMenu').addEventListener(ev, ()=>requestAnimationFrame(tkResumo)));
-document.addEventListener('pressao-fole', ()=>requestAnimationFrame(tkResumo));
-tkAjustes(store.get('tecladoAjustes', true) !== false);

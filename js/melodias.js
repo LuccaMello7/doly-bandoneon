@@ -109,7 +109,8 @@ const melTemplate = () => ({
 
 state.progress.melodies = state.progress.melodies || {};
 const mel = {cur:null, idx:-1, g:-1, pending:new Set(), dir:'open', running:false, timers:[], raf:null, bus:null,
-             errors:0, hits:0, events:[], upcoming:null, editingId:null};
+             errors:0, hits:0, events:[], upcoming:null, editingId:null,
+             pos:0, feito:-1, parcial:false}; // pos = onde a música está, em tempos (a faixa do palco escolhe); parcial = começou no meio
 
 function customMelodies(){ return store.get('melodies', []); }
 // Onde começa cada compasso, em tempos (pelas barras "|" da primeira mão escrita; sem barras, de 4 em 4 tempos)
@@ -124,7 +125,7 @@ function repCompassos(texto){
     if(mao===primeira) linha += ' ' + l;
   }
   const v = [0]; let ac = 0;
-  for(const c of linha.split('|')){ if(!c.trim()) continue; ac += parseMelody(c).notes.reduce((s,n)=>s+n.beats, 0); v.push(ac); }
+  for(const c of linha.split('|')){ if(!c.trim()) continue; ac += Math.max(0, ...parseMelody(c).notes.map(n=>n.t+n.beats)); v.push(ac); }
   if(v.length===2 && ac>4){ v.length = 1; for(let x=4; x<ac+4-EPS; x+=4) v.push(Math.min(x, ac)); }
   return v;
 }
@@ -157,21 +158,23 @@ function parseMelody(text){
     const H = hand || m.hand;
     for(const tok of line.split(/\s+/).filter(Boolean)){
       if(tok==='|') continue;
-      // nota[:duração][/a|/f][@dedo[,alternativos]][~]   ex.: Mi4:8/a@3,2~
+      // nota[:duração][/a|/f][@dedo[,alternativos]][~]   ex.: Mi4:8/a@3,2~   Notas juntas na mesma mão: Dó4+Mi4:4
       const t = tok.match(/^([^:\/~@]+)(?::(\d+)(\.|t)?)?(?:\/([afAF]))?(?:@([1-5](?:,[1-5])*))?(~)?$/);
       if(!t){ m.bad.push(tok); continue; }
       const div = t[2]?parseInt(t[2]):4;
       if(![1,2,4,8,16,32].includes(div)){ m.bad.push(tok); continue; }
       const beats = 4/div*(t[3]==='.'?1.5:t[3]==='t'?2/3:1);
       if(/^p(ausa)?$/i.test(t[1])){ m.notes.push({rest:true, beats, hand:H, t:cursor[H]}); cursor[H]+=beats; lastByHand[H]=null; continue; }
-      const midi = parseNote(t[1]);
-      if(midi==null){ m.bad.push(tok); continue; }
-      const last = lastByHand[H];
-      if(last && last.tie && last.midi===midi){ last.beats+=beats; last.tie=!!t[6]; cursor[H]+=beats; continue; }
-      const dedos = t[5] ? t[5].split(',').map(Number) : [];
-      const n = {midi, beats, hand:H, t:cursor[H], force: t[4] ? (t[4].toLowerCase()==='a'?'open':'close') : null, tie:!!t[6],
-                 dedo: dedos.length ? dedos[0] : null, alt: dedos.slice(1)};
-      m.notes.push(n); lastByHand[H]=n; cursor[H]+=beats;
+      const midis = t[1].split('+').map(parseNote);
+      if(midis.some(x=>x==null)){ m.bad.push(tok); continue; }
+      const antes = lastByHand[H] || [], dedos = t[5] ? t[5].split(',').map(Number) : [];
+      lastByHand[H] = midis.map((midi, k)=>{
+        const liga = antes.find(x=>x.tie && x.midi===midi); if(liga){ liga.beats+=beats; liga.tie=!!t[6]; return liga; }
+        const n = {midi, beats, hand:H, t:cursor[H], force: t[4] ? (t[4].toLowerCase()==='a'?'open':'close') : null, tie:!!t[6],
+                   dedo: dedos.length && !k ? dedos[0] : null, alt: k ? [] : dedos.slice(1)};
+        m.notes.push(n); return n;
+      });
+      cursor[H]+=beats;
     }
   }
   if(cursor.left && cursor.right) m.hand='both';
@@ -260,7 +263,7 @@ function fingerMelody(m){
   });
 }
 
-const mkOpts = {largura:()=>typeof repLargura==='function' ? repLargura() : 0, getDir:()=>mel.dir, onPress:(b,m,dir)=>melPress(b,m,dir), perRow:1, get esticar(){ return mel.cur && mel.cur.hand==='both' ? 1.3 : 1.6; }};
+const mkOpts = opcoesPalco({getDir:()=>mel.dir, onPress:(b,m,dir)=>melPress(b,m,dir)});
 const mkL = kb($('#mkLeft'),'left',mkOpts), mkR = kb($('#mkRight'),'right',mkOpts);
 const kbOf = hand => hand==='left' ? mkL : mkR;
 const melSpeed = () => +$('#melSpeed').value/100;
@@ -272,7 +275,7 @@ function onKeyboardsResized(){ if(mel.running && mel.g>=0) hintGroup(mel.g); }
 function setMelDir(d){
   mel.dir = d; const p=$('#melDirPill');
   p.className='dirpill '+d; p.textContent = dirLabel(d);
-  mkL.refresh(); mkR.refresh(); mkL.retune(); mkR.retune();
+  mkL.refresh(); mkR.refresh(); mkL.retune(); mkR.retune(); tcVirou();
 }
 function melFeed(msg, cls=''){ const f=$('#melFeed'); f.className='feedback '+cls; f.textContent=msg; }
 // i = índice da nota; o cartão é o do grupo dela
@@ -284,14 +287,19 @@ function markCur(i){
   const c=$(`#melStrip .mcard[data-g="${g}"]`), strip=$('#melStrip');
   if(c){ const r=c.getBoundingClientRect(), s=strip.getBoundingClientRect(); strip.scrollLeft += (r.left+r.width/2) - (s.left+s.width/2); }
   staffCursor(g);
-  if(typeof repCursor==='function') repCursor(g); // a agulha da fita e o compasso da página (repertorio.js)
+  repCursor(g); // o compasso da página (repertorio.js) e o palco (tocar.js)
   if(typeof rollIniciar==='function') rollIniciar(); // notas caindo (cascata.js)
 }
 function cardCls(i, cls){ const c=cardEl(i); if(!c) return; c.classList.remove('ok','bad'); c.classList.add(cls); }
 function hintGroup(g){
   mkL.clearMarks(); mkR.clearMarks();
   if(g>=0) groupNotes(g).forEach(n=>{ if(mel.pending.size===0 || mel.pending.has(mel.cur.notes.indexOf(n))) kbOf(n.hand).mark(n.btn.id,'hint',0); });
+  // a nota que vem depois, mais discreta, se o fole for o mesmo
+  if(g>=0 && $('#melMode').value==='wait'){ const agora = groupNotes(g).map(n=>n.btn.id), k = melGrupoEm(mel.cur.groups[g].t + 2*EPS, true);
+    if(k>g && mel.cur.groups[k].dir===mel.cur.groups[g].dir) groupNotes(k).forEach(n=>{ if(!agora.includes(n.btn.id)) kbOf(n.hand).mark(n.btn.id,'depois',0); }); }
 }
+// O primeiro momento com nota a partir do tempo t (-1 = não há; sem "so", volta ao primeiro da música)
+function melGrupoEm(t, so){ const gs = mel.cur.groups, k = gs.findIndex(x=>x.dir && x.t>=t-EPS); return k>=0 || so ? k : gs.findIndex(x=>x.dir); }
 function hintBtn(n){ mkL.clearMarks(); mkR.clearMarks(); if(n && n.btn) kbOf(n.hand).mark(n.btn.id,'hint',0); }
 const handLabel = h => t(h==='left'?'Mão esquerda':h==='right'?'Mão direita':'Duas mãos');
 
@@ -311,7 +319,7 @@ $('#melSelect').onchange = e=>{ if(!e.target.value.startsWith('esc:')) loadMelod
 function loadMelody(id){
   stopMelody();
   const src = allMelodies().find(x=>x.id===id) || allMelodies()[0];
-  mel.g = -1; mel.cur = repPreparar(src, true);
+  mel.g = -1; mel.pos = 0; mel.cur = repPreparar(src, true);
   $('#scaleCard').style.display='none'; $('#melEditor').style.display='none';
   repMesa(); repTela('estudo'); renderMelList(); renderMelPlayer();
 }
@@ -326,8 +334,7 @@ function renderMelPlayer(){
   const m = mel.cur;
   $('#melTitle').textContent = m.title;
   $('#melDesc').textContent = `${m.desc ? m.desc+' · ' : ''}${handLabel(m.hand)} · ${m.bpm} BPM`;
-  $('#mkLeftWrap').style.display = m.hand!=='right'?'flex':'none';
-  $('#mkRightWrap').style.display = m.hand!=='left'?'flex':'none';
+  $('#melSolo').dataset.ver = m.hand==='both' ? 'duas' : m.hand; // no celular, só a mão que toca
   repMesa(); if(currentView==='melodias') construirPendentes(); // a mão que estava escondida
   [mkL, mkR].forEach(k=>{ if(!k.pendente && k.mudouMedida()) k.build(); }); // celular: uma mão só ganha botões maiores
   $('#melStrip').innerHTML = m.groups.map((g,k)=>{
@@ -343,12 +350,12 @@ function renderMelPlayer(){
   if(conflicts) warn.push(conflicts===1 ? '1 nota da mão esquerda não existe na mesma direção de fole da mão direita naquele momento (será pulada).' : `${conflicts} notas da mão esquerda não existem na mesma direção de fole da mão direita naquele momento (serão puladas).`);
   if(m.bad.length) warn.push(`Trechos não reconhecidos: ${m.bad.join(' ')}`);
   $('#melWarn').style.display = warn.length?'block':'none'; $('#melWarn').textContent = warn.join(' ');
-  drawMelStaff(); repFitaEstudo(); repPainel();
-  const first = m.groups.find(g=>!g.rest && g.dir);
+  drawMelStaff(); repPainel();
+  const k = melGrupoEm(mel.pos), first = m.groups[k];
   mel.pending = new Set();
-  setMelDir(first ? first.dir : 'open'); markCur(-1); if(first) hintGroup(m.groups.indexOf(first));
+  setMelDir(first ? first.dir : 'open'); markCur(-1); if(first) hintGroup(k);
   melFeed(''); { const n = playableNotes().length, c = countChanges(); $('#melStat').textContent = n===1 ? '1 nota · sem troca de fole' : `${n} notas · ${!c ? 'sem troca de fole' : plural(c, '1 troca de fole sugerida', `${c} trocas de fole sugeridas`)}`; }
-  renderGuide();
+  renderGuide(); tcMel();
 }
 function countChanges(){ const gs=mel.cur.groups.filter(g=>g.dir); return gs.filter((g,i)=>i && g.dir!==gs[i-1].dir).length; }
 
@@ -432,10 +439,10 @@ function stopMelody(){
   mel.timers.forEach(clearTimeout); mel.timers=[];
   if(mel.raf) cancelAnimationFrame(mel.raf); mel.raf=null;
   if(mel.bus){ mel.bus.disconnect(); mel.bus=null; }
-  mel.running=false; mel.rollTipo=null; melRotuloStart(); botaoRodando($('#melStart'), false); melMenuJogo(false);
+  mel.running=false; mel.rollTipo=null; melRotuloStart(); botaoRodando($('#melStart'), false); melMenuJogo(false); tcCala(); tcMelBotoes();
 }
 function finishMel(msg, score){
-  stopMelody(); melFeed(msg, score==null?'':score>=80?'ok':'bad'); markCur(-1); mel.g=-1;
+  const volta = repVolta(); stopMelody(); mel.pos = volta ? volta[0] : 0; melFeed(msg, score==null?'':score>=80?'ok':'bad'); markCur(-1); mel.g=-1;
   if(score!=null){
     const id=mel.cur.id, prev=state.progress.melodies[id];
     if(!repParcial() && (prev==null || score>prev)){ state.progress.melodies[id]=score; saveProgress(); renderMelList(); if(mel.cur.guide) renderScaleGrid(); }
@@ -443,16 +450,22 @@ function finishMel(msg, score){
     if(score>=90) comemorar();
   }
 }
+// O botão do painel começa do início (ou do trecho); os do palco (js/tocar.js) continuam de onde a música está
 $('#melStart').onclick = ()=>{
   if(mel.running){ stopMelody(); melFeed('Parado.'); return; }
-  if(!mel.cur.guide && mel.cur.vel!==melSpeed()) repRefaz(); // o fole depende da velocidade
-  if(!playableNotes().length) return;
-  ac(); $$('#melStrip .mcard').forEach(c=>c.classList.remove('ok','bad'));
-  mel.running=true; mel.errors=0; mel.hits=0; botaoRodando($('#melStart'), true); melMenuJogo(true); melFeed('');
-  ({listen:startListen, wait:startWait, timed:startTimed})[$('#melMode').value]();
-  if(window.innerWidth<700) $('#guideIntroBox').open=false; // no celular, mais espaço para praticar
-  $(window.innerWidth<600 ? '#melPlayer' : '.mel-console').scrollIntoView({block:'start', behavior: movReduzido()?'auto':'smooth'}); // no celular o cartão inteiro cabe na tela
+  const volta = repVolta(); mel.pos = volta ? volta[0] : 0;
+  if(melComecar()) $('#tcEstudo').scrollIntoView({block:'start', behavior: movReduzido()?'auto':'smooth'}); // os teclados ficam no palco
 };
+function melComecar(modo){
+  if(modo && $('#melMode').value!==modo){ $('#melMode').value = modo; melRotuloStart(); }
+  if(!mel.cur.guide && mel.cur.vel!==melSpeed()) repRefaz(); // o fole depende da velocidade
+  if(!playableNotes().length) return false;
+  ac(); $$('#melStrip .mcard').forEach(c=>c.classList.remove('ok','bad'));
+  mel.running=true; mel.errors=0; mel.hits=0; mel.parcial=false; botaoRodando($('#melStart'), true); melMenuJogo(true); melFeed('');
+  ({listen:startListen, wait:startWait, timed:startTimed})[$('#melMode').value](); tcMelBotoes();
+  if(window.innerWidth<700) $('#guideIntroBox').open=false; // no celular, mais espaço para praticar
+  return true;
+}
 $('#melMode').onchange = ()=>{ stopMelody(); renderMelPlayer(); };
 // O botão verde diz o que vai acontecer no modo escolhido, e a linha embaixo do Modo explica cada um
 function melRotuloStart(){
@@ -473,37 +486,49 @@ segmentar($('#melMode')); melRotuloStart();
 menuEnxuto($('#melMenu'));
 $('#melSpeed').oninput = e=>{ $('#melSpeedVal').textContent=e.target.value+'%'; };
 
-// Modo Ouvir: o app toca e mostra botões + direção
+// Modo Ouvir: o app toca e mostra botões + direção. O relógio anda por quadros, então a velocidade pode mudar no meio,
+// a faixa do palco pode pular para outro ponto (mel.pos, mel.feito) e o trecho escolhido se repete.
 function startListen(){
-  const spb = 60/(mel.cur.bpm*melSpeed());
-  Object.assign(mel, {rollTipo:'listen', rollInicio:performance.now()/1000+0.3, rollSpb:spb});
-  mel.cur.groups.forEach((g,k)=>{
-    mel.timers.push(setTimeout(()=>{
-      const i0=g.idxs[0]; mel.g=k; markCur(i0);
-      if(g.rest || !g.dir) return;
-      guideStep(i0);
-      if(g.dir!==mel.dir) setMelDir(g.dir);
+  const volta = repVolta(), [ini, fim] = volta || [0, mel.cur.totalBeats], gs = mel.cur.groups;
+  if(mel.pos<ini-EPS || mel.pos>=fim-.01) mel.pos = ini;
+  mel.rollTipo = 'listen'; mel.feito = gs.findIndex(g=>g.t>=mel.pos-EPS) - 1;
+  let antes = performance.now() + 120;
+  const quadro = ()=>{
+    if(!mel.running) return;
+    const agora = performance.now(), v = mel.cur.bpm*melSpeed()/60;
+    if(agora>antes){ mel.pos += Math.min(.25, (agora-antes)/1000)*v; antes = agora; }
+    mel.rollSpb = 1/v; mel.rollInicio = agora/1000 - mel.pos/v; // para as notas caindo (cascata.js)
+    while(gs[mel.feito+1] && gs[mel.feito+1].t<=mel.pos && gs[mel.feito+1].t<fim-EPS){ // o momento que chegou soa
+      const k = ++mel.feito, g = gs[k], i0 = g.idxs[0], ns = groupNotes(k); mel.g = k; markCur(i0);
+      if(g.rest || !g.dir) continue;
+      guideStep(i0); if(g.dir!==mel.dir) setMelDir(g.dir);
       mkL.clearMarks(); mkR.clearMarks();
-      const ns=groupNotes(k);
-      ns.forEach(n=>{ kbOf(n.hand).mark(n.btn.id,'down',n.beats*spb*900); playNote(n.midi, n.beats*spb*0.9, n.hand); });
+      ns.forEach(n=>{ kbOf(n.hand).mark(n.btn.id,'down',n.beats/v*900); tcSoa(n.midi, n.beats/v*.92, n.hand); });
       $('#melStat').textContent = `${ns.map(noteLabel).join(' + ')} · ${dirLabel(g.dir).toLowerCase()}`;
-    }, 300 + g.t*spb*1000));
-  });
-  mel.timers.push(setTimeout(()=>finishMel('Fim. Agora tente no modo Espera.'), 500 + mel.cur.totalBeats*spb*1000));
+    }
+    if(mel.pos>=fim-EPS){
+      if(volta){ mel.pos = ini; mel.feito = gs.findIndex(g=>g.t>=ini-EPS) - 1; }
+      else { finishMel('Fim. Agora é a sua vez: toque em "Eu toco".'); hintGroup(melGrupoEm(0)); return; }
+    }
+    tcMelAnda(); mel.raf = requestAnimationFrame(quadro);
+  };
+  mel.raf = requestAnimationFrame(quadro);
 }
 
-// Modo Espera: avança quando todas as notas do momento foram tocadas
-function startWait(){ mel.g=-1; advanceWait(); }
+// Modo Espera: avança quando todas as notas do momento foram tocadas. Com um trecho escolhido, ele recomeça no fim
+function startWait(){ const k = melGrupoEm(mel.pos); mel.parcial = k!==melGrupoEm(0); mel.g = k-1; advanceWait(); }
 function advanceWait(){
   const gs=mel.cur.groups;
   do{ mel.g++; } while(mel.g<gs.length && !groupNotes(mel.g).length);
+  const volta = repVolta();
+  if(volta && (mel.g>=gs.length || gs[mel.g].t>=volta[1]-EPS)){ mel.g = melGrupoEm(volta[0]); logPractice('melodia'); melFeed(!mel.errors ? 'Trecho sem erros! De novo.' : 'Trecho completo. De novo!', 'ok'); mel.errors = 0; }
   if(mel.g>=gs.length){
     const total=playableNotes().length, acc=Math.round(100*total/(total+mel.errors));
-    mel.pending=new Set(); finishMel(!mel.errors ? `Concluído sem erros! Precisão ${acc}%` : plural(mel.errors, `Concluído! 1 erro · precisão ${acc}%`, `Concluído! ${mel.errors} erros · precisão ${acc}%`), acc); hintBtn(null); return;
+    mel.pending=new Set(); finishMel(!mel.errors ? `Concluído sem erros! Precisão ${acc}%` : plural(mel.errors, `Concluído! 1 erro · precisão ${acc}%`, `Concluído! ${mel.errors} erros · precisão ${acc}%`), acc); hintBtn(null); tcChegou(mel.errors); return;
   }
   const ns=groupNotes(mel.g); mel.idx=gs[mel.g].idxs[0];
   mel.pending=new Set(ns.map(n=>mel.cur.notes.indexOf(n)));
-  markCur(mel.idx); hintGroup(mel.g); guideStep(mel.idx);
+  mel.pos = gs[mel.g].t; markCur(mel.idx); hintGroup(mel.g); guideStep(mel.idx);
   if($('#melAuto').checked && gs[mel.g].dir!==mel.dir) setMelDir(gs[mel.g].dir);
   const done=playableNotes().filter(n=>n.g<mel.g).length;
   $('#melStat').textContent = `Nota ${done+1}/${playableNotes().length}: ${ns.map(noteLabel).join(' + ')} · ${dirLabel(gs[mel.g].dir).toLowerCase()}`;
@@ -544,10 +569,10 @@ function melHear(m){
 function startTimed(){
   const c=ac(), spb=60/(mel.cur.bpm*melSpeed()), t0=c.currentTime+0.4;
   mel.bus=c.createGain(); mel.bus.connect(master);
-  const start=t0+4*spb; mel.events=[]; mel.upcoming=null;
-  Object.assign(mel, {rollTipo:'timed', rollInicio:start, rollSpb:spb});
-  mel.cur.notes.forEach((n,i)=>{ if(!n.rest && !n.error) mel.events.push({i, t:start+n.t*spb, n, judged:false}); });
-  mel.tEnd=start+mel.cur.totalBeats*spb;
+  const [ini, fim]=repVolta() || [0, mel.cur.totalBeats], start=t0+4*spb; mel.events=[]; mel.upcoming=null; mel.pos=ini;
+  Object.assign(mel, {rollTipo:'timed', rollInicio:start-ini*spb, rollSpb:spb});
+  mel.cur.notes.forEach((n,i)=>{ if(!n.rest && !n.error && n.t>=ini-EPS && n.t<fim-EPS) mel.events.push({i, t:start+(n.t-ini)*spb, n, judged:false}); });
+  mel.tEnd=start+(fim-ini)*spb;
   for(let bt=t0, k=0; bt<mel.tEnd-0.01; bt+=spb, k++) clickSound(bt, k<4 || k%4===0, mel.bus);
   const tick=()=>{
     const now=c.currentTime;
@@ -563,6 +588,7 @@ function startTimed(){
       const score=Math.round(100*mel.hits/mel.events.length);
       finishMel(`Fim! ${mel.hits}/${mel.events.length} notas certas no tempo (${score}%)`, score); hintBtn(null); return;
     }
+    mel.pos=Math.max(ini, Math.min(fim, rollAlvo())); tcMelAnda();
     mel.raf=requestAnimationFrame(tick);
   };
   mel.raf=requestAnimationFrame(tick);
@@ -606,17 +632,5 @@ $('#melDelete').onclick=()=>{
   store.set('melodies', customMelodies().filter(x=>x.id!==mel.editingId));
   store.set('acadPartituras', store.get('acadPartituras', []).filter(x=>x.id!==mel.editingId));
   delete state.progress.melodies[mel.editingId]; if(state.progress.academia) delete state.progress.academia[mel.editingId]; saveProgress();
-  loadMelody(BUILTIN_MELODIES[0].id); repTela('estante');
+  loadMelody('cumparsita'); repTela('estante');
 };
-
-/* ---------- Ajustes: as cinco chaves ficam atrás de um botão, que mostra ao lado o que está ligado ---------- */
-function melAjResumo(){
-  const ligadas = $$('#melAjustes .menu-switch').filter(l=>l.querySelector('input').checked);
-  // cada nome num span, para a tradução achar o texto igual ao da chave
-  $('#melAjResumo').innerHTML = ligadas.map(l=>`<span>${l.querySelector('b').dataset.pt || l.querySelector('b').textContent}</span>`).join(' · ');
-}
-$$('#melAjustes .menu-switch b').forEach(b=>{ b.dataset.pt = b.textContent; });
-$('#melAjBt').onclick = ()=>{ const p = $('#melAjustes'); p.hidden = !p.hidden; $('#melAjBt').setAttribute('aria-expanded', String(!p.hidden)); };
-$('#melAjustes').addEventListener('change', melAjResumo);
-ganchosAba.push(nova=>{ if(nova==='melodias') melAjResumo(); });
-melAjResumo();

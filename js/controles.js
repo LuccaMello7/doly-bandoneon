@@ -185,6 +185,7 @@ function midiControle(cc, v){
 // troca a direção do fole na aba aberta
 function trocarFole(d){
   if(currentView==='teclado' && state.dir!==d) setDir(d);
+  else if(currentView==='acordes' && ch.dir!==d) chDirecao(d);
   else if(currentView==='melodias' && mel.dir!==d && !$('#melAuto').checked) setMelDir(d);
   else if(currentView==='academia' && acad.dir!==d && !acadFoleAuto()) acadVirarFole(d);
   else if(currentView==='indice') indTrocarFole(d);

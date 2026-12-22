@@ -121,7 +121,7 @@ kbd{font-family:Onest,sans-serif}
 .anel .valor{stroke:var(--gold);stroke-dasharray:0 100;transition:stroke-dasharray .6s ease}
 .stat-ic{width:62px;height:62px;flex:none;border-radius:50%;display:grid;place-items:center;background:#ef6f9a22;color:var(--pink)}
 .stat-ic svg[aria-hidden]{width:28px;height:28px}
- .t-teclado{background:linear-gradient(140deg,#d98a2b,#b0611c)}
+
  .t-ritmo{background:linear-gradient(140deg,#2aa57a,#1c7a5a)}
 .dica{font-size:.9rem;text-align:center;margin:4px 0 24px}
 .feat-ic{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;margin-bottom:8px}
@@ -253,7 +253,6 @@ figcaption{color:var(--muted);font-size:.85rem;margin-top:8px}
 .micbar{display:inline-block;width:80px;height:8px;background:var(--panel2);border-radius:4px;vertical-align:middle;overflow:hidden}
 .micbar span{display:block;height:100%;background:var(--green)}
 
-#chVoicings small{opacity:.75}
 .staffwrap{overflow-x:auto;background:#f6efe2;border-radius:10px;margin-top:12px}
 .staffwrap svg{display:block}
 .staffwrap .sl{stroke:#333;stroke-width:1}
@@ -282,7 +281,6 @@ figcaption{color:var(--muted);font-size:.85rem;margin-top:8px}
 kbd{background:var(--panel2);border:1px solid var(--line);border-radius:4px;padding:1px 8px;font-size:.85em}
 
 /* Lições */
-
 
 .q .opts button{margin:4px 8px 0 0}
 .q .opts button.right{background:var(--green);color:var(--ameixa)} .q .opts button.wrong{background:#6b1a1e}
@@ -319,11 +317,11 @@ kbd{background:var(--panel2);border:1px solid var(--line);border-radius:4px;padd
 .pg-ic{flex:none;display:grid;place-items:center;}
 
 .t-desafios{background:linear-gradient(140deg,#e36f4f,#b8492f)}
-.t-acordes{background:linear-gradient(140deg,#2b9bb0,#1d6f80)} .t-ajustes{background:linear-gradient(140deg,#5d6f8c,#3e4c66)}
+ .t-ajustes{background:linear-gradient(140deg,#5d6f8c,#3e4c66)}
 /* rótulos com seletor ficam em "pílulas", mais fáceis de ver e de tocar */
 .card .row>label{display:inline-flex;align-items:center;gap:8px;background:#ffffff0a;padding:8px 12px;border-radius:12px;color:var(--muted);font-weight:600;font-size:.9rem}
 .card .row>label select,.card .row>label input{color:var(--text)}
-.toolbar{display:flex;flex-wrap:wrap;margin-bottom:8px}
+
 .grupo{display:flex;flex-wrap:wrap;align-items:center;border-radius:16px}
 
 .segmento{display:inline-flex;padding:4px;gap:4px;margin-bottom:16px;}
@@ -419,7 +417,6 @@ svg.filete[aria-hidden]{width:120px;height:40px;color:var(--gold)}
 
   .pg-topo::after{content:"";position:absolute;right:0;top:50%;width:150px;height:50px;transform:translateY(-50%);background:var(--filete) no-repeat center/contain;opacity:.3;pointer-events:none}
 }
-.t-microfone{background:linear-gradient(140deg,#c2508a,#8d2f63)}
 
 /* caminho de estudo (tela Início) */
 .trilha-card{position:relative;overflow:hidden;}
@@ -496,16 +493,6 @@ svg.filete[aria-hidden]{width:120px;height:40px;color:var(--gold)}
 
 /* Bandoneon real: afinador */
 .afinador{margin:16px auto;max-width:520px;text-align:center}
-.af-nota{font-size:4rem;font-weight:600;letter-spacing:-.03em;color:var(--osso);line-height:1;transition:color .2s}
-.afinador.afinado .af-nota{color:var(--green)}
-.af-escala{position:relative;height:16px;margin:16px 0 4px;border-radius:99px;background:linear-gradient(90deg,rgba(229,231,235,.05),rgba(185,151,255,.16) 38%,rgba(185,151,255,.42) 50%,rgba(185,151,255,.16) 62%,rgba(229,231,235,.05));box-shadow:inset 0 0 0 1px var(--borda)}
-.af-zona{position:absolute;left:40%;width:20%;top:-4px;bottom:-4px;border-radius:8px;border:2px solid rgba(185,151,255,.55);transition:background .2s}
-.afinador.afinado .af-zona{background:rgba(185,151,255,.18)}
-.af-agulha{position:absolute;top:-8px;bottom:-8px;left:50%;width:4px;margin-left:-2px;border-radius:4px;background:var(--text);box-shadow:0 0 10px #fff8;transition:left .12s ease-out}
-.af-marcas{display:flex;justify-content:space-between;font-size:.75rem}
-.af-cents{font-weight:600;margin-top:8px;min-height:1.5em}
-.af-nivel{height:8px;border-radius:9px;background:var(--panel2);overflow:hidden;margin-top:12px}
-.af-nivel span{display:block;height:100%;width:0;background:var(--lavanda);transition:width .1s}
 
 /* Treino de ouvido */
 .ouvido{text-align:center;margin-top:16px}
@@ -527,28 +514,14 @@ svg.filete[aria-hidden]{width:120px;height:40px;color:var(--gold)}
 .tarefa-ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;flex:none}
 .tarefa .feedback{font-size:1rem;min-height:1.5em}
 
-/* Teclado: uma mão por vez e dica de girar o celular */
 .segmento.mini{margin:0;padding:4px;box-shadow:none;}
 .segmento.mini .btn{padding:8px 12px;font-size:.85rem}
 #tkInstrumento[data-ver="left"]>.side:last-child,#tkInstrumento[data-ver="right"]>.side:first-child{display:none}
-.girar{display:none;align-items:center;gap:8px;font-size:.88rem;color:var(--muted);margin:8px 0 0}
-@media (max-width:700px) and (orientation:portrait){.girar{display:flex}}
 /* a pílula do fole é um botão: tocar nela troca a direção */
 button.dirpill{border:0;font-weight:600;cursor:pointer;touch-action:manipulation}
 button.dirpill:focus-visible{outline-offset:2px}
 /* dicas de tecla (Espaço, A, F…) só onde há teclado: sem ele, não fazem sentido */
 html:not(.tem-teclado) .so-teclado{display:none}
-/* Teclado no celular (em pé ou deitado): primeiro o atalho de tela cheia e o instrumento, depois os ajustes */
-.tk-rapido{display:none;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-bottom:8px}
-.tk-rapido .btn-grande{flex:1 1 100%;justify-content:center}
-.tk-rapido .muted{font-size:.85rem;width:100%;text-align:center}
-@media (max-width:700px),(max-height:500px){
-  .tk-card{display:flex;flex-direction:column}
-  .tk-card>.tk-rapido{display:flex;order:-3}
-  .tk-card>.girar{order:-2}
-  .tk-card>.instrument,.tk-card>#keyInfo{order:-1}
-
-}
 /* Tela cheia: só o instrumento; a barra de cima tem Sair, as mãos e o fole */
 .tk-cheia-barra{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding-bottom:8px}
 .tk-card.cheia>.tk-cheia-barra{order:-5}
@@ -835,7 +808,6 @@ html:not(.sem-mov) [data-revela="cascata"]:not(.visto)>*{opacity:0}
 .ctl-grade>div{display:flex;flex-direction:column;gap:8px;align-items:flex-start;border-radius:14px;padding:12px 12px}
 .ctl-pressao{display:flex;align-items:center;gap:12px;font-weight:600}
 .ctl-pressao input{flex:1}
-.grupo-pressao input{width:120px}
 .pressao-val{min-width:3.2ch}
 /* mapa do teclado do computador */
 .pc-mapa{display:flex;flex-direction:column;gap:8px;margin:12px 0;overflow-x:auto;padding-bottom:4px}
@@ -1047,7 +1019,6 @@ html:not(.sem-mov) [data-revela="cascata"]:not(.visto)>*{opacity:0}
 .mcard.open .d{background:var(--open-texto)} .mcard.close .d{background:var(--close-texto)}
 .key.ok{color:var(--ameixa)!important}
 .key.bad{background:#c0392b!important}
-
 
 /* ===== Celular e tablet: botões e controles ===== */
 /* nomes dos níveis da Academia não cortam no meio da palavra */
@@ -1659,24 +1630,17 @@ button.dirpill:focus-visible{outline:2px solid var(--lavanda)}
 .bellows.fim{box-shadow:inset 0 0 0 2px var(--red)}
 .bellows-wrap{gap:12px}
 /* ferramentas: grupos com o nome em cima, botões compactos */
-.toolbar{gap:16px 32px;justify-content:flex-start;align-items:flex-end}
+
 .grupo{background:none;padding:0;gap:8px}
 
 .grupo .btn,.mapmenu summary.btn{min-height:40px;padding:8px 12px;font-size:14px}
 .pressao-val{font-weight:600;color:var(--osso)}
 /* o atalho para o tango nas Melodias: fantasma com o ícone em lavanda (o vinho do fole é do instrumento) */
 
-/* ===== Tocar → Teclado: o painel de ajustes em cima e o instrumento no palco, com a luz por trás ===== */
+/* ===== Tocar → Livre: o instrumento (o palco está em css/tocar.css) ===== */
 .tk-card{background:none;box-shadow:none;padding:0;border-radius:0}
-.tk-card>.toolbar{background:var(--ameixa-2);box-shadow:inset 0 0 0 1px var(--borda);border-radius:20px;padding:16px 24px;margin:0;border-top:0}
-#tkInstrumento{position:relative;isolation:isolate;gap:32px;padding:56px 0 24px}
-#tkInstrumento::before{content:"";position:absolute;z-index:-1;inset:15% 4% -12%;pointer-events:none;filter:blur(28px);opacity:.8;
-  background:radial-gradient(28% 34% at 50% 60%,rgba(255,158,250,.26),transparent 70%),radial-gradient(36% 44% at 36% 60%,rgba(107,19,245,.42),transparent 72%),radial-gradient(32% 38% at 66% 62%,rgba(255,86,50,.22),transparent 72%)}
-.tk-card.cheia #tkInstrumento::before{display:none}
-.tk-card.cheia #tkInstrumento{padding:0;gap:12px} /* a tela cheia calcula o tamanho dos botões sem esse espaço */
 #keyInfo{text-align:center;color:var(--cinza-2);font-size:15px;margin-top:8px}
 #keyInfo b{color:var(--osso);font-weight:600}
-@media (max-width:999px){#tkInstrumento{padding-top:40px}.tk-card>.toolbar{margin-top:16px}}
 
 /* ===== Aprender no mundo do Doppler ===== */
 .card-tit{font-weight:600;letter-spacing:-.015em}
@@ -2640,36 +2604,14 @@ main.prof-pagina{max-width:880px}
 .menu-resumo .btn{flex:none}
 /* Melodias */
 #melPlayer>.menu,#melResumo{margin:16px 0 8px}
-/* Acordes */
-#chMenu .menu-grupos{grid-template-columns:1fr 1fr 1.3fr}
-.ch-treino{margin-top:16px;padding-top:16px;border-top:1px solid var(--borda)}
-#chTrainBox .menu-resumo{margin-bottom:16px}
-/* Teclado: ajustes que dá para recolher */
-.tk-card>.toolbar.menu-tk{display:block}
-.menu-cab{display:flex;align-items:center;gap:12px;width:100%;padding:0;border:0;background:none;color:var(--osso);cursor:pointer;font:600 15px Onest,system-ui,sans-serif;text-align:left}
-.menu-cab-tit{display:inline-flex;align-items:center;gap:8px;flex:none}
-.menu-cab-tit svg[aria-hidden]{color:var(--lavanda)}
-.menu-cab .menu-chips{flex:1;min-width:0}
 .menu-seta{margin-left:auto;transform:rotate(-90deg);transition:transform .25s var(--ease-saida);color:var(--cinza)}
-.menu-tk.recolhido .menu-seta{transform:rotate(90deg)}
-.menu-tk:not(.recolhido) #tkResumo{display:none}
-.menu-cab:focus-visible{outline:2px solid var(--lavanda);outline-offset:4px;border-radius:8px}
-.menu-corpo{display:grid;gap:16px;margin-top:16px}
-.menu-corpo .mapmenu{margin:0}
-@media (max-width:899px){#chMenu .menu-grupos{grid-template-columns:1fr 1fr}#chMenu .menu-grupos>:last-child{grid-column:1/-1}}
 @media (max-width:599px){
   .menu-seg-notas{grid-template-columns:repeat(6,minmax(0,1fr))}
   .menu-seg-tipos{grid-template-columns:repeat(3,minmax(0,1fr))}
 
   .menu-acoes>.btn{flex:1 1 100%}
-  .menu-cab .menu-chips{display:none}
 }
-/* Teclado: o Fole com os três botões numa linha, a Pressão ao lado e o Ver na linha de baixo; Melodias: os cinco interruptores numa linha */
-#tkMenu .menu-grupos{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}
-#tkMenu .menu-grupos>:last-child{grid-column:1/-1}
-#melMenu .menu-switches{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
-@media (max-width:899px){#tkMenu .menu-grupos{grid-template-columns:1fr}}
-@media (max-width:599px){#chMenu .menu-grupos{grid-template-columns:1fr}.menu-seg-tipos small{white-space:normal;line-height:1.15;font-size:10.5px}}
+@media (max-width:599px){.menu-seg-tipos small{white-space:normal;line-height:1.15;font-size:10.5px}}
 /* ================== Menus nos outros desafios, quiz, RepeTCHÊ, Bandoneon real, Ritmo, Ajustes e Academia ================== */
 .menu-seg-2l>button{flex-direction:column;gap:1px;min-height:56px}
 .menu-seg-quebra{flex-wrap:wrap}
@@ -2681,8 +2623,6 @@ main.prof-pagina{max-width:880px}
 #chStaff>.menu{max-width:620px}
 .qn-escolha .menu-resumo{margin:0}
 .eco-opcoes{display:grid;gap:16px;margin-bottom:16px}
-.mc-menu{margin:16px 0 8px}
-.mc-menu .menu-grupos{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 .rt-padroes{margin:16px 0 4px}
 .rt-andamento .menu-switch{margin-top:16px;width:100%}
 .ac-mais-painel .menu-switches{grid-template-columns:1fr;gap:8px}
@@ -2693,7 +2633,7 @@ main.prof-pagina{max-width:880px}
 #v-ajustes .settings input[type=checkbox]:checked{background:var(--lavanda)}
 #v-ajustes .settings input[type=checkbox]:checked::after{transform:translateX(18px)}
 #v-ajustes .settings input[type=checkbox]:focus-visible{outline:2px solid var(--lavanda);outline-offset:2px}
-@media (max-width:599px){.mc-menu .menu-grupos{grid-template-columns:1fr}#v-ajustes .settings .menu-seg{min-width:0;width:100%}}
+@media (max-width:599px){#v-ajustes .settings .menu-seg{min-width:0;width:100%}}
 /* ================== Organização (2026-11-11): Ouvido, Conquistas no Meu estudo, pontes e atalhos ================== */
 .ouv-modos{margin-bottom:16px}
 .ouv-modos .btn svg[aria-hidden]{width:18px;height:18px}
@@ -2721,22 +2661,12 @@ main.prof-pagina{max-width:880px}
 .mc-onde span{display:inline-flex;align-items:center;gap:8px}
 .mc-legenda{display:flex;flex-wrap:wrap;gap:8px 16px;margin:0;font-size:14px;color:var(--cinza-2)}
 .mc-legenda span{display:inline-flex;align-items:center;gap:8px}
-/* Acordes → treino: o painel "Relembre" com o mapa do acorde pedido */
-.ch-relembre{max-width:480px;margin:16px auto;padding:16px;border-radius:16px;background:var(--ameixa);box-shadow:inset 0 0 0 1px var(--borda);text-align:left}
-.ch-rel-cab{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin-bottom:12px}
-.ch-rel-tit{display:grid;gap:4px}
-.ch-rel-tit b{font-size:1.1rem;font-weight:600}
-.ch-rel-sw{padding:8px 12px;background:var(--ameixa-2)}
-.ch-rel-sw .menu-switch-txt b{font-size:13px}
+/* O mapa do acorde nas páginas acordes/ */
 .ch-rel-mapa{display:block;width:100%;height:auto;stroke:none;fill:none}
 .ch-rel-mapa circle{fill:rgba(241,240,236,.1);stroke:rgba(241,240,236,.22);stroke-width:.04}
 .ch-rel-mapa circle.on.open{fill:var(--open);stroke:#fff;stroke-width:.05}
 .ch-rel-mapa circle.on.close{fill:var(--close);stroke:#fff;stroke-width:.05}
 .ch-rel-mapa text{font:700 .3px Onest,system-ui,sans-serif;fill:#0d1b2e;text-anchor:middle;dominant-baseline:central;pointer-events:none}
-.ch-rel-pe{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;margin:12px 0 0;font-size:13.5px;color:var(--cinza-2)}
-.ch-rel-pe .link-btn{margin-left:auto}
-#chRelVer{width:100%}
-.ch-acoes-treino{justify-content:center;gap:8px}
 
 /* ================== RepeTCHÊ: a tela de escolher ==================
    Uma coluna de decisão (música do dia → como tocar → ajustes recolhidos) e, embaixo, as músicas com filtros.
@@ -2986,26 +2916,10 @@ body[data-aba="academia"]{background:radial-gradient(1100px 520px at 50% -160px,
    A moldura do console do Início: borda sutil, fundo translúcido, um fio de luz em cima e o rótulo no canto. */
 .palco-console{position:relative;box-sizing:border-box;width:100%;border-radius:28px;border:1px solid rgba(255,255,255,.07);
   background:linear-gradient(90deg,transparent,rgba(255,255,255,.16),transparent) center top/calc(100% - 64px) 1px no-repeat,linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.012) 40%)}
-.palco-rot{position:absolute;top:18px;left:32px;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--cinza-2)}
+
 /* Melodias: as chaves atrás de "Ajustes"; partitura, faixa de notas e teclado no console */
 #melMenu .menu-acoes{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
-.mel-aj-bt{margin-left:auto}
-.mel-aj-resumo{margin-left:8px;font-weight:450;color:var(--cinza-2)}
-.mel-aj-resumo:empty{display:none}
-.mel-aj-bt[aria-expanded="true"]{box-shadow:inset 0 0 0 1px var(--lavanda)}
-#melMenu .mel-ajustes{margin-top:16px}
-.mel-console{scroll-margin-top:72px;margin-top:24px;padding:56px 32px 24px}
-.mel-console #melDirPill{position:absolute;top:12px;right:24px;margin:0}
-.mel-console .staffwrap{margin-top:0}
-.mel-console .instrument{padding:16px 0 8px}
-.mel-pe{text-align:center}
-.mel-legenda{font-size:13px;margin:16px 0 0}
-@media (max-width:899px){
-  .mel-aj-bt{margin-left:0;width:100%}
-  .mel-console{padding:56px 12px 16px;border-radius:24px}
-  .mel-console .palco-rot{left:16px;top:16px}
-  .mel-console #melDirPill{right:12px;top:10px}
-}
+
 /* RepeTCHÊ: mão, fole e Ajuda no alto; o aviso da vez; o teclado; as notas da rodada */
 #ecoPalco{margin-top:16px;padding:24px 32px 32px;gap:16px}
 #ecoPalco .eco-palco-cab{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px}
@@ -3144,7 +3058,7 @@ body[data-aba="academia"]{background:radial-gradient(1100px 520px at 50% -160px,
   .menu-linha:focus-visible{outline:2px solid var(--lavanda);outline-offset:2px}
   .enxuto{gap:12px;grid-template-columns:minmax(0,1fr)}
   .enxuto:not(.aberto)>:not(.menu-linha):not(.menu-acoes):not(.fd-config-acoes){display:none}
-  .enxuto:not(.aberto) .menu-nota,.enxuto:not(.aberto) .fd-config-nota,.enxuto:not(.aberto) :is(#fHeat,#melEdit,#melAjBt){display:none}
+  .enxuto:not(.aberto) .menu-nota,.enxuto:not(.aberto) .fd-config-nota,.enxuto:not(.aberto) :is(#fHeat,#melEdit){display:none}
   /* o nome do exercício já está na aba: sobra a frase curta só no computador */
   #chFind>h2,#chFind>h2+.muted,#chFind>.ponte,#chPauta>h2,#chPauta>h2+.muted,#chStaff>h2,#chStaff>h2+.muted,#chEar>h2,#chEar>h2+.muted{display:none}
   #chEar>.menu,#chPauta>.menu,#chStaff>.menu,#eResumo,#pResumo,#sResumo{margin-top:0}
@@ -3166,33 +3080,11 @@ body[data-aba="academia"]{background:radial-gradient(1100px 520px at 50% -160px,
   #chEar:has([data-v="right"].on) .side:first-child,#chEar:has([data-v="left"].on) .side:last-child{display:none}
   #chFind .instrument{align-items:center}
   .fd-palco,#melPlayer{scroll-margin-top:128px}
-  /* Teclado: as mãos e a tela cheia numa linha, e o fole entre as duas mãos numa faixa baixa */
-  .tk-card>.tk-rapido{flex-wrap:nowrap;gap:8px;margin:0}
-  .tk-rapido #tkVer{flex:1;min-width:0}.tk-rapido #tkVer .btn{flex:1;min-width:0;min-height:48px;padding:4px;font-size:14px}
-  .tk-rapido .muted,.tk-card>.girar,.tk-cheia-bt span{display:none}
-  .tk-rapido .tk-cheia-bt{flex:none;width:52px;height:52px;padding:0;justify-content:center}
-  .tk-card:not(.cheia) #tkInstrumento{padding:12px 0 8px;gap:8px}
-  .tk-card:not(.cheia) .bellows-wrap{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:8px 12px;min-height:48px}
-  .tk-card:not(.cheia) .bellows{height:28px}
   #dirPill{min-height:48px;padding:8px 24px}
   /* Melodias */
-  .mel-console{display:flex;flex-direction:column}
-  .mel-console .mel-pe{order:2}.mel-console .instrument{order:1}
 
   #melTitle,#melDesc{display:none}
   #melPlayer>.menu,#melResumo{margin:0 0 12px}
-  .mel-console .palco-rot{display:none}
-  .mel-console .instrument{padding:8px 0 0}
-  .mel-legenda{margin-top:12px}
-  /* Acordes: o acorde e o teclado; depois ouvir; por último o texto e o treino */
-  #v-acordes>.card{display:flex;flex-direction:column}
-  #chExplore:not([style*="none"]),#chTrainBox:not([style*="none"]){display:contents!important}
-  #v-acordes .instrument{order:1}
-  #chExplore>.row:has(#chPlay),#chTrainBox>.ch-acoes-treino,#chScore{order:2}
-  #chExplore>p.muted:not(#chNotes),#chExplore>.ch-treino,#chTrainBox>.ch-relembre,#chTrainBox>p.muted{order:3}
-  #chTitle{margin:12px 0 0!important}#chNotes{margin:0 0 8px}
-  #chVoicings{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:2px 16px}
-  #chVoicings::-webkit-scrollbar{display:none}#chVoicings>*{flex:none}
   /* Ritmo: padrão, andamento e Tocar na primeira tela; a explicação vem depois */
   .rt-palco{display:flex;flex-direction:column;gap:12px;padding:16px;border-radius:18px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--borda)}
   .rt-palco>.card,.rt-andamento{display:contents}
@@ -3251,10 +3143,6 @@ body[data-aba="academia"]{background:radial-gradient(1100px 520px at 50% -160px,
   .sess-barra{left:12px;right:12px;bottom:12px;transform:none;width:auto;max-width:none;padding:4px 4px 4px 16px;gap:12px}
   body.em-sessao :is(#nav,header){display:none}
 
-  /* Melodias parada: o teclado logo depois do Começar; tocando, volta a ordem de leitura */
-  #melPlayer:has(#melMenu:not([hidden])) .mel-console>:is(.staffwrap,.mstrip,.mroll,.rep-fita,.rep-papel-estudo){order:2}
-  #melPlayer:has(#melMenu:not([hidden])) .mel-console>.mel-pe{order:3}
-  #melPlayer:has(#melMenu:not([hidden])) .mel-console>.instrument{margin-bottom:12px}
   /* Meu estudo: a rotina em linhas, os dois mapas lado a lado e as conquistas mais próximas */
   .ritem{min-height:56px;padding:4px 0}.ritem:not(:nth-child(2)) .rtext .muted{display:none}
   .ritem .rtext .muted{font-size:13px}.ritem .rcheck{width:32px;height:32px}.ritem .btn{min-height:48px}
@@ -3276,14 +3164,12 @@ body[data-aba="academia"]{background:radial-gradient(1100px 520px at 50% -160px,
   #v-eco:has(#ecoJogo:not([hidden]))>.pg-topo{display:none}
   .eco-modo button{min-height:40px}
   .etapa .btn-vai{grid-column:2;justify-self:start}
-  #chTrainBox>*{align-self:center}#chTrainBox>:is(.menu-resumo,.ch-relembre,.ch-acoes-treino){align-self:stretch}
   /* praticando: só a prática na tela; a barra com "Parar" acompanha a rolagem */
   .menu-resumo,.fd-resumo{flex-direction:row;align-items:center;padding:4px 4px 4px 12px;position:sticky;top:8px;z-index:14}
   .menu-resumo .menu-chips,.fd-resumo .fd-chips{flex:1;flex-wrap:nowrap;overflow:hidden;gap:4px}
   .menu-chip,.fd-chip{flex:none;padding:4px 8px}.menu-chip small,.fd-chip small{display:none}
   .menu-resumo .btn,.fd-resumo .btn{width:auto;min-height:48px}
-  body:has(main>section.active :is(#fResumo,#pResumo,#sResumo,#qnResumo,#eResumo,#melResumo):not([hidden])) :is(#nav,#subnav,header),
-  body:has(#v-acordes.active #chTrainBox[style*="block"]) :is(#nav,#subnav,header),
+  body:has(main>section.active :is(#fResumo,#pResumo,#sResumo,#qnResumo,#eResumo):not([hidden])) :is(#nav,#subnav,header),
   body:has(#v-academia.active #acStart.rodando) #nav, /* só a de baixo: começa ao tocar num botão, e a tela não pode pular */
   body:has(#v-eco.active #ecoJogo:not([hidden])) :is(#nav,#subnav,header){display:none}
   body:has(#v-desafios.active .menu-resumo:not([hidden]),#v-desafios.active .fd-resumo:not([hidden])) #v-desafios>.segmento,
@@ -3291,7 +3177,6 @@ body[data-aba="academia"]{background:radial-gradient(1100px 520px at 50% -160px,
 }
 /* celular baixo (até 740px de altura): o que não é tocar cede a vez, para o teclado caber inteiro */
 @media (max-width:599px) and (max-height:740px){
-  body:has(#melResumo:not([hidden])) :is(#melStaff,#melPapel){display:none!important}
 
   .fd-alvo{padding:8px}.fd-alvo .target{font-size:2rem}
   .fd-lado-dir,:is(#chFind,#chPauta,#chEar) .side .label{display:none}
@@ -3504,29 +3389,10 @@ body[data-aba="academia"]{background:radial-gradient(1100px 520px at 50% -160px,
 .rep-bloco{margin-top:80px}
 .rep-bloco>h3{margin:0;font-weight:600;font-size:clamp(1.6rem,2.6vw,2.1rem);line-height:1.12;letter-spacing:-.028em;color:var(--osso);text-wrap:balance}
 .rep-sub{max-width:44rem;margin:8px 0 0;line-height:1.55;color:var(--cinza-2)}
-.rep-prontas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:24px}
-.rep-mus{display:flex;flex-direction:column;padding:0;border:0;border-radius:16px;overflow:hidden;background:var(--ameixa-2);color:var(--osso);font:inherit;text-align:left;cursor:pointer;transition:background-color .2s}
-.rep-mus .rep-fita{width:100%;height:128px;border-radius:0}
-.rep-mus-txt{display:block;padding:16px 24px 24px}
-.rep-mus b{display:block;font-weight:600;font-size:20px;line-height:1.2;letter-spacing:-.02em}
-.rep-mus small{display:block;margin-top:4px;font-size:14px;line-height:1.45;color:var(--cinza-2)}
 .rep-mais{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:24px}
 .rep-mais p{margin:0 8px 0 0;color:var(--cinza-2)}
 .rep-mais .btn{min-height:48px}
-.rep-lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:8px 16px;margin-top:24px}
-.rep-lista button{padding:12px 16px;border:0;border-radius:12px;background:var(--ameixa-2);color:var(--osso);font:inherit;text-align:left;cursor:pointer;transition:background-color .2s}
-.rep-lista b{display:block;font-weight:600;overflow-wrap:anywhere}
-.rep-lista small{display:block;font-size:14px;color:var(--cinza-2);overflow-wrap:anywhere}
-@media (hover:hover){.rep-mus:hover,.rep-lista button:hover{background:var(--ameixa-3)}}
 /* a fita do fole: azul abrindo, laranja fechando, e as notas por cima */
-.rep-fita{position:relative;display:block;overflow:hidden;border-radius:12px;background:var(--placa)}
-.rep-rolo{position:absolute;inset:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
-.rep-rolo::-webkit-scrollbar{display:none}
-.rep-rolo>span{position:relative;display:block;height:100%}
-.rep-fita svg{position:absolute;inset:0;width:100%;height:100%;display:block;stroke:none}
-.rep-fita .open{fill:var(--open)}.rep-fita .close{fill:var(--close)}.rep-fita .right{fill:var(--osso)}.rep-fita .left{fill:#cdb6ff}
-.rep-agulha{position:absolute;top:0;bottom:0;left:0;width:2px;background:var(--osso);opacity:0;pointer-events:none}
-.rep-agulha.on{opacity:1}
 /* chacarera: o que bate em lilás; a cor do fole não entra aqui */
 .rep-chac{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:24px 48px;align-items:center;margin-top:24px}
 .rep-roda{display:grid;gap:12px;padding:24px;border-radius:16px;background:var(--placa)}
@@ -3586,10 +3452,6 @@ body[data-aba="academia"]{background:radial-gradient(1100px 520px at 50% -160px,
 #repEstudo:has(#scaleCard[style*="block"]) #repMesa,#repEstudo:has(#melEditor[style*="block"]) #repMesa{display:none}
 .rep-mesa{display:grid;gap:24px;align-items:start}
 .rep-mesa>*{min-width:0;margin:0}
-.mel-console .rep-fita{height:56px;margin-top:8px}
-.mel-console .mstrip{margin:8px 0 4px}
-.mel-console .mel-pe .feedback{margin:0;min-height:24px}
-.mel-console #micStatus:empty{min-height:0;margin:0}
 .rep-papel-estudo .rep-papel{border-radius:10px}
 .rep-facil{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,264px),1fr));gap:24px 32px;align-items:start}
 .rep-facil h2{grid-column:1/-1;margin:0;font-weight:600;font-size:22px;line-height:1.15;letter-spacing:-.025em}
@@ -3614,7 +3476,7 @@ body[data-aba="academia"]{background:radial-gradient(1100px 520px at 50% -160px,
   .rep-abre{padding-top:8px}.rep-lide{margin-top:12px;font-size:16px}.rep-abre .btn-vai{width:100%;margin-top:24px}
   .rep-capa::before{inset:-14% -12px}.rep-capa figcaption p{flex-basis:100%}.rep-capa figcaption .btn{flex:1}
   .rep-bloco{margin-top:56px}
-  .rep-prontas,.rep-rio,.rep-mestre{grid-template-columns:minmax(0,1fr)}.rep-mus .rep-fita{height:96px}
+  .rep-rio,.rep-mestre{grid-template-columns:minmax(0,1fr)}
   .rep-mais p{flex-basis:100%}
   .rep-roda{padding:16px}.rep-lin{grid-template-columns:72px repeat(6,minmax(0,1fr))}.rep-lin i{height:48px}
   .rep-roda-barra .btn{flex:1 1 120px}.rep-roda-barra .menu-seg{flex:1 1 224px}
@@ -3622,7 +3484,6 @@ body[data-aba="academia"]{background:radial-gradient(1100px 520px at 50% -160px,
   .rep-antes button{min-height:48px}
   .rep-solta{min-height:0;margin-top:24px;padding:32px 16px}.rep-solta>div{padding:24px 16px}
   .rep-barra{gap:8px;margin-bottom:8px}.rep-barra .menu-select{flex:1 1 0}
-  .mel-console .rep-fita{height:48px;margin-top:8px}
 }
 
 /* ================== Academia: siga a luz (2026-12) ==================

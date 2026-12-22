@@ -1,11 +1,12 @@
 /* ================== Teclado do computador ================== */
-// Espaço: troca o fole (Teclado, Melodias e Academia) ou marca o tempo (Ritmo). A/F: seguram a válvula de ar.
+// Espaço: troca o fole (Teclado, Melodias, Acordes e Academia) ou marca o tempo (Ritmo). A/F: seguram a válvula de ar.
 document.addEventListener('keydown',e=>{
   if(['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName)) return;
   if(e.code==='Space'){
     if(currentView==='teclado'){ e.preventDefault(); if(!e.repeat) setDir(state.dir==='open'?'close':'open'); }
     else if(currentView==='ritmo'){ e.preventDefault(); if(!e.repeat) tap(); }
     else if(currentView==='melodias'){ e.preventDefault(); if(!e.repeat && !$('#melAuto').checked) setMelDir(mel.dir==='open'?'close':'open'); }
+    else if(currentView==='acordes' && !(e.target.closest && e.target.closest('button,a,[tabindex]'))){ e.preventDefault(); if(!e.repeat) $('#chVira').click(); }
     else if(currentView==='academia'){ e.preventDefault(); if(!e.repeat && !acadFoleAuto()) acadVirarFole(); }
     else if(currentView==='indice' && !(e.target.closest && e.target.closest('button,a,[tabindex]'))){ e.preventDefault(); if(!e.repeat) indTrocarFole(); }
     else if(currentView==='inicio' && !(e.target.closest && e.target.closest('button,a,summary,[tabindex]'))){ e.preventDefault(); if(!e.repeat) iniTrocaFole(); } // o fole do instrumento do Início

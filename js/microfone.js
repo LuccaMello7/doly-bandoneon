@@ -101,26 +101,25 @@ function micStop(){
 // mostra as duas notas: a de abrindo em cima (azul) e a de fechando embaixo (laranja); se forem iguais, uma só.
 // Nos botões acesos fica só a nota ouvida.
 let mcAcesos = {};
-const mcOpts = {getDir:()=>'open', rotuloHtml:b=>{
+const mcOpts = opcoesPalco({getDir:()=>'open', rotuloHtml:b=>{
   if(!state.showLabels) return '';
   if(mcAcesos[b.id]!=null) return noteName(mcAcesos[b.id]);
   return b.open===b.close ? noteName(b.open) : `<span class="mc-duas"><i class="a">${noteName(b.open)}</i><i class="f">${noteName(b.close)}</i></span>`;
-}};
+}});
 const mcL = kb($('#mcLeft'),'left',mcOpts), mcR = kb($('#mcRight'),'right',mcOpts);
 let mcDono = false, mcUltima = null; // mcDono: o microfone foi ligado nesta tela (e desliga ao sair dela)
 function mcEstado(){
-  $('#mcOn').lastChild.textContent = mic.on ? 'Desligar o microfone' : 'Ligar o microfone';
+  $('#mcOn').lastChild.textContent = t(mic.on ? 'Desligar o microfone' : 'Ligar o microfone');
   $('#mcOn').classList.toggle('sec', mic.on); $('#mcOn').classList.toggle('vivo', mic.on); $('#mcCal').disabled = !mic.on;
   if(!mic.on){ mcMostrar(null); $('#mcCents').textContent = 'Ligue o microfone e toque uma nota.'; }
 }
-// Mostra a nota ouvida, a afinação (agulha de -50 a +50 cents), o volume e acende os botões
+// Mostra a nota ouvida, a afinação (o sol sobre a linha do horizonte, js/tocar.js), o volume e acende os botões
 function mcMostrar(m, cents, rms){
   $('#mcNivel').style.width = m==null ? '0%' : Math.min(100, Math.round((rms||0)*400))+'%';
-  if(m==null){ $('#mcAgulha').style.left='50%'; $('#mcAfinador').classList.remove('afinado'); return; }
+  if(m==null){ $('#mcAfinador').classList.remove('afinado'); return; }
   $('#mcNota').textContent = noteName(m);
-  $('#mcAgulha').style.left = (50 + Math.max(-50, Math.min(50, cents))) + '%';
   $('#mcCents').textContent = Math.abs(cents)<=10 ? 'Afinado' : cents>0 ? `${cents} cents acima` : `${-cents} cents abaixo`;
-  $('#mcAfinador').classList.toggle('afinado', Math.abs(cents)<=10);
+  $('#mcAfinador').classList.toggle('afinado', Math.abs(cents)<=10); tcAfina(m, cents);
   if(m===mcUltima) return;
   mcUltima = m; const ab = true, fe = true, n = {open:0, close:0}; // sempre as duas direções: o som não diz qual é
   mcAcesos = {};
@@ -137,11 +136,16 @@ function mcMostrar(m, cents, rms){
     });
     k.refresh();
   }
+  // no celular aparece uma mão por vez: se a nota só mora na outra, mostra a outra
+  const moraEm = lado=>state.layout[lado].some(b=>mcAcesos[b.id]!=null), ver = $('#mcSolo').dataset.ver;
+  if(!moraEm(ver) && moraEm(ver==='left' ? 'right' : 'left')) mcMao(ver==='left' ? 'right' : 'left');
   const conta = (q, um, varios) => t(q===1 ? um : varios, q);
   const partes = [ab && n.open && `<span><i class="menu-ponto open" aria-hidden="true"></i>${t('abrindo')}: ${conta(n.open, '{} botão', '{} botões')}</span>`,
                   fe && n.close && `<span><i class="menu-ponto close" aria-hidden="true"></i>${t('fechando')}: ${conta(n.close, '{} botão', '{} botões')}</span>`].filter(Boolean);
   $('#mcOnde').innerHTML = partes.length ? partes.join('') : `<span>${t('Essa nota não está no teclado do bandoneon.')}</span>`;
 }
+function mcMao(m){ $('#mcSolo').dataset.ver = m; $$('#mcMaos [data-ver]').forEach(b=>b.setAttribute('aria-pressed', b.dataset.ver===m)); }
+$('#mcMaos').addEventListener('click', e=>{ const b = e.target.closest('[data-ver]'); if(b) mcMao(b.dataset.ver); });
 $('#mcOn').onclick = async ()=>{
   if(mic.on){ micStop(); mcDono=false; $('#micToggle').checked=false; $('#acMic').checked=false; $('#ecoMicOn').checked=false; }
   else if(await micStart()){ mcDono=true; $('#mcInfo').textContent=''; }
@@ -166,8 +170,8 @@ function calibrarSilencio(info, fim){
 }
 $('#mcCal').onclick = ()=>{
   if(!mic.on) return;
-  $('#mcCal').disabled = true;
-  calibrarSilencio(msg=>{ $('#mcInfo').textContent = msg; }, ()=>{ $('#mcCal').disabled = false; });
+  $('#mcCal').disabled = true; $('#mcCal').classList.add('mede'); // o botão enche enquanto mede
+  calibrarSilencio(msg=>{ $('#mcInfo').textContent = msg; }, ()=>{ $('#mcCal').disabled = !mic.on; $('#mcCal').classList.remove('mede'); });
 };
 // "Calibrar agora" no aviso que aparece ao ligar o microfone em outra tela
 document.addEventListener('click', e=>{
@@ -183,4 +187,3 @@ $('#micToggle').onchange = async e=>{
   if(e.target.checked){ if(!await micStart()) e.target.checked=false; }
   else micStop();
 };
-// A direção do fole vira dois botões, com as bolinhas de cor (js/menus.js)

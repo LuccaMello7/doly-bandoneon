@@ -291,6 +291,7 @@ O lugar onde se toca, em qualquer tela de prática (Início, Melodias, RepeTCHÊ
 - **Moldura:** cantos de 28px (24px no celular), borda de 1px a 7% de branco, fundo translúcido (4% → 1,2% de branco) e um fio de luz de 1px no alto (`.palco-console` em `css/app.css`). Rótulo opcional no canto ("BANDONEON", 13px, 600, caixa alta, .08em).
 - **Ordem dentro:** o que é (título do exercício ou da música) com o Começar ao lado → os controles (modo, velocidade, engrenagem de mais opções) → o fole → o teclado → a faixa de notas e o aviso de acerto/erro.
 - **A Academia tem a própria sala** (abaixo), sem moldura: lá a nota da vez vem primeiro e os controles ficam no pé.
+- **Tocar tem o próprio palco** ("Tocar no pampa", abaixo), sem moldura e na largura toda.
 - **Nada de barra de controle em cartão separado acima do palco**, e nada fixo (sticky) que possa passar por baixo do menu do topo (64px): o que for sticky usa `top` ≥ 72px.
 - **Ajustes recolhidos:** chaves de apoio (fole automático, microfone, partitura, nomes…) ficam atrás de um botão "Ajustes" ou da engrenagem, e o botão mostra ao lado o que está ligado.
 
@@ -412,12 +413,25 @@ Na maquete, mostre pelo menos o estado principal, o "antes de começar" e o celu
 
 ## Repertório (Melodias, desde 2026-12-22)
 
-- **Três telas, uma por vez:** a estante, o importador e o estudo. A estante começa por uma música para ouvir na hora, com a página impressa de verdade, e não por um menu.
+- **Três telas, uma por vez:** a estante, o importador e o estudo. A aba abre no estudo, com La Cumparsita pronta para ouvir no palco ("Tocar no pampa", abaixo). Na estante, cada música é uma paisagem: o relevo é a melodia dela.
 - **Uma porta só para importar.** Nenhuma outra tela ganha um importador próprio: a Academia leva a esta e volta com o exercício pronto.
-- **A fita do fole** (`repFita`) é o retrato de uma música: azul abrindo, laranja fechando, as notas em osso (esquerda em lilás claro) por cima. Serve de capa do cartão e de linha do tempo no estudo.
+- **O relevo** (`tcRelevo`, `tcVista`) é o retrato de uma música: colina alta é nota aguda, colina larga é nota longa. Serve de capa do cartão e de caminho no palco.
 - **Pauta vazia** é a imagem de música protegida: nome, autor, o que estudar antes, e nenhuma nota.
 - **"Deixar mais fácil"** mostra o antes e o depois em números (13 → 10 botões). Fica ao lado do tocador; com duas mãos ou em tela pequena, embaixo, porque o teclado precisa da largura.
 - **Ritmo se marca em lilás** (chacarera). Azul e laranja continuam só do fole.
+
+## Tocar no pampa (desde 2026-12-22)
+
+As quatro abas de Tocar (Livre, Melodias, Acordes, Afinador) são um palco só, na largura toda: céu, faixa e, embaixo, teclado | meio | teclado (`js/tocar.js`, `css/tocar.css`).
+- **O céu é o fole.** Noite azul quando abre, entardecer laranja quando fecha. É o único lugar em que azul e laranja ocupam a tela inteira, e continuam dizendo só a direção.
+- **O céu mostra o som** e muda com a aba: em Livre, cada nota vira uma estrela; em Melodias, a música é uma coxilha que passa; em Acordes, cada forma é uma constelação; no Afinador, o sol fica na linha do horizonte quando a nota está certa.
+- **A faixa** diz quanto tempo se segura cada botão: barra comprida, nota comprida, com o fundo na cor do fole. Tocar nela leva até aquele ponto.
+- **O meio** tem sempre a mesma ordem: nome grande da nota e pauta curta, a barra do fole, e as ações da aba. Os nomes das notas ficam sempre nos botões.
+- **Velocidade** em cinco passos (0,5×, 0,75×, 1×, 1,5×, 2×), lembrada por aba. A altura das notas não muda.
+- **Um verde só:** "Ouvir", e só com a música parada. O escolhido e o certo são lilás. No treino de acordes, estrela apagada tracejada é nota que falta (o "?" ali é o jogo, não um estado de espera).
+- **O fole nunca corta uma nota.** Com "Fole vira sozinho", ele só vira quando a pessoa solta a última nota, e a tela diz que no bandoneon de verdade não é assim.
+- **O resto fica abaixo da dobra** (`.tc-mais`): partitura inteira, "Deixar mais fácil", lista de formas. As opções raras ficam na engrenagem de cada aba.
+- **No celular** aparece uma mão por vez, a velocidade é uma lista e "Ouvir" é só o ícone.
 
 ### Telas longas no celular
 - Lições e Teoria não rolam: uma cena por vez. Com a letra bem maior ou o laboratório da Teoria, a cena rola por dentro e o fim dela esmaece.

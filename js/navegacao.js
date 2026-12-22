@@ -71,7 +71,7 @@ function rerenderTextos(){
   refreshAll(); if(palcoLicoes) palcoLicoes.redesenha(); renderStaffAnswers(); if(fq.active) showFindTarget();
   if(mel.cur && !mel.running){ const g=mel.cur.guide, tela=rep.tela; if(g){ loadScale(g.type,g.pc,g.hand,g.octs,g.start,g.dirMode); repTela(tela); } else renderMelPlayer(); }
   if(currentView==='melodias' && rep.tela==='estante') repEstante();
-  renderMelList(); fillScaleTonics(); fillChordSelects(); showChord(); renderProgress();
+  renderMelList(); fillScaleTonics(); fillChordSelects(); showChord(); renderProgress(); tcAtualiza();
   if(typeof palcoTeoria!=='undefined' && palcoTeoria) palcoTeoria.redesenha(); // a teoria escreve no idioma atual (teoria-frases.js)
 }
 $('#namesSel').onchange=e=>{ state.names=e.target.value; store.set('names',state.names); rerenderTextos(); };

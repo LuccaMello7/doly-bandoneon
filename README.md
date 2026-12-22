@@ -80,7 +80,7 @@ O menu tem o **Início** e quatro áreas, cada uma com as suas abas no topo da t
 | Área | Abas |
 |---|---|
 | **Aprender** | Índice, Meu estudo, Academia, Lições, Teoria |
-| **Tocar** | Teclado, Melodias, Acordes, Bandoneon real |
+| **Tocar** | Livre, Melodias, Acordes, Afinador |
 | **Treinar** | Desafios, Ritmo |
 | **Perfil** | Conquistas, Para professores, Ajustes |
 
@@ -91,11 +91,11 @@ O menu tem o **Início** e quatro áreas, cada uma com as suas abas no topo da t
 | **Lições** | 11 lições em tela cheia, uma ideia por vez, sempre com algo para mexer: puxar o fole, tocar um botão, achar um país no mapa, ouvir uma batida. O **Texto completo** abre em papel claro, com as notas que tocam no clique, e a letra tem três tamanhos. Assuntos: história, partes do instrumento, sistema bisonoro, fole e articulação, leitura nas duas claves, ritmos de tango, acordes, duas mãos e como ler uma partitura de tango. |
 | **Academia** | O botão certo **acende** no teclado, na cor do fole, e a luz enfraquece a cada acerto: primeiro **Com luz**, depois **Meia-luz**, até você tocar **No escuro**. Errou, a luz volta só naquele botão. Quando a aula está sabida, vem **No tempo**, com contagem, metrônomo e pontuação. As músicas são divididas em frases curtas. Um bandoneon desenhado abre e fecha com as notas, e tocar nele vira o fole. O teclado mostra só a mão que a aula usa, ou as duas lado a lado. São **6 níveis** (botões, sequências, independência dos dedos, fole, duas mãos e músicas), com todas as aulas à vista, e no fim vem um relatório com o que errou e o que treinar. No nível 7, **Minhas partituras**, você importa uma partitura (MusicXML ou MIDI) e o app transcreve cada nota para um botão, com a mão, o fole, a duração e as pausas; o botão **Transcrição** mostra a tabela nota a nota. |
 | **Teoria** | 16 tópicos no mesmo formato, das notas e da pauta às cadências do tango. Cada um tem as ideias em cenas, um laboratório para mexer, um teste de cinco perguntas com o porquê de cada resposta e atalhos para praticar. Em 14 deles, um trecho do repertório mostra onde aquilo aparece. |
-| **Teclado** | Os 71 botões nas posições reais, com som de bandoneon. Um fole simulado mostra quando ele chega ao fim, e a **válvula de ar** reposiciona o fole sem som. No celular dá para ver **uma mão por vez**, com botões maiores. |
-| **Bandoneon real** | Para quem tem o instrumento: liga o microfone, mostra a nota ouvida num **afinador** (de -50 a +50 cents) e acende no teclado os botões que dão essa nota. O botão **Calibrar o silêncio** mede o barulho do ambiente para o app ignorar o que for mais baixo. |
+| **Livre** | Os 71 botões nas posições reais, com som de bandoneon. O que você toca vira uma linha de estrelas e uma faixa que mostra quanto durou cada nota: dá para ouvir de novo em cinco velocidades e **Guardar** como música. Um fole simulado mostra quando ele chega ao fim, e a **válvula de ar** reposiciona o fole sem som. No celular dá para ver **uma mão por vez**, com botões maiores. |
+| **Afinador** | Para quem tem o instrumento: liga o microfone, mostra a nota ouvida (o sol fica na linha do horizonte quando ela está afinada) e acende no teclado os botões que dão essa nota. O botão **Calibrar o silêncio** mede o barulho do ambiente para o app ignorar o que for mais baixo. |
 | **Desafios** | *Encontre a nota*: o app pede uma nota e você acha o botão. O sorteio **inteligente** repete mais os botões que você erra, e o **mapa de erros** pinta o teclado do verde ao vermelho. Há também a *Leitura na pauta*, a **Pauta no bandoneon** (a nota aparece na pauta e você toca o botão: a ponte entre ler e tocar) e o **Treino de ouvido**: o app toca uma nota e você encontra o botão só pelo som; ao errar, ele diz se a nota é mais aguda ou mais grave e toca de novo. |
 | **Melodias** | Toque melodias e escalas em três modos: **Ouvir** (o app toca e mostra), **Espera** (avança quando você acerta) e **No tempo** (com metrônomo e pontuação). Funciona com uma ou duas mãos e mostra a **partitura com cursor** e a **direção sugerida do fole** em cada nota. Para quem ainda não lê partitura, a opção **Notas caindo** mostra as notas descendo até uma linha dourada no tempo da música, coloridas pelo fole. |
-| **Acordes** | Mostra onde ficam os botões de 72 acordes (maior, m, 7, m7, m6 e °7 em todas as tônicas), abrindo e fechando, nas duas mãos. Tem treino com conferência. |
+| **Acordes** | Mostra onde ficam os botões de 72 acordes (maior, m, 7, m7, m6 e °7 em todas as tônicas), abrindo e fechando, nas duas mãos. Toca uma sequência de quatro acordes no tom escolhido e tem um treino de cinco acordes, em que cada nota certa acende uma estrela. |
 | **Ritmo** | Os acompanhamentos do tango (marcato, síncopa, 3-3-2 e arrastre) e o modo **toque junto**, que mede se você está adiantado ou atrasado. |
 | **Conquistas** | 13 insígnias ganhas praticando (a última é a **Medalha Doly Costa**, por completar o caminho). Cada uma vira uma imagem para **compartilhar** no WhatsApp ou no Instagram. |
 | **Ajustes** | Som (gravação real ou sintetizado), afinação (440, 442 ou 443 Hz), volume, nomes das notas (Dó Ré Mi ou C D E), **animações** (normais ou reduzidas), **vibração** no celular e backup. |
@@ -119,7 +119,7 @@ O dedo de cada nota vem da partitura do exercício (`@dedo` no formato de texto)
 
 | Tecla | Onde | O que faz |
 |---|---|---|
-| <kbd>Espaço</kbd> | Teclado, Melodias, Academia | Inverte a direção do fole |
+| <kbd>Espaço</kbd> | Livre, Melodias, Acordes, Academia | Inverte a direção do fole |
 | <kbd>Espaço</kbd> | Ritmo | Marca a batida no modo *toque junto* |
 | <kbd>A</kbd> (segurar) | Teclado | Válvula de ar: **abre** o fole sem som |
 | <kbd>F</kbd> (segurar) | Teclado | Válvula de ar: **fecha** o fole sem som |
@@ -128,7 +128,7 @@ No celular ou tablet, toque nos botões com os dedos. Vários dedos ao mesmo tem
 
 ### Teclado do computador, controlador MIDI e pressão do fole
 
-No computador, **as teclas do computador já tocam os botões** (dá para desligar em **Teclado → Tocar com → Teclado do computador**): as quatro fileiras do teclado ficam sobre as fileiras de botões de cada mão (à esquerda do teclado, a mão esquerda). **Mapa e controles** mostra qual nota cada tecla toca e permite trocar qualquer tecla: toque **Editar o mapa**, depois um botão na tela e a tecla desejada. Na aba Teclado, <kbd>Espaço</kbd> troca o fole, <kbd>←</kbd> e <kbd>→</kbd> seguram a válvula de ar (com o teclado desligado, <kbd>A</kbd> e <kbd>F</kbd> também) e <kbd>↑</kbd> e <kbd>↓</kbd> mudam a pressão do fole.
+No computador, **as teclas do computador já tocam os botões** (dá para desligar em **Livre → Ajustes → Teclado do computador**): as quatro fileiras do teclado ficam sobre as fileiras de botões de cada mão (à esquerda do teclado, a mão esquerda). **Mapa e controles** mostra qual nota cada tecla toca e permite trocar qualquer tecla: toque **Editar o mapa**, depois um botão na tela e a tecla desejada. Na aba Livre, <kbd>Espaço</kbd> troca o fole, <kbd>←</kbd> e <kbd>→</kbd> seguram a válvula de ar (com o teclado desligado, <kbd>A</kbd> e <kbd>F</kbd> também) e <kbd>↑</kbd> e <kbd>↓</kbd> mudam a pressão do fole.
 
 Um **controlador MIDI** (teclado MIDI ou bandoneon digital, no Chrome ou no Edge) também toca: cada nota acende o botão que dá essa nota na direção atual do fole. Na mesma janela dá para **ensinar** um botão específico para uma nota e **aprender** dois controles do aparelho: um para a pressão do fole (pedal de expressão, roda ou botão giratório) e outro para a direção do fole (por exemplo, o pedal de sustentação).
 
@@ -146,7 +146,7 @@ O botão **Sugestões** (no menu) e **Ajustes → Fale com a gente** abrem um fo
 
 ## Tocando com o seu bandoneon (microfone)
 
-Comece pela aba **Bandoneon real** (área Tocar): ligue o microfone, calibre o silêncio e toque algumas notas para ver se o app está ouvindo bem. Depois, na aba **Melodias**, marque **Usar microfone** (ou **Microfone** na Academia) e permita o acesso quando o navegador pedir. Depois escolha o modo **Espera** ou **No tempo** e toque no seu instrumento.
+Comece pela aba **Afinador** (área Tocar): ligue o microfone, calibre o silêncio e toque algumas notas para ver se o app está ouvindo bem. Depois, na aba **Melodias**, marque **Usar microfone** (ou **Microfone** na Academia) e permita o acesso quando o navegador pedir. Depois escolha o modo **Espera** ou **No tempo** e toque no seu instrumento.
 
 - O app mostra a nota que está ouvindo e quanto ela está desafinada, em *cents*. Também serve como afinador.
 - O microfone não sabe para que lado o fole está andando, então o app confere só a nota.
@@ -230,14 +230,15 @@ js/                   um arquivo por parte do app, carregados em ordem pelo inde
   teclado.js          componente que desenha um teclado e trata os toques
   movimento.js        animações (cascata, anéis, confete), "reduzir movimento" e vibração
   navegacao.js        áreas e abas (go), barra de abas e progresso da tela Início
-  fole.js             aba Teclado: simulação do fole e válvula
+  tocar.js            o palco da área Tocar: o céu, a faixa das notas, gravação do Livre e velocidades
+  fole.js             aba Livre: simulação do fole e válvula
   desafios.js         Encontre a nota (com revisão inteligente) e Leitura na pauta
   ritmo.js            padrões de tango e "toque junto"
   melodias.js         player de melodias, formato de texto, fole automático e partitura
   repertorio.js       a estante, o importador e "Deixar mais fácil" da aba Melodias
   musicxml.js         importação de partituras
   escalas.js          escalas guiadas
-  microfone.js        detecção de altura (algoritmo YIN) e a aba Bandoneon real (afinador)
+  microfone.js        detecção de altura (algoritmo YIN) e a aba Afinador
   acordes.js          dicionário e treino de acordes
   rotina.js           rotina diária e sequência de dias
   licoes.js           conteúdo das lições (o texto completo e as perguntas)

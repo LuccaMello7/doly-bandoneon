@@ -29,7 +29,7 @@ turmas usam o banco.
   `defer`. Eles dividem o mesmo escopo global e rodam nesta ordem:
 
 <!--scripts-->
-`moldura, goatcounter, base, i18n-textos, i18n, licoes-traducao, audio, teclado, movimento, navegacao, menus, fole, desafios, ritmo, atalhos, controles, melodias, musicxml, escalas, microfone, acordes, bandoneon, academia, partituras, rotina, licoes, ajustes, ouvido, eco, qualnota, cascata, trilha, inicio, sessao, indice, professor, relatorio, teoria, contato, conta, turmas, repertorio, init`
+`moldura, goatcounter, base, i18n-textos, i18n, licoes-traducao, audio, teclado, movimento, navegacao, menus, fole, desafios, ritmo, atalhos, controles, melodias, musicxml, escalas, microfone, acordes, bandoneon, academia, partituras, rotina, licoes, ajustes, ouvido, eco, qualnota, cascata, trilha, inicio, sessao, indice, professor, relatorio, teoria, contato, conta, turmas, repertorio, tocar, init`
 <!--/scripts-->
 
   Código que roda no carregamento só usa o que veio antes; dentro de funções, tudo já existe. `init.js` é o último.
@@ -58,6 +58,8 @@ turmas usam o banco.
   - `melodias.js`: o formato de texto das músicas e o fluxo `parseMelody` → `buildTimeline` → `fingerMelody`.
   - `repertorio.js`: as três telas de Melodias (estante, importar, estudo), a única porta de entrada de partituras e o painel
     "Deixar mais fácil", que refaz a música a partir do texto (`repMonta`) sem mudar a que está guardada.
+  - `tocar.js` + `css/tocar.css`: o palco "Tocar no pampa" das abas Livre, Melodias, Acordes e Afinador. O céu e a faixa são um só e
+    mudam de aba (`tcAtualiza`); os motores avisam o que aconteceu (`tcNota`, `tcMel`, `tcAc`, `tcAfina`) e continuam nos seus arquivos.
   - `cenas.js`: `criarPalco()`, a tela cheia das aulas (texto, caminho, lista, leitura), e `CN_PECAS`, o que se mexe em cada cena.
   - `cenas-mais.js`: o que as aulas têm por cima do palco: revisão espaçada, microfone, glossário, voz, trechos de música e pontes. Os
     dados (comentário de cada erro, palavras, trechos) ficam em `aulas-dados.js`. A revisão é `progress.revisao[id] = dia*10 + degrau`, um número

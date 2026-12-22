@@ -75,8 +75,7 @@ Seja honesto sobre o que não foi testado (celular real, MIDI real, microfone re
   Melodias (`melodies`) aparecem juntas na Academia (nível 7), em Melodias e no RepeTCHÊ. Os dados ficam onde estão
   (nada é migrado); editar ou apagar mexe na lista de origem (`origem: 'partitura' | 'melodia'`).
 - Nomes: "Mapa de botões" é só a disposição dos botões; "Teclado do computador e MIDI" é a janela de controles;
-  "Mapa de acertos" é o mapa de acertos e erros (Encontre a nota e Conquistas). No treino de Acordes, o painel "Relembre"
-  (`chRelembre`) desenha o mapa da mão com os botões do acorde pedido; "Mostrar sempre" (`acordesMapa`) vem ligado. O microfone oferece "Calibrar agora"
+  "Mapa de acertos" é o mapa de acertos e erros (Encontre a nota e Conquistas). O microfone oferece "Calibrar agora"
   (`calibrarSilencio`) na primeira vez que é ligado fora do Afinador.
 - **Afinador:** o som não diz a direção do fole (55 das 59 notas existem abrindo e fechando), então não há escolha de fole:
   ele sempre acende os dois, azul (`mc-abre`) onde a nota sai abrindo e laranja (`mc-fecha`) fechando, com o nome só nos
@@ -95,7 +94,7 @@ Teclado novo no celular: `esticar` diz quanto as fileiras se afastam (`medidaTec
 - Marcação: `.menu` > `.menu-grupos` > `.menu-grupo` com `.menu-rot` (rótulo em maiúsculas); interruptores
   `.menu-switch` (checkbox) ou `.menu-toggle` (botão com classe `on`), sempre com `.menu-trilho` e uma linha `<small>`.
 - Durante a prática o menu vira uma barra `.menu-resumo` com `menuChips([[rótulo, valor], …])` e "Parar":
-  Melodias (`melMenuJogo`), treino de Acordes (`#chResumo`), Encontre a nota. Nos outros desafios e no quiz,
+  Melodias (`melMenuJogo`), Encontre a nota. Nos outros desafios e no quiz,
   `menuPratica(p, rodando)` faz isso sozinho com os ids `#{p}Menu`, `#{p}Resumo`, `#{p}ResumoChips` (o resumo sai
   dos botões acesos) e `placarBolinhas(p, hist, rodada, acertos, ativo)` desenha o placar (`'certa'`, `'meia'`, `'errada'`).
   Prefixos: `e` (Ache pelo som, ouvido.js), `p` (Pauta no bandoneon, teoria.js), `s` (Leitura na pauta), `qn` (quiz).
@@ -168,12 +167,23 @@ Teclado novo no celular: `esticar` diz quanto as fileiras se afastam (`medidaTec
 - `IND_PROVAS[assunto]`: algo para experimentar. Teclado: `indTeclado(prova, mão)`, sempre com o nome das notas (pedido do dono).
   A prova de prega fechada fica com `hidden`, para o teclado do computador tocar só a que está à vista.
 
+### Tocar no pampa (js/tocar.js, css/tocar.css)
+- O palco das abas Livre (`teclado`), Melodias, Acordes e Afinador (`microfone`). `#tcCeu` e `#tcFaixa` são um só: `tcAtualiza()` os leva
+  para o `[data-tc-cabe]` da aba aberta; `tcPinta()` redesenha. `tcAtiva()` é null na estante, na importação, no editor e nas escalas.
+- Os motores avisam: `tcNota/tcSolta/tcVirou` (fole.js), `tcMel/tcMelAnda/tcMelPasso` (melodias.js, repertorio.js), `tcAc` (acordes.js), `tcAfina` (microfone.js).
+- **Gravação do Livre:** `tc.hist` em segundos; `tcTexto()` a transforma em texto de melodia (120 bpm, passo de 1/16 s). Notas da mesma mão que se
+  sobrepõem sem começar juntas são encurtadas. O texto aceita notas juntas: `Dó4+Mi4:4`.
+- **Velocidade:** `tcVel()`/`tcPoeVel(v)`; em Melodias é o próprio `#melSpeed`. Som que dá para cortar: `tcSoa`/`tcCala`.
+- **Melodias:** `mel.pos` (em tempos) é a posição; "Ouvir" anda por quadros (muda de velocidade no meio) e o trecho (`rep.tr`, `repVolta()`) se repete, sem cortar a música.
+- **Acordes:** `ch.vs/ch.sels` por mão; sequência i, iv, V7, i (`chSequencia`); treino de 5 acordes (`chordPress(b, mão)`, 2, 1 ou 0 pontos cada).
+- **Medida dos teclados:** `opcoesPalco()` (teclado.js). O `translate="no"` do palco pede `t()` em tudo.
+
 ### Repertório (js/repertorio.js)
 - Melodias tem três telas (`repTela('estante'|'importar'|'estudo')`). `loadMelody`, `loadScale`, `#scaleOpen` e `openEditor` vão para o estudo;
   tocar na aba estando nela volta à estante. `[data-rep]`, `[data-mel]` e `[data-estudo]` são os botões delas.
 - **Importar é uma porta só:** `repRecebe(arquivo)` lê, guarda (`guardarPartitura`) e abre. `repAbrirImportar(true)` (Academia) volta para lá no fim.
   A parte da partitura só se troca enquanto ela está na memória (`rep.score`).
-- **Deixar mais fácil:** `repMonta(texto, {maos, semis, vel, ini, fim})` refaz a música sem mudar o texto guardado; o fole segue a velocidade
+- **Deixar mais fácil:** `repMonta(texto, {maos, semis, vel})` refaz a música sem mudar o texto guardado; o fole segue a velocidade
   escolhida (`m.vel`). Trecho, ou uma mão de uma música pronta, não vira recorde (`repParcial`).
 - **Página impressa:** `REP_PAPEL[id]` tem as barras de compasso em pontos da imagem; em outro tom ela dá lugar à pauta.
 - Suipacha foi transcrita da imagem de O Malho (1921) e o andamento é uma escolha nossa: falta a conferência de um músico. As sugestões

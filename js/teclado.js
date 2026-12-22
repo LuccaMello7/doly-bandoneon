@@ -34,7 +34,7 @@ function menorVizinho(bs, sx, sy){
   return m;
 }
 function caberCirculo(bs, util, estica){
-  const maxX = Math.max(...bs.map(b=>b.x)); let a = 22, b = 64;
+  const maxX = Math.max(...bs.map(b=>b.x)); let a = 22, b = 96;
   const cabe = d => { const s = (util-d)/maxX; return menorVizinho(bs, s, s*estica) >= d + 1.5; };
   for(let i=0;i<7;i++){ const d = (a+b)/2; if(cabe(d)) a = d; else b = d; }
   const dia = Math.floor(a), sx = (util-dia)/maxX;
@@ -45,11 +45,30 @@ function medidaTeclado(hand, opts){
   const bs = state.layout[hand], maxX = Math.max(...bs.map(b=>b.x)), maxY = Math.max(...bs.map(b=>b.y)), area = areaTeclado();
   if(opts.caixa || (!opts.size && area < TECLADO_CELULAR)){
     const larg = opts.caixa ? opts.caixa() : area - 24, util = larg - 2*BORDA_KB; let m = caberCirculo(bs, util, opts.esticar || (opts.perRow===1 ? 1.6 : 1.3));
-    if(opts.alturaMax) for(const e of [2.1, 1.9, 1.75, 1.6, 1.45, 1.3, 1.15, 1]){ m = caberCirculo(bs, util, e); if(maxY*m.sy + m.dia + 2*BORDA_KB <= opts.alturaMax) break; }
-    return Object.assign(m, {margem:BORDA_KB, larg, alt:Math.round(maxY*m.sy + m.dia + 2*BORDA_KB), fonte:Math.max(10, Math.round(m.dia*.3))});
+    const alto = ()=>maxY*m.sy + m.dia + 2*BORDA_KB; let l = larg;
+    if(opts.alturaMax){
+      for(const e of [2.1, 1.9, 1.75, 1.6, 1.45, 1.35, 1.3, 1.15, 1]){ if(opts.esticar && e>opts.esticar) continue; m = caberCirculo(bs, util, e); if(alto() <= opts.alturaMax) break; }
+      while(opts.caixa && alto() > opts.alturaMax && l > 220){ l = Math.floor(l*.96); m = caberCirculo(bs, l - 2*BORDA_KB, opts.esticar || 1); } // tela baixa: encolhe inteiro
+    }
+    return Object.assign(m, {margem:BORDA_KB, larg:l, alt:Math.round(maxY*m.sy + m.dia + 2*BORDA_KB), fonte:Math.max(10, Math.round(m.dia*.3))});
   }
   const size = opts.size || autoKeySize(maxX, opts.perRow, opts.largura && opts.largura());
   return {sx:size, sy:size, dia:Math.round(size*(opts.diaFator||0.8)), margem:8, larg:(maxX+1)*size+10, alt:(maxY+1)*size+10, fonte:Math.max(8, Math.round(size*0.21))};
+}
+// O palco de Tocar (js/tocar.js, css/tocar.css): no computador, um teclado de cada lado, do tamanho da coluna; abaixo de
+// 1000px, um embaixo do outro ou um só, na largura da tela. cheia() = o modo "só o instrumento", que tem medidas próprias.
+const palcoLargo = ()=>innerWidth >= 1000, palcoBaixo = ()=>innerHeight <= 760;
+function palcoAltura(){ // o que sobra para o teclado, tirando o céu e a faixa
+  const h = Math.max(560, innerHeight - (document.fullscreenElement ? 0 : 64));
+  return palcoLargo() ? h - Math.max(66, Math.min(104, h*.1)) - Math.max(170, h*.3) - 26 : undefined;
+}
+function opcoesPalco(o, cheia=()=>false, alturaCheia=()=>undefined){
+  const g = f=>({configurable:true, enumerable:true, get:f});
+  return Object.defineProperties(o, {
+    caixa: g(()=>cheia() ? undefined : ()=>palcoLargo() ? Math.floor(areaTeclado()*(palcoBaixo() ? .315 : .355)) : Math.min(640, areaTeclado() - 20)),
+    esticar: g(()=>cheia() ? undefined : palcoLargo() ? 1.35 : 1.3),
+    alturaMax: g(()=>cheia() ? alturaCheia() : palcoAltura()),
+  });
 }
 const chaveMedida = m => [m.sx, m.sy, m.dia].map(v=>v.toFixed(1)).join('/');
 // Toque no vão entre os botões: vale o botão mais perto (só com o dedo; o mouse acerta o círculo).
@@ -118,7 +137,8 @@ function createKeyboard(el, hand, opts={}){
     medidas:()=>med,
     direcao:()=>opts.getDir?opts.getDir():state.dir,
     // tocar e soltar um botão sem o mouse (teclado do computador e controlador MIDI)
-    tocar(id, vel=1){ const n=nodes[id]; if(n) n.press(null, vel); },
+    // (a mão que o celular não mostra ainda não foi desenhada: desenha agora, e de novo quando aparecer)
+    tocar(id, vel=1){ if(api.pendente && !nodes[id]){ build(); api.pendente=true; pendentes.add(api); } const n=nodes[id]; if(n) n.press(null, vel); },
     soltar(id){ const n=nodes[id]; if(n) n.release(); },
     tecla(id, rotulo){ const n=nodes[id]; if(!n) return; if(rotulo) n.d.dataset.tecla=rotulo; else delete n.d.dataset.tecla; },
     // ao inverter o fole as notas seguradas mudam de altura, como no instrumento
@@ -131,7 +151,7 @@ function createKeyboard(el, hand, opts={}){
       if(ms) setTimeout(()=>n.d.classList.remove(cls),ms); },
     unmark(id,cls){ const n=nodes[id]; if(n) n.d.classList.remove(cls); },
     tint(id,color){ const n=nodes[id]; if(!n) return; n.d.style.background=color; n.d.style.color=color?'#fff':''; },
-    clearMarks(){ Object.values(nodes).forEach(({d})=>d.classList.remove('ok','bad','hint','chord','guia','zona','ajuda','mc-abre','mc-fecha','mc-ambas')); },
+    clearMarks(){ Object.values(nodes).forEach(({d})=>d.classList.remove('ok','bad','hint','depois','chord','raiz','guia','zona','ajuda','mc-abre','mc-fecha','mc-ambas')); },
     // número do dedo recomendado sobre o botão (null tira)
     dedo(id,n){ const x=nodes[id]; if(!x) return; if(n==null) delete x.d.dataset.dedo; else x.d.dataset.dedo=n; },
     clearDedos(){ Object.values(nodes).forEach(({d})=>{ delete d.dataset.dedo; }); },

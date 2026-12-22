@@ -56,6 +56,7 @@
 <link rel="apple-touch-icon" href="icones/icone-192.png">
 <link rel="preload" href="fontes/onest-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/tocar.css">
 <!-- contagem de visitas: GoatCounter, sem cookies e sem dados pessoais (painel: bandoly.goatcounter.com) -->
 <script data-goatcounter="https://bandoly.goatcounter.com/count" async src="js/goatcounter.js"></script>
 </head>
@@ -137,7 +138,7 @@
   <button type="button" role="tab" data-area="aprender" data-v="academia"><svg aria-hidden="true"><use href="#i-cap"/></svg>Academia</button>
   <button type="button" role="tab" data-area="aprender" data-v="licoes"><svg aria-hidden="true"><use href="#i-book"/></svg>Lições</button>
   <button type="button" role="tab" data-area="aprender" data-v="teoria"><svg aria-hidden="true"><use href="#i-note"/></svg>Teoria</button>
-  <button type="button" role="tab" data-area="tocar" data-v="teclado"><svg aria-hidden="true"><use href="#i-keys"/></svg>Teclado</button>
+  <button type="button" role="tab" data-area="tocar" data-v="teclado"><svg aria-hidden="true"><use href="#i-keys"/></svg>Livre</button>
   <button type="button" role="tab" data-area="tocar" data-v="melodias"><svg aria-hidden="true"><use href="#i-music"/></svg>Melodias</button>
   <button type="button" role="tab" data-area="tocar" data-v="acordes"><svg aria-hidden="true"><use href="#i-chord"/></svg>Acordes</button>
   <button type="button" role="tab" data-area="tocar" data-v="microfone"><svg aria-hidden="true"><use href="#i-mic"/></svg>Afinador</button>
@@ -311,7 +312,7 @@
     <div class="ini-faq">
       <details open><summary>Preciso ter um bandoneon? <svg aria-hidden="true"><use href="#i-plus"/></svg></summary><p>Não. Dá para aprender o mapa dos botões, a leitura e os ritmos só com o teclado da tela. Se você tiver um, o app escuta pelo microfone e confere as notas.</p></details>
       <details><summary>O BanDoly é gratuito? <svg aria-hidden="true"><use href="#i-plus"/></svg></summary><p>Sim. O BanDoly é gratuito e não precisa de cadastro. O seu progresso fica salvo no próprio navegador, e você pode exportar um backup em Ajustes.</p></details>
-      <details><summary>Qual bandoneon o app usa? <svg aria-hidden="true"><use href="#i-plus"/></svg></summary><p>O Rheinische 142, o padrão do tango: 38 botões na mão direita e 33 na esquerda, transcritos dos diagramas de Omar Caccia e Matías Gobbo. Se o seu tiver diferenças, ajuste os botões em Teclado → Editar layout.</p></details>
+      <details><summary>Qual bandoneon o app usa? <svg aria-hidden="true"><use href="#i-plus"/></svg></summary><p>O Rheinische 142, o padrão do tango: 38 botões na mão direita e 33 na esquerda, transcritos dos diagramas de Omar Caccia e Matías Gobbo. Se o seu tiver diferenças, ajuste os botões em Livre → Mapa de botões.</p></details>
       <details><summary>Funciona no celular? <svg aria-hidden="true"><use href="#i-plus"/></svg></summary><p>Sim, no navegador do celular e do computador. Instalado na tela inicial, funciona até sem internet.</p></details>
       <details><summary>Substitui um professor? <svg aria-hidden="true"><use href="#i-plus"/></svg></summary><p>Não. O app ajuda entre as aulas, mas só um professor corrige a postura, o fole e o dedilhado.</p></details>
     </div>
@@ -375,7 +376,7 @@
       <div class="feat"><span class="feat-ic"><svg aria-hidden="true"><use href="#i-metro"/></svg></span><h3>Ritmos do tango</h3><p>Marcato, síncopa, 3-3-2 e arrastre, com metrônomo e um modo que mede se você está adiantado ou atrasado.</p><a href="#" data-go="ritmo">Praticar o ritmo →</a></div>
     </div>
     <p class="muted">Funciona no navegador do computador e do celular, em português, espanhol e inglês. É gratuito, não precisa de cadastro e pode ser instalado como app para usar sem internet.</p>
-      <div class="notice"><b>Sobre o mapa dos botões:</b> existem vários sistemas de bandoneon (Rheinische 142 vozes, 144, Einheitsbandoneon, cromático/Péguri…) e até instrumentos do mesmo sistema podem ter diferenças. O app usa o mapa do <b>Rheinische 142</b>, o padrão do tango: 71 botões (38 na mão direita e 33 na esquerda), com as notas transcritas dos diagramas de Omar Caccia e Matías Gobbo. Se o seu instrumento tiver alguma diferença, ajuste os botões em <b>Teclado → Editar layout</b>.</div>
+      <div class="notice"><b>Sobre o mapa dos botões:</b> existem vários sistemas de bandoneon (Rheinische 142 vozes, 144, Einheitsbandoneon, cromático/Péguri…) e até instrumentos do mesmo sistema podem ter diferenças. O app usa o mapa do <b>Rheinische 142</b>, o padrão do tango: 71 botões (38 na mão direita e 33 na esquerda), com as notas transcritas dos diagramas de Omar Caccia e Matías Gobbo. Se o seu instrumento tiver alguma diferença, ajuste os botões em <b>Livre → Mapa de botões</b>.</div>
       <p class="muted" style="font-size:.85rem;margin-bottom:0">Som: SoundFont <i>Bandoneon V2.5</i>, de Jörg Bleymehl (gravado num bandoneon ELA de 1930; edição GM de Mike77154), de uso livre. Você pode trocar para o som sintetizado em <a href="#" data-go="ajustes">Ajustes</a>.</p>
       <p class="muted dica">Dica: use fones de ouvido. O app funciona offline e o seu progresso fica salvo neste navegador. Em <a href="#" data-go="ajustes">Ajustes</a> você escolhe o som, a afinação e faz backup.</p>
     </div>
@@ -460,34 +461,26 @@
 </section>
 
 <!-- TECLADO -->
-<section id="v-teclado">
-  <div class="pg-topo"><span class="pg-ic t-teclado"><svg aria-hidden="true"><use href="#i-keys"/></svg></span><div><h2 class="pg-tit">Teclado</h2><p class="muted">Os 71 botões com som real. Toque, troque o fole e veja como cada botão muda de nota.</p></div></div>
-  <div class="card tk-card" id="tkCard">
-    <!-- tela cheia (js/fole.js): esta barra só aparece nela; o seletor de mãos e o fole vêm para cá -->
-    <div class="tk-cheia-barra" id="tkCheiaBarra" hidden><button type="button" class="btn sec" id="tkCheiaSair"><svg aria-hidden="true"><use href="#i-x"/></svg>Sair</button></div>
-    <!-- no celular: o instrumento vem antes dos ajustes e este atalho fica no topo -->
-    <div class="tk-rapido"><button type="button" class="btn sec tk-cheia-bt" data-tk-cheia><svg aria-hidden="true"><use href="#i-expand"/></svg><span>Tocar em tela cheia</span></button><span class="muted">Só o instrumento e o fole, com os botões maiores.</span></div>
-    <div class="toolbar menu menu-tk" id="tkMenu">
-      <button type="button" class="menu-cab" id="tkMenuCab" aria-expanded="true" aria-controls="tkMenuCorpo"><span class="menu-cab-tit"><svg aria-hidden="true"><use href="#i-gear"/></svg>Ajustes do teclado</span><span class="menu-chips" id="tkResumo"></span><svg class="menu-seta" aria-hidden="true"><use href="#i-arrow"/></svg></button>
-      <div class="menu-corpo" id="tkMenuCorpo">
+<section id="v-teclado" aria-label="Teclado">
+  <!-- o palco do pampa (js/tocar.js): o céu e a faixa são um só para as quatro abas de Tocar e mudam de lugar com a aba aberta -->
+  <div class="tc">
+    <div class="tc-cabe" data-tc-cabe><div class="tc-ceu" id="tcCeu" data-fole="open"><svg id="tcTela" translate="no"></svg>
+      <div class="tc-barra"><div class="tc-topo"><div class="tc-modos" id="tcModos" role="group" aria-label="Modos de tocar"><button type="button" data-go="teclado"><svg aria-hidden="true"><use href="#i-keys"/></svg><span>Livre</span></button><button type="button" data-go="melodias"><svg aria-hidden="true"><use href="#i-music"/></svg><span>Melodias</span></button><button type="button" data-go="acordes"><svg aria-hidden="true"><use href="#i-chord"/></svg><span>Acordes</span></button><button type="button" data-go="microfone"><svg aria-hidden="true"><use href="#i-mic"/></svg><span>Afinador</span></button></div><button type="button" class="tc-red" id="tcAj" aria-label="Ajustes" title="Ajustes" aria-expanded="false"><svg aria-hidden="true"><use href="#i-gear"/></svg></button><button type="button" class="tc-red" id="tcCheia" aria-label="Tela cheia" title="Tela cheia"><svg aria-hidden="true"><use href="#i-expand"/></svg></button></div>
+        <div class="tc-quem"><h2 id="tcTit" translate="no"></h2><p id="tcSub" translate="no" aria-live="polite"></p><button type="button" id="tcPag" hidden><svg aria-hidden="true"><use href="#i-file"/></svg>Página de 1921</button></div></div></div>
+    <div class="tc-faixa" id="tcFaixa"><button type="button" class="btn tc-toca" id="tcToca" translate="no"></button><div class="tc-fx" id="tcFx" translate="no"></div><div class="tc-seg tc-vels" id="tcVels" role="group" aria-label="Velocidade" translate="no"></div><select class="tc-velsel" id="tcVelS" aria-label="Velocidade" translate="no"></select></div></div>
+    <div class="tc-ajustes" data-tc-ajustes hidden>
       <div class="menu-grupos">
         <div class="menu-grupo"><span class="menu-rot">Fole</span><div class="menu-botoes">
           <button class="btn sec" id="dirBtn">Trocar direção<span class="so-teclado"> (Espaço)</span></button>
           <button class="btn sec" id="valveOpenBtn" title="Segure para abrir o fole sem som">Válvula: abrir<span class="so-teclado"> (segure A ou ←)</span></button>
           <button class="btn sec" id="valveCloseBtn" title="Segure para fechar o fole sem som">Válvula: fechar<span class="so-teclado"> (segure F ou →)</span></button>
         </div></div>
-        <div class="menu-grupo"><span class="menu-rot">Pressão do fole</span><div class="menu-faixa grupo-pressao">
-          <input type="range" class="pressao-in" min="0" max="100" aria-label="Pressão do fole"><span class="pressao-val">70%</span>
-        </div></div>
-        <div class="menu-grupo"><span class="menu-rot">Ver</span><div class="menu-botoes">
-          <span class="segmento mini" id="tkVer" role="group" aria-label="Mãos visíveis"><button class="btn sec on" data-ver="duas">Duas mãos</button><button class="btn sec" data-ver="left">Esquerda</button><button class="btn sec" data-ver="right">Direita</button></span>
-          <button class="btn sec" data-tk-cheia><svg aria-hidden="true"><use href="#i-expand"/></svg>Tela cheia</button>
-        </div></div>
+        <div class="menu-grupo"><span class="menu-rot">Ver</span><div class="menu-botoes"><button class="btn sec" data-tk-cheia><svg aria-hidden="true"><use href="#i-expand"/></svg>Só o instrumento, na tela inteira</button></div></div>
       </div>
       <div class="menu-switches">
         <button type="button" class="menu-toggle on" id="labelsBtn" aria-pressed="true"><span class="menu-trilho" aria-hidden="true"></span><span class="menu-switch-txt"><b>Mostrar nomes</b><small>O nome da nota em cada botão.</small></span></button>
         <button type="button" class="menu-toggle" id="pcBtn" aria-pressed="false"><span class="menu-trilho" aria-hidden="true"></span><span class="menu-switch-txt"><b>Teclado do computador</b><small>As teclas do computador tocam os botões.</small></span></button>
-        <button type="button" class="menu-toggle" id="foleLivreBtn" aria-pressed="false"><span class="menu-trilho" aria-hidden="true"></span><span class="menu-switch-txt"><b>Fole sem limite</b><small>No fim, o fole volta sozinho. No bandoneon de verdade não é assim.</small></span></button>
+        <button type="button" class="menu-toggle" id="foleLivreBtn" aria-pressed="false"><span class="menu-trilho" aria-hidden="true"></span><span class="menu-switch-txt"><b>Fole vira sozinho</b><small>No fim, ele vira quando você solta a nota. No bandoneon de verdade não é assim.</small></span></button>
       </div>
       <div class="menu-botoes">
         <button class="btn sec" data-controles>Teclado do computador e MIDI</button>
@@ -501,23 +494,34 @@
         </div>
       </details>
       </div>
+    </div>
+    <div class="tk-card" id="tkCard">
+      <!-- só o instrumento (js/fole.js): esta barra só aparece nele; o seletor de mãos e o fole vêm para cá -->
+      <div class="tk-cheia-barra" id="tkCheiaBarra" hidden><button type="button" class="btn sec" id="tkCheiaSair"><svg aria-hidden="true"><use href="#i-x"/></svg>Sair</button></div>
+      <div class="pc-atribuir" id="pcAtribuir" hidden><span id="pcAtribuirMsg" aria-live="polite"></span><button type="button" class="btn" id="pcAtribuirFim">Terminar</button></div>
+      <div class="pc-atribuir" id="editHelp" style="display:none">Modo edição: clique em um botão e informe as notas abrindo e fechando (ex.: <code>Sol4</code>, <code>F#3</code>, <code>Bb5</code> ou número MIDI).</div>
+      <div class="instrument tc-solo" id="tkInstrumento" data-ver="duas">
+        <div class="side"><div class="label">Mão esquerda (graves)</div><div id="kbLeft"></div></div>
+        <div class="tc-meio">
+          <div class="tc-leitura" data-tc-leitura translate="no"><div><div class="tc-grande"></div><p></p></div><div class="tc-pauta" aria-hidden="true"></div></div>
+          <p class="tc-info" id="keyInfo">Toque um botão. O mesmo botão dá outra nota quando o fole vira.</p>
+          <div class="tc-linha"><span class="segmento mini" id="tkVer" role="group" aria-label="Mãos visíveis"><button class="btn sec on" data-ver="duas">Duas</button><button class="btn sec" data-ver="left">Esquerda</button><button class="btn sec" data-ver="right">Direita</button></span>
+            <div class="bellows-wrap" id="foleBox">
+              <button type="button" id="dirPill" class="dirpill open" title="Toque para trocar a direção do fole">Abrindo</button>
+              <div class="bellows" id="bellows"></div>
+              <div class="warn" id="bellowsWarn"></div>
+            </div></div>
+          <div class="tc-casas" id="tcCasas" translate="no"></div>
+          <div class="tc-pressao grupo-pressao"><span>Pressão do fole</span><input type="range" class="pressao-in" min="0" max="100" aria-label="Pressão do fole"><span class="pressao-val">70%</span></div>
+          <div class="tc-lado2"><button type="button" class="btn sec" id="tcGuarda">Guardar</button><button type="button" class="btn sec" id="tcLimpa">Limpar</button></div>
+        </div>
+        <div class="side"><div class="label">Mão direita (agudos)</div><div id="kbRight"></div></div>
       </div>
     </div>
-    <div class="pc-atribuir" id="pcAtribuir" hidden><span id="pcAtribuirMsg" aria-live="polite"></span><button type="button" class="btn" id="pcAtribuirFim">Terminar</button></div>
-    <p class="girar"><svg aria-hidden="true"><use href="#i-rotate"/></svg> Dica: gire o celular para tocar com mais espaço, ou veja uma mão por vez.</p>
-    <div class="instrument" id="tkInstrumento">
-      <div class="side"><div class="label">Mão esquerda (graves)</div><div id="kbLeft"></div></div>
-      <div class="bellows-wrap" id="foleBox">
-        <button type="button" id="dirPill" class="dirpill open" title="Toque para trocar a direção do fole">Abrindo</button>
-        <div class="bellows" id="bellows"></div>
-        <div class="warn" id="bellowsWarn"></div>
-      </div>
-      <div class="side"><div class="label">Mão direita (agudos)</div><div id="kbRight"></div></div>
-    </div>
-    <div class="info" id="keyInfo">Toque um botão (clique ou toque na tela). Dá para tocar acordes com vários dedos no celular/tablet.</div>
-    <div class="muted" id="editHelp" style="display:none">Modo edição: clique em um botão e informe as notas abrindo e fechando (ex.: <code>Sol4</code>, <code>F#3</code>, <code>Bb5</code> ou número MIDI).</div>
   </div>
 </section>
+
+<dialog class="tc-pagina" id="tcPagina" aria-labelledby="tcPaginaT"><header><h2 id="tcPaginaT">Suipacha, como saiu em 1921</h2><button type="button" class="tc-red" id="tcPaginaX" aria-label="Fechar"><svg aria-hidden="true"><use href="#i-x"/></svg></button></header><img src="imagens/partituras/suipacha.webp" width="1200" height="1267" loading="lazy" alt="Página impressa de Suipacha, tango de Eduardo Arolas, na revista O Malho"></dialog>
 
 <!-- DESAFIOS -->
 <section id="v-desafios">
@@ -739,6 +743,31 @@
 <!-- MELODIAS: três telas (js/repertorio.js): a estante, o importador e o estudo -->
 <section id="v-melodias">
   <div id="repEstante">
+    <div class="rep-bloco rep-galeria">
+      <div class="rep-gal-topo"><div><h2 class="rep-h">Escolha uma paisagem</h2>
+      <p class="rep-sub">Cada colina é uma nota: quanto mais alta, mais aguda. Quanto mais larga, mais tempo ela dura.</p></div>
+      <button type="button" class="btn sec" data-rep="importar"><svg aria-hidden="true"><use href="#i-upload"/></svg>Trazer a minha</button></div>
+      <div class="rep-prontas">
+        <button type="button" class="rep-mus" data-mel="cumparsita"><span class="rep-vista" aria-hidden="true"></span><span class="rep-mus-txt"><b translate="no">La Cumparsita</b><small>Gerardo Matos Rodríguez, 1916</small><small class="rep-n"></small></span></button>
+        <button type="button" class="rep-mus" data-mel="suipacha"><span class="rep-vista" aria-hidden="true"></span><span class="rep-mus-txt"><b translate="no">Suipacha</b><small>Eduardo Arolas. Primeira parte</small><small class="rep-n"></small></span></button>
+        <button type="button" class="rep-mus" data-mel="choclo-intro"><span class="rep-vista" aria-hidden="true"></span><span class="rep-mus-txt"><b translate="no">El Choclo</b><small>Ángel Villoldo, 1903. Introdução</small><small class="rep-n"></small></span></button>
+        <button type="button" class="rep-mus" data-mel="tico-tico"><span class="rep-vista" aria-hidden="true"></span><span class="rep-mus-txt"><b translate="no">Tico-tico no fubá</b><small>Zequinha de Abreu, 1917</small><small class="rep-n"></small></span></button>
+        <button type="button" class="rep-mus" data-mel="ode"><span class="rep-vista" aria-hidden="true"></span><span class="rep-mus-txt"><b>Ode à Alegria</b><small>Beethoven, 1824</small><small class="rep-n"></small></span></button>
+        <button type="button" class="rep-mus" data-mel="ode-duas"><span class="rep-vista" aria-hidden="true"></span><span class="rep-mus-txt"><b>Ode à Alegria a duas mãos</b><small>Beethoven, 1824</small><small class="rep-n"></small></span></button>
+        <button type="button" class="rep-mus" data-mel="estrelinha"><span class="rep-vista" aria-hidden="true"></span><span class="rep-mus-txt"><b>Brilha, brilha estrelinha</b><small>Tradicional</small><small class="rep-n"></small></span></button>
+      </div>
+      <div class="rep-mais">
+        <button type="button" class="btn sec" id="scaleOpen">Escalas guiadas</button>
+        <button type="button" class="btn sec" id="melNew">Escrever uma melodia</button>
+      </div>
+    </div>
+
+    <div class="rep-bloco" id="repSuas" hidden>
+      <h3>Suas músicas</h3>
+      <p class="rep-sub">As que você gravou, importou ou escreveu. Também aparecem na Academia e no RepeTCHÊ.</p>
+      <div class="rep-prontas" id="repSuasLista" translate="no"></div>
+    </div>
+
     <div class="rep-abre">
       <div>
         <h2 class="rep-h">Toque um tango impresso em 1921. <span>Ou traga a sua música.</span></h2>
@@ -751,30 +780,6 @@
         <figcaption><p><b>Suipacha, de Eduardo Arolas</b>Página original da revista O Malho, Rio de Janeiro, 1921.</p>
           <button type="button" class="btn sec btn-play" id="repOuvir">Ouvir</button><button type="button" class="btn" data-mel="suipacha">Estudar</button></figcaption>
       </figure>
-    </div>
-
-    <div class="rep-bloco" id="repSuas" hidden>
-      <h3>Suas músicas</h3>
-      <p class="rep-sub">As que você importou ou escreveu. Também aparecem na Academia e no RepeTCHÊ.</p>
-      <div class="rep-lista" id="repSuasLista" translate="no"></div>
-    </div>
-
-    <div class="rep-bloco">
-      <h3>Mais músicas prontas para estudar</h3>
-      <p class="rep-sub">A faixa mostra o caminho do fole: azul é abrindo, laranja é fechando.</p>
-      <div class="rep-prontas">
-        <button type="button" class="rep-mus" data-mel="cumparsita"><span class="rep-fita"></span><span class="rep-mus-txt"><b translate="no">La Cumparsita</b><small>Gerardo Matos Rodríguez, 1916</small><small class="rep-n"></small></span></button>
-        <button type="button" class="rep-mus" data-mel="choclo-intro"><span class="rep-fita"></span><span class="rep-mus-txt"><b translate="no">El Choclo</b><small>Ángel Villoldo, 1903. Introdução</small><small class="rep-n"></small></span></button>
-        <button type="button" class="rep-mus" data-mel="tico-tico"><span class="rep-fita"></span><span class="rep-mus-txt"><b translate="no">Tico-tico no fubá</b><small>Zequinha de Abreu, 1917</small><small class="rep-n"></small></span></button>
-      </div>
-      <div class="rep-mais">
-        <p>Para começar do começo:</p>
-        <button type="button" class="btn sec" data-mel="estrelinha">Brilha, brilha estrelinha</button>
-        <button type="button" class="btn sec" data-mel="ode">Ode à Alegria</button>
-        <button type="button" class="btn sec" data-mel="ode-duas">Ode à Alegria a duas mãos</button>
-        <button type="button" class="btn sec" id="scaleOpen">Escalas guiadas</button>
-        <button type="button" class="btn sec" id="melNew">Escrever uma melodia</button>
-      </div>
     </div>
 
     <div class="rep-bloco" id="repChacarera">
@@ -840,6 +845,30 @@
   </div>
 
   <div id="repEstudo" hidden>
+    <div class="tc" id="tcEstudo">
+      <div class="tc-cabe" data-tc-cabe></div>
+      <div class="tc-ajustes" data-tc-ajustes hidden>
+          <div class="menu-switches" id="melAjustes">
+            <label class="menu-switch"><input type="checkbox" id="melAuto" checked><span class="menu-trilho" aria-hidden="true"></span><span class="menu-switch-txt"><b>Fole automático</b><small>O app troca a direção do fole sozinho.</small></span></label>
+            <label class="menu-switch"><input type="checkbox" id="micToggle"><span class="menu-trilho" aria-hidden="true"></span><span class="menu-switch-txt"><b>Usar microfone</b><small>Toque no seu bandoneon: o app confere as notas.</small></span></label>
+            <label class="menu-switch"><input type="checkbox" id="melStaffOn"><span class="menu-trilho" aria-hidden="true"></span><span class="menu-switch-txt"><b>Partitura</b><small>A música inteira na pauta, logo abaixo do palco.</small></span></label>
+            <label class="menu-switch"><input type="checkbox" id="melRollOn"><span class="menu-trilho" aria-hidden="true"></span><span class="menu-switch-txt"><b>Notas caindo</b><small>Também abaixo do palco, no tempo da música.</small></span></label>
+            <label class="menu-switch"><input type="checkbox" class="nomesToggle" checked><span class="menu-trilho" aria-hidden="true"></span><span class="menu-switch-txt"><b>Nomes das notas</b><small>Escritos nos botões do teclado.</small></span></label>
+          </div>
+      </div>
+      <div class="instrument tc-solo" id="melSolo">
+        <div class="side" id="mkLeftWrap"><div class="label">Mão esquerda</div><div id="mkLeft"></div></div>
+        <div class="tc-meio">
+          <div class="tc-leitura" data-tc-leitura translate="no"><div><div class="tc-grande"></div><p></p></div><div class="tc-pauta" aria-hidden="true"></div></div>
+          <button type="button" id="melDirPill" class="dirpill open" title="Toque para trocar a direção do fole">Abrindo</button>
+          <div class="feedback" id="melFeed"></div>
+          <div class="tc-lado2"><button type="button" class="btn sec" id="tcEu"></button><button type="button" class="btn sec" id="tcTrecho" aria-pressed="false">Repetir trecho</button><button type="button" class="btn sec" id="tcTom" aria-pressed="false">Tom mais fácil</button><button type="button" class="btn sec" data-rep="estante">Trocar de música</button></div>
+          <div id="micStatus" aria-live="polite"></div>
+        </div>
+        <div class="side" id="mkRightWrap"><div class="label">Mão direita</div><div id="mkRight"></div></div>
+      </div>
+    </div>
+    <div class="tc-mais">
     <div class="rep-barra" id="melEscolha">
       <button type="button" class="rep-volta" data-rep="estante"><svg aria-hidden="true"><use href="#i-voltar"/></svg>Repertório</button>
       <select id="melSelect" class="menu-select" aria-label="Escolher melodia"></select>
@@ -869,43 +898,21 @@
         <div class="menu" id="melMenu">
           <div class="menu-grupos">
             <div class="menu-grupo"><span class="menu-rot">Modo</span><select id="melMode"><option value="listen">Ouvir</option><option value="wait">Espera</option><option value="timed">No tempo</option></select><p class="menu-ajuda" id="melModoAjuda"></p></div>
-            <div class="menu-grupo"><span class="menu-rot">Velocidade</span><div class="menu-faixa"><input type="range" id="melSpeed" min="40" max="120" step="10" value="70" aria-label="Velocidade"><span id="melSpeedVal">70%</span></div></div>
+            <div class="menu-grupo"><span class="menu-rot">Velocidade</span><div class="menu-faixa"><input type="range" id="melSpeed" min="40" max="200" step="5" value="75" aria-label="Velocidade"><span id="melSpeedVal">75%</span></div></div>
           </div>
           <div class="menu-acoes">
             <button class="btn btn-grande btn-play" id="melStart">Começar</button>
             <button class="btn sec" id="melEdit">Editar</button>
-            <button type="button" class="btn sec mel-aj-bt" id="melAjBt" aria-expanded="false" aria-controls="melAjustes"><svg aria-hidden="true"><use href="#i-gear"/></svg>Ajustes<span class="mel-aj-resumo" id="melAjResumo"></span></button>
-          </div>
-          <div class="menu-switches mel-ajustes" id="melAjustes" hidden>
-            <label class="menu-switch"><input type="checkbox" id="melAuto"><span class="menu-trilho" aria-hidden="true"></span><span class="menu-switch-txt"><b>Fole automático</b><small>O app troca a direção do fole sozinho.</small></span></label>
-            <label class="menu-switch"><input type="checkbox" id="micToggle"><span class="menu-trilho" aria-hidden="true"></span><span class="menu-switch-txt"><b>Usar microfone</b><small>Toque no seu bandoneon: o app confere as notas.</small></span></label>
-            <label class="menu-switch"><input type="checkbox" id="melStaffOn"><span class="menu-trilho" aria-hidden="true"></span><span class="menu-switch-txt"><b>Partitura</b><small>As notas na pauta, com o cursor.</small></span></label>
-            <label class="menu-switch"><input type="checkbox" id="melRollOn"><span class="menu-trilho" aria-hidden="true"></span><span class="menu-switch-txt"><b>Notas caindo</b><small>Descem até a linha no tempo da música.</small></span></label>
-            <label class="menu-switch"><input type="checkbox" class="nomesToggle" checked><span class="menu-trilho" aria-hidden="true"></span><span class="menu-switch-txt"><b>Nomes das notas</b><small>Escritos nos botões do teclado.</small></span></label>
           </div>
         </div>
         <div class="menu-resumo" id="melResumo" hidden><div class="menu-chips" id="melResumoChips"></div><button type="button" class="btn ghost" id="melParar"><svg aria-hidden="true"><use href="#i-x"/></svg>Parar</button></div>
         <div class="notice" id="melWarn" style="display:none;margin-top:12px"></div>
         <div class="guide" id="melGuide" style="display:none"><details id="guideIntroBox" open><summary>Sobre esta escala</summary><div id="guideIntro"></div></details><div class="gstep" id="guideStep"></div></div>
-        <div class="palco-console mel-console">
-        <span class="palco-rot">Bandoneon</span>
-        <div id="melDirPill" class="dirpill open">Abrindo</div>
         <div class="rep-papel-estudo" id="melPapel" hidden></div>
         <div class="staffwrap" id="melStaff" aria-hidden="true"></div>
-        <div class="rep-fita" id="melFita" aria-hidden="true"></div>
         <div class="mroll" id="melRoll" hidden><canvas id="melRollCv" aria-hidden="true"></canvas></div>
         <div class="mstrip" id="melStrip"></div>
-        <div class="mel-pe">
-          <div id="micStatus" aria-live="polite"></div>
-          <div class="feedback" id="melFeed"></div>
-          <div class="muted" id="melStat"></div>
-        </div>
-        <div class="instrument">
-          <div class="side" id="mkLeftWrap"><div class="label">Mão esquerda</div><div id="mkLeft"></div></div>
-          <div class="side" id="mkRightWrap"><div class="label">Mão direita</div><div id="mkRight"></div></div>
-        </div>
-        </div>
-        <p class="muted mel-legenda">O botão com contorno lilás é o próximo a tocar. A cor de cada nota mostra a direção sugerida do fole: <span class="dirpill open" style="padding:1px 8px">abrindo</span> <span class="dirpill close" style="padding:1px 8px">fechando</span>. Troque a direção com <kbd>Espaço</kbd> ou marque "Fole automático".</p>
+        <div class="muted" id="melStat"></div>
       </div>
       <aside class="card rep-facil" id="melFacil" aria-labelledby="melFacilT">
         <h2 id="melFacilT">Deixar mais fácil</h2>
@@ -937,33 +944,16 @@
           </ul>
         </details>
       </div>
+    </div>
   </div>
 </section>
 
 <!-- ACORDES -->
-<section id="v-acordes">
-  <div class="pg-topo"><span class="pg-ic t-acordes"><svg aria-hidden="true"><use href="#i-chord"/></svg></span><div><h2 class="pg-tit">Acordes</h2><p class="muted">Onde ficam os botões de cada acorde, abrindo e fechando, nas duas mãos.</p></div></div>
-  <div class="card">
-    <div id="chExplore">
-      <div class="menu" id="chMenu">
-        <div class="menu-grupo"><span class="menu-rot">Tônica</span><select id="chRoot"></select></div>
-        <div class="menu-grupo"><span class="menu-rot">Tipo</span><select id="chType"></select></div>
-        <div class="menu-grupos">
-          <div class="menu-grupo"><span class="menu-rot">Mão</span><select id="chHand"><option value="left">Esquerda</option><option value="right">Direita</option></select></div>
-          <div class="menu-grupo"><span class="menu-rot">Fole</span><select id="chDir"><option value="open">Abrindo</option><option value="close">Fechando</option></select></div>
-          <div class="menu-grupo"><span class="menu-rot">Botões</span><label class="menu-switch"><input type="checkbox" class="nomesToggle" checked><span class="menu-trilho" aria-hidden="true"></span><span class="menu-switch-txt"><b>Nomes das notas</b><small>Escritos nos botões do teclado.</small></span></label></div>
-        </div>
-      </div>
-      <h3 id="chTitle" style="color:var(--gold);font-size:1.4rem;margin:16px 0 2px"></h3>
-      <p class="muted" id="chNotes" style="margin-top:0"></p>
-      <div class="row" id="chVoicings"></div>
-      <div class="row" style="margin-top:12px">
-        <button class="btn btn-play" id="chPlay">Ouvir acorde</button>
-        <button class="btn sec" id="chArp">Arpejo</button>
-      </div>
-      <p class="muted">No bandoneon cada acorde precisa ser aprendido duas vezes, abrindo e fechando, com botões diferentes. As opções são as posições mais compactas do mapa, com o baixo na tônica primeiro. "Inversão" quer dizer outra nota do acorde no baixo.</p>
-      <div class="menu ch-treino">
-        <div class="menu-grupo"><span class="menu-rot">Treinar acordes: escolha os tipos</span>
+<section id="v-acordes" aria-label="Acordes">
+  <div class="tc">
+    <div class="tc-cabe" data-tc-cabe></div>
+    <div class="tc-ajustes" data-tc-ajustes hidden>
+      <div class="menu-grupo"><span class="menu-rot">Treinar acordes: escolha os tipos</span>
           <div class="menu-marcas" id="chTrainTypes">
             <label><input type="checkbox" value="maior" checked><span>Maior</span></label>
             <label><input type="checkbox" value="menor" checked><span>Menor</span></label>
@@ -972,33 +962,37 @@
             <label><input type="checkbox" value="m6"><span>m6</span></label>
             <label><input type="checkbox" value="dim7"><span>°7</span></label>
           </div>
-        </div>
-        <div class="menu-acoes"><button class="btn btn-grande" id="chTrain"><svg aria-hidden="true"><use href="#i-target"/></svg>Começar treino</button><p class="muted menu-nota">O app pede um acorde; você marca os botões e confere.</p></div>
       </div>
+      <div class="menu-switches"><label class="menu-switch"><input type="checkbox" class="nomesToggle" checked><span class="menu-trilho" aria-hidden="true"></span><span class="menu-switch-txt"><b>Nomes das notas</b><small>Escritos nos botões do teclado.</small></span></label></div>
     </div>
-    <div id="chTrainBox" style="display:none;text-align:center">
-      <div class="menu-resumo" id="chResumo"><div class="menu-chips" id="chResumoChips"></div><button type="button" class="btn ghost" id="chStop"><svg aria-hidden="true"><use href="#i-x"/></svg>Parar treino</button></div>
-      <div class="target" id="chTarget"></div>
-      <div id="chTrainDir" class="dirpill open" style="display:inline-block"></div>
-      <div class="ch-relembre" id="chRelembre">
-        <div class="ch-rel-cab">
-          <div class="ch-rel-tit"><span class="menu-rot">Relembre</span><b id="chRelTit"></b></div>
-          <label class="menu-switch ch-rel-sw"><input type="checkbox" id="chRelOn" checked><span class="menu-trilho" aria-hidden="true"></span><span class="menu-switch-txt"><b>Mostrar sempre</b></span></label>
-        </div>
-        <div id="chRelCorpo">
-          <svg id="chRelMapa" class="ch-rel-mapa" role="img"></svg>
-          <p class="ch-rel-pe"><span id="chRelNotas"></span><span id="chRelPos"></span><button type="button" class="link-btn" id="chRelOutra">Outra posição</button></p>
-        </div>
-        <button type="button" class="btn sec" id="chRelVer" hidden><svg aria-hidden="true"><use href="#i-question"/></svg>Mostrar o mapa deste acorde</button>
-      </div>
-      <p class="muted">Toque nos botões do acorde (toque de novo para desmarcar) e clique em Conferir. Pode dobrar notas; a 5ª é opcional nos acordes com sétima.</p>
-      <div class="row ch-acoes-treino"><button class="btn sec" id="chOuvirSel" disabled><svg aria-hidden="true"><use href="#i-volume"/></svg>Ouvir juntas</button><button class="btn sec" id="chArpSel" disabled><svg aria-hidden="true"><use href="#i-music"/></svg>Ouvir em arpejo</button><button class="btn" id="chCheck">Conferir</button></div>
-      <div class="muted" id="chScore"></div>
-    </div>
-    <div class="feedback" id="chFeed" style="text-align:center" aria-live="polite"></div>
-    <div class="instrument">
+    <div class="instrument tc-solo" id="chSolo" data-ver="left">
       <div class="side" id="ckLeftWrap"><div class="label">Mão esquerda</div><div id="ckLeft"></div></div>
-      <div class="side" id="ckRightWrap" style="display:none"><div class="label">Mão direita</div><div id="ckRight"></div></div>
+      <div class="tc-meio">
+        <div class="tc-leitura" data-tc-leitura translate="no"><div><div class="tc-grande"></div><p></p></div><div class="tc-pauta" aria-hidden="true"></div></div>
+        <div class="tc-ac" id="chMenu">
+          <div class="tc-linha"><div class="tc-maos"><select id="chHand" aria-label="Mão"><option value="left">Esquerda</option><option value="right">Direita</option></select></div>
+            <button type="button" id="chVira" class="dirpill open" title="Toque para trocar a direção do fole">Abrindo</button></div>
+          <div id="chExplore">
+            <select id="chRoot" aria-label="Tônica"></select>
+            <select id="chType" aria-label="Tipo"></select>
+            <div class="tc-lado3"><button type="button" class="btn sec btn-play" id="chPlay">Ouvir</button><button type="button" class="btn sec" id="chArp">Arpejo</button><button type="button" class="btn sec" id="chTrain"><svg aria-hidden="true"><use href="#i-target"/></svg>Treinar</button></div>
+          </div>
+          <div id="chTrainBox" hidden>
+            <p class="tc-cent">Cada nota certa acende uma estrela. Vale em qualquer mão, abrindo ou fechando.</p>
+            <button type="button" class="btn sec" id="chDica">Me mostra um jeito</button>
+          </div>
+        </div>
+        <div class="feedback" id="chFeed" aria-live="polite"></div>
+      </div>
+      <div class="side" id="ckRightWrap"><div class="label">Mão direita</div><div id="ckRight"></div></div>
+    </div>
+  </div>
+  <div class="tc-mais">
+    <div class="card">
+      <h3 id="chTitle"></h3>
+      <p class="muted" id="chNotes"></p>
+      <div class="row" id="chVoicings"></div>
+      <p class="muted">No bandoneon cada acorde precisa ser aprendido duas vezes, abrindo e fechando, com botões diferentes. As opções são as posições mais compactas do mapa, com o baixo na tônica primeiro. "Inversão" quer dizer outra nota do acorde no baixo.</p>
     </div>
   </div>
 </section>
@@ -1223,33 +1217,27 @@
   </div>
 </section>
 <!-- BANDONEON REAL: o microfone escuta o instrumento (js/microfone.js) -->
-<section id="v-microfone">
-  <div class="pg-topo"><span class="pg-ic t-microfone"><svg aria-hidden="true"><use href="#i-mic"/></svg></span><div><h2 class="pg-tit">Afinador</h2><p class="muted">Toque no seu instrumento: o app escuta pelo microfone, mostra a nota e acende o botão que dá essa nota.</p></div></div>
-  <div class="card">
-    <div class="row">
-      <button type="button" class="btn" id="mcOn"><svg aria-hidden="true"><use href="#i-mic"/></svg>Ligar o microfone</button>
-      <button type="button" class="btn sec" id="mcCal" disabled>Calibrar o silêncio</button>
-      <span class="muted" id="mcInfo" aria-live="polite"></span>
+<section id="v-microfone" aria-label="Afinador">
+  <div class="tc">
+    <div class="tc-cabe" data-tc-cabe></div>
+    <div class="tc-ajustes" data-tc-ajustes hidden>
+      <div class="menu-grupo"><span class="menu-rot">As cores</span><p class="mc-legenda"><span><i class="menu-ponto open" aria-hidden="true"></i>azul: a nota sai abrindo</span><span><i class="menu-ponto close" aria-hidden="true"></i>laranja: sai fechando</span></p><p class="menu-ajuda">O som não diz a direção do fole: a mesma nota sai de botões diferentes abrindo e fechando. Por isso o app acende os dois, azul abrindo e laranja fechando.</p></div>
+      <div class="menu-switches"><label class="menu-switch"><input type="checkbox" class="nomesToggle" checked><span class="menu-trilho" aria-hidden="true"></span><span class="menu-switch-txt"><b>Nomes das notas</b><small>Escritos nos botões do teclado.</small></span></label></div>
     </div>
-    <div class="afinador" id="mcAfinador">
-      <div class="af-nota" id="mcNota">–</div>
-      <div class="af-escala" aria-hidden="true"><span class="af-zona"></span><span class="af-agulha" id="mcAgulha"></span></div>
-      <div class="af-marcas muted" aria-hidden="true"><span>-50</span><span>0</span><span>+50</span></div>
-      <div class="af-cents" id="mcCents">Ligue o microfone e toque uma nota.</div>
-      <div class="af-nivel" aria-hidden="true"><span id="mcNivel"></span></div>
-      <p class="mc-onde" id="mcOnde" aria-live="polite"></p>
-    </div>
-    <div class="menu mc-menu">
-      <div class="menu-grupos">
-        <div class="menu-grupo"><span class="menu-rot">As cores</span><p class="mc-legenda"><span><i class="menu-ponto open" aria-hidden="true"></i>azul: a nota sai abrindo</span><span><i class="menu-ponto close" aria-hidden="true"></i>laranja: sai fechando</span></p><p class="menu-ajuda">O som não diz a direção do fole: a mesma nota sai de botões diferentes abrindo e fechando. Por isso o app acende os dois, azul abrindo e laranja fechando.</p></div>
-        <div class="menu-grupo"><span class="menu-rot">Botões</span><label class="menu-switch"><input type="checkbox" class="nomesToggle" checked><span class="menu-trilho" aria-hidden="true"></span><span class="menu-switch-txt"><b>Nomes das notas</b><small>Escritos nos botões do teclado.</small></span></label></div>
-      </div>
-    </div>
-    <div class="instrument">
+    <div class="instrument tc-solo" id="mcSolo" data-ver="right">
       <div class="side"><div class="label">Mão esquerda</div><div id="mcLeft"></div></div>
+      <div class="tc-meio">
+        <div class="tc-leitura" id="mcAfinador" data-tc-leitura><div><div class="tc-grande" id="mcNota" translate="no">–</div><p id="mcCents">Ligue o microfone e toque uma nota.</p></div><div class="tc-pauta" aria-hidden="true"></div></div>
+        <div class="tc-nivel" aria-hidden="true"><span id="mcNivel"></span></div>
+        <div class="tc-maos tc-seg" id="mcMaos" role="group" aria-label="Mão à vista"><button type="button" data-ver="left" aria-pressed="false">Esquerda</button><button type="button" data-ver="right" aria-pressed="true">Direita</button></div>
+        <div class="tc-lado2"><button type="button" class="btn" id="mcOn"><svg aria-hidden="true"><use href="#i-mic"/></svg>Ligar o microfone</button><button type="button" class="btn sec" id="mcCal" disabled>Calibrar o silêncio</button></div>
+        <p class="mc-onde" id="mcOnde" aria-live="polite"></p>
+        <p class="tc-cent" id="mcInfo" aria-live="polite"></p>
+      </div>
       <div class="side"><div class="label">Mão direita</div><div id="mcRight"></div></div>
     </div>
   </div>
+  <div class="tc-mais">
   <div class="card">
     <h3 style="margin-top:0">Para o app ouvir bem</h3>
     <ol class="passos">
@@ -1259,6 +1247,7 @@
       <li>O bandoneon soa duas palhetas em oitava, então o app aceita a nota certa em qualquer uma das duas oitavas.</li>
     </ol>
     <p class="muted" style="margin-bottom:0">Funcionou aqui? Marque "Microfone" na <a href="#" data-go="academia">Academia</a> ou "Usar microfone" em <a href="#" data-go="melodias">Melodias</a> para o app conferir os exercícios.</p>
+  </div>
   </div>
 </section>
 
@@ -1428,7 +1417,7 @@
   </div>
   <div class="card">
     <h3>Mapa de botões</h3>
-    <p class="muted" style="margin-bottom:0">O app usa o mapa Rheinische 142. Se algum botão do seu instrumento for diferente, ajuste em <a href="#" data-go="teclado">Teclado → Editar layout</a>.</p>
+    <p class="muted" style="margin-bottom:0">O app usa o mapa Rheinische 142. Se algum botão do seu instrumento for diferente, ajuste em <a href="#" data-go="teclado">Livre → Mapa de botões</a>.</p>
   </div>
 </section>
 <section id="v-conta">
@@ -1632,6 +1621,7 @@
 <script src="js/conta.js" defer></script>
 <script src="js/turmas.js" defer></script>
 <script src="js/repertorio.js" defer></script>
+<script src="js/tocar.js" defer></script>
 <script src="js/init.js" defer></script>
 </body>
 </html>

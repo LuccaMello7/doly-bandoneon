@@ -1,0 +1,277 @@
+/* ================== Tocar no pampa ==================
+   O palco das abas Livre, Melodias, Acordes e Afinador (js/tocar.js): céu, faixa e, embaixo, teclado | meio | teclado, na
+   largura toda. Só o index.html usa este arquivo. O céu azul é o fole abrindo e o céu do entardecer é o fole fechando;
+   verde só no "Ouvir" parado; lilás é o escolhido ou o certo. */
+.tc{--chao:#150f1a;position:relative;display:grid;grid-template-rows:minmax(0,1fr) auto;height:calc(100dvh - 64px);min-height:576px;overflow:hidden;background:var(--chao)}
+.tc[hidden]{display:none}
+.tc:fullscreen{height:100dvh}
+.tc-on main{padding:0;max-width:none}
+.tc-on #subnav{display:none}
+.app-shell.tc-on main>section.active,.tc-on main>section.active{max-width:none}
+.tc-mais{max-width:1150px;margin:0 auto;padding:32px 32px 48px}
+.tc-mais>.card:first-child{margin-top:0}
+.tc-cabe{display:grid;grid-template-rows:minmax(0,1fr) auto;min-height:0}
+
+/* o céu */
+.tc-ceu{position:relative;min-height:0;overflow:hidden;background:linear-gradient(#0b1230,#142a5c 42%,#2f68b4 74%,#8fc2ff);touch-action:pan-y}
+.tc-ceu::before{content:"";position:absolute;inset:0;background:linear-gradient(#1d0f2b,#4a1c3b 40%,#b04c33 72%,#ffb060);opacity:0;transition:opacity .7s}
+.tc-ceu[data-fole=close]::before{opacity:1}
+#tcTela{position:absolute;inset:0;width:100%;height:100%;display:block;user-select:none;-webkit-user-select:none}
+#tcTela .longe{fill:#1c2a52;opacity:.75;transition:fill .7s}
+#tcTela .longe.mar{opacity:.55}
+#tcTela .perto{fill:#17203f;transition:fill .7s}
+.tc-ceu[data-fole=close] .longe{fill:#5a2536}
+.tc-ceu[data-fole=close] .perto{fill:#33182b}
+#tcTela .horizonte{stroke:#fff;stroke-width:2;opacity:.85}
+#tcTela .chao{fill:var(--chao)}
+#tcTela .pt{fill:#fff;opacity:.55}
+#tcTela .rot{fill:#fff;font-family:Onest,system-ui,sans-serif;font-weight:650;font-size:17px;text-anchor:middle;paint-order:stroke;stroke:rgba(12,9,26,.75);stroke-width:5px;stroke-linejoin:round}
+#tcTela .rot.p{font-size:14px;font-weight:550}
+#tcTela .rot.fim{text-anchor:end}
+#tcTela .liga{fill:none;stroke:rgba(255,255,255,.55);stroke-width:1.5}
+#tcTela .est{fill:#fff}
+#tcTela .halo{opacity:.4}
+#tcTela .halo.open{fill:#8fc2ff}
+#tcTela .halo.close{fill:#ffb487}
+#tcTela .crista{fill:none;stroke-width:4;stroke-linejoin:round}
+#tcTela .crista.open{stroke:#6fb1ff}
+#tcTela .crista.close{stroke:#ff9a5c}
+#tcTela .fora{opacity:.28}
+#tcTela .poste{stroke:rgba(255,255,255,.7);stroke-width:2;stroke-dasharray:3 5}
+#tcTela .luz{fill:#fff}
+.tc-ceu.passo .anda{transition:transform .35s cubic-bezier(.2,.8,.3,1)}
+#tcTela .const{cursor:pointer}
+#tcTela .caixa{fill:rgba(13,10,24,0);transition:fill .2s}
+#tcTela .const:hover .caixa{fill:rgba(13,10,24,.3)}
+#tcTela .const.on .caixa{fill:rgba(13,10,24,.46)}
+#tcTela .const .liga{stroke-width:2}
+#tcTela .const.on .liga{stroke:#cdb6ff;stroke-width:3}
+#tcTela .const.on .est,#tcTela .achou{fill:#e5d8ff}
+#tcTela .const:focus-visible{outline:none}
+#tcTela .const:focus-visible .caixa{stroke:#fff;stroke-width:2}
+#tcTela .falta{fill:rgba(13,10,24,.4);stroke:#fff;stroke-width:2;stroke-dasharray:4 5}
+#tcTela .sol{transition:transform .5s cubic-bezier(.2,1.3,.4,1)}
+#tcTela .sol .aura{fill:#fff;opacity:.12}
+#tcTela .sol .disco{fill:#fff3dc}
+#tcTela .sol.certa .disco,#tcTela .lidas .certa{fill:#cdb6ff}
+#tcTela .sol text{fill:var(--ameixa);font-family:Onest,system-ui,sans-serif;font-weight:700;letter-spacing:-.03em;text-anchor:middle;dominant-baseline:central}
+#tcTela .lidas circle{fill:#fff}
+#tcTela .cadente{stroke:#fff;stroke-width:2.5;stroke-linecap:round;opacity:0;animation:tcCai 1.5s ease-out forwards}
+@keyframes tcCai{0%{opacity:0;transform:translate(0,0)}25%{opacity:1}100%{opacity:0;transform:translate(-190px,110px)}}
+.sem-mov .tc-ceu :is(.anda,.sol),.sem-mov .tc-ceu::before{transition:none}
+
+/* em cima do céu: os modos à esquerda, o título à direita */
+.tc-barra{position:absolute;z-index:6;left:24px;right:24px;top:12px;display:flex;align-items:start;justify-content:space-between;gap:16px;pointer-events:none}
+.tc-barra :is(button,.tc-modos){pointer-events:auto}
+.tc-topo{display:flex;gap:8px;align-items:center}
+.tc-modos{display:flex;gap:2px;padding:4px;border-radius:18px;background:rgba(13,10,24,.62)}
+.tc-modos button{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border:0;border-radius:14px;background:none;color:#e6e0ea;font:550 16px Onest,system-ui,sans-serif;cursor:pointer}
+.tc-modos button:hover{background:rgba(255,255,255,.1)}
+.tc-modos [aria-current=page],.tc-modos [aria-current=page]:hover{background:var(--osso);color:var(--ameixa)}
+.tc-modos svg,.tc-red svg,.tc-quem svg{width:20px;height:20px;flex:none}
+.tc-red{display:grid;place-items:center;width:48px;height:48px;padding:0;border:0;border-radius:16px;background:rgba(13,10,24,.62);color:#e6e0ea;cursor:pointer}
+.tc-red[hidden]{display:none}
+.tc-red:hover,.tc-red[aria-expanded=true]{background:rgba(255,255,255,.2)}
+.tc-quem{display:grid;justify-items:end;gap:2px;min-width:0;text-align:right;text-shadow:0 1px 12px rgba(10,8,24,.7)}
+.tc-quem h2{margin:0;font-size:clamp(28px,3.2vw,56px);font-weight:660;letter-spacing:-.05em;line-height:1;color:var(--osso);text-wrap:balance}
+.tc-quem p{margin:0;font-size:16px;color:#efe9f2}
+.tc-quem button{display:flex;align-items:center;gap:8px;min-height:44px;margin-top:4px;padding:0 16px;border:0;border-radius:14px;background:var(--papel);color:#33240f;font:600 15px Onest,system-ui,sans-serif;cursor:pointer}
+.tc-quem button[hidden]{display:none}
+
+/* a faixa: quanto dura cada nota, e para que lado vai o fole */
+.tc-faixa{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:stretch;gap:16px;height:clamp(66px,10dvh,104px);padding:8px 24px 0;background:var(--chao)}
+.tc-faixa[hidden]{display:none}
+.tc-toca{align-self:center;min-height:52px;min-width:158px;border-radius:16px;font-size:16px;font-weight:600;white-space:nowrap}
+.tc-toca svg{width:18px;height:18px}
+.tc-toca.vai,.tc-toca.vai:hover{background:var(--verde-vai);color:#000}
+.tc-fx{position:relative;border-radius:14px;overflow:hidden;background:#0d0a18;touch-action:manipulation}
+.tc-fx.vai{cursor:pointer}
+.tc-fx :is(.z,.s,.ag,.sb){position:absolute;top:0;bottom:0}
+.tc-fx .z{opacity:.34}
+.tc-fx .z.open{background:var(--open)}
+.tc-fx .z.close{background:var(--close)}
+.tc-fx .n{position:absolute;height:19px;margin-top:-9.5px;padding-left:4px;border-radius:5px;overflow:hidden;background:var(--osso);color:var(--ameixa);font:650 13px/19px Onest,system-ui,sans-serif;white-space:nowrap}
+.tc-fx .n.mini{height:7px;margin-top:-3.5px;padding:0;border-radius:3px}
+.tc-fx .n.viva{background:#fff;box-shadow:0 0 14px 2px rgba(255,255,255,.7)}
+.tc-fx .s{width:1px;background:rgba(255,255,255,.13)}
+.tc-fx .sb{z-index:2;background:rgba(13,10,24,.72)}
+.tc-fx .ag{z-index:3;width:3px;margin-left:-1px;background:#fff;box-shadow:0 0 12px 1px rgba(255,255,255,.6)}
+.tc-fx .vaz{position:absolute;inset:0;display:grid;place-items:center;padding:0 8px;text-align:center;color:var(--cinza-2);font-size:15px}
+.tc-fx .seq{position:absolute;inset:0;display:flex}
+.tc-fx .seq button{flex:1;display:grid;align-content:center;justify-items:center;padding:0;border:0;border-right:1px solid rgba(255,255,255,.1);background:none;color:var(--cinza-2);font:650 clamp(19px,1.7vw,28px)/1.15 Onest,system-ui,sans-serif;letter-spacing:-.03em;cursor:pointer}
+.tc-fx .seq button:last-child{border-right:0}
+.tc-fx .seq button:disabled{cursor:default}
+.tc-fx .seq small{font-size:14px;font-weight:450;letter-spacing:0;color:var(--cinza)}
+.tc-fx .seq button:not(:disabled):hover{background:rgba(185,151,255,.12);color:var(--osso)}
+.tc-fx .seq button.on{background:rgba(185,151,255,.26);color:var(--osso)}
+.tc-seg{display:flex;gap:4px;padding:4px;border-radius:14px;background:var(--ameixa-2);box-shadow:inset 0 0 0 1px var(--borda)}
+.tc-seg button{flex:1;min-height:44px;padding:4px 8px;border:0;border-radius:10px;background:none;color:var(--cinza-2);font:550 15px Onest,system-ui,sans-serif;cursor:pointer}
+.tc-seg button:hover{color:var(--osso);background:rgba(255,255,255,.07)}
+.tc-seg button[aria-pressed=true]{background:var(--lavanda);color:var(--ameixa)}
+.tc-vels{align-self:center}
+.tc-vels button{min-width:48px}
+.tc-velsel{display:none}
+
+/* embaixo: teclado, meio, teclado */
+.tc .tc-solo.instrument{position:relative;isolation:auto;display:grid;grid-template-columns:35.5vw minmax(0,1fr) 35.5vw;align-items:center;justify-content:normal;gap:0;padding:12px 1.4vw 16px;background:var(--chao)}
+.tc .tk-card{min-width:0}
+.tc-solo .side{gap:0;min-width:0}
+.tc-solo .side>.label{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.tc-solo .kbd{padding:0;background:none;box-shadow:none;border-radius:0}
+/* só o instrumento, na tela inteira (js/fole.js): os teclados com as medidas dele, e o fole na barra */
+.tc .tk-card.cheia .tc-solo.instrument{display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;gap:12px;padding:0;background:none}
+.tc .tk-card.cheia .tc-solo.instrument.lado{flex-direction:row}
+.tk-card.cheia .tc-meio{display:none}
+.tc .tk-card.cheia .bellows-wrap{display:grid;grid-template-columns:auto minmax(48px,160px);align-items:center}
+.tc-meio{display:grid;gap:clamp(8px,1.2dvh,16px);align-content:center;width:100%;max-width:540px;min-width:0;margin-inline:auto;padding:0 clamp(12px,1.6vw,40px)}
+.tc-leitura{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:16px;align-items:center}
+.tc-grande{font-size:clamp(48px,5vw,96px);font-weight:680;letter-spacing:-.06em;line-height:.92;color:var(--osso);white-space:nowrap}
+.tc-grande sub{margin-left:.1em;font-size:.38em;vertical-align:baseline;letter-spacing:-.02em;color:var(--cinza-2)}
+.tc-grande.muitas,#v-acordes .tc-grande{font-size:clamp(28px,3vw,52px);letter-spacing:-.04em;line-height:1.05;white-space:normal}
+.tc-leitura p{margin:4px 0 0;font-size:15px;line-height:1.35;color:var(--cinza-2)}
+.tc-pauta svg[aria-hidden]{display:block;width:100%;height:auto;max-height:clamp(84px,15dvh,168px);color:var(--osso);stroke:none;fill:none}
+.tc-pauta .pl{stroke:currentColor;stroke-width:1.2;opacity:.55}
+.tc-pauta :is(.pc,.su){fill:currentColor;font-family:"Segoe UI Symbol","Noto Music",serif}
+.tc-pauta .su{font-family:Onest,"Segoe UI Symbol",sans-serif;font-weight:500}
+.tc-pauta .cab{fill:currentColor}
+.tc-pauta .resto{opacity:.45}
+.tc-pauta [data-fole=open] .agora{fill:#8fc2ff}
+.tc-pauta [data-fole=close] .agora{fill:#ffb487}
+.tc-info,.tc-cent{margin:0;font-size:15px;line-height:1.4;color:var(--cinza-2)}
+.tc-cent{text-align:center}
+.tc-cent:empty,.tc-meio #micStatus:empty{display:none}
+.tc-meio #micStatus{font-size:15px;color:var(--cinza-2)}
+.tc-meio .feedback{margin:0;min-height:1.4em;font-size:15px;line-height:1.4;text-align:center}
+.tc-linha{display:grid;gap:8px}
+.tc-meio .dirpill{display:flex;justify-content:center;gap:12px;width:100%;min-height:52px;border-radius:16px;font-size:19px;font-weight:650;color:#120d14;transition:background-color .3s}
+.tc-meio .dirpill::before{width:22px;height:14px;border-radius:0;clip-path:polygon(0 38%,62% 38%,62% 0,100% 50%,62% 100%,62% 62%,0 62%)}
+.tc-meio .dirpill.close::before{scale:-1 1}
+.tc-meio .bellows-wrap{display:grid;gap:8px;min-width:0;width:100%}
+.tc-meio .bellows{justify-self:start;height:8px;border-radius:4px}
+.tc-meio .warn{max-width:none;min-height:0}
+.tc-meio .warn:empty{display:none}
+.tc-casas{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+.tc-casas::-webkit-scrollbar{display:none}
+.tc-casas button{flex:1 0 auto;min-height:44px;padding:4px 12px;border:0;border-radius:12px;background:rgba(79,156,240,.2);color:#b9d9ff;font:550 14px Onest,system-ui,sans-serif;white-space:nowrap;cursor:pointer}
+.tc-casas .close{background:rgba(240,138,75,.2);color:#ffd0b3}
+.tc-casas button:hover{filter:brightness(1.35)}
+.tc-casas span{align-self:center;color:var(--cinza-2);font-size:15px}
+.tc-pressao{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;font-size:15px;color:var(--cinza-2)}
+.tc-pressao input{width:100%;min-width:0}
+.tc-lado2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tc-lado3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tc-meio :is(.tc-lado2,.tc-lado3,#chTrainBox) .btn{min-height:48px;padding:4px 8px;border-radius:14px;font-size:15px;font-weight:550}
+.tc-meio .btn.sec:not(.rodando){background:rgba(255,255,255,.08);box-shadow:none}
+.tc-meio .btn.sec:not(.rodando):hover:not(:disabled){background:rgba(255,255,255,.16)}
+.tc-meio .segmento .btn.sec.on:not(.rodando),.tc-meio .segmento .btn.sec.on:hover:not(:disabled){background:var(--lavanda);color:var(--ameixa);box-shadow:none}
+.tc-meio .btn.sec[aria-pressed=true]:not(.rodando){background:rgba(185,151,255,.26);box-shadow:inset 0 0 0 1px var(--lavanda)}
+.tc-ac,#chExplore:not([hidden]),#chTrainBox:not([hidden]){display:grid;gap:clamp(8px,1.2dvh,16px)}
+.tc-ac .menu-seg{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;padding:0;background:none;box-shadow:none}
+.tc-ac .menu-seg>button{min-width:0;min-height:44px;padding:4px 0;border-radius:12px;background:rgba(255,255,255,.09);color:var(--osso);font-size:16px;font-weight:600}
+.tc-ac .menu-seg>button:hover{background:rgba(255,255,255,.18)}
+.tc-ac .menu-seg>button.on{background:var(--lavanda);color:var(--ameixa)}
+.tc-ac .menu-seg>button :is(b,small){font:inherit;color:inherit}
+.tc-ac .menu-seg-tipos>button{font-size:15px}
+.tc-ac .menu-seg-tipos small{display:none}
+.tc-ac .tc-maos .menu-seg{grid-template-columns:1fr 1fr}
+.tc-solo .key.raiz{outline:3px solid var(--osso);outline-offset:1px}
+.tc-solo .key.depois:not(.down){box-shadow:0 2px 0 rgba(0,0,0,.55),0 0 0 3px rgba(185,151,255,.4)}
+.tc-nivel{height:4px;border-radius:2px;overflow:hidden;background:rgba(255,255,255,.1)}
+.tc-nivel span{display:block;width:0;height:100%;background:var(--cinza-2);transition:width .08s linear}
+.tc-leitura.afinado .tc-grande{color:#cdb6ff}
+#mcCal{position:relative;overflow:hidden}
+#mcCal.mede::after{content:"";position:absolute;inset:0;background:rgba(185,151,255,.4);transform-origin:left;animation:tcMede 2s linear forwards}
+@keyframes tcMede{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+#chVoicings{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:24px;align-items:start;margin:16px 0}
+#chVoicings>div{display:flex;flex-wrap:wrap;gap:8px}
+#chVoicings h4{flex-basis:100%;margin:0;font-size:15px;font-weight:550;color:var(--osso)}
+#chVoicings .on{background:rgba(185,151,255,.2);box-shadow:inset 0 0 0 1px var(--lavanda)}
+
+/* ajustes de cada aba */
+.tc-ajustes{position:absolute;z-index:22;left:24px;top:72px;width:min(420px,calc(100vw - 32px));max-height:calc(100% - 88px);overflow:auto;display:grid;gap:16px;padding:16px;border-radius:20px;background:#2d2636;box-shadow:inset 0 0 0 1px var(--borda-2),0 24px 60px rgba(0,0,0,.8)}
+.tc-ajustes[hidden]{display:none}
+.tc-ajustes :is(.menu-grupos,.menu-switches){display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin:0}
+.tc-ajustes .menu-botoes{display:flex;flex-wrap:wrap;gap:8px}
+.tc-pagina{width:min(960px,calc(100vw - 32px));max-height:calc(100dvh - 32px);padding:24px;border:0;border-radius:24px;background:var(--ameixa-2);color:var(--osso)}
+.tc-pagina::backdrop{background:rgba(13,10,24,.8)}
+.tc-pagina header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:16px}
+.tc-pagina h2{margin:0;font-size:clamp(22px,3vw,34px);font-weight:650;letter-spacing:-.035em;line-height:1.1}
+.tc-pagina img{display:block;width:100%;height:auto;border-radius:8px}
+
+/* a estante: cada música é uma paisagem */
+.rep-galeria{margin-top:0}
+.rep-gal-topo{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:16px 32px}
+.rep-gal-topo .rep-h{font-size:clamp(2rem,3.6vw,3rem)}
+.rep-gal-topo .btn{min-height:48px}
+.rep-prontas{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:16px;margin-top:24px}
+.rep-mus{position:relative;height:192px;padding:0;border:0;border-radius:20px;overflow:hidden;background:linear-gradient(#241b38,#4d3f78 60%,#a68fdc);color:var(--osso);font:inherit;text-align:left;cursor:pointer}
+.rep-mus:hover{filter:brightness(1.15)}
+.rep-vista svg{position:absolute;inset:0;width:100%;height:100%;stroke:none}
+.rep-vista path{fill:#150f1a}
+.rep-mus-txt{position:absolute;left:16px;right:16px;top:12px;display:grid;gap:2px;overflow-wrap:anywhere}
+.rep-mus b{font-weight:660;font-size:21px;line-height:1.2;letter-spacing:-.03em}
+.rep-mus small{font-size:15px;line-height:1.4;color:#e6dff2}
+.rep-mus .rep-n{font-size:14px;color:#d3c8e8}
+
+@media (max-width:1500px) and (min-width:1000px){
+  .tc-modos button{padding:0 12px;font-size:15px}
+  .tc-vels button{min-width:44px;padding:4px;font-size:14px}
+  .tc-toca{min-width:146px}
+}
+@media (max-height:760px) and (min-width:1000px){
+  .tc .tc-solo.instrument{grid-template-columns:31.5vw minmax(0,1fr) 31.5vw;padding-block:4px 8px}
+  .tc-meio{gap:8px}
+  .tc-meio .dirpill,.tc-meio :is(.tc-lado2,.tc-lado3,#chTrainBox) .btn{min-height:44px}
+  .tc-quem h2{font-size:34px}
+  .tc-pauta svg[aria-hidden]{max-height:88px}
+  .tc-info,.tc-pressao,#v-acordes .tc-leitura{display:none}
+  .tc-faixa{height:62px}
+  .tc-toca{min-height:44px}
+}
+@media (min-width:1000px){
+  /* no computador as duas mãos estão sempre à vista: o seletor só serve no "só o instrumento" */
+  .tk-card:not(.cheia) #tkInstrumento[data-ver]>.side:nth-child(n){display:flex}
+  .tk-card:not(.cheia) #tkVer,.tc-maos{display:none}
+}
+@media (max-width:999px){
+  .tc{display:block;height:auto;min-height:0;overflow:visible}
+  .tc:fullscreen{overflow:auto}
+  .tc-cabe{display:block}
+  .tc-ceu{height:clamp(218px,26.5dvh,400px)}
+  .tc-barra{left:8px;right:8px;top:8px;display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+  .tc-modos{flex:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+  .tc-modos button{flex-direction:column;justify-content:center;gap:2px;min-height:48px;padding:4px 0;font-size:13px}
+  .tc-quem h2{font-size:27px}
+  .tc-quem p{font-size:15px}
+  .tc-quem button{position:absolute;left:0;top:64px;margin:0;padding:0 8px;font-size:14px}
+  #tcCheia{display:none}
+  .tc-faixa{height:62px;padding:8px 8px 0;gap:8px}
+  .tc-toca{width:50px;min-width:0;min-height:50px;padding:0;gap:0;font-size:0}
+  .tc-vels{display:none}
+  .tc-velsel{display:block;align-self:center;width:88px;height:50px;padding:0 8px;border:0;border-radius:14px;background:var(--ameixa-3);color:var(--osso);font:600 16px Onest,system-ui,sans-serif}
+  .tc-fx .seq button{font-size:18px}
+  .tc-fx .seq small{display:none}
+  .tc .tc-solo.instrument{display:flex;flex-direction:column;flex-wrap:nowrap;align-items:center;gap:8px;padding:8px 8px 24px}
+  .tc-solo[data-ver=left]>.side:last-child,.tc-solo[data-ver=right]>.side:first-child{display:none}
+  .tc-meio{order:3;gap:8px;max-width:640px;padding:0 4px}
+  .tc-meio>.tc-linha,.tc-ac>.tc-linha,.tc-meio>.tc-maos{order:-1}
+  .tc-meio:has(.tc-ac)>.tc-ac{order:-2}
+  .tc-linha{grid-template-columns:auto minmax(0,1fr);align-items:start}
+  .tc-linha #tkVer{display:flex}
+  .tc-linha #tkVer .btn{flex:1 0 auto;min-width:0;min-height:44px;padding:4px 6px;font-size:14px}
+  .tc-linha .dirpill{padding-inline:8px}
+  .tc-linha .menu-seg{padding:0}
+  .tc-ac .tc-maos .menu-seg>button{min-height:52px;padding-inline:10px}
+  .tc-grande{font-size:44px}
+  .tc-leitura p{font-size:14px;margin-top:2px}
+  .tc-pauta svg[aria-hidden]{max-height:64px}
+  .tc-casas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tc-ajustes{left:8px;top:72px;width:calc(100vw - 16px);max-height:none}
+  .tc-mais{padding:16px 12px 32px}
+  .tc-pagina{padding:16px}
+  .rep-mus{height:168px}
+}
+@media (max-width:380px){
+  .tc-linha #tkVer .btn{padding-inline:4px;font-size:13px}
+  .tc-meio .dirpill{font-size:17px}
+}

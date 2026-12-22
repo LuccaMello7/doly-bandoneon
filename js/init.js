@@ -1,7 +1,7 @@
 /* ================== Inicialização ================== */
 // Carregado por último: aqui todas as funções dos outros arquivos já existem.
-loadMelody(BUILTIN_MELODIES[0].id); repTela('estante'); // Melodias começa pela estante (repertorio.js)
-renderProgress();
+loadMelody('cumparsita'); // Melodias começa por La Cumparsita, no palco; "Trocar de música" leva à estante (repertorio.js)
+showChord(); renderProgress();
 
 // Idioma: traduz a página e passa a traduzir tudo o que o código escrever depois
 aplicarIdioma();

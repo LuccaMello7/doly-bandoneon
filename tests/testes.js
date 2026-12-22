@@ -188,16 +188,17 @@ teste('posições de acorde só usam notas do acorde e cabem na mão', () => {
     v.btns.forEach(b=>ok(need.includes(b[d]%12), chordName(pc,t)));
   }
 });
-teste('treino de acordes: acerto com a posição sugerida e erro com nota sobrando', () => {
-  go('acordes'); $('#chHand').value='left'; $('#chTrain').click();
-  const {vs}=ch.target; vs[0].btns.forEach(b=>chordPress(b));
-  $('#chCheck').click(); igual($('#chFeed').textContent, 'Certo!');
-  ch.round=0; nextChordRound();
-  const {pc,type}=ch.target, L=state.layout.left;
-  ch.target.vs[0].btns.forEach(b=>chordPress(b));
-  const intruso=L.find(b=>!CHORD_TYPES[type].iv.map(i=>(pc+i)%12).includes(b[ch.dir]%12)); chordPress(intruso);
-  $('#chCheck').click(); ok(/Sobrou/.test($('#chFeed').textContent), $('#chFeed').textContent);
-  $('#chStop').click();
+teste('Acordes: no treino, cada nota certa acende uma estrela, em qualquer mão e nas duas direções; engano e ajuda tiram pontos', () => {
+  go('acordes'); setMostrarNomes(true); $('#chTrain').click();
+  const botao = (mao, pc)=>state.layout[mao].find(b=>b[ch.dir]%12===pc), pcs = ()=>notasDoAcorde(...ch.lista[ch.round]).map(n=>n.pc), monta = ()=>pcs().forEach((pc,i)=>{ const m = i%2 ? 'right' : 'left'; chordPress(botao(m, pc), m); });
+  igual(ch.lista.length, 5); ok($('#chExplore').hidden && !$('#chTrainBox').hidden, 'o treino toma o lugar do menu'); igual($$('#tcTela .falta').length, pcs().length, 'as estrelas começam apagadas');
+  ok($$('#ckLeft .key').every((k,i)=>k.textContent===noteName(state.layout.left[i][ch.dir])), 'os nomes continuam nos botões');
+  chordPress(botao('left', pcs()[0]), 'left'); igual($$('#tcTela .achou').length, 1); chordPress(botao('right', pcs()[0]), 'right'); igual(ch.achou.size, 1, 'a mesma nota não conta duas vezes');
+  chDirecao(ch.dir==='open' ? 'close' : 'open'); igual(ch.achou.size, 1, 'virar o fole não apaga o que já foi achado'); monta(); ok(ch.trava); igual(ch.score, 2, 'sem engano: 2 pontos');
+  chProxima(); const n = noteName(state.layout.left.find(b=>!pcs().includes(b[ch.dir]%12))[ch.dir]); chordPress(state.layout.left.find(b=>!pcs().includes(b[ch.dir]%12)), 'left');
+  ok($('#chFeed').textContent.startsWith(n), 'diz a nota que não é do acorde'); igual(ch.achou.size, 0); monta(); igual(ch.score, 3, 'com engano: 1 ponto');
+  chProxima(); $('#chDica').click(); if(ch.ajuda){ ok($('#v-acordes .key.hint'), 'a ajuda mostra um jeito'); monta(); igual(ch.score, 3, 'com ajuda: nenhum ponto'); }
+  const rec = state.progress.chords; ch.round = 4; ch.score = 0; ch.total = 1; chProxima(); ok(!ch.training); igual($('#tcTit').textContent, t('Cinco acordes!')); state.progress.chords = rec; saveProgress(); go('inicio');
 });
 
 /* ---------- Duas mãos e partitura ---------- */
@@ -350,7 +351,11 @@ async function percorrerApp(){
     $('#repExemplo').click(); for(let i=0;i<9;i++) await esperar(); repTela('estante'); await esperar();
     for(const id of ['suipacha', 'choclo-intro']){ loadMelody(id); await esperar(); $('#mfTrecho [data-v="1"]').click(); $('#mfTom [data-v="1"]').click(); await esperar(); }
     store.set('acadPartituras', par); rep.score = null; }
-  go('acordes'); showChord(); $('#chTrain').click(); await esperar(); $('#chStop').click(); await esperar();
+  go('acordes'); showChord(); $('#chTrain').click(); await esperar(); { chordPress(state.layout.left.find(b=>!notasDoAcorde(...ch.lista[0]).some(n=>n.pc===b[ch.dir]%12)), 'left'); } await esperar(); chSair(); $('#tcToca').click(); await esperar(); chSeqPara(); await esperar();
+  // o palco: Livre com e sem notas, Melodias tocando e repetindo, a página de Suipacha e o Afinador
+  go('teclado'); await esperar(); tkR.tocar(state.layout.right[3].id); await esperar(); tkR.soltar(state.layout.right[3].id); await esperar(); $('#tcLimpa').click(); await esperar(); tc.hist = null;
+  rep.tela = 'estudo'; go('melodias'); loadMelody('suipacha'); $('#tcAj').click(); await esperar(); $('#tcAj').click(); repPoeTrecho(0); await esperar(); repPoeTrecho(-1); $('#tcTom').click(); await esperar(); $('#tcTom').click(); $('#tcPag').click(); await esperar(); $('#tcPaginaX').click();
+  go('microfone'); for(const c of [0, 15, -15, 40, -40]){ mcUltima = null; mcMostrar(69, c, .1); await esperar(); }
   go('ritmo'); renderSteps();
   // Academia: os 7 níveis, as quatro etapas, dois tipos de erro, um relatório e a contagem do tempo
   go('academia');
@@ -507,7 +512,7 @@ teste('Minhas partituras: a partitura importada vira exercício com botão, fole
 
 /* ---------- Melodias: estante, importador e estudo (js/repertorio.js) ---------- */
 const telaAberta = () => ['repEstante','repImportar','repEstudo'].filter(id=>!$('#'+id).hidden).join();
-teste('Melodias: três telas, uma por vez; a estante abre primeiro e a aba leva de volta a ela', () => {
+teste('Melodias: três telas, uma por vez; a aba volta para onde estava e, tocada de novo, abre a estante', () => {
   go('inicio'); rep.tela = 'estante'; go('melodias'); igual(telaAberta(), 'repEstante');
   $('.rep-mus[data-mel="cumparsita"]').click(); igual(telaAberta(), 'repEstudo'); igual(mel.cur.id, 'cumparsita');
   go('teclado'); go('melodias'); igual(telaAberta(), 'repEstudo', 'voltar de outra aba continua onde estava');
@@ -522,9 +527,9 @@ teste('Melodias: três telas, uma por vez; a estante abre primeiro e a aba leva 
 teste('Suipacha: 16 compassos de dois tempos, um para cada compasso da página impressa', () => {
   igual(repCompassos(melodiaPronta('suipacha')), Array.from({length:17}, (_,i)=>i*2));
   igual(REP_PAPEL.suipacha.linhas.reduce((s,l)=>s+l[2].length-1, 0), 16);
-  go('melodias'); loadMelody('suipacha'); ok(!$('#melPapel').hidden && $('#melStaff').style.display==='none', 'a página no lugar da pauta');
-  const ultimo = mel.cur.notes.length-1; markCur(ultimo); ok($('#melPapel .rep-folha i.on') && $('#melFita .rep-agulha.on'), 'compasso e agulha acompanham'); igual(repCompassoDe(mel.cur.notes[ultimo].t), 15);
-  markCur(-1); ok(!$('#melPapel .rep-folha i.on')); go('inicio');
+  go('melodias'); loadMelody('suipacha'); repTela('estudo'); ok(!$('#tcPag').hidden, 'a página impressa a um toque'); $('#tcPag').click(); ok($('#tcPagina').open); $('#tcPaginaX').click(); ok(!$('#melPapel').hidden && $('#melStaff').style.display==='none', 'a página no lugar da pauta');
+  const ultimo = mel.cur.notes.length-1; markCur(ultimo); ok($('#melPapel .rep-folha i.on'), 'o compasso acompanha'); igual(repCompassoDe(mel.cur.notes[ultimo].t), 15);
+  markCur(-1); ok(!$('#melPapel .rep-folha i.on')); loadMelody('ode'); ok($('#tcPag').hidden, 'só Suipacha tem página'); go('inicio');
 });
 teste('Compassos: valem as barras da primeira mão; sem barras, de 4 em 4 tempos', () => {
   igual(repCompassos('título: x\nbpm: 90\ndireita: Dó4 Ré4 | Mi4:2 |\nesquerda: Dó3:1 |'), [0,2,4]);
@@ -535,7 +540,7 @@ teste('Deixar mais fácil: trecho, mão, tom e velocidade refazem a música sem 
   const v0 = $('#melSpeed').value, vel = v=>{ $('#melSpeed').value = v; $('#melSpeed').dispatchEvent(new Event('input')); $('#melSpeed').dispatchEvent(new Event('change')); };
   go('melodias'); vel('100'); loadMelody('ode-duas'); const n = playableNotes().length, texto = mel.cur.text;
   ok(!$('#mfMaosBox').hidden); $('#mfMaos [data-v="right"]').click(); igual(mel.cur.hand, 'right'); ok(playableNotes().length<n && playableNotes().every(x=>x.hand==='right'));
-  $('#mfTrecho [data-v="1"]').click(); igual(mel.cur.totalBeats, 16); igual(mel.cur.notes[0].t, 0); igual($('#mfTrecho .on').textContent, '5–8');
+  $('#mfTrecho [data-v="1"]').click(); igual(mel.cur.totalBeats, 32, 'a música continua inteira na paisagem'); igual(repVolta(), [16, 32]); igual(mel.pos, 16, 'começa no trecho'); igual($('#mfTrecho .on').textContent, '5–8');
   const rec = state.progress.melodies['ode-duas']; mel.running = true; finishMel('fim', 100); igual(state.progress.melodies['ode-duas'], rec, 'treino de um trecho não vira recorde');
   igual(mel.cur.text, texto, 'o texto guardado não muda');
   loadMelody('choclo-intro'); const a = playableNotes()[0].midi; ok($('#mfMaosBox').hidden, 'uma mão só: sem a escolha'); $('#mfTom [data-v="1"]').click();
@@ -1001,11 +1006,14 @@ teste('fole: avisa perto do fim, o botão da mensagem troca a direção e o modo
   ok($('#bellows').classList.contains('fim'), 'no fim fica vermelho');
   $('#bellowsWarn [data-troca-fole]').click(); igual(state.dir, 'close');
   ok(!bel.blocked, 'trocar a direção libera o som');
-  ok(!store.get('foleLivre', false), 'sem limite vem desligado');
-  $('#foleLivreBtn').click(); ok(bel.livre && store.get('foleLivre', false), 'ligou e salvou');
+  const guardado = store.get('foleVira', true);
+  $('#foleLivreBtn').click(); ok(bel.livre && store.get('foleVira', false), 'ligou e salvou');
   setDir('open'); bel.level = 0.9; atualizarAvisoFole();
   ok(!$('#bellows').classList.contains('quase'), 'no modo livre não há aviso');
-  setFoleLivre(antes.livre); setDir(antes.dir); bel.level = antes.level; go('inicio');
+  // ligado: no fim do fole a nota não é cortada; ele vira quando a última nota é solta
+  bel.level = 1; const [b1, b2] = state.layout.right; tkR.tocar(b1.id); tkR.tocar(b2.id); igual(state.dir, 'open'); tkR.soltar(b1.id); igual(state.dir, 'open', 'ainda há uma nota soando'); tkR.soltar(b2.id); igual(state.dir, 'close', 'soltou a última: virou');
+  setDir('open'); bel.level = .5; tkR.tocar(b1.id); tkR.soltar(b1.id); igual(state.dir, 'open', 'no meio do fole, não vira');
+  store.set('foleVira', guardado); setFoleLivre(antes.livre); setDir(antes.dir); bel.level = antes.level; go('inicio');
 });
 teste('nomes das notas: ligados por padrão em todas as telas e uma caixa desliga em todas', () => {
   const antes = state.showLabels, nomeEm = sel => $$(sel+' .key').some(k=>k.textContent.trim()!=='');
@@ -1209,18 +1217,16 @@ teste('botão de começar muda de cor enquanto roda (Melodias e Desafios)', () =
   igual($('#fStart').textContent.trim(), 'Começar desafio', 'o botão diz Começar desafio, nunca Recomeçar');
   go('inicio');
 });
-teste('Menus de Melodias, Acordes e Teclado: botões lado a lado, resumo enquanto toca e ajustes que recolhem', async () => {
+teste('Menus de Melodias, Acordes e Teclado: botões lado a lado e resumo enquanto toca', async () => {
   // Acordes: a tônica vira 12 botões; tocar num muda o <select> por trás e o acorde mostrado
   go('acordes'); await esperar();
   const notas = $$('#chMenu .menu-seg-notas button'); igual(notas.length, 12, 'doze tônicas');
   notas[7].click(); igual($('#chRoot').value, '7', 'o botão muda o valor'); ok(notas[7].classList.contains('on') && notas[7].getAttribute('aria-checked')==='true');
   ok($('#chTitle').textContent.startsWith(rootName(7)), 'e o acorde na tela acompanha');
   igual($$('#chMenu .menu-seg-tipos button').length, Object.keys(CHORD_TYPES).length, 'um botão por tipo de acorde');
-  $('#chDir').value = 'close'; await esperar(); ok($('#chMenu [data-v="close"]').classList.contains('on'), 'mudar o valor pelo código acende o botão certo');
-  $('#chDir').value = 'open'; $('#chDir').onchange();
-  // Acordes: o treino troca o menu por um resumo com "Parar treino"
-  $('#chTrain').click(); ok($('#chExplore').style.display==='none' && $$('#chResumoChips .menu-chip').length===2, 'o treino mostra o resumo');
-  $('#chStop').click(); ok($('#chExplore').style.display!=='none', '"Parar treino" volta ao menu');
+  chDirecao('open'); $('#chVira').click(); igual(ch.dir, 'close', 'a barra do fole vira a direção'); $('#chVira').click();
+  // Acordes: o treino troca o menu, e o botão da faixa sai dele
+  $('#chTrain').click(); ok($('#chExplore').hidden); $('#tcToca').click(); ok(!ch.training && !$('#chExplore').hidden, '"Sair do treino" volta ao menu');
   // Melodias: o botão verde diz o que vai acontecer; enquanto toca, o menu vira um resumo com "Parar"
   go('melodias'); loadMelody(BUILTIN_MELODIES[0].id);
   $('#melMode').value = 'listen'; $('#melMode').onchange(); igual($('#melStart').textContent, 'Ouvir a melodia');
@@ -1229,56 +1235,25 @@ teste('Menus de Melodias, Acordes e Teclado: botões lado a lado, resumo enquant
   $('#melStart').click(); ok(mel.running && $('#melMenu').hidden && !$('#melResumo').hidden && $('#melEscolha').hidden, 'tocando: só o resumo');
   ok($$('#melResumoChips .menu-chip').length >= 2, 'o resumo mostra o modo e a velocidade');
   $('#melParar').click(); ok(!mel.running && !$('#melMenu').hidden && $('#melResumo').hidden && !$('#melEscolha').hidden, '"Parar" devolve o menu');
-  // Teclado: os ajustes recolhem, mostram um resumo e a escolha fica guardada
-  const aberto = store.get('tecladoAjustes', true);
-  go('teclado'); tkAjustes(true); ok(!$('#tkMenuCorpo').hidden);
-  $('#tkMenuCab').click(); ok($('#tkMenuCorpo').hidden && $('#tkMenu').classList.contains('recolhido') && store.get('tecladoAjustes', true)===false, 'recolheu e guardou');
-  ok($$('#tkResumo .menu-chip').length >= 3, 'recolhido, mostra o resumo');
-  $('#tkMenuCab').click(); ok(!$('#tkMenuCorpo').hidden, 'abriu de novo');
+  go('teclado');
   // os interruptores do Teclado dizem se estão ligados
   const nomes = state.showLabels; $('#labelsBtn').click(); igual($('#labelsBtn').getAttribute('aria-pressed'), String(!nomes)); $('#labelsBtn').click();
-  tkAjustes(aberto); go('inicio');
+  go('inicio');
 });
-teste('Acordes: o mapa do Relembre e o teclado mudam com a mão e o fole de cada acorde (as 4 combinações)', () => {
-  const antesMapa = store.get('acordesMapa', true); store.set('acordesMapa', true); $('#chRelOn').checked = true;
-  const vistos = new Set(), desenhos = new Set(), pc12 = n => ((n % 12) + 12) % 12;
-  for(const mao of ['left', 'right']){
-    go('acordes'); $(`#chMenu [data-v="${mao}"]`).click(); $('#chTrain').click(); igual(ch.hand, mao);
-    const L = state.layout[mao];
-    for(let r = 0; r < 40; r++){
-      ch.round = 0; nextChordRound();
-      const {pc, type} = ch.target, dir = ch.dir, T = CHORD_TYPES[type], rot = `${chordName(pc, type)} ${dir} ${mao}`;
-      vistos.add(mao + '|' + dir);
-      // o desenho é o da mão pedida: um círculo por botão, nas posições dessa mão
-      const circ = $$('#chRelMapa circle');
-      igual(circ.length, L.length, 'mapa da mão certa: ' + rot);
-      ok(circ.every((c, i)=>Math.abs(+c.getAttribute('cx') - (L[i].x + .5)) < .01 && Math.abs(+c.getAttribute('cy') - (L[i].y + .5)) < .01), 'posições da mão certa: ' + rot);
-      // os acesos dão notas do acorde NA DIREÇÃO PEDIDA, na cor dela, com o nome certo escrito
-      const doAcorde = new Set(T.iv.map(i=>(pc + i) % 12));
-      const acesos = circ.map((c, i)=>c.classList.contains('on') ? L[i] : null).filter(Boolean);
-      ok(acesos.length >= 3, 'pelo menos 3 botões acesos: ' + rot);
-      ok(acesos.every(b=>doAcorde.has(pc12(b[dir]))), 'os acesos são notas do acorde nessa direção: ' + rot);
-      ok($$('#chRelMapa circle.on').every(c=>c.classList.contains(dir)), 'na cor da direção: ' + rot);
-      const nomes = $$('#chRelMapa text').map(x=>x.textContent);
-      ok(acesos.every((b, i)=>nomes[i]===nomeNoAcorde(pc, type, pc12(b[dir]))), 'o nome escrito é a nota dessa direção: ' + rot);
-      const obrig = [0, 1, T.iv.length - 1].map(k=>(pc + T.iv[k]) % 12), tem = new Set(acesos.map(b=>pc12(b[dir])));
-      ok(obrig.every(p=>tem.has(p)), 'tem a fundamental, a 3ª e a última nota: ' + rot);
-      // a forma desenhada é aceita pela conferência (quem copiar o mapa acerta)
-      ok(ch.target.vs[0].btns.every(b=>acesos.includes(b)), 'o mapa é a forma que o treino aceita: ' + rot);
-      // o teclado do treino é o da mão pedida e escreve as notas da direção pedida
-      const wrap = mao==='left' ? '#ckLeftWrap' : '#ckRightWrap', outro = mao==='left' ? '#ckRightWrap' : '#ckLeftWrap';
-      ok(getComputedStyle($(wrap)).display!=='none' && getComputedStyle($(outro)).display==='none', 'só o teclado da mão pedida: ' + rot);
-      if(state.showLabels){
-        const teclas = $$((mao==='left' ? '#ckLeft' : '#ckRight') + ' .key');
-        ok(teclas.length===L.length && teclas.every((k, i)=>k.textContent===noteName(L[i][dir])), 'o teclado mostra as notas da direção pedida: ' + rot);
-      }
-      desenhos.add(mao + ':' + acesos.map(b=>b.id).sort().join(','));
-    }
-    $('#chStop').click();
-  }
-  igual(vistos.size, 4, 'as quatro combinações apareceram: ' + [...vistos].join(' '));
-  ok(desenhos.size > 20, `o desenho muda de acorde para acorde (${desenhos.size} desenhos diferentes em 80 rodadas)`);
-  store.set('acordesMapa', antesMapa); $('#chRelOn').checked = antesMapa !== false; go('inicio');
+teste('Acordes: as constelações e os teclados mostram as mesmas formas, com as notas certas, nas duas mãos e direções', () => {
+  go('acordes'); const pc12 = n=>((n%12)+12)%12, desenhos = new Set(), dir0 = ch.dir;
+  try { for(const dir of ['open','close']){ chDirecao(dir); for(let pc=0; pc<12; pc++) for(const tipo of Object.keys(CHORD_TYPES)){
+    $('#chRoot').value = pc; $('#chType').value = tipo; showChord(true); const rot = `${chordName(pc, tipo)} ${dir}`, doAcorde = new Set(CHORD_TYPES[tipo].iv.map(i=>(pc+i)%12)), cs = $$('#tcTela .const');
+    igual(cs.length, innerWidth<1000 ? ch.vs[ch.hand].length : ch.vs.left.length+ch.vs.right.length, 'uma constelação por forma: ' + rot);
+    for(const c of cs){ const v = ch.vs[c.dataset.m][c.dataset.i], bs = [...v.btns].sort((a,b)=>a.x-b.x), nomes = [...c.querySelectorAll('.rot')].slice(0, bs.length).map(x=>x.textContent);
+      ok(bs.every(b=>doAcorde.has(pc12(b[dir]))), 'só notas do acorde: ' + rot); igual(nomes, bs.map(b=>nomeNoAcorde(pc, tipo, b[dir])), 'os nomes das estrelas: ' + rot);
+      ok([...c.querySelectorAll('.halo')].every(x=>x.classList.contains(dir)), 'na cor do fole: ' + rot); desenhos.add(c.dataset.m + v.btns.map(b=>b.id).sort()); }
+    for(const m of ['left','right']){ const v = ch.vs[m][ch.sels[m]], el = m==='left' ? '#ckLeft' : '#ckRight', L = state.layout[m], ks = $$(el+' .key');
+      if(!ks.length) continue; igual(ks.map((k,i)=>k.classList.contains('chord') ? L[i].id : 0).filter(Boolean).sort(), v ? v.btns.map(b=>b.id).sort() : [], 'o teclado marca a forma escolhida: ' + rot);
+      if(state.showLabels) ok(ks.every((k,i)=>k.textContent===noteName(L[i][dir])), 'e todo botão tem o nome da nota: ' + rot); }
+  } } } finally { chDirecao(dir0); }
+  ok(desenhos.size > 100, desenhos.size + ' formas diferentes');
+  $('#chRoot').value = 9; $('#chType').value = 'menor'; showChord(true); chEscolhe('left', 1); igual(ch.sels.left, 1); ok($$('#tcTela .const[data-m="left"]')[1].classList.contains('on'), 'escolher no céu acende a forma'); go('inicio');
 });
 teste('Acordes: as notas são grafadas por terças (Mi maior tem Sol♯, não Lá♭)', () => {
   const antes = {lang:state.lang, names:state.names}; state.lang = 'pt'; state.names = 'pt';
@@ -1300,59 +1275,67 @@ teste('Acordes: as notas são grafadas por terças (Mi maior tem Sol♯, não L�
   state.lang = 'es'; igual(n(4, 'maior'), 'Mi Sol♯ Si'); igual(n(10, 'dom7'), 'Si♭ Re Fa La♭');
   state.names = 'en'; igual(n(4, 'maior'), 'E G♯ B'); igual(n(8, 'menor'), 'A♭ C♭ E♭');
   Object.assign(state, antes);
-  // na tela: o explorador e o Relembre usam esses nomes
+  // na tela, esses nomes
   go('acordes'); $('#chRoot').value = '4'; $('#chType').value = 'maior'; showChord();
   ok($('#chNotes').textContent.includes('Sol♯') && !$('#chNotes').textContent.includes('Lá♭'), 'o explorador escreve Sol♯ em Mi maior');
   go('inicio');
 });
-teste('Acordes: no treino da mão esquerda, só o teclado esquerdo aparece e botões da direita não contam', () => {
-  go('acordes'); $('#chMenu [data-v="left"]').click(); $('#chTrain').click();
-  igual(ch.hand, 'left');
-  ok(getComputedStyle($('#ckLeftWrap')).display!=='none' && getComputedStyle($('#ckRightWrap')).display==='none', 'só o teclado da mão esquerda');
-  // um botão da mão direita é recusado, com aviso
-  const direita = state.layout.right[0]; chordPress(direita, direita[ch.dir], 'right');
-  ok(!ch.picked.has(direita.id) && /esquerda/.test($('#chFeed').textContent), 'a outra mão não entra e o app avisa');
-  // mesmo que um botão da direita entre por outro caminho, ele não conta: a resposta certa só vale com a mão esquerda
-  const {pc, type} = ch.target, alvo = new Set(CHORD_TYPES[type].iv.map(i=>(pc + i) % 12));
-  state.layout.right.filter(b=>alvo.has(((b[ch.dir] % 12) + 12) % 12)).forEach(b=>ch.picked.add(b.id));
-  const antes = ch.score; $('#chCheck').click(); igual(ch.score, antes, 'botões da mão direita não acertam um acorde da esquerda');
-  // a rodada seguinte continua só com a mão esquerda
-  nextChordRound(); ok(getComputedStyle($('#ckRightWrap')).display==='none', 'e assim continua nas outras rodadas');
-  ok($('#chRelTit').textContent.includes(maoNome('left')), 'o Relembre diz a mão');
-  $('#chStop').click(); go('inicio');
+teste('Acordes: a sequência leva de volta à tônica, segue o tom escolhido e para no botão', () => {
+  go('acordes'); $('#chRoot').value = 9; $('#chRoot').onchange();
+  igual(chGraus().map(([pc, ty])=>[pc, ty]), [[9,'menor'],[2,'menor'],[4,'dom7'],[9,'menor']], 'Lá menor: Lám, Rém, Mi7, Lám');
+  $('#chRoot').value = 2; $('#chRoot').onchange(); igual(chGraus()[2][0], 9, 'em Ré, a dominante é Lá7'); igual($$('#tcFx [data-sq]').length, 4);
+  $('#tcToca').click(); ok(ch.seq && ch.seq.i===0); ok($$('#tcFx [data-sq]')[0].classList.contains('on')); $('#tcToca').click(); ok(!ch.seq, 'parou');
+  $$('#tcFx [data-sq]')[2].click(); igual([$('#chRoot').value, $('#chType').value], ['9', 'dom7'], 'tocar num acorde da faixa mostra ele'); $('#tcToca').click(); go('inicio'); ok(!ch.seq, 'sair da aba para a sequência');
 });
-teste('Acordes: no treino, dá para ouvir os botões marcados juntos ou em arpejo antes de conferir', () => {
-  go('acordes'); $('#chHand').value = 'left'; $('#chTrain').click();
-  ok($('#chOuvirSel').disabled && $('#chArpSel').disabled, 'sem botões marcados, não há o que ouvir');
-  const forma = ch.target.vs[0].btns; forma.forEach(b=>chordPress(b));
-  ok(!$('#chOuvirSel').disabled && !$('#chArpSel').disabled, 'com botões marcados, os dois botões ligam');
-  const pn = playNote, tocadas = []; playNote = (m, d, h, t0)=>{ tocadas.push({m, t0}); };
-  try{
-    $('#chOuvirSel').click(); igual(tocadas.length, forma.length, 'toca cada botão marcado');
-    ok(tocadas.every(x=>Math.abs(x.t0 - tocadas[0].t0) < 1e-6), 'juntas: ao mesmo tempo');
-    tocadas.length = 0; $('#chArpSel').click();
-    ok(tocadas.every((x, i)=>i===0 || (x.t0 > tocadas[i-1].t0 && x.m >= tocadas[i-1].m)), 'arpejo: uma depois da outra, da grave para a aguda');
-  } finally { playNote = pn; }
-  nextChordRound(); ok($('#chOuvirSel').disabled, 'a próxima rodada começa sem nada marcado');
-  $('#chStop').click(); go('inicio');
+teste('Tocar no pampa: um palco só, que acompanha a aba, e some na estante, na importação e nas escalas', async () => {
+  const visivel = ()=>document.body.classList.contains('tc-on');
+  for(const v of ['teclado','melodias','acordes','microfone']){ if(v==='melodias') rep.tela = 'estudo'; go(v); ok(visivel(), v); ok($('#v-'+v).contains($('#tcCeu')) && $('#v-'+v).contains($('#tcFaixa')), 'o céu está em ' + v);
+    igual($('#tcModos [aria-current]').dataset.go, v); igual($('#tcFaixa').hidden, v==='microfone'); ok($('#tcTit').textContent.trim(), 'título em ' + v); ok($(`#v-${v} .tc-solo .key`).textContent || !state.showLabels, 'nomes nos botões'); }
+  go('melodias'); repTela('estante'); ok(!visivel(), 'na estante, sem palco'); repTela('importar'); ok(!visivel()); $('#scaleOpen').click(); await esperar(); ok(!visivel(), 'nas escalas guiadas também'); $('#scClose').click(); await esperar(); repTela('estudo'); ok(visivel());
+  const aj = $('#v-melodias [data-tc-ajustes]'), bt = $('#tcAj'); ok(aj.hidden); bt.click(); ok(!aj.hidden && bt.getAttribute('aria-expanded')==='true' && aj.contains($('#melAjustes')), 'os ajustes desta aba'); igual($$('[data-tc-ajustes]:not([hidden])').length, 1);
+  go('teclado'); ok($$('[data-tc-ajustes]').every(a=>a.hidden), 'trocar de aba fecha os ajustes'); go('inicio'); ok(!visivel());
 });
-teste('Acordes: no treino, o painel Relembre mostra o mapa do acorde pedido', () => {
-  const antes = store.get('acordesMapa', true);
-  store.set('acordesMapa', true); $('#chRelOn').checked = true;
-  go('acordes'); $('#chHand').value = 'left'; $('#chTrain').click();
-  const {vs} = ch.target, L = state.layout[ch.hand];
-  ok(!$('#chRelCorpo').hidden && $('#chRelVer').hidden, 'o mapa aparece sozinho');
-  igual($$('#chRelMapa circle').length, L.length, 'um círculo por botão da mão');
-  igual($$('#chRelMapa circle.on').length, vs[0].btns.length, 'os botões do acorde acesos');
-  ok($$('#chRelMapa circle.on').every(c=>c.classList.contains(ch.dir)), 'na cor da direção do fole');
-  ok($('#chRelTit').textContent.startsWith(chordName(ch.target.pc, ch.target.type)), 'diz qual acorde');
-  if(vs.length > 1){ $('#chRelOutra').click(); ok(/2/.test($('#chRelPos').textContent), 'outra posição'); }
-  // desligado: o mapa só aparece se o aluno pedir
-  $('#chRelOn').checked = false; $('#chRelOn').onchange();
-  ok($('#chRelCorpo').hidden && !$('#chRelVer').hidden, 'desligado, o mapa some');
-  $('#chRelVer').click(); ok(!$('#chRelCorpo').hidden, 'e aparece ao pedir');
-  nextChordRound(); ok($('#chRelCorpo').hidden, 'na próxima rodada, some de novo');
-  store.set('acordesMapa', antes); $('#chRelOn').checked = antes !== false; $('#chStop').click(); go('inicio');
+teste('Tocar no pampa: cinco velocidades, lembradas por aba', () => {
+  const g = store.get('tcVels', null), v0 = $('#melSpeed').value; go('teclado'); igual($$('#tcVels button').map(b=>b.dataset.v), ['0.5','0.75','1','1.5','2']); $('#tcVels [data-v="0.5"]').click(); igual(tcVel(), .5);
+  rep.tela = 'estudo'; go('melodias'); $('#tcVels [data-v="2"]').click(); igual($('#melSpeed').value, '200', 'em Melodias é a mesma velocidade do painel'); $('#melSpeed').value = 85; $('#melSpeed').dispatchEvent(new Event('input')); igual($('#tcVelS').value, '0.85', 'e o contrário também');
+  go('teclado'); igual($('#tcVels [aria-pressed=true]').dataset.v, '0.5', 'Livre lembra a sua'); tcPoeVel(1); $('#melSpeed').value = v0; $('#melSpeed').dispatchEvent(new Event('input')); $('#melSpeed').dispatchEvent(new Event('change')); if(!g) store.set('tcVels', {}); go('inicio');
+});
+teste('Livre: o que se toca fica no céu e na faixa, vira música em Melodias e volta com as mesmas notas', () => {
+  const antes = store.get('melodies', []); go('teclado'); setDir('open'); $('#tcLimpa').click(); ok($('#tcToca').disabled && $('#tcGuarda').disabled, 'sem notas, nada a ouvir ou guardar');
+  const [a, c, d] = [5, 9, 20].map(i=>state.layout.right[i]), e = state.layout.left[8];
+  tkR.tocar(a.id); ok($('#tcFx .n.viva'), 'a barra cresce enquanto a nota soa'); tkR.soltar(a.id); ok(!$('#tcFx .n.viva')); igual($$('#tcTela .est').length, 1, 'uma estrela'); igual($('#tcTit').textContent, `${noteName(a.open)}, abrindo`);
+  // tempos exatos: uma nota, duas juntas abrindo, e uma da esquerda fechando
+  tc.hist = [{t:0, d:.5, m:a.open, dir:'open', b:a, mao:'right'}, {t:.5, d:1, m:c.open, dir:'open', b:c, mao:'right'}, {t:.52, d:1, m:d.open, dir:'open', b:d, mao:'right'}, {t:1.75, d:.3125, m:e.close, dir:'close', b:e, mao:'left'}]; tc.ult = tc.hist[3]; tcLivre();
+  $('#tcGuarda').click(); const lista = store.get('melodies', []); igual(lista.length, antes.length+1); const m = parseMelody(lista[lista.length-1].text), tocam = m.notes.filter(n=>!n.rest).sort((x,y)=>x.t-y.t || x.midi-y.midi);
+  igual(tocam.map(n=>n.midi), [a.open, ...[c.open, d.open].sort((x,y)=>x-y), e.close], 'as mesmas notas'); igual(tocam.map(n=>n.t), [0, 1, 1, 3.5], 'no tempo certo'); igual(tocam.map(n=>n.hand), ['right','right','right','left']);
+  loadMelody(lista[lista.length-1].id); igual(mel.cur.groups.filter(g=>g.dir).map(g=>g.dir), ['open','open','close'], 'com o fole que foi usado');
+  store.set('melodies', antes); renderMelList(); loadMelody(BUILTIN_MELODIES[0].id); tc.hist = null; go('inicio');
+});
+teste('Melodias: texto com notas juntas numa mão (Dó4+Mi4)', () => {
+  const m = parseMelody('título: x\nmão: direita\nbpm: 60\nDó4+Mi4:4 Sol4:8 Dó4+Sol4:2'); igual(m.notes.map(n=>[n.t, n.midi, n.beats]), [[0,60,1],[0,64,1],[1,67,.5],[1.5,60,2],[1.5,67,2]]); buildTimeline(m); igual(m.groups.length, 3); igual(m.totalBeats, 3.5);
+});
+teste('Melodias no palco: ouvir anda pela paisagem, a velocidade muda no meio e o trecho se repete', () => {
+  const raf = window.requestAnimationFrame, now = performance.now, sons = []; const soa = tcSoa; let fila = new Map(), agora = 5000, nq = 0; const caf = window.cancelAnimationFrame; const v0 = $('#melSpeed').value;
+  window.requestAnimationFrame = f=>{ fila.set(++nq, f); return nq; }; window.cancelAnimationFrame = n=>fila.delete(n); performance.now = ()=>agora; tcSoa = m=>sons.push(m);
+  const anda = s=>{ for(let i=0; i<s*20; i++){ agora += 50; const q = [...fila.values()]; fila = new Map(); q.forEach(f=>f(agora)); } };
+  try {
+    rep.tela = 'estudo'; go('melodias'); loadMelody('ode'); tcPoeVel(1); const bpm = mel.cur.bpm; ok($('#tcToca').classList.contains('vai'), 'parado, "Ouvir" é o verde da tela'); $('#tcToca').click(); ok(!$('#tcToca').classList.contains('vai'));
+    anda(4); const p1 = mel.pos; ok(Math.abs(p1 - 3.9*bpm/60) < .3, 'no andamento: ' + p1); const tocadas = playableNotes().filter(n=>n.t<=p1).map(n=>n.midi); igual(sons, tocadas, 'soaram as notas até aqui');
+    tcPoeVel(2); anda(2); ok(Math.abs(mel.pos-p1 - 2*2*bpm/60) < .3, 'o dobro da velocidade no meio da música'); ok(mel.running);
+    repPoeTrecho(0); const v = repVolta(); for(let i=0; i<30; i++){ anda(1); ok(mel.running && mel.pos>=v[0] && mel.pos<v[1]+.01, 'dentro do trecho: ' + mel.pos); }
+    ok($$('#tcFx .sb').length===2, 'o resto da faixa escurece'); $('#tcTrecho').click(); ok(!repVolta() && mel.running); anda(40); ok(!mel.running, 'sem repetição, a música acaba'); ok($('#tcToca').classList.contains('vai'));
+    tcMelVai(8); igual(mel.pos, 8, 'tocar na faixa leva até lá'); igual(mel.cur.groups[melGrupoEm(8)].t, 8);
+  } finally { window.requestAnimationFrame = raf; window.cancelAnimationFrame = caf; performance.now = now; tcSoa = soa; if(mel.running) stopMelody(); rep.tr = -1; $('#melSpeed').value = v0; $('#melSpeed').dispatchEvent(new Event('input')); loadMelody(BUILTIN_MELODIES[0].id); go('inicio'); }
+});
+teste('Melodias no palco: "Eu toco" espera cada nota e avisa quando a pessoa chega ao fim', () => {
+  rep.tela = 'estudo'; go('melodias'); loadMelody('estrelinha'); const id = mel.cur.id, rec = state.progress.melodies[id]; $('#tcEu').click(); ok(mel.running && $('#melMode').value==='wait');
+  let n = 0; while(mel.running && n++<200){ const c = pendingNotes()[0]; if(n===3) melPress(c.btn, c.midi+1, c.dir); melPress(c.btn, c.midi, c.dir); }
+  igual($('#tcTit').textContent, t('Você chegou!')); ok(/1 engano/.test($('#tcSub').textContent), $('#tcSub').textContent);
+  if(rec===undefined) delete state.progress.melodies[id]; else state.progress.melodies[id] = rec; saveProgress(); loadMelody(BUILTIN_MELODIES[0].id); go('inicio');
+});
+teste('Afinador: o sol sobe com a nota alta, desce com a baixa e fica no horizonte quando está certa', () => {
+  go('microfone'); const y = c=>{ mcUltima = null; mcMostrar(69, c, .1); return +$('#tcTela .sol').style.transform.match(/, ?([\d.]+)px/)[1]; }, certo = y(0), alta = y(30), baixa = y(-30);
+  ok(alta<certo && baixa>certo, [alta, certo, baixa].join()); ok(Math.abs(certo - tc.H*.68) < 1); igual($('#tcTit').textContent, t('Baixa')); y(3); igual($('#tcTit').textContent, t('Afinada')); go('inicio');
 });
 teste('Organização: Teoria com aba, Ouvido com dois modos, Conquistas no Meu estudo, Minhas músicas, atalhos e Afinador', async () => {
   // Teoria tem botão próprio em Aprender e acende ele (não mais o de Lições)
@@ -1377,7 +1360,7 @@ teste('Organização: Teoria com aba, Ouvido com dois modos, Conquistas no Meu e
   store.set('melodies', melAntes); store.set('acadPartituras', parAntes); renderMelList(); loadMelody(BUILTIN_MELODIES[0].id);
   // Atalhos: Treinar → Desafios → Acordes começa o treino em Tocar → Acordes; a Academia abre as Escalas guiadas
   go('desafios'); $('[data-ch="acordes"]').click(); ok($('#chAcordes').style.display==='block');
-  $('#chIrTreino').click(); ok(currentView==='acordes' && ch.training, 'o atalho já começa o treino de acordes'); $('#chStop').click();
+  $('#chIrTreino').click(); ok(currentView==='acordes' && ch.training, 'o atalho já começa o treino de acordes'); chSair();
   go('academia'); $('#acAbrirEscalas').click(); ok(currentView==='melodias' && $('#scaleCard').style.display==='block', 'a Academia abre as escalas'); $('#scClose').click();
   // Pontes: Encontre a nota ↔ Academia nível 1
   go('desafios'); $('[data-ch="find"]').click(); $('[data-abrir-nivel="1"]').click(); ok(currentView==='academia' && acad.nivel===1);
@@ -1743,20 +1726,6 @@ teste('Conta: Entrar no topo, aceite dos 18 anos, passo do e-mail e a conta cone
   igual($('.conta-ola').textContent, 'Olá, Lucca!', 'com o nome do Google: só o primeiro nome'); igual($('#contaAv .conta-letra').textContent, 'L');
   contarUso('teste'); // sem o GoatCounter carregado, não faz nada e não quebra
   contaUsuario = null; renderConta(); go('inicio');
-});
-teste('Melodias: as chaves ficam atrás de "Ajustes", e o botão mostra o que está ligado', () => {
-  go('melodias'); const p = $('#melAjustes'), bt = $('#melAjBt'), st = $('#melStaffOn'), antes = st.checked;
-  ok(p.hidden && bt.getAttribute('aria-expanded') === 'false', 'fechado de começo');
-  bt.click(); ok(!p.hidden && bt.getAttribute('aria-expanded') === 'true', 'abre no clique');
-  st.checked = true; st.dispatchEvent(new Event('change', {bubbles:true}));
-  ok([...$$('#melAjResumo span')].some(x=>x.textContent === t('Partitura')), 'o resumo mostra "Partitura"');
-  st.checked = false; st.dispatchEvent(new Event('change', {bubbles:true}));
-  ok(![...$$('#melAjResumo span')].some(x=>x.textContent === t('Partitura')), 'desligou, saiu do resumo');
-  st.checked = antes; st.dispatchEvent(new Event('change', {bubbles:true}));
-  bt.click(); ok(p.hidden, 'fecha de novo');
-  const con = document.querySelector('.mel-console');
-  ok(con.contains($('#melStaff')) && con.contains($('#mkRight')) && con.contains($('#melDirPill')), 'partitura, fole e teclado no mesmo console');
-  go('inicio');
 });
 teste('RepeTCHÊ: Pedir ajuda pisca o próximo botão, custa 50 pontos e não quebra a sequência', () => {
   go('eco'); eco.id = 'estrelinha'; $('#ecoPasso').value = '4'; $('#ecoAjuda').value = 'ver';
