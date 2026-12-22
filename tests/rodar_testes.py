@@ -10,6 +10,8 @@ import html, os, re, subprocess, sys, tempfile
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(RAIZ / 'ferramentas'))
+from gerar_idiomas import com_scripts_idioma
 CANDIDATOS = [
     os.environ.get('NAVEGADOR', ''),
     r'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe',
@@ -53,6 +55,7 @@ def main():
     if r.returncode:
         print('FALHA  ' + r.stdout.strip())
         faltando.append('verificar_arquitetura.py')
+    pagina = com_scripts_idioma(pagina)  # os testes trocam de idioma na própria página: precisam do dicionário
     captura = ('<base href="../">\n<script>window.__erros=[];'
                'window.onerror=(m,s,l)=>{window.__erros.push(m+" ("+(s||"").split("/").pop()+":"+l+")");};'
                'document.addEventListener("securitypolicyviolation",e=>window.__erros.push("CSP bloqueou "+e.violatedDirective+": "+e.blockedURI));</script>')
@@ -66,7 +69,15 @@ def main():
     perfil = Path(tempfile.gettempdir()) / 'bandoly-testes-perfil'  # perfil próprio: não depende do navegador aberto
     cmd = [nav, '--headless', f'--user-data-dir={perfil}', '--disable-gpu', '--allow-file-access-from-files', '--autoplay-policy=no-user-gesture-required',
            '--virtual-time-budget=30000', '--dump-dom', saida.as_uri()]
-    dom = subprocess.run(cmd, capture_output=True, text=True, encoding='utf-8', timeout=180).stdout
+    # o navegador invisível às vezes trava ao abrir: tenta de novo antes de desistir
+    for tentativa in (1, 2, 3):
+        try:
+            dom = subprocess.run(cmd, capture_output=True, text=True, encoding='utf-8', timeout=120).stdout or ''
+        except subprocess.TimeoutExpired:
+            dom = ''
+        if 'id="resultado-testes"' in dom:
+            break
+        print(f'(o navegador não terminou na tentativa {tentativa})')
     m = re.search(r'<pre id="resultado-testes">(.*?)</pre>', dom, re.S)
     if not m:
         sys.exit('Os testes não terminaram (erro ao carregar a página?).')

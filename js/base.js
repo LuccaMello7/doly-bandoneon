@@ -76,8 +76,32 @@ function parseNote(s){
 // Contagem de usos (GoatCounter, sem cookies e sem dados pessoais): só o nome do evento, somado com o de todo mundo.
 // Ex.: quantas vezes alguém começa um exercício da Academia. Sem o GoatCounter carregado, não faz nada.
 function contarUso(nome){
-  try{ if(window.goatcounter && goatcounter.count) goatcounter.count({path: 'uso/' + nome, title: nome, event: true}); }catch(e){}
+  contarEvento('uso/' + nome, nome);
 }
+function contarEvento(caminho, titulo){
+  try{ if(window.goatcounter && goatcounter.count){ goatcounter.count({path: caminho, title: titulo, event: true}); return true; } }catch(e){}
+  return false;
+}
+
+// Aviso de erros: se o app quebra no aparelho de alguém, conta "erro/arquivo.js:linha" no GoatCounter. Só o lugar no
+// código e o tipo do erro: a mensagem fica de fora, porque pode trazer algo que a pessoa escreveu. No máximo 3 por visita.
+const errosVistos = new Set();
+function lugarDoErro(erro, arquivo, linha){
+  const m = !arquivo && erro && String(erro.stack || '').match(/([\w-]+\.js)[^:\s]*:(\d+)/);
+  const arq = arquivo ? String(arquivo).split(/[?#]/)[0].split('/').pop() : m ? m[1] : '';
+  return /^[\w-]+\.js$/.test(arq) ? arq + ':' + (arquivo ? linha : m[2]) : ''; // extensões e páginas de fora não contam
+}
+function anotarErro(erro, arquivo, linha){
+  if(arquivo && !String(arquivo).startsWith(location.origin)) return;
+  const lugar = lugarDoErro(erro, arquivo, linha);
+  if(!lugar || errosVistos.has(lugar) || errosVistos.size>=3) return;
+  errosVistos.add(lugar);
+  const tipo = erro && /^\w+$/.test(erro.name || '') ? erro.name : 'Erro';
+  const enviar = () => contarEvento('erro/' + lugar, tipo + ' em ' + lugar);
+  if(!enviar()) window.addEventListener('load', ()=>setTimeout(enviar, 3000), {once:true}); // o contador ainda não chegou
+}
+window.addEventListener('error', e=>{ if(e.filename) anotarErro(e.error, e.filename, e.lineno); });
+window.addEventListener('unhandledrejection', e=>anotarErro(e.reason));
 
 // Tela cheia no celular: deita a tela sozinho (só funciona dentro da tela cheia, e nem todo navegador deixa)
 function deitarTela(sim){

@@ -7,6 +7,8 @@
 //    O que entra no lugar de cada {} também é traduzido, se estiver no dicionário.
 //  - As lições têm tradução inteira em js/licoes-traducao.js.
 //  - alert/confirm/prompt não passam pela página: no código use t('texto', valores...).
+//  - O dicionário e as lições traduzidas só vão nas páginas es/ e en/ (ferramentas/gerar_idiomas.py os põe lá):
+//    quem usa o app em português não baixa os 100 KB que não precisa.
 //  - Para conferir o que falta traduzir: python ferramentas/extrair_textos.py
 const IDIOMAS = {
   pt: {nome:'Português', bandeira:RAIZ+'icones/bandeiras/br.svg', html:'pt-BR'},
@@ -20,7 +22,7 @@ if(store.get('names', null)==null && state.lang==='en') state.names = 'en';
 
 const escRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const EXATOS = new Map(), MODELOS = [];
-for(const [pt, tr] of Object.entries(TEXTOS)){
+for(const [pt, tr] of Object.entries(typeof TEXTOS==='undefined' ? {} : TEXTOS)){
   if(!pt.includes('{}')){ EXATOS.set(pt, tr); continue; }
   MODELOS.push({re: new RegExp('^' + pt.split('{}').map(escRe).join('(.*?)') + '$'), tr, peso: pt.replace(/\{\}/g,'').length});
 }

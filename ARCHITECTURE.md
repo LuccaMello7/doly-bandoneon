@@ -33,6 +33,8 @@ turmas usam o banco.
 <!--/scripts-->
 
   Código que roda no carregamento só usa o que veio antes; dentro de funções, tudo já existe. `init.js` é o último.
+- **Só nas páginas `es/` e `en/`:** `i18n-textos` e `licoes-traducao`. No `index.html` em português há marcadores no lugar
+  deles; `gerar_idiomas.py` põe os scripts nas páginas traduzidas (e os testes também, porque trocam de idioma).
 - **Sob demanda:** a Teoria (`teoria-kit`, `teoria-textos`, `teoria-frases`, `teoria-topicos`, `css/teoria.css`)
   é baixada quando a aba abre (`carregarTeoria`). Os sons gravados (`sons/bandoneon.js`) vêm no primeiro gesto
   (`carregarSons`). A biblioteca do Supabase (`js/vendor/supabase.js`) só para quem usa a conta.
@@ -67,7 +69,9 @@ Regras que valem para qualquer mudança. Quebrar uma delas é um defeito, mesmo 
 
 1. **O app inteiro funciona sem conta e sem internet** (depois da primeira visita). A conta só copia.
 2. **Sem build.** O que está no repositório é o que vai para o site. Nada de bundler, nada de dependência de npm em produção.
-3. **Todo arquivo servido está em `ARQUIVOS` no `sw.js`**, e qualquer mudança sobe o `CACHE` (`bandoly-vNN`).
+3. **Todo arquivo servido está em `ARQUIVOS` no `sw.js`** (ou em `TRADUCAO`/`POR_IDIOMA`, se for só de es/en), e qualquer
+   mudança sobe o `CACHE` (`bandoly-vNN`). O som tem cache próprio (`CACHE_SONS`), guardado no primeiro toque; só muda de
+   número se o arquivo do som mudar.
 4. **`es/`, `en/` e as páginas de lições e teoria são geradas:** nunca à mão.
 5. **O app é escrito em português;** a tradução vem de `i18n-textos.js` (e `t()` no código), com 0 textos sem tradução.
 6. **Só a chave publicável do Supabase vai para o site.** A chave secreta nunca entra no site nem no repositório.
@@ -94,7 +98,9 @@ O que vem de fora (links, arquivos importados, linhas do banco) é sempre limpo 
 - **Movimento:** `movimento.js`; tudo respeita `movReduzido()` e a classe `sem-mov`.
 - **Desempenho:** nada de ler medidas de coisa escondida no carregamento; teclados de abas escondidas ficam pendentes.
 - **Testes:** `python tests/rodar_testes.py` confere os testes, o `sw.js`, as páginas geradas, o grid de 8 pontos e este arquivo.
-- **Publicar:** direto na `main`; o GitHub Pages publica em 1 a 2 minutos.
+- **Erros em produção:** `anotarErro` (base.js) conta `erro/arquivo.js:linha` no GoatCounter, sem a mensagem.
+- **Publicar:** direto na `main`; o GitHub Pages publica em 1 a 2 minutos. O GitHub roda os mesmos testes a cada envio
+  (`.github/workflows/testes.yml`) e avisa se falharem, mas não segura a publicação: rode antes de enviar.
 
 ## Quando registrar uma decisão
 

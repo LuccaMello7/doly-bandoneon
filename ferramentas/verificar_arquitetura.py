@@ -2,6 +2,7 @@
 js/navegacao.js. Sai com código 1 e diz o que mudou. Rodado por tests/rodar_testes.py."""
 import re, sys
 from pathlib import Path
+from gerar_idiomas import com_scripts_idioma
 
 RAIZ = Path(__file__).resolve().parent.parent
 
@@ -16,7 +17,7 @@ def main():
         sys.stdout.reconfigure(encoding='utf-8')
     doc = (RAIZ / 'ARCHITECTURE.md').read_text(encoding='utf-8')
     erros = []
-    scripts = re.findall(r'<script[^>]*src="js/([\w-]+)\.js"', (RAIZ / 'index.html').read_text(encoding='utf-8'))
+    scripts = re.findall(r'<script[^>]*src="js/([\w-]+)\.js"', com_scripts_idioma((RAIZ / 'index.html').read_text(encoding='utf-8')))
     no_doc = [s.strip() for s in bloco(doc, 'scripts').strip('`').split(',') if s.strip()]
     if scripts != no_doc:
         erros.append('ordem dos scripts. No index.html: ' + ', '.join(scripts))

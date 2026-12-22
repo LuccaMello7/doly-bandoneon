@@ -157,7 +157,7 @@ function tarefaToque(b, m, k){
   }
 }
 let curLesson=0, lessonAnswered={}, lessonKb=null, lessonCount={open:0,close:0}, lessonDir='open';
-const lessonTr = i => (LICOES_TRAD[state.lang] && LICOES_TRAD[state.lang][i]) || LESSONS[i];
+const lessonTr = i => (typeof LICOES_TRAD!=='undefined' && LICOES_TRAD[state.lang] && LICOES_TRAD[state.lang][i]) || LESSONS[i];
 function renderLessonList(){
   $('#lessonList').innerHTML='<h3 style="margin-top:0">Lições</h3>'+LESSONS.map((l,i)=>
     `<button data-i="${i}" class="${i===curLesson?'active':''}">${lessonTr(i).title}${state.progress.lessons[i]?'<span class="done">✓</span>':''}</button>`).join('');

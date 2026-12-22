@@ -38,6 +38,17 @@ NAO_TRADUZIR = ('script', 'style', 'textarea', 'code')
 VAZIAS = {'area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr'}
 PAGINAS = ('index.html', 'doly-costa/index.html', 'perguntas-frequentes/index.html', 'privacidade/index.html', 'termos/index.html', 'professores/index.html')  # páginas em português, a partir da raiz
 BANDEIRAS = {'pt': ('Português', 'br.svg', 'pt-BR'), 'es': ('Español', 'es.png', 'es'), 'en': ('English', 'gb.svg', 'en')}
+# Scripts que só as páginas traduzidas carregam: no index.html em português ficam só os marcadores
+SCRIPTS_IDIOMA = {'<!--dicionario-->': '<script src="js/i18n-textos.js" defer></script>',
+                  '<!--licoes-traducao-->': '<script src="js/licoes-traducao.js" defer></script>'}
+
+
+def com_scripts_idioma(pagina):
+    for marca, script in SCRIPTS_IDIOMA.items():
+        pagina = pagina.replace(marca, script)
+    return pagina
+
+
 CABECALHO = '<!-- Gerado por ferramentas/gerar_idiomas.py a partir de {}. Não edite à mão: mude a página em português ou o dicionário e rode o script. -->\n'
 
 STR = r"""('(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*")"""
@@ -168,7 +179,7 @@ def com_faq_ld(pagina):
 
 def gerar(cod, dic, origem):
     pagina = (RAIZ / origem).read_text(encoding='utf-8')
-    corpo = traduzir_corpo(pagina, dic, IDIOMAS[cod][0])
+    corpo = traduzir_corpo(com_scripts_idioma(pagina), dic, IDIOMAS[cod][0])
     return gl.com_csp(com_faq_ld(ajustar_cabeca(corpo, dic, cod, origem[:-len('index.html')])))
 
 

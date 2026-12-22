@@ -38,6 +38,9 @@ function carregarSons(){
   if(!sonsCarregando) sonsCarregando = new Promise(res=>{
     const s = document.createElement('script'); s.src = RAIZ + 'sons/bandoneon.js'; s.async = true;
     s.onload = ()=>{ SF = window.BANDONEON_SF || null; res(SF); document.dispatchEvent(new Event('sons-prontos')); };
+    // primeira visita: o som pode chegar antes de o service worker assumir; quando ele assumir, pede de novo (vem do cache do navegador) para guardá-lo
+    if('serviceWorker' in navigator && location.protocol.startsWith('http') && !navigator.serviceWorker.controller)
+      navigator.serviceWorker.addEventListener('controllerchange', ()=>fetch(s.src).catch(()=>{}), {once:true});
     s.onerror = ()=>{ res(null); document.dispatchEvent(new Event('sons-prontos')); };
     document.head.appendChild(s);
   });

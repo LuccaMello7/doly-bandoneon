@@ -1,0 +1,27 @@
+name: Testes
+
+# Roda a cada envio para a main e a cada pull request. Se algo falhar, o GitHub avisa por e-mail.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Sintaxe dos scripts
+        run: for f in js/*.js sw.js tests/testes.js; do node --check "$f" || exit 1; done
+      - name: Textos sem tradução
+        run: python ferramentas/extrair_textos.py | tee /tmp/textos.txt && grep -q ' 0 sem tradução' /tmp/textos.txt
+      - name: Testes do app no Chrome
+        run: python tests/rodar_testes.py

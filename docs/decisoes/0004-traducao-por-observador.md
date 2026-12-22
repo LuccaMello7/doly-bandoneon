@@ -11,6 +11,7 @@ espalhar chaves de tradução por todo o código.
 `i18n.js` observa a tela (MutationObserver) e troca cada texto pelo par em `i18n-textos.js`
 (`'pt': ['es', 'en']`, com `{}` para valores). No código, `t()` para o que não passa pela tela (alertas, canvas).
 Texto rico fica inteiro por idioma em arquivo próprio, com `translate="no"`. As páginas `es/` e `en/` são geradas.
+Desde 2026-12-21, o dicionário só vai nessas páginas: a página em português não o baixa.
 `extrair_textos.py` tem de terminar com 0 sem tradução, e um teste percorre o app procurando português.
 
 ## Alternativas consideradas

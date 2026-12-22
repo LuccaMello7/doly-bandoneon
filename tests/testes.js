@@ -1575,3 +1575,17 @@ teste('Plurais: singular e plural de verdade, sem "(s)"', () => {
   igual(traduzTexto('12 notas · 1 troca de fole sugerida'), '12 notes · 1 suggested bellows change');
   state.lang = l0; go('inicio');
 });
+teste('Aviso de erros: conta só o lugar e o tipo, sem a mensagem, sem repetir e no máximo 3', () => {
+  const antes = window.goatcounter, vistos = [...errosVistos], mandados = []; errosVistos.clear();
+  window.goatcounter = {count: x=>mandados.push(x)};
+  try {
+    const e = new TypeError('segredo da pessoa'), aqui = document.baseURI.replace(/[^/]*$/, '');
+    const url = (location.protocol==='file:' ? location.origin : aqui) + '/js/fole.js?v=1';
+    anotarErro(e, url, 12); anotarErro(e, url, 12);
+    igual(mandados.length, 1, 'o mesmo erro conta uma vez'); igual(mandados[0].path, 'erro/fole.js:12');
+    ok(!JSON.stringify(mandados).includes('segredo'), 'a mensagem não vai junto');
+    anotarErro(e, 'https://outro.site/js/x.js', 3); igual(mandados.length, 1, 'script de fora não conta');
+    anotarErro('texto solto'); igual(mandados.length, 1, 'sem lugar no código não conta');
+    anotarErro(e, url, 13); anotarErro(e, url, 14); anotarErro(e, url, 15); igual(mandados.length, 3, 'no máximo 3 por visita');
+  } finally { window.goatcounter = antes; errosVistos.clear(); vistos.forEach(v=>errosVistos.add(v)); }
+});
