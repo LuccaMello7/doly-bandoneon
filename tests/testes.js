@@ -1589,3 +1589,9 @@ teste('Aviso de erros: conta só o lugar e o tipo, sem a mensagem, sem repetir e
     anotarErro(e, url, 13); anotarErro(e, url, 14); anotarErro(e, url, 15); igual(mandados.length, 3, 'no máximo 3 por visita');
   } finally { window.goatcounter = antes; errosVistos.clear(); vistos.forEach(v=>errosVistos.add(v)); }
 });
+teste('Celular: os botões de Nível do Ouvido cabem no cartão, sem cortar o "Difícil"', () => {
+  go('qualnota'); const seg = $('#qnNivel').parentElement.querySelector('.menu-seg'), g = seg.parentElement, antes = g.style.width;
+  g.style.width = '260px';
+  try { ok(seg.getBoundingClientRect().width <= 261, 'largura ' + seg.getBoundingClientRect().width); ok(seg.lastElementChild.getBoundingClientRect().right <= g.getBoundingClientRect().right + 1, 'o último botão fica dentro'); }
+  finally { g.style.width = antes; go('inicio'); }
+});

@@ -3411,3 +3411,6 @@ body[data-aba="academia"]{background:radial-gradient(1100px 520px at 50% -160px,
   .ac-prep-n{font-size:26px}
 }
 #v-academia.ac-cheia .ac-passos{display:none}
+/* celular: um grupo de opções nunca fica mais largo que o cartão (o Nível do Ouvido cortava o "Difícil") */
+.menu-grupo{grid-template-columns:minmax(0,1fr)}
+@media (max-width:599px){.menu-seg-2l small{white-space:normal;line-height:1.2}.menu-seg-2l>button{padding:8px 4px}}
