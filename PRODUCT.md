@@ -138,7 +138,8 @@ O que o BanDoly não faz, de propósito:
   - Tocou nas orquestras de tango das rádios Farroupilha e Gaúcha, em Porto Alegre.
   - Fundou o grupo Os Posteiros (1977).
   - Recebeu a Medalha Simões Lopes Neto (2001) e o Prêmio Vitor Mateus Teixeira (2011).
-- **Mascote:** o gauchinho do RepeTCHÊ diz "Muy bueno!", com a voz gravada pelo dono.
+- **Mascote:** o gauchinho do RepeTCHÊ diz "Muy bueno!", com a voz gravada pelo dono. As outras falas são da voz clonada
+  dele, feita com a autorização dele, nos três idiomas.
   - O nome RepeTCHÊ é igual nos três idiomas.
 - **Voz:**
   - português do Brasil, direto e caloroso, com toques gaúchos ("Buenas", "Muy bueno");

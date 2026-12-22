@@ -2845,7 +2845,7 @@ const TEXTOS = {
 'Mais uma nota…': ['Una nota más…', 'One more note…'],
 'Olha o fole…': ['Mirá el fuelle…', 'Watch the bellows…'],
 'Agora é contigo!': ['¡Ahora te toca!', 'Over to you!'],
-'Tua vez, tchê!': ['¡Tu turno, che!', 'Your turn, my friend!'],
+'Tua vez, tchê!': ['¡Es tu turno, che!', 'Your turn, my friend!'],
 'Vamos lá, repete!': ['¡Dale, repetí!', 'Come on, play it back!'],
 'Oito seguidas! Pontos em dobro.': ['¡Ocho seguidas! Puntos dobles.', 'Eight in a row! Double points.'],
 'Bah, não erra mais!': ['¡Bah, no errás más!', 'Well, you just don\'t miss!'],

@@ -6,7 +6,7 @@
 // sorriso; 219 a 239 ele cumprimenta com o chapéu. A fala (56 a 85) vem de outro trecho e entra por fusão.
 const GAU_JEITO = {parado:[170,205,8], triste:[163,166,4], festa:[197,211,24], fala:[56,85,24]}, GAU_FECHADO = 168, GAU_ABERTO = 206;
 const GAU_FIXO = {fala:72, triste:165, festa:206}; // sem animação: um quadro por jeito
-let gauQuadros = null, gauCarga = null, gauVoz = null;
+let gauQuadros = null, gauCarga = null, gauVoz = null; // gauVoz: o "Muy bueno!", que vem com os quadros
 const gauchos = [];
 function carregarGaucho(){
   if(!gauCarga) gauCarga = new Promise(res=>{
@@ -19,11 +19,34 @@ function carregarGaucho(){
   });
   return gauCarga;
 }
-// "Muy bueno!", com a voz dele, no volume do app
-async function gauchoVoz(){
-  if(!gauVoz || !AC) return;
-  if(typeof gauVoz==='string'){ const b = atob(gauVoz), u = Uint8Array.from(b, x=>x.charCodeAt(0)); try{ gauVoz = await AC.decodeAudioData(u.buffer); }catch(e){ gauVoz = null; return; } }
-  const s = AC.createBufferSource(); s.buffer = gauVoz; s.connect(master); s.start();
+// As outras falas dele, uma lista por idioma (imagens/repetche/voz-pt.js, voz-es.js e voz-en.js): {chave: [segundos, som]}.
+// Baixadas ao abrir o RepeTCHÊ com a voz ligada. A chave de cada frase está em ECO_VOZ (js/eco.js).
+let gauFalas = null, gauFalasCarga = null, gauSoando = null;
+function carregarFalas(){
+  if(!gauFalasCarga) gauFalasCarga = new Promise(res=>{
+    const s = document.createElement('script'); s.async = true; s.src = RAIZ + `imagens/repetche/voz-${state.lang}.js`;
+    s.onload = ()=>{ gauFalas = window.GAUCHO_VOZ || null; window.GAUCHO_VOZ = null; res(!!gauFalas); };
+    s.onerror = ()=>{ gauFalasCarga = null; res(false); }; // sem internet: ele fala só no balão
+    document.head.appendChild(s);
+  });
+  return gauFalasCarga;
+}
+const gauSom = async s => { try{ return await AC.decodeAudioData(Uint8Array.from(atob(s), x=>x.charCodeAt(0)).buffer); }catch(e){ return null; } };
+// Diz uma fala no volume do app e devolve quantos segundos ela dura (0 = não vai falar). Sem chave: "Muy bueno!".
+// Uma fala por vez: a nova cala a anterior, e gauchoCala() a apaga em 60 ms, para nunca cobrir uma nota.
+function gauchoVoz(chave){
+  const f = chave ? gauFalas && gauFalas[chave] : gauVoz && [1.2, gauVoz]; gauchoCala(); if(!f || !AC) return 0;
+  const eu = gauSoando = {g:AC.createGain(), s:null};
+  (async()=>{
+    if(typeof f[1]==='string'){ f[1] = await gauSom(f[1]); if(!chave) gauVoz = f[1]; }
+    if(!f[1] || gauSoando!==eu) return; // calaram antes de ficar pronto
+    eu.s = AC.createBufferSource(); eu.s.buffer = f[1]; eu.s.connect(eu.g); eu.g.connect(master); eu.s.onended = ()=>{ if(gauSoando===eu) gauSoando = null; }; eu.s.start();
+  })();
+  return f[0];
+}
+function gauchoCala(){
+  const x = gauSoando; gauSoando = null; if(!x || !x.s) return;
+  x.g.gain.setTargetAtTime(0, AC.currentTime, .02); x.s.stop(AC.currentTime + .1);
 }
 // Um gaúcho num <canvas>. jeito(e): parado, ouve, triste, festa ou fala; sopra(direção, segundos): move o fole numa nota;
 // sauda(): tira o chapéu. Ele só é desenhado enquanto está à vista.

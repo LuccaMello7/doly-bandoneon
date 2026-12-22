@@ -142,6 +142,18 @@ const ecoNova = x => !!x.nova && !state.progress.eco[x.id] && Date.now() - new D
 
 /* ---------- O gaúcho e o que ele diz ---------- */
 const ecoGau = criarGaucho($('#ecoGauCv'));
+// A voz dele: a frase (em português) e o nome da gravação. Só fala quando não há nota para ouvir: no silêncio antes de tocar,
+// entre as rodadas e ao passar a vez; na primeira tecla, ele se cala. Com o microfone ouvindo, não fala na vez da pessoa.
+const ECO_VOZ = {'Buenas! Te aprochega.':'buenas', 'Escuta bem…':'escuta', 'Mais uma nota…':'mais', 'Agora o fole vira. Presta atenção!':'vira', 'Olha, já está clareando!':'clareia', 'Agora é contigo!':'contigo', 'Tua vez, tchê!':'tuavez', 'Vamos lá, repete!':'repete', 'Vamos de novo, com calma.':'calma', 'Isso!':'isso', 'Bah, que lindo!':'lindo', 'Que ouvido, tchê!':'ouvido', 'Foi! Vamos adiante.':'foi', 'Agora sim!':'agora', 'Que memória, tchê!':'memoria', 'Toma um mate e vamos de novo!':'mate', 'Sem pressa. Quer ouvir de novo?':'pressa', 'Pensa na frase, não em nota por nota.':'frase', 'Canta junto que ajuda!':'canta', 'Lâmpada azul, fole abrindo. Laranja, fechando.':'lampada', 'Escolhe uma música e vamos!':'escolhe', 'Boa escolha!':'boa', 'Vamos aprender uma inteira.':'inteira', 'Bora ver até onde tu lembras!':'bora'};
+function ecoVoz(chave){
+  if(!ecoCfg.voz || (eco.fase==='vez' && ecoCfg.tocar==='instrumento') || !chave) return 0;
+  return gauchoVoz(chave);
+}
+// uma frase da lista, nunca a mesma duas vezes seguidas
+const ecoDitas = {};
+const ecoVaria = l => ecoDitas[l[0]] = ecoSorteia(l.filter(x=>x!==ecoDitas[l[0]]));
+// a frase no balão e na voz; devolve quantos milissegundos ela dura
+function ecoFala(pt){ ecoDiz(t(pt)); return ecoVoz(ECO_VOZ[pt])*1000; }
 function ecoDiz(txt){ const b = $('#ecoBalao'); if(b.textContent===txt) return; b.textContent = txt; b.classList.remove('novo'); void b.offsetWidth; b.classList.add('novo'); }
 function ecoMexe(c){ const g = $('#ecoGau'); g.classList.remove('bate','nega','pula'); void g.offsetWidth; g.classList.add(c); }
 $('#ecoGau').addEventListener('animationend', e=>e.currentTarget.classList.remove('bate','nega','pula'));
@@ -155,12 +167,12 @@ const ECO_DICAS = ['Pensa na frase, não em nota por nota.', 'Canta junto que aj
 let ecoDica = 0;
 $('#ecoGau').onclick = ()=>{
   ac(); if(['ouvir','entre','contagem'].includes(eco.fase)) return;
-  if(eco.fase==='vez'){ ecoMexe('bate'); ecoDiz(t(ECO_DICAS[ecoDica++%3])); ecoOcio(); }
+  if(eco.fase==='vez'){ ecoMexe('bate'); ecoFala(ECO_DICAS[ecoDica++%3]); ecoOcio(); }
   else if(ecoDica++%2===0) ecoMuyBueno();
-  else { ecoMexe('pula'); ecoDiz(t('Escolhe uma música e vamos!')); }
+  else { ecoMexe('pula'); ecoFala('Escolhe uma música e vamos!'); }
 };
 // Parado na vez dele: o gaúcho oferece tocar de novo
-function ecoOcio(){ clearTimeout(ecoTOcio); ecoTOcio = setTimeout(()=>{ if(eco.fase!=='vez') return; ecoDiz(t('Sem pressa. Quer ouvir de novo?')); ecoMexe('bate'); }, 7000); }
+function ecoOcio(){ clearTimeout(ecoTOcio); ecoTOcio = setTimeout(()=>{ if(eco.fase!=='vez') return; ecoFala('Sem pressa. Quer ouvir de novo?'); ecoMexe('bate'); }, 7000); }
 
 /* ---------- O palco: em que momento está, o varal e a hora do dia ---------- */
 function ecoFase(f){
@@ -287,7 +299,7 @@ function ecoAbrir(){
   eco.fimT = ecoFimTrecho(0); eco.rodadas = 0;
   if(eco.modo==='musica') for(let a=0; a<eco.seq.length; a=ecoFimTrecho(a)) eco.rodadas += ecoRodadasDe(ecoFimTrecho(a)-a);
   $('#ecoKbL').hidden = eco.hand!=='left'; $('#ecoKbR').hidden = eco.hand!=='right';
-  ecoFase('contagem'); ecoKb().build(); ecoFole(eco.seq[0].dir); ecoVaral(); ecoLonge(); ecoHora(); ecoDiz(t('Escuta bem…')); ecoGau.jeito('ouve');
+  ecoFase('contagem'); ecoKb().build(); ecoFole(eco.seq[0].dir); ecoVaral(); ecoLonge(); ecoHora(); ecoFala('Escuta bem…'); ecoGau.jeito('ouve');
   if(scrollY>0) window.scrollTo({top:0, behavior:movReduzido() ? 'auto' : 'smooth'});
   $('#ecoCaixa').focus({preventScroll:true});
   ecoTimer(ecoRodada, 900);
@@ -296,14 +308,15 @@ function ecoRodada(fala){
   const livre = eco.modo==='livre', novas = eco.alvo===eco.ini ? ecoPrimeiras() : ecoPasso(); eco.rodada++;
   eco.alvo = Math.min(eco.alvo + novas, eco.fimT); if(livre) while(eco.seq.length<eco.alvo) eco.seq.push(ecoNotaSolta(eco.seq.length, eco.seq[eco.seq.length-1]));
   eco.pos = eco.ini; eco.errosRodada = 0; eco.ajudasRodada = 0; ecoHud();
-  fala = livre && eco.alvo===9 ? t('Agora o fole vira. Presta atenção!') : livre && eco.alvo===14 ? t('Olha, já está clareando!') : typeof fala==='string' ? fala : '';
+  fala = livre && eco.alvo===9 ? 'Agora o fole vira. Presta atenção!' : livre && eco.alvo===14 ? 'Olha, já está clareando!' : typeof fala==='string' ? fala : '';
   ecoOuvir(fala);
 }
-// O gaúcho toca o trecho, do começo até a nota nova
+// O gaúcho toca o trecho, do começo até a nota nova. Com uma fala antes, as notas esperam ela acabar
 function ecoOuvir(fala){
   ecoLimpar(); ecoFase('ouvir'); eco.ajudaEm = -1; eco.pos = eco.ini; eco.janela = eco.ini; ecoVaral(); ecoLonge(); ecoHora();
-  const n = eco.alvo-eco.ini; ecoDiz(typeof fala==='string' && fala ? fala : t(n<4 ? 'Escuta bem…' : ecoSorteia(['Escuta bem…', 'Mais uma nota…', 'Olha o fole…'])));
-  const spb = eco.modo==='livre' ? 0 : 60/(eco.m.bpm*eco.vel), k = ecoKb(), folga = fala ? 900 : 380; let quando = folga, dir = eco.dir;
+  const n = eco.alvo-eco.ini; let voz = 0;
+  if(typeof fala==='string' && fala) voz = ecoFala(fala); else ecoDiz(t(n<4 ? 'Escuta bem…' : ecoSorteia(['Escuta bem…', 'Mais uma nota…', 'Olha o fole…'])));
+  const spb = eco.modo==='livre' ? 0 : 60/(eco.m.bpm*eco.vel), k = ecoKb(), folga = Math.max(typeof fala==='string' && fala ? 900 : 380, voz + 120); let quando = folga, dir = eco.dir;
   for(let i=eco.ini; i<eco.alvo; i++){
     const x = eco.seq[i], dur = spb ? Math.min(1.1, Math.max(.3, x.beats*spb)) : Math.max(.3, .56 - .018*n)/eco.vel;
     if(ecoCfg.ajuda!=='ouvido' && x.dir!==dir){ dir = x.dir; ecoTimer(()=>ecoFole(x.dir), quando); quando += 130; } // o fole vira um instante antes
@@ -317,10 +330,12 @@ function ecoOuvir(fala){
 }
 function ecoSuaVez(){
   ecoLimpar(); eco.pos = eco.ini; eco.janela = eco.ini; eco.ajudaEm = -1; ecoVaral(); ecoFase('vez'); ecoFole(eco.seq[eco.pos].dir); ecoAlvo(); ecoGau.jeito('ouve');
-  ecoDiz(t(ecoSorteia(['Agora é contigo!', 'Tua vez, tchê!', 'Vamos lá, repete!']))); ecoOcio();
+  // a voz passa a vez nas duas primeiras rodadas e, depois, de vez em quando: repetida demais, cansa
+  const pt = ecoVaria(['Agora é contigo!', 'Tua vez, tchê!', 'Vamos lá, repete!']); if(eco.rodada<3 || eco.rodada%3===0) ecoFala(pt); else ecoDiz(t(pt)); ecoOcio();
 }
 function ecoPress(b, m, k){
   if(eco.fase!=='vez' || k!==ecoKb()) return;
+  gauchoCala();
   if(m===eco.seq[eco.pos].midi) ecoAcerto(b); else ecoErro(b, m);
 }
 // Bandoneon de verdade: o microfone (js/microfone.js) ouve a nota. Só vale na sua vez: o som que o app toca não conta
@@ -351,9 +366,10 @@ function ecoErro(b, m){
   ecoGau.jeito('triste'); ecoMexe('nega');
   const txt = nome===ecoNome(n.midi) ? t('Essa é {}, mas de outra altura.', nome) : t('Opa, essa foi {}.', nome);
   // no Treino (e sempre no microfone, que às vezes ouve errado) o botão certo brilha e o jogo segue
+  if(b) ecoVoz('opa');
   if(!eco.valendo || !b){ k.mark(n.btn.id, 'hint', 0); ecoDiz(txt + ' ' + t('É esta aqui.')); ecoVoltaOuvir(1100); ecoOcio(); return; }
   eco.cuias--; ecoFase('entre'); ecoDiz(eco.cuias ? txt + ' ' + t('Escuta de novo.') : txt);
-  ecoTimer(()=>eco.cuias ? ecoOuvir(t('Vamos de novo, com calma.')) : ecoFim(false), 1500);
+  ecoTimer(()=>eco.cuias ? ecoOuvir('Vamos de novo, com calma.') : ecoFim(false), 1500);
 }
 function ecoRodadaFeita(){
   ecoLimpar(); ecoFase('entre'); eco.sabe = eco.alvo;
@@ -362,9 +378,9 @@ function ecoRodadaFeita(){
   if(eco.modo==='livre' && eco.alvo>(state.progress.ecoRec || 0)) state.progress.ecoRec = eco.alvo; // gravado no fim (ou ao sair)
   $$('#ecoVaral .on').forEach(l=>l.classList.add('festa')); ecoFagulhas(fim ? 26 : 8); vibrar('ok'); ecoHud();
   if(fim){ ecoTimer(()=>ecoFim(), 500); return; }
-  if(marco) ecoMuyBueno(); else { ecoGau.jeito('festa'); ecoDiz(t(ecoSorteia(perfeita ? ['Isso!', 'Bah, que lindo!', 'Que ouvido, tchê!'] : ['Foi! Vamos adiante.', 'Agora sim!']))); }
+  let voz = 0; if(marco) ecoMuyBueno(); else { ecoGau.jeito('festa'); voz = ecoFala(ecoVaria(perfeita ? ['Isso!', 'Bah, que lindo!', 'Que ouvido, tchê!'] : ['Foi! Vamos adiante.', 'Agora sim!'])); }
   if(fimTrecho){ eco.ini = eco.alvo; eco.fimT = ecoFimTrecho(eco.ini); }
-  ecoTimer(ecoRodada, marco ? 1500 : 950);
+  ecoTimer(ecoRodada, marco ? 1500 : Math.max(950, voz - 250)); // com os 380 ms antes da primeira nota, a fala já acabou
 }
 // ok: chegou ao fim. Sem ele, as cuias acabaram (é também como termina o "Até clarear")
 function ecoFim(ok=true){
@@ -398,7 +414,7 @@ function ecoFim(ok=true){
   P.hidden = !ok || (segue==='musica' && (i<0 || i>=ECO_MUSICAS.length-1)); $('#ecoProximaTxt').textContent = segue==='musica' ? t('Próxima música') : segue==='tudo' ? t('A música inteira') : t('Ir para a fase {}', fn+2);
   D.classList.toggle('btn-vai', P.hidden); D.classList.toggle('ec-bt', !P.hidden); D.textContent = t(P.hidden ? 'Jogar de novo' : 'De novo'); // um verde só
   if(ok){ ecoVaral(); $$('#ecoVaral .ec-lamp').forEach(l=>l.classList.add('on', 'festa')); ecoMuyBueno(); }
-  else { ecoGau.jeito('ouve'); ecoDiz(livre && n>antesRec && n>3 ? t('Que memória, tchê!') : t('Toma um mate e vamos de novo!')); }
+  else { ecoGau.jeito('ouve'); ecoFala(livre && n>antesRec && n>3 ? 'Que memória, tchê!' : 'Toma um mate e vamos de novo!'); }
   $('#ecoFimCard').focus({preventScroll:true});
   if(ok && (estrelas===3 || recorde || doDia || liberou)) setTimeout(comemorar, 700); else vibrar('ok');
   if(ok) ganchosFim.forEach(g=>g({tipo:'eco', id:eco.id, estrelas, erros:eco.erros}));
@@ -406,12 +422,12 @@ function ecoFim(ok=true){
 // Sair (o X, outra aba, "Outra música"): volta para a sala
 function ecoParar(){
   const jogava = !!eco.fase; if(eco.modo==='livre' && jogava && (state.progress.ecoRec || 0)>(eco.recAntes || 0)) saveProgress();
-  ecoLimpar(); clearTimeout(ecoTFala); eco.seq = []; eco.alvo = eco.ini = eco.pos = eco.janela = 0; ecoFase(''); ecoLonge();
+  ecoLimpar(); clearTimeout(ecoTFala); gauchoCala(); eco.seq = []; eco.alvo = eco.ini = eco.pos = eco.janela = 0; ecoFase(''); ecoLonge();
   if(currentView!=='eco'){ document.body.classList.remove('ec-jogo'); return; }
   ecoSala(); ecoVaral(); ecoHora(); ecoAbaixo(); ecoGau.sauda(); ecoDiz(t('Buenas! Te aprochega.'));
 }
 $('#ecoSair').onclick = ()=>{ ecoParar(); const b = $('#ecoVai'); if(b) b.focus({preventScroll:true}); };
-$('#ecoRepetir').onclick = ()=>{ if(eco.fase==='vez') ecoOuvir(t('Lá vai de novo.')); };
+$('#ecoRepetir').onclick = ()=>{ if(eco.fase==='vez') ecoOuvir('Lá vai de novo.'); };
 // "Me mostra o botão": na vez do aluno, o botão da próxima nota pisca forte até ele tocar. Custa 50 pontos (sem ficar
 // negativo), não conta como erro, não gasta cuia e não quebra a sequência; só a rodada perde o bônus de perfeita.
 // Uma ajuda por nota: o botão volta a valer depois que ele toca a nota mostrada.
@@ -466,8 +482,8 @@ $('#ecoSala').addEventListener('click', e=>{
   else if(d.fase){ eco.sel = d.fase==='tudo' ? 'tudo' : +d.fase; foco = `#ecoSala [data-fase="${d.fase}"]`; }
   else if(d.aj){
     foco = `#ecoSala [data-aj="${d.aj}"][data-v="${d.v}"]`; ecoAjusta(d.aj, d.aj==='passo' || d.aj==='vel' ? +d.v : d.aj==='voz' ? d.v==='true' : d.v);
-    if(d.aj==='modo'){ eco.modo = d.v; ecoDiz(t(d.v==='musica' ? 'Vamos aprender uma inteira.' : 'Bora ver até onde tu lembras!')); ecoMexe('bate'); }
-    if(d.aj==='voz' && ecoCfg.voz){ ac(); ecoMuyBueno(); } // ligou: ouve como fica
+    if(d.aj==='modo'){ eco.modo = d.v; ecoFala(d.v==='musica' ? 'Vamos aprender uma inteira.' : 'Bora ver até onde tu lembras!'); ecoMexe('bate'); }
+    if(d.aj==='voz' && ecoCfg.voz){ ac(); carregarFalas(); ecoMuyBueno(); } // ligou: ouve como fica
     if(d.aj==='tocar') ecoModoTocar(d.v);
   } else return;
   ecoSala(); ecoVaral(); const f = $(foco); if(f) f.focus({preventScroll:true});
@@ -476,7 +492,7 @@ $('#ecoSala').addEventListener('click', e=>{
 function ecoEscolher(id, fase){
   if(eco.fase) ecoParar();
   eco.id = id; eco.modo = 'musica'; eco.sel = fase===undefined ? ecoProximaFase(id) : fase; store.set('ecoMusica', id); ecoAjusta('modo', 'musica');
-  ecoSala(); ecoVaral(); ecoAbaixo(); ecoPrevia(null); window.scrollTo({top:0, behavior:movReduzido() ? 'auto' : 'smooth'}); ecoDiz(t('Boa escolha!')); ecoMexe('pula'); ecoGau.jeito('ouve');
+  ecoSala(); ecoVaral(); ecoAbaixo(); ecoPrevia(null); window.scrollTo({top:0, behavior:movReduzido() ? 'auto' : 'smooth'}); ecoFala('Boa escolha!'); ecoMexe('pula'); ecoGau.jeito('ouve');
   const b = $('#ecoVai'); if(b) b.focus({preventScroll:true});
 }
 
@@ -582,7 +598,7 @@ $('#ecoVu').innerHTML = '<i></i>'.repeat(24);
 ganchosAba.push(nova=>{
   const aqui = nova==='eco'; document.body.classList.toggle('ec-on', aqui);
   if(!aqui){ if(eco.fase) ecoParar(); document.body.classList.remove('ec-jogo'); ecoPrevia(null); if(ecoMicDono){ micStop(); ecoMicDono = false; } return; }
-  carregarGaucho(); ecoModoTocar(ecoCfg.tocar); if(eco.fase) return;
+  carregarGaucho(); if(ecoCfg.voz) carregarFalas(); ecoModoTocar(ecoCfg.tocar); if(eco.fase) return;
   Object.keys(ecoCache).forEach(k=>delete ecoCache[k]); // o mapa dos botões ou as suas músicas podem ter mudado
   if(!eco.id || !ecoMusica(eco.id)) eco.id = ecoDoDia();
   eco.sel = ecoProximaFase(eco.id); ecoParar();

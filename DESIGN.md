@@ -438,6 +438,7 @@ O gaúcho toca, a pessoa repete, e a cada rodada entra mais uma nota (`js/eco.js
 - **O gaúcho é o maior elemento da tela** e age o tempo todo: o fole dele abre e fecha com as notas (o mesmo lado que a pessoa vai usar), ele fala, estranha o erro, sorri, tira o chapéu e responde ao toque. Um jeito por acontecimento; nunca um laço sem motivo.
 - **O corte dele é limpo:** os quadros saem sempre do vídeo original em alta, com transparência. Nunca ampliar os quadros nem usar os vídeos pequenos antigos.
 - **O balão** traz uma frase curta por vez, no "tu" gaúcho em português e no voseo em espanhol. O que é instrução continua escrito também fora dele.
+- **A voz nunca cobre uma nota.** Ele fala antes de tocar, entre as rodadas e ao passar a vez, e se cala na primeira tecla. As frases variam e nem toda vez que passa a vez ele fala. Com o microfone ouvindo, fica só no balão. Nenhuma fala toca sozinha ao abrir a página.
 - **O varal é a memória:** uma lâmpada por nota, na ordem. Acesa na cor do fole (azul abrindo, laranja fechando), com o nome depois do acerto; a da vez tem anel em osso; a errada queima em vermelho.
 - **A noite cai** conforme a pessoa avança. Em "Até clarear" (notas sorteadas, sem fim), o dia nasce para quem aguenta. O céu conta o progresso, nunca a direção do fole.
 - **Errar ensina.** No Treino (padrão de quem começa), o botão certo brilha e a pessoa segue. Com três cuias, o erro gasta uma e ele toca de novo. Pelo microfone, errar nunca gasta cuia.

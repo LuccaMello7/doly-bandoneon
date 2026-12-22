@@ -1,12 +1,12 @@
 // Service worker: guarda o app no aparelho para funcionar offline.
 // Estratégia "rede primeiro": online sempre pega a versão mais nova; offline usa o cache.
 // Ao adicionar um arquivo novo ao index.html, inclua-o em ARQUIVOS (os testes conferem).
-const CACHE = 'bandoly-v103'; // mudar o nome apaga o cache antigo na ativação
+const CACHE = 'bandoly-v104'; // mudar o nome apaga o cache antigo na ativação
 // O som gravado (3,3 MB) tem um cache só dele, que não é refeito a cada versão do app. Ele não entra na instalação:
 // é guardado quando a pessoa toca pela primeira vez. Se o arquivo do som mudar, suba o número.
 const CACHE_SONS = 'bandoly-sons-1', SONS = 'sons/bandoneon.js';
-// Os quadros do gaúcho do RepeTCHÊ (2 a 4 MB) seguem a mesma regra: guardados quando ele aparece pela primeira vez.
-const CACHE_GAUCHO = 'bandoly-gaucho-1', GAUCHO = ['imagens/repetche/gaucho-g.js', 'imagens/repetche/gaucho-p.js'];
+// Os quadros do gaúcho do RepeTCHÊ (2 a 4 MB) e as falas dele (cerca de 250 KB por idioma) seguem a mesma regra: guardados quando ele aparece pela primeira vez.
+const CACHE_GAUCHO = 'bandoly-gaucho-1', GAUCHO = ['gaucho-g', 'gaucho-p', 'voz-pt', 'voz-es', 'voz-en'].map(n => `imagens/repetche/${n}.js`);
 const ARQUIVOS = [
   "./",
   "css/app.css",

@@ -1158,6 +1158,17 @@ teste('RepeTCHÊ: o gaúcho se mexe com o fole, fala e festeja, e responde ao to
   g.jeito('festa'); g.passo(.02, true); igual(g.p, 206, 'sem animação, um quadro por jeito');
   clearTimeout(ecoTFala); g.visto = v0; $('#ecoGau').click(); ok($('#ecoBalao').textContent.length>3, 'tocar nele responde'); volta();
 });
+teste('RepeTCHÊ: as falas dele existem nos três idiomas, esperam a vez e se calam na primeira nota', async () => {
+  const volta = ecoGuarda(), lang0 = state.lang, G0 = [gauFalas, gauFalasCarga], chaves = Object.values(ECO_VOZ).concat('opa');
+  for(const l of ['es', 'en', 'pt']){ state.lang = l; gauFalasCarga = null; ok(await carregarFalas(), l); ok(chaves.every(c=>gauFalas[c] && gauFalas[c][0]>.25 && gauFalas[c][0]<3.5 && gauFalas[c][1].length>2000), 'todas as falas em '+l); igual(Object.keys(gauFalas).length, new Set(chaves).size, 'nenhuma sobrando'); }
+  state.lang = lang0; ac(); Object.assign(ecoCfg, {voz:true, tocar:'tela', passo:1, errar:'treino'}); go('eco'); eco.id = 'ode'; eco.modo = 'musica'; const espera = ()=>new Promise(r=>setTimeout(r, 150));
+  ok(ecoFala('Escuta bem…')>400, 'devolve quanto dura'); igual(ecoFala('Lá vai de novo.'), 0, 'frase sem gravação: só o balão');
+  ecoComecar(0); ecoLimpar(); ecoRodada(); ecoSuaVez(); ok(gauSoando, 'passa a vez falando'); await espera();
+  ecoPress(eco.seq[0].btn, eco.seq[0].midi, ecoKb()); igual(gauSoando, null, 'a primeira nota cala a voz');
+  ecoCfg.tocar = 'instrumento'; ecoLimpar(); ecoSuaVez(); igual(gauSoando, null, 'com o microfone ouvindo, não fala na vez da pessoa'); ecoCfg.tocar = 'tela';
+  ecoCfg.voz = false; igual(ecoFala('Bah, que lindo!'), 0, 'voz desligada: só o balão'); ok($('#ecoBalao').textContent==='Bah, que lindo!'); ecoCfg.voz = true;
+  ecoFala('Bah, que lindo!'); ecoParar(); igual(gauSoando, null, 'sair cala'); [gauFalas, gauFalasCarga] = G0; volta();
+});
 teste('RepeTCHÊ: escolher uma música leva ela para o palco, e Começar começa', () => {
   const volta = ecoGuarda(); go('eco'); $('#ecoMusicas [data-id="ode"]').click();
   igual([eco.id, eco.fase], ['ode', '']); ok($('#ecoSala h3').textContent===ecoNomeMus('ode') && $('#ecoMusicas [data-id="ode"]').getAttribute('aria-pressed')==='true', 'pronta no palco e marcada na estante');

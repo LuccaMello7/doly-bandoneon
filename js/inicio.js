@@ -275,7 +275,7 @@ if('IntersectionObserver' in window){
 }
 $('#iniFechoCta').onclick = ()=>$('#heroCta').click();
 $('#iniCaminhoCta').onclick = ()=>$('#heroCta').click();
-$('#iniEcoJogar').onclick = ()=>{ go('eco'); ecoEscolher(ecoDoDia()); ecoDiz(t('Buenas! Te aprochega.')); };
+$('#iniEcoJogar').onclick = ()=>{ go('eco'); ecoEscolher(ecoDoDia()); ecoDiz(t('Buenas! Te aprochega.')); if(ecoCfg.voz) carregarFalas().then(()=>{ if(currentView==='eco' && !eco.fase) ecoVoz('buenas'); }); };
 // O gaúcho da vitrine: a foto no começo; quando a vitrine aparece na tela (e a rede não é lenta), ele se mexe
 { const g = criarGaucho($('#iniEcoCv')), rede = navigator.connection || {}, leve = rede.saveData || /2g|3g/.test(rede.effectiveType || '');
   if('IntersectionObserver' in window) new IntersectionObserver((es, io)=>{ if(!es.some(e=>e.isIntersecting) || leve || movReduzido()) return; io.disconnect(); carregarGaucho().then(ok=>{ if(ok) setTimeout(()=>g.sauda(), 500); }); }, {threshold:.5}).observe($('#iniEcoJogar'));

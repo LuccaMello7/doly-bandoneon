@@ -137,6 +137,8 @@ Teclado novo no celular: `esticar` diz quanto as fileiras se afastam (`medidaTec
   `progress.ecoRev['id:fase'] = dia*10 + degrau` (1, 3 e 7 dias) e os dias acesos em `progress.ecoLuz`.
 - O gaúcho: `criarGaucho(canvas)` com `jeito()`, `sauda()` e `sopra(lado, segundos)`. Os quadros vêm em dois pacotes (computador e celular),
   baixados quando ele aparece; se forem refeitos, suba `CACHE_GAUCHO` no sw.js.
+- A voz: `ecoFala('frase em português')` mostra no balão e, se houver gravação (`ECO_VOZ`), fala e devolve a duração em ms. As falas
+  estão em `imagens/repetche/voz-<idioma>.js`. Frase nova: gravar nos três idiomas, pôr em `ECO_VOZ` e subir `CACHE_GAUCHO`.
 - A música do dia vale com uma fase.
 - Partitura das Melodias: `staffCursor(g)` move a bolinha `#staffBola`, que pula em arco de nota em nota.
 
