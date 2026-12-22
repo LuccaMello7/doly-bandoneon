@@ -448,20 +448,16 @@
   </div>
 </section>
 
-<!-- LIÇÕES -->
+<!-- LIÇÕES (js/licoes.js; o palco, js/cenas.js, é baixado quando a aba abre) -->
 <section id="v-licoes">
-  <div class="pg-topo"><span class="pg-ic t-licoes"><svg aria-hidden="true"><use href="#i-book"/></svg></span><div><h2 class="pg-tit">Lecciones</h2><p class="muted">11 lecciones cortas con quiz, del primer contacto con el instrumento hasta la partitura de tango.</p></div></div>
-  <div class="lesson-layout">
-    <div class="card lesson-list" id="lessonList"></div>
-    <div class="card" id="lessonBody"></div>
-  </div>
+  <h2 class="so-leitor">Lecciones</h2>
+  <div id="licoesApp"></div>
 </section>
 
-<!-- TEORIA MUSICAL (js/teoria.js) -->
+<!-- TEORIA MUSICAL (js/teoria.js; o conteúdo é baixado quando a aba abre) -->
 <section id="v-teoria">
-  <div class="pg-topo"><span class="pg-ic t-teoria"><svg aria-hidden="true"><use href="#i-note"/></svg></span><div><h2 class="pg-tit">Teoría musical</h2><p class="muted">De la lectura de la partitura a la armonía del tango, en 16 temas. Cada uno tiene un laboratorio con el teclado del bandoneón y una prueba que explica cada respuesta.</p></div></div>
-  <!-- montada por js/teoria-kit.js quando a aba abre (o conteúdo é baixado sob demanda: ver carregarTeoria em js/teoria.js) -->
-  <div class="tq" id="teoriaApp" translate="no"></div>
+  <h2 class="so-leitor">Teoría musical</h2>
+  <div id="teoriaApp"></div>
 </section>
 
 <!-- TECLADO -->

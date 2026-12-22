@@ -33,23 +33,6 @@ function opcoes(certa, erradas){
   return {o: todas.map(x=>x.v), a: todas.findIndex(x=>x.i===0), idx: todas.map(x=>x.i)};
 }
 
-/* ---------- nomes das notas ---------- */
-// grafa(midi, letra): a letra (0 = Dó … 6 = Si) vem da regra (do intervalo, da escala, do acorde);
-// o acidente e a oitava saem da distância até a nota natural. Dó♭5 é a tecla do Si4.
-const T_NAT = [0,2,4,5,7,9,11];
-const T_SINAL = {'-2':'𝄫','-1':'♭','0':'','1':'♯','2':'𝄪'};
-const T_LETRA_SUST = [0,0,1,1,2,3,3,4,4,5,5,6], T_LETRA_BEMOL = [0,1,1,2,2,3,4,4,5,5,6,6];
-const pcDe = m => ((m%12)+12)%12;
-function grafa(m, letra){
-  let oct = Math.floor(m/12) - 1, acid = m - ((oct+1)*12 + T_NAT[letra]);
-  if(acid > 6){ oct++; acid -= 12; } else if(acid < -6){ oct--; acid += 12; }
-  return {m, letra, acid, oct, d: oct*7 + letra};
-}
-const grafaSust = m => grafa(m, T_LETRA_SUST[pcDe(m)]);
-const grafaBem = m => grafa(m, T_LETRA_BEMOL[pcDe(m)]);
-const nomeG = (g, oit=true) => letterNames()[g.letra] + T_SINAL[g.acid] + (oit ? g.oct : '');
-const nomeL = l => letterNames()[((l%7)+7)%7];
-
 /* ---------- intervalos, escalas e acordes ---------- */
 const INTERVALOS = [{n:2,s:1,k:'2m'},{n:2,s:2,k:'2M'},{n:3,s:3,k:'3m'},{n:3,s:4,k:'3M'},{n:4,s:5,k:'4J'},{n:4,s:6,k:'4A'},
   {n:5,s:7,k:'5J'},{n:6,s:8,k:'6m'},{n:6,s:9,k:'6M'},{n:7,s:10,k:'7m'},{n:7,s:11,k:'7M'},{n:8,s:12,k:'8J'}];
@@ -252,67 +235,6 @@ function chipsT(el, itens, atual, aoEscolher){
 }
 const pulaNum = el=>{ if(!el) return; el.classList.remove('pula'); void el.offsetWidth; el.classList.add('pula'); };
 
-/* ---------- a pauta ---------- */
-// o: {clave, notas:[{d, acid, x, cls, vazia}], W, armadura:{acid:±1, n}, compasso:[4,4], barras:[x], chave:{i, j, rotulo}, rotulos:[...]}
-// Notas com o mesmo x formam um acorde (a segunda vizinha vai para o lado). A linha de baixo é Mi4 (sol) ou Sol2 (fá).
-const T_BASE = {sol:30, fa:18};
-const T_ARM = {sol:{s:[38,35,39,36,33,37,34], b:[34,37,33,36,32,35,31]}, fa:{s:[24,21,25,22,19,23,20], b:[20,23,19,22,18,21,17]}};
-function pautaT(o){
-  const clave = o.clave || 'sol', base = T_BASE[clave], W = o.W || 360, Y = d=>120 - (d-base)*6;
-  let s = `<svg class="tq-pauta" viewBox="0 0 ${W} 168" role="img" aria-label="${tf(clave==='sol' ? 'ui.clavesol' : 'ui.clavefa')}">`;
-  for(let i=0;i<5;i++) s += `<line class="pl" x1="8" x2="${W-8}" y1="${120-i*12}" y2="${120-i*12}"/>`;
-  s += clave==='sol' ? '<text class="clave" x="14" y="131" font-size="74">𝄞</text>' : '<text class="clave" x="16" y="110" font-size="50">𝄢</text>';
-  let x = 64;
-  if(o.armadura && o.armadura.n){
-    const lista = T_ARM[clave][o.armadura.acid > 0 ? 's' : 'b'];
-    for(let i=0;i<o.armadura.n;i++) s += `<text class="acid arm" x="${x + i*11}" y="${Y(lista[i]) + 7}" style="--i:${i}">${o.armadura.acid > 0 ? '♯' : '♭'}</text>`;
-    x += o.armadura.n*11 + 8;
-  }
-  if(o.compasso) s += `<text class="tsig" x="${x+8}" y="94">${o.compasso[0]}</text><text class="tsig" x="${x+8}" y="118">${o.compasso[1]}</text>`;
-  (o.barras || []).forEach(bx=>{ s += `<line class="pl barra" x1="${bx}" x2="${bx}" y1="72" y2="120"/>`; });
-  const notas = (o.notas || []).map((n, i)=>({...n, i, xx:n.x}));
-  const porX = {}; notas.forEach(n=>{ (porX[n.x] = porX[n.x] || []).push(n); });
-  Object.values(porX).forEach(g=>{ g.sort((a, b)=>a.d-b.d); for(let k=1;k<g.length;k++) if(g[k].d - g[k-1].d === 1 && g[k-1].xx === g[k-1].x) g[k].xx = g[k].x + 15; });
-  notas.forEach(n=>{
-    const y = Y(n.d), xx = n.xx; let g = '';
-    for(let k=base-2; k>=n.d; k-=2) g += `<line class="pl" x1="${xx-14}" x2="${xx+14}" y1="${Y(k)}" y2="${Y(k)}"/>`;
-    for(let k=base+10; k<=n.d; k+=2) g += `<line class="pl" x1="${xx-14}" x2="${xx+14}" y1="${Y(k)}" y2="${Y(k)}"/>`;
-    if(n.acid || n.bequadro) g += `<text class="acid" x="${n.x-26 - (porX[n.x].length > 1 && n.acid ? 0 : 0)}" y="${y+7}">${n.bequadro ? '♮' : T_SINAL[n.acid]}</text>`;
-    g += `<ellipse class="${n.vazia ? 'cab-vazia' : 'cab'}" cx="${xx}" cy="${y}" rx="8" ry="6" transform="rotate(-20 ${xx} ${y})"/>`;
-    s += `<g class="nota ${n.cls || ''}" data-i="${n.i}">${g}</g>`;
-  });
-  if(o.chave){
-    const a = notas[o.chave.i], b = notas[o.chave.j];
-    if(a && b){ const yt = Math.max(16, Math.min(Y(a.d), Y(b.d)) - 26);
-      s += `<g class="chave-g"><path class="chave" d="M${a.xx} ${yt+8} V${yt} H${b.xx} V${yt+8}"/><text class="chave-txt" x="${(a.xx+b.xx)/2}" y="${yt-6}">${o.chave.rotulo}</text></g>`; }
-  }
-  (o.rotulos || []).forEach((r, i)=>{ const n = notas.find(q=>q.i===i); if(n && r) s += `<text class="rot-nota" x="${n.x}" y="162">${r}</text>`; });
-  return s + (o.extra || '') + '</svg>';
-}
-// x das notas espalhadas na pauta
-const xsT = (n, x0=110, W=360, max=46) => Array.from({length:n}, (_, i)=>x0 + i*(n > 1 ? Math.min(max, (W - x0 - 26)/(n-1)) : 0));
-
-/* ---------- figuras e pausas desenhadas (Figuras, Compasso e Ritmo do tango) ---------- */
-function figuraT(tipo, x, y=96, o={}){
-  const vazia = tipo==='semibreve' || tipo==='minima', haste = tipo!=='semibreve', band = {colcheia:1, semicolcheia:2}[tipo] || 0;
-  let s = `<g class="fig ${o.cls || ''}" data-i="${o.i ?? ''}"><ellipse class="${vazia ? 'cab-vazia' : 'cab'}" cx="${x}" cy="${y}" rx="8" ry="6" transform="rotate(-20 ${x} ${y})"/>`;
-  if(haste) s += `<line class="ph" x1="${x+7}" x2="${x+7}" y1="${y-1}" y2="${y-36}"/>`;
-  for(let b=0;b<band;b++) s += `<path class="pb" d="M${x+7} ${y-36+b*8} c 2 6 11 8 9 18"/>`;
-  if(o.ponto) s += `<circle class="cab" cx="${x+15}" cy="${y-3}" r="2.6"/>`;
-  if(o.acento) s += `<text class="acento" x="${x}" y="${y+28}">&gt;</text>`;
-  return s + '</g>';
-}
-function pausaT(tipo, x, o={}){ // na pauta de 5 linhas (linhas em 72…120)
-  let s = `<g class="fig pausa ${o.cls || ''}" data-i="${o.i ?? ''}">`;
-  if(tipo==='semibreve') s += `<rect class="cab" x="${x-8}" y="84" width="16" height="6"/>`;
-  else if(tipo==='minima') s += `<rect class="cab" x="${x-8}" y="90" width="16" height="6"/>`;
-  else if(tipo==='seminima') s += `<path class="pausa-sem" d="M${x-3} 75 L${x+4} 84 L${x-3} 92 L${x+4} 100 Q${x-7} 97 ${x-1} 108"/>`; // o zigue-zague com o gancho embaixo
-  else { const n = tipo==='semicolcheia' ? 2 : 1;
-    s += `<line class="ph" x1="${x+5}" x2="${x-3}" y1="88" y2="${tipo==='semicolcheia' ? 118 : 110}"/>`;
-    for(let k=0;k<n;k++) s += `<circle class="cab" cx="${x-3}" cy="${90+k*10}" r="3"/><path class="ph" d="M${x-3} ${92+k*10} q 5 1 ${8 - k*2} ${-4}"/>`; }
-  return s + '</g>';
-}
-
 /* ---------- o teste com a caixa "Por quê" ---------- */
 // Cada tópico tem uma lista de geradores (x.perguntas); cada um devolve uma pergunta:
 // {tipo:'opcoes'|'ouvir'|'tocar', cat, q, o, a, erros:{k: comentário}, som(), pauta:{…}, resp,
@@ -341,8 +263,7 @@ function entraT(el, de='translateX(24px)'){ if(!tRM() && el.animate) el.animate(
 
 function testeT(el, x, ctx){
   const qz = {qs:[], i:0, hist:[], feita:false, tec:null, toques:[]}, rel = relogioT();
-  el.innerHTML = `<div class="tq-teste-cab"><div><h3>${tf('ui.teste')}</h3><p>${tf('ui.teste.sub')}</p></div></div>
-    <div class="tq-passos" aria-hidden="true">${'<i></i>'.repeat(5)}</div><div class="tq-pergunta" aria-live="polite"></div>`;
+  el.innerHTML = `<div class="tq-passos" aria-hidden="true">${'<i></i>'.repeat(5)}</div><div class="tq-pergunta" aria-live="polite"></div>`;
   const box = el.querySelector('.tq-pergunta');
   function sortear(){
     const gens = embaralha(x.perguntas.slice()), qs = [], vistas = new Set();
@@ -360,9 +281,10 @@ function testeT(el, x, ctx){
     if(P.tipo==='ouvir') meio += `<div class="tq-ouvir"><button class="btn" type="button" data-ouvir>${ICO_PLAY}${tf('ui.ouvir')}</button><span class="tq-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span></div>`;
     if(P.pauta) meio += `<div class="tq-pauta-q">${pautaT(P.pauta)}</div>`;
     if(P.html) meio += P.html;
-    if(P.tipo==='tocar') meio += `<span class="dirpill ${P.dir}">${dirLabel(P.dir)} · ${maoNome(P.mao)}</span><div class="tq-caixa" data-dir="${P.dir}"><svg class="tq-tec-q" role="group" aria-label="${tf('ui.tecresponder')}"></svg></div>`;
+    if(P.tipo==='tocar') meio += `<span class="dirpill ${P.dir}">${dirLabel(P.dir)} · ${maoNome(P.mao)}</span>`;
+    const tec = P.tipo!=='tocar' ? '' : `<div class="tq-caixa" data-dir="${P.dir}"><svg class="tq-tec-q" role="group" aria-label="${tf('ui.tecresponder')}"></svg></div>`;
     const opts = P.o ? `<div class="tq-opts">${P.o.map((o, k)=>`<button type="button" class="tq-opt" data-o="${k}">${o}</button>`).join('')}</div>` : '';
-    box.innerHTML = `<div class="tq-enun"><small>${tf('ui.pergunta', qz.i+1, 5)} · ${P.cat}</small>${P.q}</div>${meio}${opts}<div class="tq-pq-lugar"></div><div class="tq-rodape"></div>`;
+    box.innerHTML = `<div class="tq-q-esq"><div class="tq-enun"><small>${tf('ui.pergunta', qz.i+1, 5)} · ${P.cat}</small>${P.q}</div>${meio}</div><div class="tq-q-dir">${tec}${opts}<div class="tq-pq-lugar"></div><div class="tq-rodape"></div></div>`;
     if(P.tipo==='tocar'){ qz.tec = tecladoT(box.querySelector('.tq-tec-q'), P.mao, b=>toque(b)); qz.tec.setDir(P.dir); if(P.prepara) P.prepara(qz.tec); }
     entraT(box);
   }
@@ -389,17 +311,18 @@ function testeT(el, x, ctx){
       ${pq.texto ? `<p class="tq-pq-texto">${pq.texto}</p>` : ''}
       ${pq.ouvir || pq.lab ? `<div class="tq-pq-acoes">${pq.ouvir ? `<button class="btn sec" type="button" data-pq-ouvir>${ICO_PLAY}${pq.ouvirRot || tf('ui.ouvir.resp')}</button>` : ''}${pq.lab ? `<button class="btn sec" type="button" data-pq-lab>${tf('ui.verlab')}</button>` : ''}</div>` : ''}</div>`;
     entraT(lugar.firstElementChild, 'translateY(10px) scale(.98)');
-    qz.feita = true; qz.hist[qz.i] = certa ? 'certa' : 'errada'; passos();
+    box.classList.add('feita'); qz.feita = true; qz.hist[qz.i] = certa ? 'certa' : 'errada'; passos();
     box.querySelector('.tq-rodape').innerHTML = `<button class="btn" type="button" data-prox>${tf(qz.i===4 ? 'ui.resultado' : 'ui.proxima')} →</button>`;
+    box.querySelector('.tq-rodape').scrollIntoView({block:'nearest', behavior: tRM() ? 'auto' : 'smooth'});
   }
   function resultado(){
     rel.limpa();
-    const certas = qz.hist.filter(h=>h==='certa').length, C = 2*Math.PI*50, passou = certas >= 4, prox = TEORIA[ctx.indice+1];
+    const certas = qz.hist.filter(h=>h==='certa').length, C = 2*Math.PI*50, passou = certas >= 4;
     qz.i = 5; passos();
     box.className = 'tq-pergunta'; box.classList.add('tq-resultado');
     box.innerHTML = `<svg class="tq-anel-g" viewBox="0 0 120 120" aria-hidden="true"><circle class="fundo" cx="60" cy="60" r="50"/><circle class="valor" cx="60" cy="60" r="50" stroke-dasharray="${C}" stroke-dashoffset="${C}"/><text x="60" y="61">${certas}/5</text></svg>
       <h4>${tf(passou ? 'ui.concluido' : 'ui.quase')}</h4><p>${tf(passou ? 'ui.acertou' : 'ui.acertou.revise', certas)}</p>
-      <div class="tq-linha"><button class="btn sec" type="button" data-refazer>${tf('ui.refazer')}</button>${prox ? `<button class="btn" type="button" data-prox-topico>${tituloT(prox)} →</button>` : ''}</div>`;
+      <div class="tq-linha"><button class="btn sec" type="button" data-refazer>${tf('ui.refazer')}</button></div>`;
     entraT(box);
     requestAnimationFrame(()=>requestAnimationFrame(()=>{ const v = box.querySelector('.tq-anel-g .valor'); if(v) v.style.strokeDashoffset = C*(1-certas/5); }));
     if(passou){ const novo = !state.progress.teoria[x.id]; state.progress.teoria[x.id] = true; saveProgress(); logPractice('licao'); ctx.aoConcluir && ctx.aoConcluir(novo); comemorar(); }
@@ -411,7 +334,6 @@ function testeT(el, x, ctx){
     if(e.target.closest('[data-pq-lab]')){ ctx.irAoLab(P.pq.lab, box); return; }
     if(e.target.closest('[data-prox]')){ if(qz.i < 4){ qz.i++; render(); } else resultado(); return; }
     if(e.target.closest('[data-refazer]')){ comecar(); return; }
-    if(e.target.closest('[data-prox-topico]')){ abrirTeoria(ctx.indice+1, true); return; }
     const o = e.target.closest('[data-o]'); if(!o || qz.feita) return;
     const k = +o.dataset.o, certa = k===P.a;
     box.querySelectorAll('.tq-opt').forEach((b, j)=>{ b.disabled = true; if(j===P.a) b.classList.add(certa ? 'certa' : 'era-certa'); });
@@ -424,81 +346,40 @@ function testeT(el, x, ctx){
   return {qz, comecar, box};
 }
 
-/* ---------- a aba Teoria: a trilha dos módulos e o tópico aberto ---------- */
-const NOVOS_T = ['dinamica','ritmo','intervalos','menores','armadura','graus','setima','funcoes','cadencias'];
-const ICO_CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';
-const ICO_INFO = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.5"/></svg>';
-const ICO_SETA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+/* ---------- a aba Teoria no palco (js/cenas.js) ---------- */
+// Cada tópico: as cenas de ideia (js/teoria-cenas.js), o laboratório, o teste e o fim. O laboratório e o teste são duas
+// peças do palco: montadas uma vez por tópico (e de novo se mudar o idioma ou o nome das notas), guardam o que a pessoa fez.
 const nomeModT = mod => mod[state.lang] || mod.pt;
-let tqObservador = null, tqTopicoCtx = null;
-function renderTeoria(){
-  const raiz = $('#teoriaApp'); if(!raiz) return;
+let palcoTeoria = null, tqTopicoCtx = null; // tqTopicoCtx: {indice, lab, teste, irAoLab} do tópico aberto
+const chaveT = () => [teoriaAtual, state.lang, letterNames().join()].join('|');
+function ctxTopico(){
+  if(tqTopicoCtx && tqTopicoCtx.chave===chaveT()) return tqTopicoCtx;
+  return tqTopicoCtx = {chave:chaveT(), indice:teoriaAtual, lab:null, teste:null, aoConcluir:()=>palcoTeoria.ctx.feito(),
+    // "Ver no laboratório": mostra o exemplo da pergunta lá; o botão do pé volta para a pergunta
+    irAoLab(cfg){ palcoTeoria.desvia(palcoTeoria.cenas.findIndex(s=>s.v==='lab')); if(this.lab.mostra) setTimeout(()=>this.lab.mostra(cfg), tRM() ? 0 : 450); }};
+}
+CN_PECAS.lab = el => { el.classList.add('tq'); return {mostra(){ const c = ctxTopico(); if(c.lab) return; pararRelogiosT(); el.innerHTML = '<div class="tq-lab"></div>'; c.lab = TEORIA[c.indice].lab(el.firstElementChild, c) || {}; }, sai:pararRelogiosT}; };
+CN_PECAS.teste = el => { el.classList.add('tq'); return {mostra(){ const c = ctxTopico(); if(c.teste) return; el.innerHTML = '<div class="tq-teste"></div>'; c.teste = testeT(el.firstElementChild, TEORIA[c.indice], c); }, sai:pararRelogiosT}; };
+CN_FORMA.lab = CN_FORMA.teste = () => 'todo';
+function cenasTopico(i){
+  const x = TEORIA[i];
+  return [...TEORIA_CENAS[x.id],
+    {v:'lab', t:()=>`${cnTexto(['Agora mexa.','Ahora probá.','Now try it.'])}|${tf(x.id + '.lab')}`},
+    {v:'teste', exige:1, t:()=>`${cnTexto(['Cinco perguntas.','Cinco preguntas.','Five questions.'])}|${tf('ui.teste.sub')}`},
+    {v:'fole', fim:1, t:TEORIA_FIM[x.id]}];
+}
+function renderTeoria(direto){
   if(typeof teoriaAtual === 'string'){ const k = TEORIA.findIndex(x=>x.id===teoriaAtual); teoriaAtual = k < 0 ? 0 : k; } // abrirTeoria('intervalos')
   teoriaAtual = Math.max(0, Math.min(TEORIA.length - 1, teoriaAtual|0));
-  const tr = raiz.querySelector('.tq-trilha'), aberta = tr ? tr.open : matchMedia('(min-width: 980px)').matches;
-  raiz.innerHTML = `<details class="tq-trilha" ${aberta ? 'open' : ''}><summary><span>${tf('ui.trilha')} <small class="tq-trilha-res"></small></span><span class="tq-seta-d">${ICO_SETA}</span></summary><div class="tq-modulos"></div></details>
-    <article class="tq-topico"></article><button class="btn tq-volta" type="button" hidden>${tf('ui.volta')} ↓</button>`;
-  renderTrilhaT(true); renderTopicoT();
+  const feito = i => !!state.progress.teoria[TEORIA[i].id];
+  const P = palcoTeoria = palcoTeoria || criarPalco($('#teoriaApp'), {
+    tipo:'teoria', total:TEORIA.length, tit:()=>t('Teoria'), titulo:i=>tituloT(TEORIA[i]), rotulo:i=>t('Tópico {} de {}', i+1, TEORIA.length),
+    grupos:()=>TEORIA_MODULOS.map(m=>({t:nomeModT(m), itens:m.topicos.map(id=>TEORIA.findIndex(x=>x.id===id))})), feito, concluir(){},
+    aoAbrir(i){ teoriaAtual = i; tqTopicoCtx = null; }, cenas:cenasTopico, falta:()=>t('Acerte 4 das 5 perguntas do teste para este tópico contar como feito.'),
+    completo:i=>`${textoT(TEORIA[i])}<h4>${tf('ui.band')}</h4>${textoT(TEORIA[i], 'band')}`,
+    pratica:i=>TEORIA[i].pratica.map(([nome, f])=>[tf(nome), f])
+  });
+  const comecou = store.get('cenas', {}).teoria || TEORIA.some((_, i)=>feito(i));
+  if(direto || !comecou) P.abre(teoriaAtual); else if(P.modo) P.volta(); else P.lista();
 }
-function renderTrilhaT(anima){
-  const raiz = $('#teoriaApp'), C = 2*Math.PI*13, feito = id=>!!state.progress.teoria[id]; let j = 0;
-  raiz.querySelector('.tq-modulos').innerHTML = TEORIA_MODULOS.map((mod, k)=>{
-    const n = mod.topicos.filter(feito).length, alvo = C*(1 - n/mod.topicos.length);
-    return `<div class="tq-modulo"><div class="tq-mod-cab"><svg class="tq-anel" viewBox="0 0 34 34" aria-hidden="true"><circle class="fundo" cx="17" cy="17" r="13"/><circle class="valor" cx="17" cy="17" r="13" stroke-dasharray="${C}" stroke-dashoffset="${anima && !tRM() ? C : alvo}" data-alvo="${alvo}"/><text x="17" y="17.5">${n}/${mod.topicos.length}</text></svg>
-      <div><small>${tf('ui.modulo', k+1)}</small><b>${nomeModT(mod)}</b></div></div>
-      <ol class="tq-topicos">${mod.topicos.map(id=>{ const i = j++, x = TEORIA[i], f = feito(id);
-        return `<li><button type="button" class="${f ? 'feito' : ''}" data-t="${i}" style="--i:${i}"><span class="n">${f ? ICO_CHECK : i+1}</span><span class="tt">${tituloT(x)}</span>${NOVOS_T.includes(id) && !f ? `<span class="tq-novo">${tf('ui.novo')}</span>` : ''}</button></li>`; }).join('')}</ol></div>`;
-  }).join('');
-  raiz.querySelector('.tq-trilha-res').textContent = tf('ui.trilha.res', TEORIA.filter(x=>feito(x.id)).length, TEORIA.length);
-  if(anima && !tRM()) requestAnimationFrame(()=>requestAnimationFrame(()=>raiz.querySelectorAll('.tq-anel .valor').forEach(c=>{ c.style.strokeDashoffset = c.dataset.alvo; })));
-  marcaTrilhaT();
-}
-function marcaTrilhaT(){
-  $$('#teoriaApp .tq-topicos button').forEach(b=>{ const on = +b.dataset.t===teoriaAtual; b.classList.toggle('on', on); b.toggleAttribute('aria-current', on); });
-}
-function renderTopicoT(){
-  pararRelogiosT();
-  const raiz = $('#teoriaApp'), i = teoriaAtual, x = TEORIA[i], k = TEORIA_MODULOS.findIndex(m=>m.topicos.includes(x.id)), art = raiz.querySelector('.tq-topico');
-  const ant = TEORIA[i-1], prox = TEORIA[i+1];
-  raiz.querySelector('.tq-volta').hidden = true;
-  art.innerHTML = `<div class="tq-cab"><span class="tq-olho">${tf('ui.olho', k+1, nomeModT(TEORIA_MODULOS[k]), i+1, TEORIA.length)}</span><h2>${tituloT(x)}</h2></div>
-    <div class="tq-texto">${textoT(x)}</div>
-    <section class="tq-lab"><div class="tq-lab-cab"><h3>${tf('ui.lab')}</h3><p>${tf(x.id + '.lab')}</p></div><div class="tq-lab-corpo"></div></section>
-    <aside class="tq-porque"><span class="ic">${ICO_INFO}</span><div><h3>${tf('ui.band')}</h3>${textoT(x, 'band')}</div></aside>
-    <section class="tq-teste"></section>
-    <div class="tq-pratica"><span class="r">${tf('ui.pratique')}</span>${x.pratica.map(([nome], j)=>`<button type="button" class="btn sec" data-p="${j}">${tf(nome)}</button>`).join('')}</div>
-    <nav class="tq-nav" aria-label="${tf('ui.nav')}">${ant ? `<button type="button" class="btn sec" data-nav="-1"><small>← ${tf('ui.anterior')}</small>${tituloT(ant)}</button>` : '<span></span>'}${prox ? `<button type="button" class="btn sec prox" data-nav="1"><small>${tf('ui.proximo')} →</small>${tituloT(prox)}</button>` : ''}</nav>`;
-  const ctx = {indice:i, labEl:art.querySelector('.tq-lab'), aoConcluir:()=>renderTrilhaT(false)};
-  ctx.irAoLab = cfg=>irAoLabT(ctx, cfg);
-  tqTopicoCtx = ctx;
-  ctx.lab = x.lab(art.querySelector('.tq-lab-corpo'), ctx) || {};
-  ctx.teste = testeT(art.querySelector('.tq-teste'), x, ctx);
-  if(tqObservador) tqObservador.disconnect();
-  tqObservador = new IntersectionObserver(es=>{ if(es.some(e=>e.isIntersecting)) raiz.querySelector('.tq-volta').hidden = true; }, {threshold:.2});
-  tqObservador.observe(art.querySelector('.tq-teste'));
-  art.classList.remove('troca'); void art.offsetWidth; art.classList.add('troca');
-  marcaTrilhaT();
-}
-// "Ver no laboratório": sobe até o laboratório já montado com o exemplo da pergunta
-function irAoLabT(ctx, cfg){
-  const volta = $('#teoriaApp .tq-volta');
-  ctx.labEl.scrollIntoView({behavior: tRM() ? 'auto' : 'smooth', block:'start'});
-  setTimeout(()=>{
-    if(ctx.lab.mostra) ctx.lab.mostra(cfg);
-    const r = ctx.teste.box.getBoundingClientRect();
-    if(r.top > innerHeight || r.bottom < 0){ volta.hidden = false; entraT(volta, 'translate(-50%, 12px)'); }
-  }, tRM() ? 60 : 600);
-}
-document.addEventListener('click', e=>{
-  const raiz = e.target.closest('#teoriaApp'); if(!raiz) return;
-  const vt = e.target.closest('.tq-volta');
-  if(vt){ vt.hidden = true; tqTopicoCtx.teste.box.scrollIntoView({behavior: tRM() ? 'auto' : 'smooth', block:'center'}); return; }
-  const tb = e.target.closest('[data-t]');
-  if(tb){ teoriaAtual = +tb.dataset.t; renderTopicoT();
-    if(!matchMedia('(min-width: 980px)').matches){ raiz.querySelector('.tq-trilha').open = false; raiz.querySelector('.tq-topico').scrollIntoView({behavior: tRM() ? 'auto' : 'smooth', block:'start'}); }
-    return; }
-  const p = e.target.closest('.tq-pratica [data-p]'); if(p){ TEORIA[teoriaAtual].pratica[+p.dataset.p][1](); return; }
-  const n = e.target.closest('.tq-nav [data-nav]');
-  if(n){ teoriaAtual += +n.dataset.nav; renderTopicoT(); $('#v-teoria').scrollIntoView({behavior: tRM() ? 'auto' : 'smooth', block:'start'}); }
-});
-ganchosAba.push(v=>{ if(v!=='teoria'){ pararRelogiosT(); const vt = $('#teoriaApp .tq-volta'); if(vt) vt.hidden = true; } });
+ganchosAba.push((v, antes)=>{ if(antes==='teoria' && v!=='teoria'){ pararRelogiosT(); if(palcoTeoria) palcoTeoria.sai(); } });

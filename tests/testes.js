@@ -330,12 +330,13 @@ async function percorrerApp(){
   abrirBoasVindas(); await esperar(); $('#boasVindas').close(); trilhaAberta = true; renderTrilha(); await esperar(); trilhaAberta = false;
   mcMostrar(69, 4, 0.1); await esperar(); mcMostrar(70, -30, 0.1); await esperar();
   avisar('<b>Conquista nova: Bisonoro</b>'); await esperar();
-  for(let i=0;i<LESSONS.length;i++){ curLesson=i; renderLesson(); await esperar(); }
+  // as aulas têm as três línguas no próprio roteiro (translate="no"): aqui só a lista e uma aula; o resto está nos testes das cenas
+  await baixarArquivos(LICOES_ARQUIVOS); go('licoes'); palcoLicoes.lista(); await esperar(); palcoLicoes.abre(0); await esperar();
   go('desafios'); $('#fStart').click(); await esperar(); $('#sStart').click(); await esperar();
   $('[data-ch="pautabot"]').click(); $('#pStart').click(); await esperar();
   { const b = state.layout[pq.hand].find(x=>x[pq.dir]!==pq.target); pautaPress(b, b[pq.dir], pq.hand==='left'?pkL:pkR); } await esperar(); pq.round = 10; nextPauta(); await esperar();
   await carregarTeoria(); go('teoria');
-  for(let i=0;i<TEORIA.length;i++){ teoriaAtual = i; renderTopicoT(); await esperar(); const T = tqTopicoCtx.teste; await responderTeoria(T.box, T.qz.qs[0], false); await esperar(); }
+  for(let i=0;i<TEORIA.length;i++){ abrirTopicoNoTeste(i); await esperar(); const T = tqTopicoCtx.teste; await responderTeoria(T.box, T.qz.qs[0], false); await esperar(); }
   pararRelogiosT(); go('desafios');
   go('qualnota'); ouvidoModo('som'); $('#eStart').click(); await esperar();
   { const b = state.layout[eq.hand].find(x=>x[eq.dir]!==eq.target); earPress(b, b[eq.dir], eq.hand==='left'?ekL:ekR); } await esperar();
@@ -633,12 +634,64 @@ teste('conquistas: recorde novo ganha a insígnia e o cartão de compartilhar te
   state.progress.find = antes; if(tinha) state.progress.insignias.memoria = tinha; else delete state.progress.insignias.memoria;
   saveProgress(); go('inicio');
 });
-teste('lições: a tarefa "toque agora" avança com a nota certa e não com a errada', () => {
-  curLesson = 0; renderLesson(); go('licoes');
-  const k = tarefaKbs[1], certo = state.layout.right.find(b=>b.open===69), errado = state.layout.right.find(b=>b.open!==69);
-  tarefaToque(errado, errado.open, k); igual(tarefa.passo, 0);
-  tarefaToque(certo, 69, k); igual(tarefa.passo, 1); ok(state.progress.tarefas[0]);
-  go('inicio');
+/* ---------- Aulas em cena (js/cenas.js): Lições e Teoria ---------- */
+// Guarda o progresso das aulas e devolve uma função que põe tudo de volta
+function guardaAulas(){
+  const l = JSON.stringify(state.progress.lessons), te = JSON.stringify(state.progress.teoria), c = store.get('cenas', null), le = store.get('leitura', null), ling = state.lang;
+  return ()=>{ state.progress.lessons = JSON.parse(l); state.progress.teoria = JSON.parse(te); saveProgress(); store.set('cenas', c); store.set('leitura', le); cnLetra(1); if(state.lang!==ling){ state.lang = ling; rerenderTextos(); } go('inicio'); };
+}
+const abreLicoes = async () => { await baixarArquivos(LICOES_ARQUIVOS); go('licoes'); await esperar(); };
+const botaoCena = (raiz, m) => [...raiz.querySelectorAll('.cn-teclas .ct:not(.fora)')].find(k=>k.textContent===noteName(m));
+teste('aulas em cena: toda cena monta nos três idiomas, com título e sem português sobrando', async () => {
+  await carregarTeoria(); await abreLicoes(); go('teoria'); await esperar(); const volta = guardaAulas(), erros = [];
+  igual(LICOES_CENAS.length, LESSONS.length); igual(Object.keys(TEORIA_CENAS).sort(), TEORIA.map(x=>x.id).sort());
+  for(const l of ['pt','es','en']){
+    state.lang = l;
+    for(const [aba, P] of [['licoes', palcoLicoes], ['teoria', palcoTeoria]]){
+      go(aba);
+      for(let i=0; i<P.cfg.total; i++){ P.abre(i); let n = 0;
+        for(let k=0; k<P.cenas.length; k++){ P.vai(k); const h = P.raiz.querySelector('.cn-texto .cn-h'), onde = `${aba} ${i+1}, cena ${k+1} (${l})`; n++;
+          ok(h && h.textContent.trim(), onde + ': título'); const tx = P.raiz.querySelector('.cn-texto').textContent;
+          if(/undefined|NaN|\{\}|\[object|\[\d/.test(tx)) erros.push(onde + ': ' + tx.slice(0, 80));
+          if(l!=='pt' && PARECE_PT.test(tx + P.peca.el.textContent)) erros.push(onde + ' em português: ' + (tx + P.peca.el.textContent).match(new RegExp('.{0,20}(?:' + PARECE_PT.source + ').{0,20}'))[0]); }
+        ok(n >= 4, `${aba} ${i+1}: pelo menos quatro cenas`); }
+      pararRelogiosT();
+    }
+  }
+  volta(); igual(erros, []);
+});
+teste('aulas em cena: a tarefa pede a nota certa, as perguntas concluem a lição e pular não conta como feita', async () => {
+  await abreLicoes(); const volta = guardaAulas(), P = palcoLicoes, r = P.raiz; delete state.progress.lessons[0];
+  P.abre(0); P.vai(4); const errado = botaoCena(r, 72), certo = botaoCena(r, 69);
+  errado.click(); ok(r.querySelector('.cn-pq').classList.contains('nao') && r.querySelector('.cn-pq').textContent.includes(noteName(72)), 'diz qual nota era');
+  certo.click(); ok(!r.querySelector('.cn-pq').classList.contains('nao'), 'a certa vira lilás');
+  P.vai(P.cenas.length - 1); ok(!state.progress.lessons[0], 'ver o fim não conclui'); ok(r.querySelector('.cn-texto').textContent.includes('Faltam 2 respostas'), 'diz o que falta');
+  P.vai(5); const paises = r.querySelectorAll('.cm-pais'), a = LESSONS[0].quiz[0].a; paises[(a+1) % paises.length].dispatchEvent(new MouseEvent('click', {bubbles:true})); ok(!P.ok.has(5), 'país errado não conta');
+  paises[a].dispatchEvent(new MouseEvent('click', {bubbles:true})); ok(P.ok.has(5), 'país certo');
+  P.vai(6); r.querySelectorAll('.cn-faixas button')[LESSONS[0].quiz[1].a].click(); ok(state.progress.lessons[0], 'com as duas perguntas, a lição conta');
+  P.vai(P.cenas.length - 1); r.querySelector('.cn-acoes .btn-vai').click(); igual(curLesson, 1, 'o verde leva à próxima'); igual(P.n, 0);
+  volta();
+});
+teste('aulas em cena: na lista, o que falta fica à vista e há um verde só; Continuar volta para a mesma cena', async () => {
+  await abreLicoes(); const volta = guardaAulas(), P = palcoLicoes, r = P.raiz; state.progress.lessons = {0:true};
+  P.abre(1, 2); P.lista(); igual(r.querySelectorAll('.cn-rol [data-i]').length, LESSONS.length, 'todas as lições'); igual(r.querySelectorAll('.cn-rol .feito').length, 1);
+  igual($$('#v-licoes .btn-vai').filter(b=>b.offsetParent).length, 1, 'um verde só'); r.querySelector('.cn-segue').click(); igual([P.modo, P.i, P.n], ['cena', 1, 2]);
+  go('teclado'); go('licoes'); igual([P.modo, P.i, P.n], ['cena', 1, 2], 'sair e voltar não perde o lugar'); volta();
+});
+teste('aulas em cena: o texto completo aparece de verdade, as notas tocam e a letra e a noite ficam guardadas', async () => {
+  await abreLicoes(); const volta = guardaAulas(), P = palcoLicoes, r = P.raiz;
+  P.abre(4); r.querySelector('.cn-abre-ler').click(); const art = r.querySelector('.cn-ler article');
+  ok(art.offsetHeight > 100, 'a leitura está na tela'); ok(art.textContent.includes('sistema de duas pautas'), 'o texto inteiro da lição');
+  const notas = [...art.querySelectorAll('.cn-toca')]; igual(notas.slice(0, 5).map(b=>+b.dataset.ms), [64, 67, 71, 74, 77], 'as linhas da clave de sol'); igual(notas.slice(5, 10).map(b=>+b.dataset.ms), [43, 47, 50, 53, 57], 'as da clave de fá');
+  const px = ()=>parseFloat(getComputedStyle(art).fontSize), antes = px(); r.querySelectorAll('.cn-tam')[2].click(); ok(px() > antes*1.3, 'a letra cresce'); igual(store.get('leitura').letra, 3);
+  r.querySelector('.cn-noite').click(); ok(store.get('leitura').noite, 'a noite fica guardada'); r.querySelector('.cn-noite').click();
+  r.querySelector('.cn-ler-sai').click(); igual(P.modo, 'cena'); volta();
+});
+teste('aulas em cena: os teclados mostram sempre o nome das notas, e o teclado do computador toca neles', async () => {
+  await abreLicoes(); const volta = guardaAulas(), P = palcoLicoes; P.abre(2, 1);
+  igual([...P.raiz.querySelectorAll('.cn-teclas .ct:not(.fora)')].filter(k=>!k.textContent.trim()).length, 0, 'nenhum botão sem nome');
+  const k = tecladoVisivel('right'); ok(k && k.el.classList.contains('cn-teclas'), 'o teclado da cena é o da vez'); k.tocar(state.layout.right[3].id, .8); ok(P.raiz.querySelector('.cn-pq').textContent.length > 3, 'a cena responde');
+  go('inicio'); igual(allKeyboards.filter(x=>x.el.classList && x.el.classList.contains('cn-teclas')).length, 0, 'fora da aba, ele sai da conta'); volta();
 });
 teste('notas caindo desenham a melodia no quadro', () => {
   go('melodias'); loadMelody('ode'); $('#melRollOn').checked = true; $('#melRollOn').dispatchEvent(new Event('change'));
@@ -804,6 +857,8 @@ async function responderTeoria(box, P, certa){
   for(let i=0; i<L.length; i++){ const r = P.toque(L[i], L[i][P.dir], tenta); if(r && r.certa){ usados.push(i); break; } if(r===null) usados.push(i); }
   for(const i of usados){ clica(i); await esperar(); }
 }
+// Abre o tópico já com o laboratório e o teste montados, e para na cena do teste
+function abrirTopicoNoTeste(i){ go('teoria'); if(!palcoTeoria) renderTeoria(true); const P = palcoTeoria; P.abre(i); P.vai(P.cenas.findIndex(s=>s.v==='lab')); P.vai(P.cenas.findIndex(s=>s.v==='teste')); return P; }
 teste('teoria: 16 tópicos em 3 módulos, com textos e frases nas três línguas', async () => {
   await carregarTeoria();
   igual(TEORIA.length, 16); igual(TEORIA_MODULOS.map(m=>m.topicos.length), [7, 5, 4]);
@@ -819,7 +874,7 @@ teste('teoria: cada laboratório monta e cada pergunta tem opção certa, coment
   await carregarTeoria(); go('teoria'); await esperar();
   const erros = [];
   for(let i=0; i<TEORIA.length; i++){
-    teoriaAtual = i; renderTopicoT(); const x = TEORIA[i], lab = tqTopicoCtx.lab;
+    abrirTopicoNoTeste(i); const x = TEORIA[i], lab = tqTopicoCtx.lab;
     const cx = $('#teoriaApp .tq-lab .tq-caixa svg.tq-tec');
     ok(cx && cx.querySelectorAll('.tq-bt').length===state.layout[cx.getAttribute('aria-label')===TF[state.lang]['ui.mao.esq'] ? 'left' : 'right'].length, `${x.id}: os botões do teclado ficam na caixa`);
     ok(!$('#teoriaApp .tq-sanfona .tq-bt'), `${x.id}: nenhum botão dentro do desenho da sanfona`);
@@ -846,28 +901,29 @@ teste('teoria: o teste de 5 perguntas abre o "Por quê" e conclui o tópico com 
   const antes = JSON.stringify(state.progress.teoria);
   for(const id of ['intervalos','acordes','compasso']){
     delete state.progress.teoria[id];
-    teoriaAtual = TEORIA.findIndex(x=>x.id===id); go('teoria'); await esperar();
+    const P = abrirTopicoNoTeste(TEORIA.findIndex(x=>x.id===id)); await esperar();
     const T = tqTopicoCtx.teste, box = T.box;
     for(let k=0; k<5; k++){
-      const P = T.qz.qs[k]; await responderTeoria(box, P, k!==2); await esperar();
+      const Q = T.qz.qs[k]; await responderTeoria(box, Q, k!==2); await esperar();
       const pq = box.querySelector('.tq-pq'); ok(pq, `${id}: caixa Por quê na pergunta ${k+1}`);
       ok(pq.classList.contains(k===2 ? 'errado' : 'certo'), `${id}: certo/errado na pergunta ${k+1}`);
-      if(k===2 && P.o) ok(box.querySelector('.tq-pq-sua'), `${id}: comentário da opção errada`);
+      if(k===2 && Q.o) ok(box.querySelector('.tq-pq-sua'), `${id}: comentário da opção errada`);
       box.querySelector('[data-prox]').click(); await esperar();
     }
     ok(box.classList.contains('tq-resultado'), `${id}: resultado`); ok(box.textContent.includes('4/5'), `${id}: 4 de 5`);
     ok(state.progress.teoria[id], `${id}: tópico concluído`);
-    ok($(`#teoriaApp .tq-topicos [data-t="${teoriaAtual}"]`).classList.contains('feito'), `${id}: marcado na trilha`);
+    P.lista(); ok($(`#teoriaApp .cn-rol [data-i="${teoriaAtual}"]`).classList.contains('feito'), `${id}: marcado na lista`);
   }
   state.progress.teoria = JSON.parse(antes); saveProgress(); go('inicio');
 });
 teste('teoria: "Ver no laboratório", trocar o fole e abrir pelo endereço (#teoria-intervalos)', async () => {
   await carregarTeoria();
   abrirTeoria('intervalos'); await esperar();
-  igual($('#teoriaApp .tq-cab h2').textContent, tituloT(TEORIA.find(x=>x.id==='intervalos')));
+  igual(TEORIA[palcoTeoria.i].id, 'intervalos'); igual(palcoTeoria.n, 0, 'começa pela primeira ideia'); abrirTopicoNoTeste(palcoTeoria.i);
   const box = tqTopicoCtx.teste.box, P = tqTopicoCtx.teste.qz.qs[0];
   await responderTeoria(box, P, true); await esperar();
-  const lab = box.querySelector('[data-pq-lab]'); if(lab){ lab.click(); await new Promise(r=>setTimeout(r, 700)); }
+  const lab = box.querySelector('[data-pq-lab]'); if(lab){ lab.click(); await new Promise(r=>setTimeout(r, 700)); igual(palcoTeoria.atual().v, 'lab'); $('#teoriaApp .cn-prox').click(); igual(palcoTeoria.atual().v, 'teste', 'volta para a mesma pergunta'); }
+  palcoTeoria.vai(palcoTeoria.cenas.findIndex(s=>s.v==='lab'));
   const seg = $('#teoriaApp .tq-lab .tq-seg'), dir = seg.dataset.dir;
   seg.querySelector(`[data-dir="${dir==='open' ? 'close' : 'open'}"]`).click(); await esperar();
   igual(seg.dataset.dir, dir==='open' ? 'close' : 'open', 'o fole trocou');
@@ -1843,7 +1899,7 @@ teste('Índice: a busca ignora acentos, abre a prega do primeiro resultado e avi
   $('#indLimpa').click(); igual(ind.busca, ''); igual($$('#indPregas .ind-prega.fora').length, 0); go('inicio');
 });
 teste('Índice: abrir um estudo leva ao lugar certo', () => {
-  indAbrirEstudo('licao-4'); igual(currentView, 'licoes'); igual(curLesson, 3);
+  indAbrirEstudo('licao-4'); igual(currentView, 'licoes'); igual(curLesson, 3); indAbrirEstudo('teoria-intervalos'); igual(currentView, 'teoria');
   indAbrirEstudo('acad-n3-escada'); igual(currentView, 'academia'); indAbrirEstudo('ouvido-som'); igual(currentView, 'qualnota');
   indAbrirEstudo('mel-ode'); igual(currentView, 'melodias'); indAbrirEstudo('desafio-staff'); igual(currentView, 'desafios');
   indAbrirEstudo('nao-existe'); igual(currentView, 'desafios', 'um endereço velho não quebra nada'); go('inicio');

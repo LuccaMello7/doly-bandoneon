@@ -39,9 +39,9 @@ Seja honesto sobre o que não foi testado (celular real, MIDI real, microfone re
   dos scripts, áreas, invariantes, fronteiras de dados) e os porquês em `docs/decisoes/`. Mudou a ordem ou as áreas →
   atualize o ARCHITECTURE.md (os testes conferem). Decisão grande nova → registro novo em `docs/decisoes/`.
   Código que roda no carregamento só pode usar o que veio antes; dentro de funções, tudo já existe.
-  A **Teoria** é a exceção: o conteúdo dela não está no `index.html` e só é baixado quando a aba abre (`carregarTeoria()`
-  em teoria.js, que injeta, nesta ordem, `teoria-textos, teoria-frases, teoria-kit, teoria-topicos` e `css/teoria.css`).
-  Esses arquivos estão em `ARQUIVOS` do sw.js à mão (o teste de ARQUIVOS só olha o index.html). Nos testes, `await carregarTeoria()`.
+  As **aulas** (Lições e Teoria) são a exceção: o palco e os roteiros não estão no `index.html` e só são baixados quando a aba
+  abre (`baixarArquivos(LICOES_ARQUIVOS)` e `carregarTeoria()`, em teoria.js, com as listas em ordem).
+  Esses arquivos estão em `ARQUIVOS` do sw.js à mão (o teste de ARQUIVOS só olha o index.html). Nos testes, `await carregarTeoria()` ou `await baixarArquivos(LICOES_ARQUIVOS)`.
   `init.js` é sempre o último.
 - PWA: `manifest.webmanifest` + `sw.js` (rede primeiro; o cache guarda tudo de `ARQUIVOS`).
 - Estado: `state` (base.js). Tudo é salvo no `localStorage` com prefixo `bandoneon.` via
@@ -231,6 +231,14 @@ Teclado novo no celular: `esticar` diz quanto as fileiras se afastam (`medidaTec
 - **Outras abas:**
   - Bandoneon real: afinador e calibragem (microfone.js, YIN);
   - Treino de ouvido (ouvido.js) e notas caindo (cascata.js);
+  - **Aulas em cena** (cenas.js, v100): Lições e Teoria no mesmo palco, `criarPalco(raiz, cfg)` → `palcoLicoes`/`palcoTeoria`
+    (`abre(i, n)`, `vai(n)`, `lista()`, `ler()`, `redesenha()`, `sai()`, `volta()`). Uma cena é `{v:'peça', o:{…}, t:[pt, es, en], exige}`,
+    com o texto `'Título|Frase|O que fazer'` e notas que tocam `[60]`, `[n69]`, `[#57m:57,60,64]`; o formato está no topo do arquivo.
+    - Roteiros: licoes-cenas.js (`LICOES_CENAS`, `LICOES_FIM`, `LICOES_PRATICA`) e teoria-cenas.js (`TEORIA_CENAS`, `TEORIA_FIM`), com as três
+      línguas lado a lado (estão em `IGNORAR_JS`; os testes montam toda cena em pt/es/en). A cena resume; o texto completo é o de `LESSONS` ou teoria-textos.js.
+    - Mudou uma lição em `LESSONS` → confira a cena dela. Lição nova → cenas, fim e prática nos roteiros.
+    - Peça nova: `CN_PECAS.nome = (el, ctx) => ({mostra(o), ajusta(area), sai(), volta()})`, `CN_FORMA` (lado, cima, sangra, todo) e `CN_MIN` (altura mínima no celular).
+    - Guardado: `cenas` (onde parou em cada aba) e `leitura` (tamanho da letra e noite).
   - Teoria: 16 tópicos em 3 módulos (`TEORIA_MODULOS` em teoria-textos.js: Ler a partitura 7, Escalas e tonalidades 5,
     Harmonia 4), aprovados pela maquete de 2026-11-17. teoria.js (sempre carregado) tem só `pautaSVG` (Início e desafios),
     o carregador e o desafio Pauta no bandoneon. O resto vem sob demanda:

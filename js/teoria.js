@@ -32,29 +32,36 @@ function pautaSVG(clave, notas, W=360){
 // teoria-topicos.js e css/teoria.css. O sw.js guarda todos em ARQUIVOS, então a teoria funciona sem internet.
 // Os caminhos partem do endereço deste arquivo, porque as páginas es/ e en/ carregam o app com "../".
 const BASE_APP = ((document.currentScript && document.currentScript.src) || '').replace(/js\/teoria\.js(\?.*)?$/, '');
-const TEORIA_ARQUIVOS = ['js/teoria-textos.js', 'js/teoria-frases.js', 'js/teoria-kit.js', 'js/teoria-topicos.js'];
-let teoriaAtual = 0, teoriaPronta = null;
-function carregarTeoria(){
-  if(teoriaPronta) return teoriaPronta;
-  teoriaPronta = new Promise((ok, falha)=>{
-    let faltam = TEORIA_ARQUIVOS.length + 1; const um = ()=>{ if(--faltam===0) ok(); };
-    const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = BASE_APP + 'css/teoria.css';
-    css.onload = um; css.onerror = um; document.head.appendChild(css); // sem o CSS a teoria ainda funciona
-    TEORIA_ARQUIVOS.forEach(src=>{ const s = document.createElement('script'); s.src = BASE_APP + src; s.async = false; // async=false: executam na ordem
-      s.onload = um; s.onerror = ()=>{ teoriaPronta = null; falha(new Error(src)); }; document.head.appendChild(s); });
-  });
-  return teoriaPronta;
+// As aulas (Lições e Teoria) só são baixadas quando a aba abre. Cada arquivo é pedido uma vez; os .js executam na ordem da lista.
+const CENAS_ARQUIVOS = ['css/cenas.css', 'js/notacao.js', 'js/cenas.js'];
+const LICOES_ARQUIVOS = [...CENAS_ARQUIVOS, 'js/cenas-terra.js', 'js/licoes-cenas.js'];
+const TEORIA_ARQUIVOS = [...CENAS_ARQUIVOS, 'css/teoria.css', 'js/teoria-textos.js', 'js/teoria-frases.js', 'js/teoria-kit.js', 'js/teoria-topicos.js', 'js/teoria-cenas.js'];
+const arquivosPedidos = {};
+function baixarArquivos(lista){
+  return Promise.all(lista.map(f=>arquivosPedidos[f] = arquivosPedidos[f] || new Promise((ok, falha)=>{
+    const css = f.endsWith('.css'), e = document.createElement(css ? 'link' : 'script');
+    if(css){ e.rel = 'stylesheet'; e.href = BASE_APP + f; } else { e.src = BASE_APP + f; e.async = false; }
+    e.onload = ok; e.onerror = ()=>{ if(css){ ok(); return; } delete arquivosPedidos[f]; e.remove(); falha(new Error(f)); }; // sem o CSS a aula ainda funciona
+    document.head.appendChild(e);
+  })));
 }
+// põe um aviso no lugar da aula enquanto ela baixa (ou se a internet falhar)
+function abrirAula(raiz, aba, lista, pronto){
+  if(!raiz.firstElementChild) raiz.innerHTML = `<p class="cn-espera">${t('Abrindo a aula…')}</p>`;
+  return baixarArquivos(lista).then(()=>{ if(currentView===aba) pronto(); })
+    .catch(e=>{ console.warn(e); if(!raiz.querySelector('.cn-cena')) raiz.innerHTML = `<p class="cn-espera">${t('Não deu para abrir a aula. Confira a internet e tente de novo.')}</p>`; });
+}
+let teoriaAtual = 0, teoriaPedida = false;
+const carregarTeoria = () => baixarArquivos(TEORIA_ARQUIVOS);
 function mostrarTeoria(){
   const raiz = $('#teoriaApp'); if(!raiz) return;
-  if(typeof renderTeoria === 'function'){ renderTeoria(); return; }
-  raiz.innerHTML = `<p class="muted">${t('Carregando a teoria…')}</p>`;
-  carregarTeoria().then(()=>{ if(currentView==='teoria') renderTeoria(); })
-    .catch(()=>{ raiz.innerHTML = `<p class="feedback bad">${t('Não deu para carregar a teoria. Confira a internet e tente de novo.')}</p>`; });
+  const direto = teoriaPedida; teoriaPedida = false;
+  if(typeof renderTeoria === 'function' && typeof TEORIA_CENAS === 'object'){ renderTeoria(direto); return; }
+  abrirAula(raiz, 'teoria', TEORIA_ARQUIVOS, ()=>renderTeoria(direto));
 }
 ganchosAba.push(v=>{ if(v==='teoria') mostrarTeoria(); });
 // i: a posição do tópico (0 = o primeiro) ou o id ('intervalos'); a teoria resolve o id quando carrega
-function abrirTeoria(i){ teoriaAtual = i; go('teoria'); }
+function abrirTeoria(i){ teoriaAtual = i; teoriaPedida = true; if(currentView==='teoria') mostrarTeoria(); go('teoria'); }
 
 /* ---------- Desafio: Pauta no bandoneon ---------- */
 // A nota aparece na pauta (clave de sol para a mão direita, de fá para a esquerda) e o aluno toca o

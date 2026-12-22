@@ -14,7 +14,7 @@ from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
 ATRIBUTOS = ('title', 'aria-label', 'alt', 'placeholder')
-IGNORAR_JS = {'i18n.js', 'i18n-textos.js', 'licoes-traducao.js', 'base.js', 'teoria-textos.js', 'teoria-frases.js',  # a teoria tem as três línguas lado a lado (testes conferem)
+IGNORAR_JS = {'i18n.js', 'i18n-textos.js', 'licoes-traducao.js', 'base.js', 'teoria-textos.js', 'teoria-frases.js', 'licoes-cenas.js', 'teoria-cenas.js', 'cenas-terra.js',  # as aulas e a teoria tem as três línguas lado a lado (testes conferem)
              
               'goatcounter.js', 'moldura.js'}  # goatcounter.js: cópia do contador, só mensagens de console em inglês
 norm = lambda s: re.sub(r'\s+', ' ', s).strip()
@@ -24,6 +24,7 @@ norm = lambda s: re.sub(r'\s+', ' ', s).strip()
 NAO_E_TEXTO = [re.compile(p) for p in (
     r'[#>\[\]]', r'^\.', r'^[a-z-]+ (ok|bad)$',            # seletores e classes CSS
     r'^[A-Z]+$', r'^Key[A-Z]$', r'^Space$', r'^NFD$',       # códigos de tecla e afins
+    r'^c[nmtbo]-[a-z-]+( c[nmtbo]-[a-z-]*)*$', r'^var\(--', r'^left:\{\}px', r'^M\{\}[ C]', r'^\{\}\\', # cenas.js: classes, medidas e desenhos
     r'^hsl\(', r'^META-INF', r'^[\w.]+/[\w.+-]+',           # cores, caminhos, tipos de arquivo
     r'^(título|title):', r'^mão: \{\}$', r'^(direita|esquerda): ',                     # texto-fonte das melodias
     r'^([A-G]|Do|Re|Mi|Fa|Sol|La|Si|Dó|Ré|Fá|Lá)[#♯♭b]?$', r'^CDEFGAB$',  # nomes de notas
@@ -32,7 +33,7 @@ NAO_E_TEXTO = [re.compile(p) for p in (
     r'^translate', r'^cubic-bezier', r'^\(prefers-', r'^\(min-width:', r'^url\(',r'^IntersectionObserver$', r'^DOMContentLoaded$', r'^\(hover:', r'^(Digit\d|Minus|Equal|Bracket(Left|Right)|Semicolon|Quote|Backslash|Comma|Period|Slash|Num|Arrow(Up|Down|Left|Right)|Escape|Delete|Backspace)$', r'^(https?://|mailto:|&body=)', r'^\{\}/issues/', r'^mailto:\{\}', r'^\{\}: \{\}×\{\}$', r'^-?\d+px( -?\d+%?(px)?)*$',                         # valores de CSS usados no código
 )]
 # Iguais em todos os idiomas: nomes próprios, símbolos e exemplos de notas do formato de texto
-IGUAIS = {'Ana', 'Gmail', 'Outlook', 'Yahoo Mail', 'iCloud Mail', 'UOL Mail', 'Google', 'contato@bandoly.app', 'T T S T T T S', 'T S T T S T T', 'S T T T S T T', 'T T T S T T S', 'T+S', 'Ban', 'Doly', '×', '‹', '›', 'WhatsApp', 'E-mail', 'Idioma / Language', 'Português', 'Español', 'English', 'Rheinische 142', 'Bandoneon V2.5', 'm7', 'm6', '442 Hz',
+IGUAIS = {'Ana', 'Gmail', 'Outlook', 'Yahoo Mail', 'iCloud Mail', 'UOL Mail', 'Google', 'contato@bandoly.app', 'T T S T T T S', 'T S T T S T T', 'S T T T S T T', 'T T T S T T S', 'T+S', 'W+H', 'lado forte', 'Ban', 'Doly', '×', '‹', '›', 'WhatsApp', 'E-mail', 'Idioma / Language', 'Português', 'Español', 'English', 'Rheinische 142', 'Bandoneon V2.5', 'm7', 'm6', '442 Hz',
           'bpm: 80', 'metronome per-minute', 'btn btn-play', 'ind-grande chama',
           # vídeos do Doly (translate="no"): nomes de músicas e de canais do YouTube
           'Cena de Campanha', 'Sarau do Solar', 'Pampa Pietá', 'De Catres e Corredores', 'Edgar Paiva',

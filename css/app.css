@@ -178,7 +178,6 @@ a{color:var(--gold)}
 .mcard.ok{background:rgba(185,151,255,.22)} .mcard.bad{background:#5a1a1e} /* certo em lavanda (o verde é só do botão de ir) */
 .mcard.err{outline:2px dashed var(--red2)}
 textarea{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:12px;font-family:Consolas,monospace;font-size:.9rem;width:100%}
-.lesson-list .best{float:right;color:var(--gold);font-size:.85em}
 .sgrid{border-collapse:collapse;font-size:.8rem;margin-top:12px;width:100%}
 .sgrid th,.sgrid td{border:1px solid var(--line);padding:4px;text-align:center}
 .sgrid td{cursor:pointer;background:var(--panel2);min-width:34px}
@@ -283,11 +282,7 @@ figcaption{color:var(--muted);font-size:.85rem;margin-top:8px}
 kbd{background:var(--panel2);border:1px solid var(--line);border-radius:4px;padding:1px 8px;font-size:.85em}
 
 /* Lições */
-.lesson-list button{display:block;width:100%;text-align:left;border:0;padding:12px 16px;margin-bottom:8px;cursor:pointer;font:600 .95rem Onest,sans-serif;transition:background .15s}
 
-.lesson-list button .done{color:var(--green);float:right}
-.lesson-layout{display:grid;grid-template-columns:260px 1fr;gap:16px}
-@media(max-width:800px){.lesson-layout{grid-template-columns:1fr}}
 
 .q .opts button{margin:4px 8px 0 0}
 .q .opts button.right{background:var(--green);color:var(--ameixa)} .q .opts button.wrong{background:#6b1a1e}
@@ -323,7 +318,7 @@ kbd{background:var(--panel2);border:1px solid var(--line);border-radius:4px;padd
 .pg-tit{margin:0;font-size:1.65rem;line-height:1.15}
 .pg-ic{flex:none;display:grid;place-items:center;}
 
-.t-licoes{background:linear-gradient(140deg,#e0577f,#b23a62)} .t-desafios{background:linear-gradient(140deg,#e36f4f,#b8492f)}
+.t-desafios{background:linear-gradient(140deg,#e36f4f,#b8492f)}
 .t-acordes{background:linear-gradient(140deg,#2b9bb0,#1d6f80)} .t-ajustes{background:linear-gradient(140deg,#5d6f8c,#3e4c66)}
 /* rótulos com seletor ficam em "pílulas", mais fáceis de ver e de tocar */
 .card .row>label{display:inline-flex;align-items:center;gap:8px;background:#ffffff0a;padding:8px 12px;border-radius:12px;color:var(--muted);font-weight:600;font-size:.9rem}
@@ -529,14 +524,7 @@ svg.filete[aria-hidden]{width:120px;height:40px;color:var(--gold)}
 /* Lições: tarefa tocada dentro da lição */
 .tarefa{border-radius:18px;padding:16px;margin:16px 0;transition:border-color .3s}
 .tarefa.feita{border-color:var(--green)}
-.tarefa-topo{display:flex;gap:12px;align-items:flex-start}
 .tarefa-ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;flex:none}
-.tarefa-passos{margin:12px 0 4px;padding-left:24px}
-.tarefa-passos li{margin:4px 0;color:var(--muted);transition:color .2s}
-.tarefa-passos li.atual{color:var(--text);font-weight:600}
-.tarefa-passos li.feito{color:var(--green)}
-.tarefa-passos li.feito::marker{content:"✓  "}
-.tarefa-kb{display:flex;justify-content:center;margin-top:8px}
 .tarefa .feedback{font-size:1rem;min-height:1.5em}
 
 /* Teclado: uma mão por vez e dica de girar o celular */
@@ -1033,7 +1021,6 @@ html:not(.sem-mov) [data-revela="cascata"]:not(.visto)>*{opacity:0}
 .ac-pos .ac-relatorio:not(:empty){margin-top:0;border-top:0;padding-top:0}
 
 /* ================== Teoria musical ================== */
-.t-teoria{background:linear-gradient(140deg,#b997ff,#7b5cc4)}
 .staff svg.pauta{background:#f6efe2;border-radius:12px;max-width:100%;display:block}
 .pauta .pl{stroke:#2a2a2a;stroke-width:1.3}
 .pauta .pc{fill:#222;font-family:"Segoe UI Symbol","Noto Music",serif}
@@ -1061,11 +1048,8 @@ html:not(.sem-mov) [data-revela="cascata"]:not(.visto)>*{opacity:0}
 .key.ok{color:var(--ameixa)!important}
 .key.bad{background:#c0392b!important}
 
-/* Lições: duas trilhas (o bandoneon e a teoria musical) na mesma aba */
 
 /* ===== Celular e tablet: botões e controles ===== */
-/* grade com 1 coluna: sem min-width:0 o conteúdo largo empurra a página para o lado */
-.lesson-layout>*{min-width:0}
 /* nomes dos níveis da Academia não cortam no meio da palavra */
 /* "Ir" da rotina: alvo de toque maior */
 .rotina [data-r],[data-r].btn{min-width:64px;justify-content:center}
@@ -1724,8 +1708,6 @@ button.dirpill:focus-visible{outline:2px solid var(--lavanda)}
 .aviso-ler{color:var(--osso);font-weight:500;text-decoration-color:var(--borda-2);text-underline-offset:3px}
 
 /* Lições e Teoria */
-.lesson-list button{background:transparent;color:var(--cinza-2);font-weight:500;border-radius:10px}
-.lesson-list button:hover{background:rgba(255,255,255,.05);color:var(--osso)}
 
 .tarefa{background:var(--ameixa-3);border:1px solid var(--borda)}
 .tarefa-ic{background:rgba(185,151,255,.16);color:var(--lavanda)}
@@ -3115,7 +3097,7 @@ body[data-aba="academia"]{background:radial-gradient(1100px 520px at 50% -160px,
 /* ================== Um só jeito de mostrar o escolhido (2026-12) ==================
    Contorno lilás sobre um véu lilás, em qualquer controle: abas da área, botões lado a lado, modos e filtros.
    Azul e laranja continuam só no fole; verde, só no botão de começar. */
-.subnav button.active,.segmento .btn.on,.btn.sec.on,.menu-seg>button.on,.rep-trechos button.on,.fd-seg input:checked+span,.ac-modos button.on,.pr-modos button.on,.pr-ex.on,.lesson-list button.active,
+.subnav button.active,.segmento .btn.on,.btn.sec.on,.menu-seg>button.on,.rep-trechos button.on,.fd-seg input:checked+span,.ac-modos button.on,.pr-modos button.on,.pr-ex.on,
 .faq-cats button.on,.eco-modo button.on,.eco-filtro[aria-pressed="true"]{background:rgba(185,151,255,.16);color:var(--osso);box-shadow:inset 0 0 0 1px rgba(185,151,255,.6)}
 .eco-filtro[aria-pressed="true"] i{color:var(--cinza-2)}
 /* Meu estudo: um verde só. Com "Continue de onde parou" na tela, o Começar da etapa fica discreto */
@@ -3129,7 +3111,7 @@ body[data-aba="academia"]{background:radial-gradient(1100px 520px at 50% -160px,
 /* ================== Celular: o teclado primeiro (2026-12) ==================
    Em pé, o teclado vai de ponta a ponta (js/teclado.js), as opções viram uma linha (menuEnxuto, em js/menus.js), a aba
    já diz o nome da tela e, durante a prática, as barras de navegação saem para sobrar altura. */
-.menu-linha,.btn.so-celular,.lic-abrir,#lessonList .lic-abrir{display:none}
+.menu-linha,.btn.so-celular{display:none}
 @media (max-width:599px){
   .btn.so-celular{display:inline-flex}
   /* idiomas: alvo de dedo; o botão verde do topo repetia o da tela */
@@ -3143,7 +3125,7 @@ body[data-aba="academia"]{background:radial-gradient(1100px 520px at 50% -160px,
   main>section>.pg-topo{gap:12px;margin:0 0 12px}
   main>section>.pg-topo .pg-ic:not(.pg-av),main>section>.pg-topo p{display:none}
   main>section>.pg-topo .pg-tit{font-size:20px}
-  main>section:is(#v-teclado,#v-melodias,#v-acordes,#v-desafios,#v-qualnota,#v-ritmo,#v-academia,#v-estudo,#v-licoes)>.pg-topo{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  main>section:is(#v-teclado,#v-melodias,#v-acordes,#v-desafios,#v-qualnota,#v-ritmo,#v-academia,#v-estudo)>.pg-topo{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
   /* o que explica o professor em casa continua à vista: nas telas de professor a frase ajuda */
   main>section:is(#v-professor,#v-turmas,#v-relatorios)>.pg-topo p{display:block;font-size:14px}
   /* o teclado pode ser mais largo que o miolo do cartão: fica centrado e encosta nas bordas dele */
@@ -3269,15 +3251,6 @@ body[data-aba="academia"]{background:radial-gradient(1100px 520px at 50% -160px,
   .sess-barra{left:12px;right:12px;bottom:12px;transform:none;width:auto;max-width:none;padding:4px 4px 4px 16px;gap:12px}
   body.em-sessao :is(#nav,header){display:none}
 
-  /* Lições: a lista vira uma linha; o texto e o exercício sobem */
-  .lesson-layout{gap:12px}
-  #lessonList{padding:8px}#lessonList h3{display:none}
-  #lessonList .lic-abrir{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0;min-height:48px;padding:8px 12px}
-  #lessonList .lic-abrir span:last-child{color:var(--lavanda-clara);font-weight:600}
-  #lessonList:not(.aberta) button[data-i]{display:none}
-  #lessonBody{scroll-margin-top:72px}#lessonBody h2{margin-top:0}
-  #lessonBody .btn[data-lic-ir]{display:inline-flex;margin-bottom:8px}
-  #lessonKbd,#lessonTarefa{scroll-margin-top:72px}
   /* Melodias parada: o teclado logo depois do Começar; tocando, volta a ordem de leitura */
   #melPlayer:has(#melMenu:not([hidden])) .mel-console>:is(.staffwrap,.mstrip,.mroll,.rep-fita,.rep-papel-estudo){order:2}
   #melPlayer:has(#melMenu:not([hidden])) .mel-console>.mel-pe{order:3}

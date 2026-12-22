@@ -79,7 +79,7 @@ O menu tem o **Início** e quatro áreas, cada uma com as suas abas no topo da t
 
 | Área | Abas |
 |---|---|
-| **Aprender** | Meu estudo, Academia, Lições (com duas trilhas: o bandoneon e a teoria musical) |
+| **Aprender** | Índice, Meu estudo, Academia, Lições, Teoria |
 | **Tocar** | Teclado, Melodias, Acordes, Bandoneon real |
 | **Treinar** | Desafios, Ritmo |
 | **Perfil** | Conquistas, Para professores, Ajustes |
@@ -88,9 +88,9 @@ O menu tem o **Início** e quatro áreas, cada uma com as suas abas no topo da t
 |---|---|
 | **Início** | A apresentação do app, com um botão que leva direto à próxima etapa do seu caminho, os atalhos e as perguntas mais comuns. |
 | **Meu estudo** | O seu caminho de estudo, o "continue de onde parou", os recordes e a rotina do dia, com a sequência de dias praticados. |
-| **Lições** | 11 lições curtas, cada uma com quiz (e, em várias delas, uma tarefa "Experimente agora" para tocar no teclado no meio da explicação): história, partes do instrumento, sistema bisonoro, fole e articulação, leitura nas duas claves, ritmos de tango, acordes, duas mãos e como ler uma partitura de tango. |
+| **Lições** | 11 lições em tela cheia, uma ideia por vez, sempre com algo para mexer: puxar o fole, tocar um botão, achar um país no mapa, ouvir uma batida. O **Texto completo** abre em papel claro, com as notas que tocam no clique, e a letra tem três tamanhos. Assuntos: história, partes do instrumento, sistema bisonoro, fole e articulação, leitura nas duas claves, ritmos de tango, acordes, duas mãos e como ler uma partitura de tango. |
 | **Academia** | O botão certo **acende** no teclado, na cor do fole, e a luz enfraquece a cada acerto: primeiro **Com luz**, depois **Meia-luz**, até você tocar **No escuro**. Errou, a luz volta só naquele botão. Quando a aula está sabida, vem **No tempo**, com contagem, metrônomo e pontuação. As músicas são divididas em frases curtas. Um bandoneon desenhado abre e fecha com as notas, e tocar nele vira o fole. O teclado mostra só a mão que a aula usa, ou as duas lado a lado. São **6 níveis** (botões, sequências, independência dos dedos, fole, duas mãos e músicas), com todas as aulas à vista, e no fim vem um relatório com o que errou e o que treinar. No nível 7, **Minhas partituras**, você importa uma partitura (MusicXML ou MIDI) e o app transcreve cada nota para um botão, com a mão, o fole, a duração e as pausas; o botão **Transcrição** mostra a tabela nota a nota. |
-| **Lições → Teoria musical** | Sete tópicos curtos de teoria musical com som: notas e oitavas, a pauta e as claves (a pauta toca a nota clicada), sustenido e bemol, figuras e pausas (cada figura toca no tempo), compasso, escalas e acordes. Cada tópico tem um teste rápido e um atalho para praticar. |
+| **Teoria** | 16 tópicos no mesmo formato, das notas e da pauta às cadências do tango. Cada um tem as ideias em cenas, um laboratório para mexer, um teste de cinco perguntas com o porquê de cada resposta e atalhos para praticar. |
 | **Teclado** | Os 71 botões nas posições reais, com som de bandoneon. Um fole simulado mostra quando ele chega ao fim, e a **válvula de ar** reposiciona o fole sem som. No celular dá para ver **uma mão por vez**, com botões maiores. |
 | **Bandoneon real** | Para quem tem o instrumento: liga o microfone, mostra a nota ouvida num **afinador** (de -50 a +50 cents) e acende no teclado os botões que dão essa nota. O botão **Calibrar o silêncio** mede o barulho do ambiente para o app ignorar o que for mais baixo. |
 | **Desafios** | *Encontre a nota*: o app pede uma nota e você acha o botão. O sorteio **inteligente** repete mais os botões que você erra, e o **mapa de erros** pinta o teclado do verde ao vermelho. Há também a *Leitura na pauta*, a **Pauta no bandoneon** (a nota aparece na pauta e você toca o botão: a ponte entre ler e tocar) e o **Treino de ouvido**: o app toca uma nota e você encontra o botão só pelo som; ao errar, ele diz se a nota é mais aguda ou mais grave e toca de novo. |
@@ -240,7 +240,9 @@ js/                   um arquivo por parte do app, carregados em ordem pelo inde
   microfone.js        detecção de altura (algoritmo YIN) e a aba Bandoneon real (afinador)
   acordes.js          dicionário e treino de acordes
   rotina.js           rotina diária e sequência de dias
-  licoes.js           conteúdo das lições
+  licoes.js           conteúdo das lições (o texto completo e as perguntas)
+  cenas.js            o palco das Lições e da Teoria: uma ideia por tela
+  licoes-cenas.js, teoria-cenas.js   o roteiro das cenas, em três idiomas
   ajustes.js          aba Ajustes e backup
   ouvido.js           Desafios → Treino de ouvido
   cascata.js          Melodias → Notas caindo

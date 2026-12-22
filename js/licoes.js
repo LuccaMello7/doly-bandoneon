@@ -107,106 +107,48 @@ const LESSONS = [
 // Tarefas tocadas dentro das lições ("toque agora…"). Cada passo é {mao, dir, midi}; midi null = qualquer
 // botão daquela mão. Ficam fora do texto da lição para valer nos três idiomas sem repetir o HTML.
 const TAREFAS_LICAO = {
-  0: {intro:'O Lá é a nota que a orquestra usa para afinar.', passos:[{mao:'right', dir:'open', midi:69}]},
-  1: {intro:'Sinta a diferença entre as duas caixas: graves na esquerda, agudos na direita.', passos:[{mao:'left', dir:'open', midi:null}, {mao:'right', dir:'open', midi:null}]},
-  3: {intro:'A mesma nota pode estar em botões diferentes, conforme a direção do fole.', passos:[{mao:'right', dir:'open', midi:67}, {mao:'right', dir:'close', midi:67}]},
-  4: {intro:'Na clave de sol, a 2ª linha é o Sol.', passos:[{mao:'right', dir:'open', midi:67}]},
-  8: {intro:'Lá, Dó e Mi formam o acorde de Lá menor.', passos:[{mao:'left', dir:'open', midi:57}, {mao:'left', dir:'open', midi:60}, {mao:'left', dir:'open', midi:64}]},
-  9: {intro:'Melodia na direita, baixo na esquerda, o mesmo fole.', passos:[{mao:'left', dir:'open', midi:48}, {mao:'right', dir:'open', midi:60}]},
+  0: {passos:[{mao:'right', dir:'open', midi:69}]},
+  1: {passos:[{mao:'left', dir:'open', midi:null}, {mao:'right', dir:'open', midi:null}]},
+  3: {passos:[{mao:'right', dir:'open', midi:67}, {mao:'right', dir:'close', midi:67}]},
+  4: {passos:[{mao:'right', dir:'open', midi:67}]},
+  8: {passos:[{mao:'left', dir:'open', midi:57}, {mao:'left', dir:'open', midi:60}, {mao:'left', dir:'open', midi:64}]},
+  9: {passos:[{mao:'left', dir:'open', midi:48}, {mao:'right', dir:'open', midi:60}]},
 };
 state.progress.tarefas = state.progress.tarefas || {};
-let tarefa = null, tarefaKbs = [];
 const textoPasso = p => p.midi==null ? `Toque qualquer botão da ${p.mao==='left'?'mão esquerda':'mão direita'}`
   : `Toque ${noteName(p.midi)} ${p.dir==='open'?'abrindo':'fechando'} na ${p.mao==='left'?'mão esquerda':'mão direita'}`;
-function montarTarefa(i){
-  tarefaKbs.forEach(k=>{ const x=allKeyboards.indexOf(k); if(x>=0) allKeyboards.splice(x,1); }); tarefaKbs = [];
-  const T = TAREFAS_LICAO[i], host = $('#lessonTarefa'); if(!T || !host) { tarefa = null; return; }
-  tarefa = {i, passo:0, erros:0};
-  host.innerHTML = `<div class="tarefa-topo"><span class="tarefa-ic"><svg aria-hidden="true"><use href="#i-keys"/></svg></span>
-    <div><b>Experimente agora</b><div class="muted">${T.intro}</div></div></div>
-    <ol class="tarefa-passos">${T.passos.map(p=>`<li>${textoPasso(p)}</li>`).join('')}</ol>
-    <div class="tarefa-fb feedback" aria-live="polite"></div>
-    <div class="tarefa-kb" data-mao="left"></div><div class="tarefa-kb" data-mao="right"></div>`;
-  for(const lado of ['left','right']) tarefaKbs.push(kb(host.querySelector(`.tarefa-kb[data-mao="${lado}"]`), lado, {perRow:1,
-    largura:()=>host.clientWidth>100 ? host.clientWidth - 40 : 0, // cabe na caixa "Experimente agora", que é mais estreita que a página
-    getDir:()=>tarefa && T.passos[Math.min(tarefa.passo, T.passos.length-1)].dir, onPress:(b,m,dir,k)=>tarefaToque(b,m,k)}));
-  tarefaPasso();
-}
-function tarefaPasso(){
-  const T = TAREFAS_LICAO[tarefa.i], host = $('#lessonTarefa'), feita = tarefa.passo>=T.passos.length;
-  host.querySelectorAll('.tarefa-passos li').forEach((li,k)=>{ li.classList.toggle('feito', k<tarefa.passo); li.classList.toggle('atual', k===tarefa.passo); });
-  host.classList.toggle('feita', feita);
-  if(feita){ host.querySelectorAll('.tarefa-kb').forEach(el=>el.hidden=true); return; }
-  const p = T.passos[tarefa.passo];
-  host.querySelectorAll('.tarefa-kb').forEach(el=>el.hidden = el.dataset.mao!==p.mao);
-  tarefaKbs.forEach(k=>{ k.refresh(); k.clearMarks(); });
-  tarefa.erros = 0;
-}
-function tarefaToque(b, m, k){
-  if(!tarefa) return;
-  const T = TAREFAS_LICAO[tarefa.i], p = T.passos[tarefa.passo], fb = $('#lessonTarefa .tarefa-fb'); if(!p) return;
-  if(p.midi==null || m===p.midi){
-    k.mark(b.id,'ok'); tarefa.passo++;
-    fb.className = 'tarefa-fb feedback ok'; fb.textContent = tarefa.passo>=T.passos.length ? 'Tarefa feita! Agora responda as perguntas.' : `Certo! ${noteName(m)}`;
-    if(tarefa.passo>=T.passos.length && !state.progress.tarefas[tarefa.i]){ state.progress.tarefas[tarefa.i] = true; saveProgress(); }
-    setTimeout(()=>{ if(tarefa) tarefaPasso(); }, 450);
-  } else {
-    k.mark(b.id,'bad'); tarefa.erros++;
-    fb.className = 'tarefa-fb feedback bad'; fb.textContent = `Esse é ${noteName(m)}. Tente de novo.`;
-    if(tarefa.erros>=2){ const alvo = state.layout[p.mao].find(x=>x[p.dir]===p.midi); if(alvo) k.mark(alvo.id,'hint',0); }
-  }
-}
-let curLesson=0, lessonAnswered={}, lessonKb=null, lessonCount={open:0,close:0}, lessonDir='open';
+// O palco das lições (js/cenas.js) é montado na primeira visita à aba; o roteiro das cenas está em js/licoes-cenas.js.
+let curLesson = 0, palcoLicoes = null, licaoPedida = false;
 const lessonTr = i => (typeof LICOES_TRAD!=='undefined' && LICOES_TRAD[state.lang] && LICOES_TRAD[state.lang][i]) || LESSONS[i];
-function renderLessonList(){
-  // no celular a lista fica recolhida numa linha só; tocar nela abre as onze
-  $('#lessonList').innerHTML='<h3 style="margin-top:0">Lições</h3>'+`<button type="button" class="so-celular lic-abrir" aria-expanded="${$('#lessonList').classList.contains('aberta')}"><span>${t('Lição {} de {}', curLesson+1, LESSONS.length)}</span><span>Ver todas</span></button>`+LESSONS.map((l,i)=>
-    `<button data-i="${i}" class="${i===curLesson?'active':''}">${lessonTr(i).title}${state.progress.lessons[i]?'<span class="done">✓</span>':''}</button>`).join('');
-}
-$('#lessonList').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return;
-  if(b.dataset.i==null){ b.setAttribute('aria-expanded', $('#lessonList').classList.toggle('aberta')); return; }
-  $('#lessonList').classList.remove('aberta'); trocarLicao(+b.dataset.i); });
-// Troca de lição a pedido: volta para o começo do texto (o Próxima fica no fim da página)
-function trocarLicao(i){ curLesson=i; renderLesson(); const c=$('#lessonBody'); if(c.getBoundingClientRect().top<0 || innerWidth<TECLADO_CELULAR) c.scrollIntoView({block:'start', behavior: movReduzido()?'auto':'smooth'}); }
-function renderLesson(){
-  renderLessonList();
-  const L=LESSONS[curLesson], T=lessonTr(curLesson); lessonAnswered={}; const answered=lessonAnswered;
-  $('#lessonBody').innerHTML=`<h2>${T.title}</h2>${TAREFAS_LICAO[curLesson]||lessonNeedsExercise()?'<button type="button" class="btn sec so-celular" data-lic-ir>Ir para o exercício</button>':''}${T.html}${TAREFAS_LICAO[curLesson]?'<div class="tarefa" id="lessonTarefa"></div>':''}<h3>Verifique o que aprendeu</h3>`+
-    T.quiz.map((q,qi)=>`<div class="q" data-q="${qi}"><div>${q.q}</div><div class="opts">${q.o.map((o,oi)=>`<button class="btn sec" data-o="${oi}">${o}</button>`).join('')}</div><div class="fb muted"></div></div>`).join('')+
-    `<div class="row" style="margin-top:12px"><button class="btn sec" id="prevL" ${curLesson===0?'disabled':''}><svg class="seta-v" aria-hidden="true"><use href="#i-voltar"/></svg>Anterior</button><button class="btn" id="nextL" ${curLesson===LESSONS.length-1?'disabled':''}>Próxima<svg class="seta-i" aria-hidden="true"><use href="#i-arrow"/></svg></button></div>`;
-  $$('#lessonBody .q').forEach(qe=>qe.addEventListener('click',e=>{
-    const o=e.target.dataset.o; if(o==null) return;
-    const qi=+qe.dataset.q, q=L.quiz[qi], btn=e.target;
-    vibrar(+o===q.a?'ok':'erro');
-    if(+o===q.a){ btn.classList.add('right'); qe.querySelector('.fb').textContent='Correto!'; answered[qi]=true; }
-    else { btn.classList.add('wrong'); qe.querySelector('.fb').textContent='Ainda não, tente outra opção.'; }
-    tryCompleteLesson();
-  }));
-  $('#prevL').onclick=()=>trocarLicao(curLesson-1);
-  $('#nextL').onclick=()=>trocarLicao(curLesson+1);
-  const ir=$('#lessonBody [data-lic-ir]'); if(ir) ir.onclick=()=>$('#lessonKbd,#lessonTarefa').scrollIntoView({block:'start', behavior: movReduzido()?'auto':'smooth'});
-  montarTarefa(curLesson);
-  const host=$('#lessonKbd');
-  if(host){
-    lessonCount={open:0,close:0}; lessonDir='open';
-    host.innerHTML=`<div class="row" style="margin:8px 0"><button class="btn" id="lDir">Direção: Abrindo (trocar)</button><span id="lCount" class="muted"></span></div><div id="lKb"></div>`;
-    // recria o teclado do exercício e tira o antigo da lista global
-    const idx=allKeyboards.indexOf(lessonKb); if(idx>=0) allKeyboards.splice(idx,1);
-    lessonKb=kb($('#lKb'),'right',{perRow:1, getDir:()=>lessonDir, onPress:(b,m,dir)=>{ lessonCount[dir]++; updLessonCount(noteName(m)); tryCompleteLesson(); }});
-    $('#lDir').onclick=()=>{ lessonDir=lessonDir==='open'?'close':'open'; $('#lDir').textContent=`Direção: ${dirLabel(lessonDir)} (trocar)`; lessonKb.refresh(); };
-    updLessonCount();
-  }
+const tituloLicao = i => lessonTr(i).title.replace(/^\d+\.\s*/, '');
+// Uma pergunta da lição vira cena: a resposta em faixas (ou nos países do mapa), com uma frase de explicação em seguida.
+function cenaPergunta(i, s){
+  const T = lessonTr(i).quiz[s.q], certa = LESSONS[i].quiz[s.q].a;
+  return {v:s.v || 'faixas', exige:1, h:()=>T.q, o:{ops:T.o, a:certa, responde(ok){
+    const c = palcoLicoes.ctx; vibrar(ok ? 'ok' : 'erro');
+    if(ok){ c.luz('certo', 2200); c.diz(cnRico(cnTexto(s.t))); c.feito(); } else c.diz(t('Ainda não. Tente outra.'), false);
+  }}};
 }
 // A lição é concluída quando todas as perguntas foram acertadas (e, na lição 3, o exercício feito)
-function tryCompleteLesson(){
-  const L=LESSONS[curLesson];
-  if(L.quiz.every((_,i)=>lessonAnswered[i]) && !state.progress.lessons[curLesson] && (!lessonNeedsExercise() || lessonExerciseDone())){
-    state.progress.lessons[curLesson]=true; saveProgress(); renderLessonList(); logPractice('licao');
-  }
+function concluirLicao(i){
+  if(state.progress.lessons[i]) return;
+  state.progress.lessons[i] = true; saveProgress(); logPractice('licao'); comemorar();
 }
-const lessonNeedsExercise=()=>!!LESSONS[curLesson].html.includes('lessonKbd');
-const lessonExerciseDone=()=>lessonCount.open>=3 && lessonCount.close>=3;
-function updLessonCount(last){
-  const done=lessonExerciseDone();
-  $('#lCount').innerHTML=`Abrindo: ${Math.min(3,lessonCount.open)}/3 · Fechando: ${Math.min(3,lessonCount.close)}/3 ${last?'· última: <b>'+last+'</b>':''} ${done?'✓ Exercício feito, agora responda a pergunta.':''}`;
+function montarPalcoLicoes(){
+  if(palcoLicoes) return palcoLicoes;
+  return palcoLicoes = criarPalco($('#licoesApp'), {
+    tipo:'licoes', total:LESSONS.length, tit:()=>t('Lições'), titulo:tituloLicao, rotulo:i=>t('Lição {} de {}', i+1, LESSONS.length),
+    grupos:()=>[{itens:LESSONS.map((_, i)=>i)}], feito:i=>!!state.progress.lessons[i], concluir:concluirLicao, aoAbrir:i=>{ curLesson = i; },
+    cenas:i=>[...LICOES_CENAS[i].map(s=>s.q==null ? s : cenaPergunta(i, s)), {v:'fole', fim:1, t:[LICOES_FIM[0][i], LICOES_FIM[1][i], LICOES_FIM[2][i]]}],
+    completo:i=>lessonTr(i).html.replace(/<div id="lessonKbd"><\/div>/, ''),
+    pratica:i=>(LICOES_PRATICA[i] || []).map(([nome, f])=>[cnTexto(nome), f])
+  });
 }
+// Abre a lição curLesson na primeira cena. Chamada também antes de a aba aparecer: aí ela só fica marcada.
+function renderLesson(){ licaoPedida = true; if(currentView==='licoes') mostrarLicoes(); }
+function mostrarLicoes(){
+  if(typeof criarPalco !== 'function' || typeof LICOES_CENAS === 'undefined'){ abrirAula($('#licoesApp'), 'licoes', LICOES_ARQUIVOS, mostrarLicoes); return; }
+  const P = montarPalcoLicoes(), direto = licaoPedida, comecou = store.get('cenas', {}).licoes || Object.values(state.progress.lessons).some(Boolean); licaoPedida = false;
+  if(direto || !comecou) P.abre(curLesson); else if(P.modo) P.volta(); else P.lista(); // quem já começou vê a lista com o próximo passo
+}
+ganchosAba.push((v, antes)=>{ if(v==='licoes') mostrarLicoes(); else if(antes==='licoes' && palcoLicoes) palcoLicoes.sai(); });

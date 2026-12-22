@@ -35,8 +35,10 @@ turmas usam o banco.
   Código que roda no carregamento só usa o que veio antes; dentro de funções, tudo já existe. `init.js` é o último.
 - **Só nas páginas `es/` e `en/`:** `i18n-textos` e `licoes-traducao`. No `index.html` em português há marcadores no lugar
   deles; `gerar_idiomas.py` põe os scripts nas páginas traduzidas (e os testes também, porque trocam de idioma).
-- **Sob demanda:** a Teoria (`teoria-kit`, `teoria-textos`, `teoria-frases`, `teoria-topicos`, `css/teoria.css`)
-  é baixada quando a aba abre (`carregarTeoria`). Os sons gravados (`sons/bandoneon.js`) vêm no primeiro gesto
+- **Sob demanda:** as aulas. Lições e Teoria dividem o mesmo palco (`cenas`, `notacao`, `css/cenas.css`), baixado quando uma
+  das abas abre, com o roteiro de cada uma: `licoes-cenas` e `cenas-terra` (o mapa) para as Lições; `teoria-cenas`,
+  `teoria-kit`, `teoria-textos`, `teoria-frases`, `teoria-topicos` e `css/teoria.css` para a Teoria. As listas ficam no topo de
+  `teoria.js` (`CENAS_ARQUIVOS`, `LICOES_ARQUIVOS`, `TEORIA_ARQUIVOS`). Os sons gravados (`sons/bandoneon.js`) vêm no primeiro gesto
   (`carregarSons`). A biblioteca do Supabase (`js/vendor/supabase.js`) só para quem usa a conta.
 - **Áreas e abas** (`AREAS` em `navegacao.js`; `go(aba)` troca, `ganchosAba` avisa quem precisa saber):
 
@@ -56,6 +58,7 @@ turmas usam o banco.
   - `melodias.js`: o formato de texto das músicas e o fluxo `parseMelody` → `buildTimeline` → `fingerMelody`.
   - `repertorio.js`: as três telas de Melodias (estante, importar, estudo), a única porta de entrada de partituras e o painel
     "Deixar mais fácil", que refaz a música a partir do texto (`repMonta`) sem mudar a que está guardada.
+  - `cenas.js`: `criarPalco()`, a tela cheia das aulas (texto, caminho, lista, leitura), e `CN_PECAS`, o que se mexe em cada cena.
   - `fole.js`, `controles.js`: fole, teclado do computador e MIDI.
 - **Telas:** um arquivo por área (`academia`, `eco`, `licoes`, `teoria`, `professor`, `turmas`…), com o
   comentário do topo explicando o que a tela faz.

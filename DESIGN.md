@@ -284,7 +284,7 @@ Diretos e calmos: uma cor chapada, sem gradiente, sem brilho.
 - **Janelas** (`.boas`, `.boas.janela`): primeira visita, Sugestões, Controles de tocar e Compartilhar. Painel ameixa-2 com contorno borda-2, fundo de trás ameixa com desfoque; as opções são linhas com contorno fino, lavanda quando marcadas.
 - **Avisos flutuantes** (`.toast`, `.som-carregando`): a mesma pílula ameixa-2 com contorno, texto em 500.
 - **Mapa do teclado do computador** (`.pc-tecla`): mão esquerda em lilás, direita em osso. Azul e laranja nunca marcam mão, só a direção do fole.
-- **Perguntas das lições** (`.q`) e **Perguntas frequentes** (`.faq-item`): linhas separadas por divisória de 1px, sem caixa dentro do painel; a pergunta aberta fica em lavanda.
+- **Perguntas frequentes** (`.faq-item`) e as perguntas nas páginas abertas das lições (`.q`): linhas separadas por divisória de 1px, sem caixa dentro do painel; a pergunta aberta fica em lavanda.
 
 ### O palco (console) — desde 2026-11-18
 O lugar onde se toca, em qualquer tela de prática (Início, Melodias, RepeTCHÊ, Academia), é um console só, com tudo o que a pessoa precisa para tocar dentro dele, e o resto fora:
@@ -314,6 +314,20 @@ A ideia inteira cabe numa frase: o botão certo acende, a luz enfraquece a cada 
 - **Todas as aulas à vista** (`.ac-aulas`), em linhas por nível, sem cartões, sem porcentagem e sem "Em breve". A bolinha ao lado do nome é a lâmpada da aula: vazia, acesa, meia ou lilás (concluída).
 - **No celular, tocando:** as etapas saem de cena e a tela sobe até o teclado caber junto com a nota da vez. Quem começa tocando num botão do teclado não vê a tela pular.
 - **Tela cheia:** só a sala. Com o celular deitado, o texto e o bandoneon ficam numa coluna à esquerda, a faixa em cima, e o teclado leva o resto da altura; Sair vira um X no canto.
+
+### Aulas em cena: Lições e Teoria (desde 2026-12-22)
+Uma ideia por tela: um título enorme, uma ou duas frases e uma coisa grande para mexer. O texto inteiro continua a um toque, para quem quer ler.
+- **Tela cheia, da borda à borda** (`.cn`): nada de coluna no meio nem painel dentro de painel. No computador, o texto à esquerda e a peça à direita, ou o texto em cima e a peça na largura toda; no celular, o texto em cima, a peça embaixo e os menus saem de cena.
+- **O fole acende a tela inteira:** violeta em repouso, azul abrindo, laranja fechando, lilás no acerto. Nenhuma outra luz.
+- **As peças** (`CN_PECAS`): o bandoneon de puxar, os botões (no lugar, em fila, em escada ou em torre), a pauta, o mapa, as faixas de resposta, a batida, o desenho do som. Clicar sempre responde: som, luz e uma frase curta. Nada toca sozinho.
+- **Texto da cena:** título de até cinco palavras, no máximo duas frases curtas e, em negrito, o que fazer. O que não couber fica no Texto completo. A cena nunca diz algo que o texto completo não diga.
+- **Notas no texto** (`.cn-toca`): sublinhadas em lavanda, tocam no clique e acendem na peça.
+- **Perguntas:** faixas da altura da tela, ou os países no mapa. A certa enche de lilás e explica em uma frase; a errada só apaga, e pode tentar de novo.
+- **O caminho** são as pregas embaixo, uma por cena. Dá para pular tudo; a aula só conta como feita com as perguntas certas, e o fim diz o que falta.
+- **Tamanho da letra** (`--l`: 1, 1,16 e 1,34): vale para as cenas e a leitura e fica guardado. Tamanho novo de texto corrido na aula multiplica por `--l`.
+- **Texto completo** (`.cn-ler`): o único lugar claro do app (papel `#f3f1f8`, tinta `#1c1624`), com a opção Noite, linha de até 36em e as notas que tocam.
+- **Todas as aulas** em linhas, sem cartões. O bandoneon ao lado abre um pouco a cada aula feita.
+- **Um verde só:** a próxima aula. "Continuar", de uma cena para a outra, é osso.
 
 ### Chips
 - **Pílula de direção:** cápsula de 12px de texto, azul ou laranja translúcido, com o texto num tom claro da mesma cor.
@@ -399,7 +413,7 @@ Na maquete, mostre pelo menos o estado principal, o "antes de começar" e o celu
 - **Ritmo se marca em lilás** (chacarera). Azul e laranja continuam só do fole.
 
 ### Telas longas no celular
-- A lista das Lições vira uma linha ("Lição 3 de 11 · Ver todas") e a lição tem "Ir para o exercício".
+- Lições e Teoria não rolam: uma cena por vez. Com a letra bem maior ou o laboratório da Teoria, a cena rola por dentro e o fim dela esmaece.
 - Melodias parada mostra o teclado logo depois do Começar; tocando, a partitura volta para cima dele.
 - Conquistas mostra as ganhas e as próximas; o resto abre em "Ver todas as conquistas".
 - Texto que só explica um rótulo já claro (rotina, passos do professor) aparece no computador e sai no celular.
