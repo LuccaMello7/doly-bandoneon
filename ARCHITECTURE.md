@@ -29,7 +29,7 @@ turmas usam o banco.
   `defer`. Eles dividem o mesmo escopo global e rodam nesta ordem:
 
 <!--scripts-->
-`moldura, goatcounter, base, i18n-textos, i18n, licoes-traducao, audio, teclado, movimento, navegacao, menus, fole, desafios, ritmo, atalhos, controles, melodias, musicxml, escalas, microfone, acordes, academia, partituras, rotina, licoes, ajustes, ouvido, eco, qualnota, cascata, trilha, inicio, professor, relatorio, teoria, contato, conta, turmas, init`
+`moldura, goatcounter, base, i18n-textos, i18n, licoes-traducao, audio, teclado, movimento, navegacao, menus, fole, desafios, ritmo, atalhos, controles, melodias, musicxml, escalas, microfone, acordes, academia, partituras, rotina, licoes, ajustes, ouvido, eco, qualnota, cascata, trilha, inicio, sessao, professor, relatorio, teoria, contato, conta, turmas, init`
 <!--/scripts-->
 
   Código que roda no carregamento só usa o que veio antes; dentro de funções, tudo já existe. `init.js` é o último.
@@ -97,7 +97,8 @@ O que vem de fora (links, arquivos importados, linhas do banco) é sempre limpo 
 - **Tradução:** MutationObserver em `i18n.js`; texto rico fica inteiro por idioma (`translate="no"`).
 - **Movimento:** `movimento.js`; tudo respeita `movReduzido()` e a classe `sem-mov`.
 - **Desempenho:** nada de ler medidas de coisa escondida no carregamento; teclados de abas escondidas ficam pendentes.
-- **Testes:** `python tests/rodar_testes.py` confere os testes, o `sw.js`, as páginas geradas, o grid de 8 pontos e este arquivo.
+- **Testes:** `python tests/rodar_testes.py` confere os testes (em três partes ao mesmo tempo), o `sw.js`, as páginas geradas, o grid de 8 pontos, o CSS que sobra e este arquivo.
+- **Uso:** `contarUso` e `contarFunil` (base.js) somam eventos no GoatCounter, sem dado de ninguém. O funil tem quatro passos, um por aparelho; como ler está em `docs/pesquisa/teste-com-pessoas.md`.
 - **Erros em produção:** `anotarErro` (base.js) conta `erro/arquivo.js:linha` no GoatCounter, sem a mensagem.
 - **Publicar:** direto na `main`; o GitHub Pages publica em 1 a 2 minutos. O GitHub roda os mesmos testes a cada envio
   (`.github/workflows/testes.yml`) e avisa se falharem, mas não segura a publicação: rode antes de enviar.

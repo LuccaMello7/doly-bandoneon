@@ -149,6 +149,17 @@ Teclado novo no celular: `esticar` diz quanto as fileiras se afastam (`medidaTec
   (fechado, mas no HTML para a busca). O aviso do professor fica no rodapé.
 - Desenho e direção: `.impeccable/surfaces/index-html.md`; produto: `PRODUCT.md`.
 
+### Primeira visita e Praticar 5 minutos
+- Primeira visita: o guia (`iniGuia*`, inicio.js) vem primeiro; `abrirBoasVindas(aoPular)` (trilha.js) só abre no fim do
+  guia, no `#heroCta` de quem ainda não respondeu ou em Refazer. Nada abre sozinho.
+- `js/sessao.js`: `sessaoMontar()` escolhe três partes (`acadFracos()` na Academia com o exercício fora da lista
+  `ACAD_SESSAO`; o próximo exercício do nível; uma fase do RepeTCHÊ do dia). O dia fica em `sessao`
+  `{dia, feitas, res, plano}`. O fim de cada parte chega por `ganchosFim` (navegacao.js), que `acadFim` e `ecoFim` chamam.
+  Qualquer elemento com `data-sessao` começa ou continua a sessão. Trocar de aba no meio larga a sessão (`sessaoLargar`).
+- Funil: `contarFunil('tocou'|'terminou'|…)` (base.js) conta cada passo uma vez por aparelho em `funil/N-nome`.
+  Roteiro de teste com pessoas e leitura dos números: `docs/pesquisa/teste-com-pessoas.md`.
+- Dedilhado com fonte: ao terminar a edição da digitação, o professor pode "Enviar para revisão" (`textoDigitacao`, professor.js).
+
 ### Peças principais
 - **Teclado** (`kb(el, mão, opções)`, teclado.js):
   - opções: `getDir`, `showLabels`, `onPress(b, midi, dir, api)`, `perRow`, `largura()`, `editable`, `canSound`;
@@ -310,7 +321,9 @@ Teclado novo no celular: `esticar` diz quanto as fileiras se afastam (`medidaTec
 
 ## 6. Testes
 
-- `tests/testes.js` roda dentro do `index.html` no Edge invisível (`tests/rodar_testes.py`).
+- `tests/testes.js` roda dentro do `index.html` no Edge invisível (`tests/rodar_testes.py`), em três partes ao mesmo tempo
+  (uns 6 s). `python tests/rodar_testes.py palavra` roda só os testes com essa palavra no nome. Se um travar, o nome aparece.
+- `ferramentas/limpar_css.py --corrigir` tira o CSS que nunca vale; a suíte falha se sobrar algum.
 - Escreva com `teste('nome', () => {...})`, `ok(cond, msg)`, `igual(a, b)`, e use `async` quando precisar
   de `await esperar()` ou `await carregarSons()`.
 - Testes de interface chamam as funções do app diretamente (`go`, `acadToque`, `earPress`, `midiNota`…)

@@ -319,6 +319,9 @@ async function percorrerApp(){
   store.set('tarefa', {ex:'n3-escada', modo:'praticar', vel:70, prof:'', msg:''}); renderTarefa(); await esperar(); store.set('tarefa', null); renderTarefa();
   $('#prGerar').click(); await esperar();
   contaUsuario = {id:'teste', email:'aluno@exemplo.com'}; contaUltima = new Date(); renderConta(); await esperar(); contaUsuario = null; contaUltima = null; renderConta();
+  { const s0 = store.get('sessao', null), dias0 = JSON.stringify(state.progress.days); store.set('sessao', null); sessaoComecar(); await esperar();
+    for(const n of [1,2,3]){ store.set('sessao', {...sessaoHoje(), feitas:n, res:sessaoHoje().plano.map(p=>sessaoTexto(p))}); sessaoJanela(); await esperar(); $('#sessDlg').close(); renderSessao(); await esperar(); }
+    sessaoLargar(); store.set('sessao', s0); state.progress.days = JSON.parse(dias0); renderSessao(); go('inicio'); }
   abrirBoasVindas(); await esperar(); $('#boasVindas').close(); trilhaAberta = true; renderTrilha(); await esperar(); trilhaAberta = false;
   mcMostrar(69, 4, 0.1); await esperar(); mcMostrar(70, -30, 0.1); await esperar();
   avisar('<b>Conquista nova: Bisonoro</b>'); await esperar();
@@ -492,12 +495,16 @@ teste('Minhas partituras: a partitura importada vira exercício com botão, fole
   // os testes conferem textos em português: começa em pt mesmo se o navegador estiver em outro idioma
   setLang('pt'); await esperar();
   const linhas = [];
-  for(const t of TESTES){
-    try{ await t.fn(); linhas.push('OK     ' + t.nome); }
+  // o executor abre a página em partes ao mesmo tempo: cada uma faz a sua fatia (window.__fatia = [qual, de quantas])
+  const [qual, de] = window.__fatia || [0, 1], tam = Math.ceil(TESTES.length/de), meus = TESTES.slice(qual*tam, (qual+1)*tam)
+    .filter(t=>!window.__so || t.nome.toLowerCase().includes(window.__so.toLowerCase()));
+  for(const t of meus){
+    console.log('TESTE ' + t.nome); // se a página travar, o executor diz em qual teste foi
+    try{ await Promise.race([t.fn(), new Promise((_, nao)=>setTimeout(()=>nao(new Error('não terminou em 15 s')), 15000))]); linhas.push('OK     ' + t.nome); }
     catch(e){ linhas.push('FALHA  ' + t.nome + ' → ' + e.message); }
   }
   const falhas = linhas.filter(l=>l.startsWith('FALHA')).length;
-  linhas.push('', `${TESTES.length - falhas}/${TESTES.length} testes passaram.`);
+  linhas.push(`FATIA ${meus.length - falhas}/${meus.length}`);
   const pre = document.createElement('pre'); pre.id = 'resultado-testes'; pre.textContent = linhas.join('\n');
   document.body.prepend(pre); document.title = 'TESTES-FIM';
 })();
@@ -1365,6 +1372,60 @@ teste('Início: o minuto guiado ensina o bisonoro em três passos', () => {
   iniTocar(guia.alvo); iniTrocaFole(); igual(guia.passo, 3, 'segurando e trocando o fole'); iniSoltar(guia.alvo); iniGuiaFim();
   iniTrocaFole('open'); store.set('guiaInicio', antes);
 });
+teste('Primeira visita: toca primeiro, as perguntas vêm depois do minuto guiado', async () => {
+  go('inicio'); const p0 = store.get('perfilAluno', null), g0 = store.get('guiaInicio', false), prog = JSON.stringify(state.progress);
+  store.set('perfilAluno', null); store.set('guiaInicio', false); state.progress.lessons = {}; state.progress.marcos = {}; state.progress.days = {}; renderTrilha();
+  const feitas = etapasDoAluno().filter(e=>e.feito()).length;
+  iniTrocaFole('open'); iniDemo = true; iniMostrarDemo(); iniGuiaMostrar();
+  ok(!$('#boasVindas').open, 'as perguntas não abrem sozinhas');
+  ok($('#v-inicio').classList.contains('guiando') && getComputedStyle($('.ini-acoes')).display === 'none', 'guiando: o guia toma o lugar dos botões');
+  ok($('#iniGuia').compareDocumentPosition($('#iniInst')) & Node.DOCUMENT_POSITION_FOLLOWING, 'o guia fica acima do instrumento');
+  iniTocar(guia.alvo); iniSoltar(guia.alvo); ok($('#iniInst .ini-chave .fecha').classList.contains('guia'), 'passo 2: o outro lado do fole chama');
+  go('teclado'); go('inicio'); ok(guia.passo === 2 && iniBotoes.includes(guia.alvo) && guia.alvo.el.classList.contains('guia'), 'foi a outra aba e voltou: o guia continua');
+  iniTrocaFole(); iniTocar(guia.alvo); iniSoltar(guia.alvo); igual(guia.passo, 3);
+  ok($('#iniGuiaLicao').textContent.includes('Montar o meu caminho'), 'no fim, o convite para montar o caminho');
+  if(!feitas){ $('#iniGuiaLicao').click(); ok($('#boasVindas').open, 'aí sim as três perguntas');
+    $('#bvPular').click(); await new Promise(r=>setTimeout(r,60)); ok(store.get('perfilAluno').pulou && currentView !== 'inicio', 'pulou: vai para a primeira etapa'); }
+  if($('#boasVindas').open) $('#boasVindas').close();
+  iniGuiaFim(); store.set('perfilAluno', p0); store.set('guiaInicio', g0); state.progress = JSON.parse(prog); saveProgress(); go('inicio'); iniTrocaFole('open'); renderTrilha();
+});
+teste('Funil: cada passo conta uma vez por aparelho, e quem já usava o app fica de fora', () => {
+  const f0 = funil, g0 = window.goatcounter, idos = [];
+  window.goatcounter = {count:x=>idos.push(x.path)};
+  funil = {}; contarFunil('tocou'); contarFunil('tocou'); contarFunil('terminou');
+  igual(idos.join(), 'funil/2-tocou,funil/3-terminou');
+  funil = {antes:1}; contarFunil('voltou'); igual(idos.length, 2, 'quem já usava não entra na conta');
+  funil = f0; store.set('funil', f0); window.goatcounter = g0;
+  ok(NAO_SINCRONIZA.has('funil'), 'a marca não sai do aparelho');
+});
+teste('Os botões da vez: os que a pessoa mais erra e, sem erros, os que ela ainda não tocou', () => {
+  const b0 = state.progress.btnStats, R = state.layout.right;
+  state.progress.btnStats = {}; let f = acadFracos();
+  igual(f.tipo, 'novos'); igual(f.itens.length, 4); ok(f.itens.every(x=>x.mao==='right' && DO_MAIOR.includes(x.midi%12)), 'começa pelas notas naturais da mão direita');
+  state.progress.btnStats = {[statKey('right',R[3].id,'open')]:{ok:1,err:3}, [statKey('right',R[7].id,'close')]:{ok:0,err:2}, [statKey('right',R[9].id,'open')]:{ok:9,err:1}};
+  f = acadFracos(); igual(f.tipo, 'fracos'); igual(f.itens.map(x=>x.b.id).join(), [R[7].id,R[3].id].join(), 'o pior primeiro; o que já acerta fica de fora');
+  const m = acadDosFracos(f); igual(m.notes.length, 4, 'cada botão duas vezes'); igual(m.notes.map(n=>n.dir).join(), 'open,open,close,close', 'uma troca de fole só');
+  state.progress.btnStats = b0;
+});
+teste('Praticar 5 minutos: três partes seguidas, dá para sair e continuar, e o dia fica marcado', async () => {
+  const s0 = store.get('sessao', null), prog = JSON.stringify(state.progress), modo0 = acad.modo, ex0 = acad.ex.id; store.set('sessao', null);
+  const espera = async f => { for(let i=0;i<60 && !f();i++) await new Promise(r=>setTimeout(r,60)); return f(); };
+  const acertarTudo = ()=>{ acad.eventos.forEach(e=>{ acad.res[e.k] = {tentativas:1, ok:true, primeira:{certo:true}}; }); acadFim(); };
+  go('inicio'); renderSessao(); igual($$('#sessPartes li').length, 3, 'o cartão mostra as três partes'); $('#sessBtn').click();
+  ok(currentView==='academia' && acad.rodando && acad.ex.id===ACAD_SESSAO.id && !$('#sessBarra').hidden, 'parte 1: os botões, já tocando, com a barra');
+  acertarTudo(); ok(await espera(()=>$('#sessDlg').open), 'fim da parte 1: a janela chama a parte 2'); igual(sessaoHoje().feitas, 1);
+  $('#sessParar').click(); ok(currentView==='inicio' && !sessao.ativa && $('#sessBarra').hidden, 'parou no meio');
+  igual($('#sessBtnTxt').textContent, 'Continuar na parte 2'); $('#sessBtn').click();
+  ok(acad.rodando && !SESSAO_PULA.includes(acad.ex.id) && acad.ex.id!==ACAD_SESSAO.id, 'parte 2: um exercício do nível');
+  acertarTudo(); await espera(()=>$('#sessDlg').open); $('#sessSeguir').click();
+  ok(currentView==='eco' && eco.id===sessaoHoje().plano[2].id && !$('#ecoJogo').hidden, 'parte 3: a música do dia');
+  ecoFim(); ok(await espera(()=>$('#sessDlg').open), 'fim da sessão'); ok(sessaoFeita() && state.progress.days[dayKey()].sessao, 'o dia fica marcado');
+  $('#sessSeguir').click(); ok(currentView==='inicio' && $('#v-inicio').classList.contains('sess-feita') && !document.body.classList.contains('em-sessao'));
+  igual(acad.modo, modo0, 'a Academia volta ao modo que a pessoa usava');
+  // trocar de aba no meio larga a sessão
+  store.set('sessao', null); sessaoComecar(); go('teclado'); ok(!sessao.ativa && $('#sessBarra').hidden, 'saiu para outra aba: a barra some');
+  ecoParar(); store.set('sessao', s0); state.progress = JSON.parse(prog); saveProgress(); carregarExercicio(ex0); renderSessao(); go('inicio');
+});
 teste('Início de quem volta: modos em cartões, faixa do Doly, convite que sai ao tocar e um só Continuar à vista', async () => {
   go('inicio'); await new Promise(r=>setTimeout(r,250));
   igual($$('.ini-modos a[data-go]').length, 4, 'Teclado, Melodias, Acordes e Ritmo em cartões');
@@ -1380,9 +1441,9 @@ teste('Início de quem volta: modos em cartões, faixa do Doly, convite que sai 
   iniTocar(iniBotoes[0]); ok(cv.classList.contains('some'), 'tocou: o convite sai');
   cv.classList.remove('some');
   scrollTo(0, 0); await new Promise(r=>setTimeout(r,250));
-  const cta = $('#heroCta').offsetParent ? $('#heroCta') : $('#inContBtn'), r = cta.getBoundingClientRect();
+  const cta = ['#iniGuia','#heroCta','#sessBtn','#inContBtn'].map($).find(e=>e.offsetParent), r = cta.getBoundingClientRect();
   const sumiu = ()=>document.body.classList.contains('cta-a-vista') && getComputedStyle($('#topoCta')).visibility==='hidden';
-  for(let i=0;i<20 && !sumiu();i++) await new Promise(r=>requestAnimationFrame(()=>setTimeout(r,60))); // o vigia de rolagem só avisa quando a tela desenha
+  for(let i=0;i<20 && !sumiu();i++) await new Promise(r=>{ requestAnimationFrame(()=>setTimeout(r,60)); setTimeout(r,200); }); // o vigia de rolagem só avisa quando a tela desenha
   if(r.top>=0 && r.bottom<=innerHeight) ok(sumiu(), 'o botão do topo some enquanto o da tela está à vista');
   go('inicio');
 });

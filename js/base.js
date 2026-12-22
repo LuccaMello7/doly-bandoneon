@@ -78,6 +78,18 @@ function parseNote(s){
 function contarUso(nome){
   contarEvento('uso/' + nome, nome);
 }
+// Funil: até onde vai quem chega (abriu, tocou um botão, terminou uma atividade, voltou outro dia). Cada passo conta uma vez
+// por aparelho: a marca fica aqui ('funil') e só o nome do passo, sem nada da pessoa, entra na soma. Quem já usava o app
+// antes de o funil existir fica de fora, para não parecer gente nova.
+const FUNIL = {abriu:'1-abriu', tocou:'2-tocou', terminou:'3-terminou', voltou:'4-voltou'};
+let funil = store.get('funil', null);
+if(!funil){ funil = store.get('perfilAluno', null) || store.get('aberturas', 0) || Object.keys(state.progress.days || {}).length ? {antes:1} : {}; store.set('funil', funil); }
+function contarFunil(passo){
+  if(funil.antes || funil[passo]) return;
+  funil[passo] = 1; store.set('funil', funil);
+  const enviar = () => contarEvento('funil/' + FUNIL[passo], FUNIL[passo]);
+  if(!enviar() && document.readyState !== 'complete') addEventListener('load', enviar, {once:true}); // o GoatCounter carrega depois
+}
 function contarEvento(caminho, titulo){
   try{ if(window.goatcounter && goatcounter.count){ goatcounter.count({path: caminho, title: titulo, event: true}); return true; } }catch(e){}
   return false;

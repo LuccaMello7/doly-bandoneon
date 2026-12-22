@@ -306,8 +306,17 @@ function alternarEdicaoDedos(){
   $('#acStrip').classList.toggle('editando', editandoDedos);
   $('#acDedoPop').hidden = true;
   if(editandoDedos){ $('#acGuia').checked = true; renderFaixa(); acadFeed(t('Toque numa nota da faixa para escolher o dedo. Toque em "Editar digitação" de novo para terminar.')); }
-  else acadFeed(t('Digitação salva. Ela aparece no instrutor como "digitação do professor".'), 'ok');
+  else { acadFeed(t('Digitação salva. Ela aparece no instrutor como "digitação do professor".'), 'ok');
+    if(digitacaoDe(acad.ex.id) && !acad.ex.minha) avisar(`<span>${t('Quer oferecer esta digitação ao BanDoly? Ela só entra no app depois de revisada, com a fonte.')}</span><button type="button" class="btn sec" data-oferecer-dedos>${t('Enviar para revisão')}</button>`); }
 }
+// O app não inventa dedilhado: quem toca pode mandar o seu, com a fonte, pela janela de Sugestões (nada sai sem a pessoa enviar)
+function textoDigitacao(){
+  const dg = digitacaoDe(acad.ex.id) || {};
+  const notas = acad.todos.filter(e=>dg[e.id]!=null).map(e=>`${e.k+1}. ${noteName(e.midi)} (${maoNome(e.mao)}): ${dg[e.id]}`);
+  return [t('Digitação para revisão: {}', t(acad.ex.titulo)) + ` [${acad.ex.id}]`, '', ...notas, '', t('Fonte (método e página, ou o professor que indicou):') + ' ', t('Quem está enviando:') + ' '].join('\n');
+}
+document.addEventListener('click', e=>{ if(!e.target.closest('[data-oferecer-dedos]')) return;
+  $('#toast').hidden = true; $('#sugTexto').value = textoDigitacao(); abrirSugestao(); });
 $('#acDigitar').onclick = alternarEdicaoDedos;
 $('#acStrip').addEventListener('click', e=>{
   if(!editandoDedos) return;

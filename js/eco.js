@@ -561,6 +561,7 @@ function ecoFim(){
   }
   f.scrollIntoView({block:'center', behavior: movReduzido()?'auto':'smooth'});
   if(estrelas===3 || (recorde && ant) || doDia || liberou) setTimeout(comemorar, 700); else vibrar('ok');
+  ganchosFim.forEach(g=>g({tipo:'eco', id:eco.id, estrelas, erros:eco.erros}));
 }
 function ecoParar(){ ecoLimpar(); $('#ecoGaucho').classList.remove('aparece'); ecoVid.pause(); ecoFimVid.pause(); eco.fase = ''; $('#ecoJogo').hidden = true; $('#ecoFimCard').hidden = true; $('#ecoEscolha').hidden = false; }
 

@@ -358,6 +358,21 @@ Antes de desenhar ou mudar uma tela, liste os estados dela e desenhe cada um. Te
 
 Na maquete, mostre pelo menos o estado principal, o "antes de começar" e o celular; nos pontos da maquete, diga quais estados mudam.
 
+## Primeira visita e sessão de 5 minutos (desde 2026-12-22)
+
+- **Tocar vem antes de perguntar.** Quem chega vê o título, o guia de três passos e o instrumento. O guia toma o lugar dos botões da apresentação. As três perguntas só abrem no fim dele ("Montar o meu caminho") ou no Começar de quem pulou. Nenhuma janela abre sozinha.
+- **O que falta tocar tem contorno lavanda:** o botão aceso no passo 1 e o outro lado do fole no passo 2.
+- **Praticar 5 minutos** é o cartão principal de quem volta e fica com o verde. O Continuar do caminho fica sem fundo ao lado dele. Com a sessão feita, os dois trocam.
+- **Lista de partes:** número em círculo de 32px; a parte da vez em osso, a feita em lavanda com o sinal de certo. O nome em cima, o detalhe em 13px embaixo.
+- **Durante a sessão, no celular,** a barra "Parte 1 de 3" fica no lugar do menu de baixo, e o topo e os textos de apoio saem, para o teclado caber inteiro.
+- **Entre uma parte e outra** há uma janela só, com um botão de ir. "Voltar ao Início" não é ir adiante: fica em osso, sem verde.
+
+### Telas longas no celular
+- A lista das Lições vira uma linha ("Lição 3 de 11 · Ver todas") e a lição tem "Ir para o exercício".
+- Melodias parada mostra o teclado logo depois do Começar; tocando, a partitura volta para cima dele.
+- Conquistas mostra as ganhas e as próximas; o resto abre em "Ver todas as conquistas".
+- Texto que só explica um rótulo já claro (rotina, passos do professor) aparece no computador e sai no celular.
+
 ## Do's and Don'ts
 
 ### Do:
@@ -387,5 +402,5 @@ Na maquete, mostre pelo menos o estado principal, o "antes de começar" e o celu
 
 ### Dívida conhecida (não é regra do sistema)
 Todas as abas e as páginas abertas seguem o sistema desde 2026-11-10. O que ainda destoa:
-- **CSS em camadas:** as regras antigas continuam no começo do `css/app.css` e os blocos do mundo novo, no fim, as sobrescrevem. Os aliases `--gold`, `--gold2`, `--navy` e `--cream` existem por causa delas. Ao mexer numa peça, reescreva a regra de origem em vez de empilhar mais uma sobrescrita; superfícies novas usam só os nomes do mundo novo.
+- **CSS em camadas:** as regras antigas continuam no começo do `css/app.css` e os blocos do mundo novo, no fim, as completam. Desde 2026-12-22 não sobra regra morta: `ferramentas/limpar_css.py` tira a classe que ninguém usa e a propriedade sempre trocada mais abaixo, e os testes falham se voltar a sobrar. Os aliases `--gold`, `--gold2`, `--navy` e `--cream` existem por causa das regras antigas. Ao mexer numa peça, reescreva a regra de origem em vez de empilhar mais uma sobrescrita; superfícies novas usam só os nomes do mundo novo. Ainda falta juntar, área por área, as regras do mesmo componente que estão longe uma da outra.
 - **Resolvido em 2026-11-10:** o afinador não usa mais vermelho nem verde (a zona afinada e a nota ficam em lavanda); "certo" e "feito" em todo o app são lavanda (`--green` virou lavanda); Anterior/Próxima usam o ícone de seta; Ritmo ganhou palco próprio (o compasso grande e o andamento em numeral) e Ajustes virou listas de linhas em duas colunas.

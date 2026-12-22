@@ -70,7 +70,7 @@ function iniVisor(it){
   $('#iniAbre').textContent = noteName(it.b.open); $('#iniFecha').textContent = noteName(it.b.close);
 }
 function iniTocar(it){
-  iniFimDemo(); iniGuiaToque(it); $('#iniConvite').classList.add('some'); // tocou: o convite acima do instrumento sai
+  contarFunil('tocou'); iniFimDemo(); iniGuiaToque(it); $('#iniConvite').classList.add('some'); // tocou: o convite acima do instrumento sai
   const k = it.mao + it.b.id; if(ini.ativos[k]) return;
   ini.ativos[k] = true; it.el.classList.add('on');
   startVoice('ini'+k, it.b[ini.fole], it.mao);
@@ -153,7 +153,8 @@ $('#iniTrechoBtn').onclick = ()=>{
 ganchosAba.push(v=>{ if(v !== 'inicio' && iniTrecho.tocando) iniPararTrecho(); });
 
 /* ---------- Minuto guiado: o bisonoro em três passos (primeira visita) ----------
-   1. toque o botão aceso → 2. troque o fole e toque o mesmo botão → 3. "nota diferente!" e o convite para a lição 1.
+   Vem antes de qualquer pergunta: a pessoa toca primeiro, e as três perguntas (js/trilha.js) abrem no fim, para montar o caminho.
+   1. toque o botão aceso → 2. troque o fole e toque o mesmo botão → 3. "nota diferente!" e o convite para montar o caminho.
    Segurar o botão e trocar o fole também conta. Feito ou pulado, não aparece mais (store 'guiaInicio'). */
 const guia = {passo:0, alvo:null, fole:null};
 function iniGuiaMostrar(){
@@ -161,25 +162,27 @@ function iniGuiaMostrar(){
   guia.alvo = ini.demo; guia.passo = 1; iniGuiaRender();
 }
 function iniGuiaRender(){
-  const box = $('#iniGuia'); box.hidden = !guia.passo;
+  const box = $('#iniGuia'); box.hidden = !guia.passo; $('#v-inicio').classList.toggle('guiando', !!guia.passo);
+  $$('#iniInst .ini-chave button').forEach(b=>b.classList.toggle('guia', guia.passo===2 && b.dataset.fole!==ini.fole && ini.fole===guia.fole));
   if(!guia.passo) return;
   $$('#iniGuia .ini-guia-pontos li').forEach((li, i)=>{ li.classList.toggle('feito', i < guia.passo - 1); li.classList.toggle('atual', i === guia.passo - 1); });
   iniBotoes.forEach(x=>x.el.classList.remove('guia'));
   if(guia.passo < 3 && guia.alvo) guia.alvo.el.classList.add('guia');
   const dir = d => d==='open' ? t('abrindo') : t('fechando'), b = guia.alvo.b;
   const [forte, resto] = guia.passo === 1 ? [t('Toque o botão aceso.'), t('Ele fica na mão direita. Ouça a nota.')]
-    : guia.passo === 2 ? [t('Agora troque o fole e toque o mesmo botão.'), t('Use a chave {} ou a tecla Espaço.', ini.fole==='open' ? t('Fechando') : t('Abrindo'))]
+    : guia.passo === 2 ? [t('Agora troque o fole e toque o mesmo botão.'), t(innerWidth<TECLADO_CELULAR ? 'Use a chave {}, embaixo do teclado.' : 'Use a chave {} ou a tecla Espaço.', ini.fole==='open' ? t('Fechando') : t('Abrindo'))]
     : [t('Nota diferente!'), t('O mesmo botão deu {} {} e {} {}. Cada botão dá duas notas: uma abrindo o fole, outra fechando. Isso é o bisonoro.',
         noteName(b.open), dir('open'), noteName(b.close), dir('close'))];
   $('#iniGuiaTxt').innerHTML = `<b>${escHtml(forte)}</b> ${escHtml(resto)}`;
   $('#iniGuiaAcoes').innerHTML = guia.passo === 3
-    ? `<button type="button" class="btn" id="iniGuiaLicao">${t('Começar a primeira lição')}<svg aria-hidden="true"><use href="#i-arrow"/></svg></button><button type="button" class="btn-fantasma" id="iniGuiaLivre">${t('Tocar à vontade')}</button>` : '';
+    ? `<button type="button" class="btn-vai" id="iniGuiaLicao">${t(perfilAluno() ? 'Começar a primeira lição' : 'Montar o meu caminho')}<svg aria-hidden="true"><use href="#i-arrow"/></svg></button><button type="button" class="btn-fantasma" id="iniGuiaLivre">${t('Tocar à vontade')}</button>` : '';
   $('#iniGuiaPular').hidden = guia.passo === 3;
   if(guia.passo === 3){ $('#iniGuiaLicao').onclick = ()=>{ iniGuiaFim(); $('#heroCta').click(); }; $('#iniGuiaLivre').onclick = iniGuiaFim; }
 }
 function iniGuiaToque(it){
   if(!guia.passo || guia.passo === 3 || it !== guia.alvo) return;
-  if(guia.passo === 1){ guia.fole = ini.fole; guia.passo = 2; }
+  if(guia.passo === 1){ guia.fole = ini.fole; guia.passo = 2;
+    const c = $('#iniInst .ini-chave'); if(c.getBoundingClientRect().bottom > innerHeight - 96) setTimeout(()=>c.scrollIntoView({block:'nearest', behavior: movReduzido() ? 'auto' : 'smooth'}), 500); } // a chave do fole ficou atrás do menu
   else if(ini.fole !== guia.fole) iniGuiaConcluir();
   iniGuiaRender();
 }
@@ -187,7 +190,14 @@ function iniGuiaFole(){ // segurando o botão aceso e trocando o fole também va
   if(guia.passo === 2 && guia.alvo && ini.fole !== guia.fole && ini.ativos[guia.alvo.mao + guia.alvo.b.id]){ iniGuiaConcluir(); iniGuiaRender(); }
   else if(guia.passo === 2) iniGuiaRender();
 }
-function iniGuiaConcluir(){ guia.passo = 3; store.set('guiaInicio', true); contarUso('guia-inicio'); vibrar && vibrar(30); }
+function iniGuiaConcluir(){ guia.passo = 3;
+  setTimeout(()=>{ if(guia.passo===3 && $('#iniGuia').getBoundingClientRect().top < 64) $('#iniGuia').scrollIntoView({block:'start', behavior: movReduzido() ? 'auto' : 'smooth'}); }, 900); // ouviu a nota: o convite volta à vista
+  store.set('guiaInicio', true); contarUso('guia-inicio'); vibrar && vibrar(30); }
+// o teclado foi refeito (voltou de outra aba): o passo continua, no mesmo botão
+function iniGuiaReligar(){
+  if(!guia.passo) return;
+  guia.alvo = iniBotoes.find(x=>x.mao===guia.alvo.mao && x.b.id===guia.alvo.b.id) || iniBotoes[0]; iniGuiaRender();
+}
 function iniGuiaFim(){ guia.passo = 0; store.set('guiaInicio', true); iniBotoes.forEach(x=>x.el.classList.remove('guia')); iniGuiaRender(); }
 $('#iniGuiaPular').onclick = iniGuiaFim;
 iniGuiaMostrar();
@@ -245,6 +255,7 @@ function renderInicio(es, n, atual){
   $('#iniEcoFases').innerHTML = fs.length<2 ? '' : fs.map((_,i)=>{ const f = ecoFaseFeita(id,i), lib = ecoLiberada(id,i);
     return `<span class="${f ? 'f' : i===prox ? 'a' : ''}">${lib ? i+1 : '<svg aria-hidden="true"><use href="#i-lock"/></svg>'}</span>`; }).join('')
     + `<span class="t ${prox==='tudo' ? 'a' : ''}"><svg aria-hidden="true"><use href="#i-trophy"/></svg></span>`;
+  if(typeof renderSessao==='function') renderSessao(); // Praticar 5 minutos (js/sessao.js)
   // Rotina de hoje
   const feitas = state.progress.days[dayKey()] || {}, falta = ROUTINE.find(r=>!feitas[r.k]);
   $('#iniRotinaTit').textContent = t('{} de {} tarefas', ROUTINE.filter(r=>feitas[r.k]).length, ROUTINE.length);
@@ -262,12 +273,12 @@ if('IntersectionObserver' in window){
     es.forEach(e=>{ if(e.isIntersecting) aVista.add(e.target); else aVista.delete(e.target); });
     document.body.classList.toggle('cta-a-vista', aVista.size>0);
   });
-  ['#heroCta', '#inContBtn'].forEach(sel=>io.observe($(sel)));
+  ['#heroCta', '#inContBtn', '#sessBtn', '#iniGuia'].forEach(sel=>io.observe($(sel)));
 }
 $('#iniFechoCta').onclick = ()=>$('#heroCta').click();
 $('#iniCaminhoCta').onclick = ()=>$('#heroCta').click();
 $('#iniEcoJogar').onclick = ()=>{ eco.id = ecoDoDia(); store.set('ecoMusica', eco.id); go('eco'); ecoComecar(); };
 $('#iniVerCaminho').onclick = e=>{ e.preventDefault(); $('#iniCaminho').scrollIntoView({behavior: movReduzido() ? 'auto' : 'smooth'}); };
 // o mapa dos botões pode mudar em Teclado → Editar layout
-ganchosAba.push(nova=>{ if(nova==='inicio'){ iniMontar(); renderTrilha(); } else iniBotoes.forEach(iniSoltar); });
+ganchosAba.push(nova=>{ if(nova==='inicio'){ iniMontar(); iniGuiaReligar(); renderTrilha(); } else iniBotoes.forEach(iniSoltar); });
 renderTrilha();

@@ -64,6 +64,24 @@ function acadSorteio(hands, dirs, n){
   }
   return {bpm:60, notes, pronto:true};
 }
+// Os botões da vez, no máximo quatro e de uma mão só: os que a pessoa mais erra (um terço ou mais dos toques) ou, sem erros
+// a rever, os próximos que ela ainda não tocou, começando pelas notas naturais do meio da mão direita.
+function acadFracos(max=4){
+  const todos = ['right','left'].flatMap(mao=>state.layout[mao].flatMap(b=>['open','close'].map(dir=>{
+    const s = state.progress.btnStats[statKey(mao, b.id, dir)], n = s ? s.ok + s.err : 0; return {mao, b, dir, midi:b[dir], n, err:s ? s.err : 0, taxa:n ? s.err/n : 0}; })));
+  const deUmaMao = L => { const d = L.filter(x=>x.mao==='right'), e = L.filter(x=>x.mao==='left'); return (e.length>d.length ? e : d).slice(0, max); };
+  const erra = todos.filter(x=>x.err && x.taxa>=1/3).sort((a,b)=>b.taxa-a.taxa || b.err-a.err);
+  const fracos = deUmaMao(erra); if(fracos.length>=2) return {tipo:'fracos', itens:fracos};
+  const meio = x => x.mao==='right' && x.midi>=60 && x.midi<=79 && DO_MAIOR.includes(x.midi%12) ? 0 : x.mao==='right' ? 1 : 2;
+  const novos = todos.filter(x=>!x.n).sort((a,b)=>meio(a)-meio(b) || (a.dir===b.dir ? a.midi-b.midi : a.dir==='open' ? -1 : 1));
+  if(novos.length) return {tipo:'novos', itens:novos.filter(x=>x.mao===novos[0].mao).slice(0, max)};
+  return {tipo:'fracos', itens:deUmaMao([...todos].sort((a,b)=>b.taxa-a.taxa))};
+}
+// Cada botão duas vezes, primeiro os de fole abrindo e depois os de fechando (uma troca de fole só)
+function acadDosFracos({itens}){
+  const seq = ['open','close'].flatMap(d=>{ const L = itens.filter(x=>x.dir===d); return [...L, ...L.slice().reverse()]; });
+  return {bpm:60, notes:seq.map((x,i)=>({midi:x.midi, beats:1, hand:x.mao, t:i, dir:x.dir, btn:x.b})), pronto:true};
+}
 // Mesmo botão abrindo e fechando: duas notas por botão
 function acadParesDeDirecao(n){
   const notes = [], L = state.layout.right.filter(b=>b.open!==b.close), usados = new Set(); // botão com a mesma nota nas duas direções não ensina nada aqui
@@ -141,7 +159,9 @@ const ACADEMIA = [
   get exercicios(){ return minhasMusicas().map(p=>({id:p.id, titulo:p.titulo, desc:p.desc, texto:p.texto, minha:true, origem:p.origem})); }},
 ];
 const todosExercicios = () => ACADEMIA.flatMap(n=>n.exercicios.map(e=>({...e, nivel:n.nivel})));
-const exercicioPorId = id => todosExercicios().find(e=>e.id===id);
+// Fora da lista de níveis: a primeira parte da sessão de 5 minutos (js/sessao.js)
+const ACAD_SESSAO = {id:'sessao-botoes', nivel:1, titulo:'Os seus botões de hoje', desc:'Os botões que você mais erra ou que ainda não tocou, um de cada vez.', gerar:()=>acadDosFracos(acadFracos()), semTempo:true};
+const exercicioPorId = id => id===ACAD_SESSAO.id ? ACAD_SESSAO : todosExercicios().find(e=>e.id===id);
 
 /* ---------- Estado ---------- */
 state.progress.academia = state.progress.academia || {};
@@ -799,6 +819,7 @@ function acadFim(){
   if(prox) $('#acProx').onclick = ()=>{ acad.nivel = prox.nivel; renderAcadNiveis(); carregarExercicio(prox.id); };
   $('#acRelatorio').scrollIntoView({block:'nearest', behavior:'smooth'});
   if($('#acRepetir').checked && pctNotas<100) acad.timers.push(setTimeout(()=>$('#acStart').click(), 2500));
+  ganchosFim.forEach(f=>f({tipo:'academia', id:acad.ex.id, certas:certas.length, total:N}));
 }
 function proximoExercicio(){
   const lista = todosExercicios().filter(e=>!e.pendente), i = lista.findIndex(e=>e.id===acad.ex.id);

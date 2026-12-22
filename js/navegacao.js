@@ -11,6 +11,8 @@ const areaDe = v => Object.keys(AREAS).find(a=>AREAS[a].includes(v)) || 'inicio'
 const ultimaAba = store.get('ultimaAba', {});
 // Outras partes do app avisam aqui o que fazer ao abrir ou sair de uma aba: ganchosAba.push((nova, anterior)=>…)
 const ganchosAba = [];
+// Quando um exercício da Academia ou uma fase do RepeTCHÊ termina: ganchosFim.push(({tipo, id, certas, total})=>…)
+const ganchosFim = [];
 let currentView='inicio';
 // Mostra a aba v e para o que estiver tocando nas outras
 function go(v){

@@ -168,6 +168,12 @@
       <div class="ini-volta ini-so-volta">
         <h2 class="ini-tit"><b class="ini-ola" id="iniOla">¡Buenas!</b> <span>El bandoneón te espera.</span></h2>
         <div class="ini-volta-grade">
+          <!-- Praticar 5 minutos (js/sessao.js): três partes montadas pelo app -->
+          <div class="ini-painel ini-sess" id="iniSess">
+            <div class="ini-sess-topo"><h2 id="sessTit">Practicar 5 minutos</h2><p id="sessSub"></p></div>
+            <ol class="sess-partes" id="sessPartes"></ol>
+            <button type="button" class="btn-vai" id="sessBtn" data-sessao><span id="sessBtnTxt">Comenzar</span><svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
+          </div>
           <div class="ini-painel ini-cont">
             <h2 id="inContTit"></h2>
             <p id="inContSub"></p>
@@ -180,6 +186,12 @@
             <div class="ini-seq-pe"><div><small>Récord</small><b id="iniRecorde"></b></div><div><small>Esta semana</small><b id="iniSemanaN"></b></div></div>
           </div>
         </div>
+      </div>
+      <div class="ini-guia ini-so-novo" id="iniGuia" role="status" aria-live="polite" hidden>
+        <ol class="ini-guia-pontos" aria-hidden="true"><li></li><li></li><li></li></ol>
+        <p class="ini-guia-txt" id="iniGuiaTxt"></p>
+        <div class="ini-guia-acoes" id="iniGuiaAcoes"></div>
+        <button type="button" class="ini-guia-pular" id="iniGuiaPular">Saltar</button>
       </div>
       <div class="ini-inst" id="iniInst" data-fole="open">
         <span class="ini-console-rot" aria-hidden="true">Bandoneón</span>
@@ -205,12 +217,6 @@
             <button type="button" class="btn sec btn-play ini-trecho-btn" id="iniTrechoBtn">Escuchar un fragmento de tango</button></div>
           <div class="ini-pautas" id="iniPauta" role="img" aria-label="Las notas que tocaste, en la partitura"></div>
           <p class="ini-pauta-dica" id="iniPautaDica">Las notas que toques aparecen acá, en clave de sol (agudos) o en clave de fa (graves).</p>
-        </div>
-        <div class="ini-guia ini-so-novo" id="iniGuia" role="status" aria-live="polite" hidden>
-          <ol class="ini-guia-pontos" aria-hidden="true"><li></li><li></li><li></li></ol>
-          <p class="ini-guia-txt" id="iniGuiaTxt"></p>
-          <div class="ini-guia-acoes" id="iniGuiaAcoes"></div>
-          <button type="button" class="ini-guia-pular" id="iniGuiaPular">Saltar</button>
         </div>
       </div>
     </div>
@@ -387,6 +393,7 @@
       <div class="card" id="routineCard">
       <h2 class="card-tit">Rutina de hoy</h2>
       <div id="week" class="week"></div>
+      <button type="button" class="btn sec sess-atalho" data-sessao><svg aria-hidden="true"><use href="#i-play"/></svg><span>Practicar 5 minutos</span></button>
       <div id="routine" class="routine"></div>
     </div>
     </div>
@@ -411,6 +418,7 @@
     <p class="pf-mapa-leg"><span><i class="nunca"></i>todavía sin practicar</span><span><i style="--acc:.35"></i>acierta poco</span><span><i style="--acc:1"></i>acierta siempre</span></p>
   </div>
   <div class="insignias" id="insignias"></div>
+  <button type="button" class="btn sec so-celular ins-mais" id="insMais" aria-expanded="false" aria-controls="insignias">Ver todos los logros</button>
   </div>
 </section>
 
@@ -1431,10 +1439,18 @@
   </div>
   <button type="button" class="qn-ref-sem" id="qnRefSem">Seguir sin el Do en las próximas preguntas</button>
 </dialog>
+<!-- Praticar 5 minutos: entre uma parte e outra, e a barra durante a prática (js/sessao.js) -->
+<dialog class="boas sess-dlg" id="sessDlg" aria-labelledby="sessDlgTit">
+  <h2 id="sessDlgTit"></h2>
+  <p class="muted" id="sessDlgTxt"></p>
+  <ol class="sess-partes" id="sessDlgPartes"></ol>
+  <div class="row bv-acoes"><button type="button" class="btn-vai" id="sessSeguir"></button><button type="button" class="btn ghost" id="sessParar"></button></div>
+</dialog>
+<div class="sess-barra" id="sessBarra" role="status" hidden><span class="sess-pontos" id="sessPontos" aria-hidden="true"></span><span class="sess-barra-txt" id="sessBarraTxt"></span><button type="button" class="btn ghost" id="sessSair">Salir</button></div>
 <dialog class="boas" id="boasVindas" aria-labelledby="bvTit">
   <form method="dialog" id="bvForm">
-    <h2 id="bvTit">¡Bienvenido a BanDoly!</h2>
-    <p class="muted">BanDoly es una app gratuita para aprender bandoneón. Tres preguntas rápidas arman tu camino de estudio.</p>
+    <h2 id="bvTit">Armá tu camino</h2>
+    <p class="muted">Tres preguntas rápidas y BanDoly te muestra por dónde empezar.</p>
     <div class="bv-pontos" aria-hidden="true"><i class="on"></i><i></i><i></i></div>
     <fieldset class="bv-passo on" data-passo="0"><legend>¿Ya tocaste algún instrumento?</legend><label class="op"><input type="radio" name="exp" value="nunca"><span class="op-ic"><svg aria-hidden="true"><use href="#i-note"/></svg></span><span>Nunca toqué</span></label><label class="op"><input type="radio" name="exp" value="outro"><span class="op-ic"><svg aria-hidden="true"><use href="#i-music"/></svg></span><span>Toco otro instrumento</span></label><label class="op"><input type="radio" name="exp" value="bandoneon"><span class="op-ic"><svg aria-hidden="true"><use href="#i-bellows"/></svg></span><span>Ya toco el bandoneón</span></label></fieldset>
     <fieldset class="bv-passo" data-passo="1"><legend>¿Tenés un bandoneón a mano?</legend><label class="op"><input type="radio" name="inst" value="sim"><span class="op-ic"><svg aria-hidden="true"><use href="#i-bellows"/></svg></span><span>Sí, tengo uno</span></label><label class="op"><input type="radio" name="inst" value="nao"><span class="op-ic"><svg aria-hidden="true"><use href="#i-keys"/></svg></span><span>Todavía no: voy a usar el teclado de la app</span></label></fieldset>
@@ -1537,6 +1553,7 @@
 <script src="../js/cascata.js" defer></script>
 <script src="../js/trilha.js" defer></script>
 <script src="../js/inicio.js" defer></script>
+<script src="../js/sessao.js" defer></script>
 <script src="../js/professor.js" defer></script>
 <script src="../js/relatorio.js" defer></script>
 <script src="../js/teoria.js" defer></script>

@@ -1,2 +1,2 @@
-tests/_execucao.html
+tests/_execucao*.html
 __pycache__/

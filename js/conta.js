@@ -20,7 +20,7 @@ const TERMOS_VERSAO = '2026-11-10';
 // O que é deste aparelho e não viaja para a conta: MIDI, microfone, teclado do computador, avisos já vistos, aba
 const NAO_SINCRONIZA = new Set(['ultimaAba', 'pcLigado', 'pcDica', 'midiBotoes', 'midiCC', 'midiForca', 'micLimiar',
   'avisoProfVisto', 'instalarNao', 'aberturas', 'lang', 'contaAceite',
-  'relatorios', 'turmaConvite']); // relatórios recebidos de alunos e o convite de turma pendente também ficam só no aparelho
+  'relatorios', 'turmaConvite', 'funil', 'sessao']); // relatórios recebidos de alunos e o convite de turma pendente também ficam só no aparelho
 
 let sb = null, contaUsuario = null, contaSincronizando = false, contaUltima = null, contaErro = '', contaEnvioTimer = 0;
 let contaVoltaPara = 'inicio', contaEnviadoEmail = '', contaReenvioAte = 0, contaReenvioTimer = 0;

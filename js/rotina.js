@@ -28,6 +28,7 @@ const KIND_TO_ROUTINE = {melodia:'repertorio', acordes:'repertorio'};
 function logPractice(kind){
   const k = KIND_TO_ROUTINE[kind] || kind, d = state.progress.days[dayKey()] = state.progress.days[dayKey()] || {};
   if(!d[k]){ d[k]=true; saveProgress(); }
+  contarFunil('terminou');
 }
 function streak(){
   let n=0; const d=new Date();
@@ -59,3 +60,5 @@ function renderRoutine(){
       <button class="btn sec" data-r="${i}">${done[r.k]?'De novo':'Ir'}</button></div>`).join('');
 }
 $('#routine').addEventListener('click', e=>{ const b=e.target.closest('[data-r]'); if(b) ROUTINE[+b.dataset.r].go(); });
+// Funil (js/base.js): o primeiro dia fica anotado; abrir o app em outro dia conta "voltou"
+if(!funil.antes){ if(!funil.dia){ funil.dia = dayKey(); store.set('funil', funil); } else if(funil.dia !== dayKey()) contarFunil('voltou'); contarFunil('abriu'); }

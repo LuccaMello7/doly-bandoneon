@@ -159,14 +159,19 @@ function tarefaToque(b, m, k){
 let curLesson=0, lessonAnswered={}, lessonKb=null, lessonCount={open:0,close:0}, lessonDir='open';
 const lessonTr = i => (typeof LICOES_TRAD!=='undefined' && LICOES_TRAD[state.lang] && LICOES_TRAD[state.lang][i]) || LESSONS[i];
 function renderLessonList(){
-  $('#lessonList').innerHTML='<h3 style="margin-top:0">Lições</h3>'+LESSONS.map((l,i)=>
+  // no celular a lista fica recolhida numa linha só; tocar nela abre as onze
+  $('#lessonList').innerHTML='<h3 style="margin-top:0">Lições</h3>'+`<button type="button" class="so-celular lic-abrir" aria-expanded="${$('#lessonList').classList.contains('aberta')}"><span>${t('Lição {} de {}', curLesson+1, LESSONS.length)}</span><span>Ver todas</span></button>`+LESSONS.map((l,i)=>
     `<button data-i="${i}" class="${i===curLesson?'active':''}">${lessonTr(i).title}${state.progress.lessons[i]?'<span class="done">✓</span>':''}</button>`).join('');
 }
-$('#lessonList').addEventListener('click',e=>{ const b=e.target.closest('button'); if(b){ curLesson=+b.dataset.i; renderLesson(); } });
+$('#lessonList').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return;
+  if(b.dataset.i==null){ b.setAttribute('aria-expanded', $('#lessonList').classList.toggle('aberta')); return; }
+  $('#lessonList').classList.remove('aberta'); trocarLicao(+b.dataset.i); });
+// Troca de lição a pedido: volta para o começo do texto (o Próxima fica no fim da página)
+function trocarLicao(i){ curLesson=i; renderLesson(); const c=$('#lessonBody'); if(c.getBoundingClientRect().top<0 || innerWidth<TECLADO_CELULAR) c.scrollIntoView({block:'start', behavior: movReduzido()?'auto':'smooth'}); }
 function renderLesson(){
   renderLessonList();
   const L=LESSONS[curLesson], T=lessonTr(curLesson); lessonAnswered={}; const answered=lessonAnswered;
-  $('#lessonBody').innerHTML=`<h2>${T.title}</h2>${T.html}${TAREFAS_LICAO[curLesson]?'<div class="tarefa" id="lessonTarefa"></div>':''}<h3>Verifique o que aprendeu</h3>`+
+  $('#lessonBody').innerHTML=`<h2>${T.title}</h2>${TAREFAS_LICAO[curLesson]||lessonNeedsExercise()?'<button type="button" class="btn sec so-celular" data-lic-ir>Ir para o exercício</button>':''}${T.html}${TAREFAS_LICAO[curLesson]?'<div class="tarefa" id="lessonTarefa"></div>':''}<h3>Verifique o que aprendeu</h3>`+
     T.quiz.map((q,qi)=>`<div class="q" data-q="${qi}"><div>${q.q}</div><div class="opts">${q.o.map((o,oi)=>`<button class="btn sec" data-o="${oi}">${o}</button>`).join('')}</div><div class="fb muted"></div></div>`).join('')+
     `<div class="row" style="margin-top:12px"><button class="btn sec" id="prevL" ${curLesson===0?'disabled':''}><svg class="seta-v" aria-hidden="true"><use href="#i-voltar"/></svg>Anterior</button><button class="btn" id="nextL" ${curLesson===LESSONS.length-1?'disabled':''}>Próxima<svg class="seta-i" aria-hidden="true"><use href="#i-arrow"/></svg></button></div>`;
   $$('#lessonBody .q').forEach(qe=>qe.addEventListener('click',e=>{
@@ -177,8 +182,9 @@ function renderLesson(){
     else { btn.classList.add('wrong'); qe.querySelector('.fb').textContent='Ainda não, tente outra opção.'; }
     tryCompleteLesson();
   }));
-  $('#prevL').onclick=()=>{ curLesson--; renderLesson(); };
-  $('#nextL').onclick=()=>{ curLesson++; renderLesson(); };
+  $('#prevL').onclick=()=>trocarLicao(curLesson-1);
+  $('#nextL').onclick=()=>trocarLicao(curLesson+1);
+  const ir=$('#lessonBody [data-lic-ir]'); if(ir) ir.onclick=()=>$('#lessonKbd,#lessonTarefa').scrollIntoView({block:'start', behavior: movReduzido()?'auto':'smooth'});
   montarTarefa(curLesson);
   const host=$('#lessonKbd');
   if(host){

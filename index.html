@@ -167,6 +167,12 @@
       <div class="ini-volta ini-so-volta">
         <h2 class="ini-tit"><b class="ini-ola" id="iniOla">Buenas!</b> <span>O bandoneon te espera.</span></h2>
         <div class="ini-volta-grade">
+          <!-- Praticar 5 minutos (js/sessao.js): três partes montadas pelo app -->
+          <div class="ini-painel ini-sess" id="iniSess">
+            <div class="ini-sess-topo"><h2 id="sessTit">Praticar 5 minutos</h2><p id="sessSub"></p></div>
+            <ol class="sess-partes" id="sessPartes"></ol>
+            <button type="button" class="btn-vai" id="sessBtn" data-sessao><span id="sessBtnTxt">Começar</span><svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
+          </div>
           <div class="ini-painel ini-cont">
             <h2 id="inContTit"></h2>
             <p id="inContSub"></p>
@@ -179,6 +185,12 @@
             <div class="ini-seq-pe"><div><small>Recorde</small><b id="iniRecorde"></b></div><div><small>Esta semana</small><b id="iniSemanaN"></b></div></div>
           </div>
         </div>
+      </div>
+      <div class="ini-guia ini-so-novo" id="iniGuia" role="status" aria-live="polite" hidden>
+        <ol class="ini-guia-pontos" aria-hidden="true"><li></li><li></li><li></li></ol>
+        <p class="ini-guia-txt" id="iniGuiaTxt"></p>
+        <div class="ini-guia-acoes" id="iniGuiaAcoes"></div>
+        <button type="button" class="ini-guia-pular" id="iniGuiaPular">Pular</button>
       </div>
       <div class="ini-inst" id="iniInst" data-fole="open">
         <span class="ini-console-rot" aria-hidden="true">Bandoneon</span>
@@ -204,12 +216,6 @@
             <button type="button" class="btn sec btn-play ini-trecho-btn" id="iniTrechoBtn">Ouvir um trecho de tango</button></div>
           <div class="ini-pautas" id="iniPauta" role="img" aria-label="As notas que você tocou, na partitura"></div>
           <p class="ini-pauta-dica" id="iniPautaDica">As notas que você tocar aparecem aqui, na clave de sol (agudos) ou na de fá (graves).</p>
-        </div>
-        <div class="ini-guia ini-so-novo" id="iniGuia" role="status" aria-live="polite" hidden>
-          <ol class="ini-guia-pontos" aria-hidden="true"><li></li><li></li><li></li></ol>
-          <p class="ini-guia-txt" id="iniGuiaTxt"></p>
-          <div class="ini-guia-acoes" id="iniGuiaAcoes"></div>
-          <button type="button" class="ini-guia-pular" id="iniGuiaPular">Pular</button>
         </div>
       </div>
     </div>
@@ -386,6 +392,7 @@
       <div class="card" id="routineCard">
       <h2 class="card-tit">Rotina de hoje</h2>
       <div id="week" class="week"></div>
+      <button type="button" class="btn sec sess-atalho" data-sessao><svg aria-hidden="true"><use href="#i-play"/></svg><span>Praticar 5 minutos</span></button>
       <div id="routine" class="routine"></div>
     </div>
     </div>
@@ -410,6 +417,7 @@
     <p class="pf-mapa-leg"><span><i class="nunca"></i>ainda não treinado</span><span><i style="--acc:.35"></i>acerta pouco</span><span><i style="--acc:1"></i>acerta sempre</span></p>
   </div>
   <div class="insignias" id="insignias"></div>
+  <button type="button" class="btn sec so-celular ins-mais" id="insMais" aria-expanded="false" aria-controls="insignias">Ver todas as conquistas</button>
   </div>
 </section>
 
@@ -1430,10 +1438,18 @@
   </div>
   <button type="button" class="qn-ref-sem" id="qnRefSem">Seguir sem o Dó nas próximas perguntas</button>
 </dialog>
+<!-- Praticar 5 minutos: entre uma parte e outra, e a barra durante a prática (js/sessao.js) -->
+<dialog class="boas sess-dlg" id="sessDlg" aria-labelledby="sessDlgTit">
+  <h2 id="sessDlgTit"></h2>
+  <p class="muted" id="sessDlgTxt"></p>
+  <ol class="sess-partes" id="sessDlgPartes"></ol>
+  <div class="row bv-acoes"><button type="button" class="btn-vai" id="sessSeguir"></button><button type="button" class="btn ghost" id="sessParar"></button></div>
+</dialog>
+<div class="sess-barra" id="sessBarra" role="status" hidden><span class="sess-pontos" id="sessPontos" aria-hidden="true"></span><span class="sess-barra-txt" id="sessBarraTxt"></span><button type="button" class="btn ghost" id="sessSair">Sair</button></div>
 <dialog class="boas" id="boasVindas" aria-labelledby="bvTit">
   <form method="dialog" id="bvForm">
-    <h2 id="bvTit">Bem-vindo ao BanDoly!</h2>
-    <p class="muted">O BanDoly é um app grátis para aprender bandoneon. Três perguntas rápidas montam o seu caminho de estudo.</p>
+    <h2 id="bvTit">Monte o seu caminho</h2>
+    <p class="muted">Três perguntas rápidas, e o BanDoly mostra por onde começar.</p>
     <div class="bv-pontos" aria-hidden="true"><i class="on"></i><i></i><i></i></div>
     <fieldset class="bv-passo on" data-passo="0"><legend>Você já tocou algum instrumento?</legend><label class="op"><input type="radio" name="exp" value="nunca"><span class="op-ic"><svg aria-hidden="true"><use href="#i-note"/></svg></span><span>Nunca toquei</span></label><label class="op"><input type="radio" name="exp" value="outro"><span class="op-ic"><svg aria-hidden="true"><use href="#i-music"/></svg></span><span>Toco outro instrumento</span></label><label class="op"><input type="radio" name="exp" value="bandoneon"><span class="op-ic"><svg aria-hidden="true"><use href="#i-bellows"/></svg></span><span>Já toco bandoneon</span></label></fieldset>
     <fieldset class="bv-passo" data-passo="1"><legend>Você tem um bandoneon em mãos?</legend><label class="op"><input type="radio" name="inst" value="sim"><span class="op-ic"><svg aria-hidden="true"><use href="#i-bellows"/></svg></span><span>Sim, tenho um</span></label><label class="op"><input type="radio" name="inst" value="nao"><span class="op-ic"><svg aria-hidden="true"><use href="#i-keys"/></svg></span><span>Ainda não: vou usar o teclado do app</span></label></fieldset>
@@ -1536,6 +1552,7 @@
 <script src="js/cascata.js" defer></script>
 <script src="js/trilha.js" defer></script>
 <script src="js/inicio.js" defer></script>
+<script src="js/sessao.js" defer></script>
 <script src="js/professor.js" defer></script>
 <script src="js/relatorio.js" defer></script>
 <script src="js/teoria.js" defer></script>

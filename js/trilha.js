@@ -1,5 +1,5 @@
 /* ================== Caminho de estudo, conquistas e compartilhar ================== */
-// Na primeira visita, três perguntas (experiência, se tem bandoneon e o objetivo) montam o caminho
+// Depois do primeiro toque, três perguntas (experiência, se tem bandoneon e o objetivo) montam o caminho
 // mostrado na tela Início. Cada etapa sabe se já foi feita olhando o progresso salvo, então nada é
 // marcado à mão. As conquistas também saem do progresso; a data em que cada uma foi ganha fica em
 // state.progress.insignias, e ela continua ganha mesmo que o recorde caia depois.
@@ -102,23 +102,27 @@ $('#trilha').addEventListener('click', e=>{
   const b = e.target.closest('[data-etapa]'); if(!b) return;
   const et = ETAPAS.find(x=>x.id===b.dataset.etapa); if(et) et.ir();
 });
-$('#heroCta').onclick = ()=>{ const es = etapasDoAluno(), i = es.findIndex(e=>!e.feito()); if(i<0) go('perfil'); else es[i].ir(); };
+function irParaEtapa(){ const es = etapasDoAluno(), i = es.findIndex(e=>!e.feito()); if(i<0) go('perfil'); else es[i].ir(); }
+// quem está começando responde antes as três perguntas; pulou as perguntas, vai direto para a primeira etapa
+$('#heroCta').onclick = ()=>{ if(!perfilAluno() && !etapasDoAluno().some(e=>e.feito())) abrirBoasVindas(irParaEtapa); else irParaEtapa(); };
 $('#trilhaMais').onclick = ()=>{ trilhaAberta = !trilhaAberta; renderTrilha(); };
 // marcos que o resto do app não registra
 $('.doly-link').addEventListener('click', ()=>marcar('doly'));
 
-/* ---------- Primeira visita: três perguntas, uma por vez ---------- */
-let bvPasso = 0;
+/* ---------- As três perguntas, uma por vez ----------
+   Não abrem sozinhas: vêm depois do minuto guiado do Início, no Começar ou em Meu estudo → Refazer. */
+let bvPasso = 0, bvAoPular = null;
 function bvMostrar(i){
   bvPasso = i;
   $$('#bvForm .bv-passo').forEach(f=>f.classList.toggle('on', +f.dataset.passo===i));
   $$('#bvForm .bv-pontos i').forEach((p,k)=>p.classList.toggle('on', k<=i));
   $('#bvVoltar').hidden = i===0;
 }
-function abrirBoasVindas(){
+function abrirBoasVindas(aoPular){
   const d = $('#boasVindas'); if(!d || !d.showModal || d.open) return;
   const p = perfilAluno() || {};
   for(const k of ['exp','inst','obj']) $$(`#bvForm [name="${k}"]`).forEach(r=>{ r.checked = r.value===p[k]; });
+  bvAoPular = typeof aoPular==='function' ? aoPular : null;
   bvMostrar(0); d.showModal();
 }
 function salvarPerfil(p){
@@ -135,8 +139,8 @@ $('#bvForm').addEventListener('change', e=>{
   $('#trilhaCard').classList.add('destaque'); setTimeout(()=>$('#trilhaCard').classList.remove('destaque'), 1800);
 });
 $('#bvVoltar').onclick = ()=>bvMostrar(Math.max(0, bvPasso-1));
-$('#bvPular').onclick = ()=>{ if(!perfilAluno()) salvarPerfil({pulou:true}); };
-$('#pfRefazer').onclick = abrirBoasVindas;
+$('#bvPular').onclick = ()=>{ if(!perfilAluno()) salvarPerfil({pulou:true}); if(bvAoPular) setTimeout(bvAoPular); };
+$('#pfRefazer').onclick = ()=>abrirBoasVindas();
 
 /* ---------- Conquistas ---------- */
 const acertosNaMao = lado => Object.entries(state.progress.btnStats||{}).filter(([k])=>k.startsWith(lado+'|')).reduce((s,[,v])=>s+v.ok, 0);
@@ -182,15 +186,18 @@ function renderPerfil(){
   const p = perfilAluno();
   const rot = (nome, v) => { const r = $(`#bvForm [name="${nome}"][value="${v}"]`); return r ? r.parentNode.lastChild.textContent : ''; };
   $('#pfPerfil').textContent = p && !p.pulou ? [rot('exp',p.exp), rot('inst',p.inst), rot('obj',p.obj)].join(' · ') : 'Responda as perguntas iniciais para personalizar o seu caminho.';
+  // no celular: as ganhas e as próximas (pelo menos duas, até completar quatro); o resto abre no "Ver todas"
+  let faltam = Math.max(2, 4 - n);
   box.innerHTML = INSIGNIAS.map(x=>{
-    const g = ganhas[x.id];
-    return `<div class="insignia ${g?'ganha':'bloqueada'} ${x.especial?'especial':''}">
+    const g = ganhas[x.id], depois = !g && faltam-- <= 0;
+    return `<div class="insignia ${g?'ganha':'bloqueada'} ${x.especial?'especial':''} ${depois?'depois':''}">
       <div class="medalha"><svg class="filete" aria-hidden="true"><use href="#i-filete"/></svg><span class="medalha-ic">${g ? iconeInsignia(x) : '<svg aria-hidden="true"><use href="#i-lock"/></svg>'}</span></div>
       <b>${x.t}</b><span class="muted">${x.d}</span>
       ${g ? `<span class="insignia-data">${new Date(g+'T12:00').toLocaleDateString(IDIOMAS[state.lang].html)}</span><button type="button" class="btn sec" data-partilhar="${x.id}"><svg aria-hidden="true"><use href="#i-share"/></svg>Compartilhar</button>` : ''}
     </div>`;
   }).join('');
 }
+$('#insMais').onclick = e=>{ const a = $('#insignias').classList.toggle('todas'); e.currentTarget.setAttribute('aria-expanded', a); e.currentTarget.textContent = a ? 'Mostrar menos' : 'Ver todas as conquistas'; };
 $('#insignias').addEventListener('click', e=>{ const b = e.target.closest('[data-partilhar]'); if(b) compartilharInsignia(b.dataset.partilhar); });
 
 // Mapa de botões: cada botão aceso conforme os acertos (abrindo e fechando juntos) nos Desafios e na Academia
@@ -263,8 +270,6 @@ ganchosAba.push(v=>{
   if(v==='estudo') renderPerfil(); // as Conquistas ficam no fim do Meu estudo
 });
 renderPerfil();
-// primeira visita: as perguntas aparecem na tela Início (quem chega por um link para uma aba não é interrompido)
-if(!perfilAluno() && !location.hash) setTimeout(()=>{ if(currentView==='inicio' && !perfilAluno()) abrirBoasVindas(); }, 1200);
 ganchosAba.push(v=>{ if(v === 'estudo') contarNumeros($('#conquistas'), '.pf-conta'); });
 // Pontes: Encontre a nota ↔ Academia nível 1 (treinam a mesma coisa de jeitos diferentes)
 document.addEventListener('click', e=>{
