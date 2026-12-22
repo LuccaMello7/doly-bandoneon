@@ -6,9 +6,11 @@ Monta tests/_execucao.html (o index.html + tests/testes.js), abre no Edge ou
 Chrome em modo headless e mostra o resultado. Sai com código 1 se algo falhar.
 Para usar outro navegador, defina a variável de ambiente NAVEGADOR com o caminho.
 """
-import html, os, re, subprocess, sys, tempfile
+import html, os, re, shutil, subprocess, sys, tempfile
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+os.environ.setdefault('PYTHONIOENCODING', 'utf-8')  # os geradores escrevem acentos; no Windows o padrão é outro
 RAIZ = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RAIZ / 'ferramentas'))
 from gerar_idiomas import com_scripts_idioma
@@ -37,21 +39,24 @@ def main():
         print(f'FALHA  sw.js não guarda "{a}" para uso offline (adicione em ARQUIVOS)')
     # as páginas em espanhol e inglês precisam ser geradas de novo quando o index.html ou o dicionário mudam
     # o mesmo para as páginas das lições, geradas a partir de js/licoes.js e js/licoes-traducao.js
-    for gerador in ('gerar_idiomas.py', 'gerar_licoes.py', 'gerar_teoria.py', 'gerar_referencia.py'):
-        r = subprocess.run([sys.executable, str(RAIZ / 'ferramentas' / gerador), '--verificar'],
-                           capture_output=True, text=True, encoding='utf-8')
+    ferramenta = lambda nome, *args: subprocess.run([sys.executable, str(RAIZ / 'ferramentas' / nome), *args],
+                                                    capture_output=True, text=True, encoding='utf-8')
+    geradores = ('gerar_idiomas.py', 'gerar_licoes.py', 'gerar_teoria.py', 'gerar_referencia.py')
+    with ThreadPoolExecutor(6) as grupo:  # as conferências não dependem umas das outras: rodam ao mesmo tempo
+        feitos = list(grupo.map(lambda g: ferramenta(g, '--verificar'), geradores))
+        grade = grupo.submit(ferramenta, 'grade8.py', '--verificar').result()
+        mapa = grupo.submit(ferramenta, 'verificar_arquitetura.py').result()
+    for gerador, r in zip(geradores, feitos):
         if r.returncode:
             print('FALHA  ' + (r.stdout.strip() or r.stderr.strip()))
             faltando.append(gerador)
     # grid de 8 pontos: todo espaçamento novo precisa cair no grid (ferramentas/grade8.py)
-    r = subprocess.run([sys.executable, str(RAIZ / 'ferramentas' / 'grade8.py'), '--verificar'],
-                       capture_output=True, text=True, encoding='utf-8')
+    r = grade
     if r.returncode:
         print('FALHA  espaçamentos fora do grid de 8 pontos:\n       ' + r.stdout.strip().replace('\n', '\n       '))
         faltando.append('grade8.py')
     # o mapa da arquitetura precisa bater com o código (ordem dos scripts e áreas)
-    r = subprocess.run([sys.executable, str(RAIZ / 'ferramentas' / 'verificar_arquitetura.py')],
-                       capture_output=True, text=True, encoding='utf-8')
+    r = mapa
     if r.returncode:
         print('FALHA  ' + r.stdout.strip())
         faltando.append('verificar_arquitetura.py')
@@ -66,15 +71,17 @@ def main():
     pagina = pagina.replace('</body>', '<script src="tests/testes.js" defer></script>\n</body>', 1)  # defer: roda depois dos scripts do app
     saida = RAIZ / 'tests' / '_execucao.html'
     saida.write_text(pagina, encoding='utf-8')
-    perfil = Path(tempfile.gettempdir()) / 'bandoly-testes-perfil'  # perfil próprio: não depende do navegador aberto
-    cmd = [nav, '--headless', f'--user-data-dir={perfil}', '--disable-gpu', '--allow-file-access-from-files', '--autoplay-policy=no-user-gesture-required',
+    cmd = [nav, '--headless', '--disable-gpu', '--allow-file-access-from-files', '--autoplay-policy=no-user-gesture-required',
            '--virtual-time-budget=30000', '--dump-dom', saida.as_uri()]
     # o navegador invisível às vezes trava ao abrir: tenta de novo antes de desistir
-    for tentativa in (1, 2, 3):
+    for tentativa, espera in ((1, 25), (2, 60), (3, 120)):  # o normal são uns 6 s; travado, não adianta esperar
+        perfil = tempfile.mkdtemp(prefix='bandoly-testes-')  # perfil novo: um que ficou preso não atrapalha
         try:
-            dom = subprocess.run(cmd, capture_output=True, text=True, encoding='utf-8', timeout=120).stdout or ''
+            dom = subprocess.run([cmd[0], f'--user-data-dir={perfil}', *cmd[1:]], capture_output=True, text=True, encoding='utf-8', timeout=espera).stdout or ''
         except subprocess.TimeoutExpired:
             dom = ''
+        finally:
+            shutil.rmtree(perfil, ignore_errors=True)
         if 'id="resultado-testes"' in dom:
             break
         print(f'(o navegador não terminou na tentativa {tentativa})')

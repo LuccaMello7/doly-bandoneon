@@ -436,13 +436,13 @@
     <!-- tela cheia (js/fole.js): esta barra só aparece nela; o seletor de mãos e o fole vêm para cá -->
     <div class="tk-cheia-barra" id="tkCheiaBarra" hidden><button type="button" class="btn sec" id="tkCheiaSair"><svg aria-hidden="true"><use href="#i-x"/></svg>Sair</button></div>
     <!-- no celular: o instrumento vem antes dos ajustes e este atalho fica no topo -->
-    <div class="tk-rapido"><button type="button" class="btn" data-tk-cheia><svg aria-hidden="true"><use href="#i-expand"/></svg>Tocar em tela cheia</button><span class="muted">Só o instrumento e o fole, com os botões maiores.</span></div>
+    <div class="tk-rapido"><button type="button" class="btn sec tk-cheia-bt" data-tk-cheia><svg aria-hidden="true"><use href="#i-expand"/></svg><span>Tocar em tela cheia</span></button><span class="muted">Só o instrumento e o fole, com os botões maiores.</span></div>
     <div class="toolbar menu menu-tk" id="tkMenu">
       <button type="button" class="menu-cab" id="tkMenuCab" aria-expanded="true" aria-controls="tkMenuCorpo"><span class="menu-cab-tit"><svg aria-hidden="true"><use href="#i-gear"/></svg>Ajustes do teclado</span><span class="menu-chips" id="tkResumo"></span><svg class="menu-seta" aria-hidden="true"><use href="#i-arrow"/></svg></button>
       <div class="menu-corpo" id="tkMenuCorpo">
       <div class="menu-grupos">
         <div class="menu-grupo"><span class="menu-rot">Fole</span><div class="menu-botoes">
-          <button class="btn" id="dirBtn">Trocar direção<span class="so-teclado"> (Espaço)</span></button>
+          <button class="btn sec" id="dirBtn">Trocar direção<span class="so-teclado"> (Espaço)</span></button>
           <button class="btn sec" id="valveOpenBtn" title="Segure para abrir o fole sem som">Válvula: abrir<span class="so-teclado"> (segure A ou ←)</span></button>
           <button class="btn sec" id="valveCloseBtn" title="Segure para fechar o fole sem som">Válvula: fechar<span class="so-teclado"> (segure F ou →)</span></button>
         </div></div>
@@ -711,7 +711,8 @@
   <div class="pg-topo"><span class="pg-ic t-melodias"><svg aria-hidden="true"><use href="#i-music"/></svg></span><div><h2 class="pg-tit">Melodias</h2><p class="muted">Ouça, toque no modo Espera e depois no tempo. Também há escalas guiadas e importação de partituras.</p></div></div>
   <div class="card melbar menu" id="melEscolha">
     <div class="menu-grupo"><span class="menu-rot">Melodia</span><select id="melSelect" class="menu-select" aria-label="Escolher melodia"></select></div>
-    <div class="menu-botoes">
+    <button type="button" class="btn sec so-celular" id="melMais" aria-expanded="false" aria-controls="melMaisLista">Mais</button>
+    <div class="menu-botoes" id="melMaisLista">
       <button class="btn sec" id="scaleOpen"><svg aria-hidden="true"><use href="#i-music"/></svg>Escalas guiadas</button>
       <button class="btn sec destaque-tango" id="melTango"><svg aria-hidden="true"><use href="#i-music"/></svg>Tango: El Choclo</button>
       <button class="btn sec" id="melNew">+ Nova</button>
@@ -1235,7 +1236,7 @@
         <div class="pr-previa-aviso" id="prPrevia"></div>
         <ul class="pr-resumo" id="prResumo"></ul>
         <div class="pr-plano" id="prPlanoBox" hidden><p class="pr-plano-tit">Plano da tarefa</p><ol id="prPlanoLista"></ol></div>
-        <button type="button" class="btn btn-grande" id="prGerar"><svg aria-hidden="true"><use href="#i-share"/></svg><span id="prGerarTxt">Gerar o link da tarefa</span></button>
+        <button type="button" class="btn pr-gerar" id="prGerar"><svg aria-hidden="true"><use href="#i-share"/></svg><span id="prGerarTxt">Gerar o link da tarefa</span></button>
         <button type="button" class="btn ghost pr-add" id="prAdd"><svg aria-hidden="true"><use href="#i-plus"/></svg>Adicionar este exercício ao plano</button>
         <p class="muted pr-add-dica">Um plano junta até 6 exercícios num link só, na ordem em que você adicionar.</p>
         <div class="pr-saida" id="prSaida" hidden>

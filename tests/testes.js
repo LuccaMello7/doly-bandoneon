@@ -1381,7 +1381,9 @@ teste('Início de quem volta: modos em cartões, faixa do Doly, convite que sai 
   cv.classList.remove('some');
   scrollTo(0, 0); await new Promise(r=>setTimeout(r,250));
   const cta = $('#heroCta').offsetParent ? $('#heroCta') : $('#inContBtn'), r = cta.getBoundingClientRect();
-  if(r.top>=0 && r.bottom<=innerHeight) ok(document.body.classList.contains('cta-a-vista') && getComputedStyle($('#topoCta')).visibility==='hidden', 'o botão do topo some enquanto o da tela está à vista');
+  const sumiu = ()=>document.body.classList.contains('cta-a-vista') && getComputedStyle($('#topoCta')).visibility==='hidden';
+  for(let i=0;i<20 && !sumiu();i++) await new Promise(r=>requestAnimationFrame(()=>setTimeout(r,60))); // o vigia de rolagem só avisa quando a tela desenha
+  if(r.top>=0 && r.bottom<=innerHeight) ok(sumiu(), 'o botão do topo some enquanto o da tela está à vista');
   go('inicio');
 });
 teste('Início: quem chega vê a apresentação; quem já praticou vê "Continuar"', () => {
@@ -1594,4 +1596,39 @@ teste('Celular: os botões de Nível do Ouvido cabem no cartão, sem cortar o "D
   g.style.width = '260px';
   try { ok(seg.getBoundingClientRect().width <= 261, 'largura ' + seg.getBoundingClientRect().width); ok(seg.lastElementChild.getBoundingClientRect().right <= g.getBoundingClientRect().right + 1, 'o último botão fica dentro'); }
   finally { g.style.width = antes; go('inicio'); }
+});
+teste('Celular: o teclado usa a largura toda, os círculos crescem e não encostam uns nos outros', () => {
+  for(const larg of [320, 360, 390, 430]) for(const mao of ['left','right']){
+    const bs = state.layout[mao], util = larg - 24 - 2*BORDA_KB, m = caberCirculo(bs, util, 1.6);
+    ok(menorVizinho(bs, m.sx, m.sy) >= m.dia + 1, `${mao} ${larg}: os círculos não se sobrepõem`);
+    ok(Math.max(...bs.map(b=>b.x))*m.sx + m.dia <= util + 1, `${mao} ${larg}: cabe na largura`);
+    if(larg>=390) ok(m.dia >= 36, `${mao} ${larg}: círculo de ${m.dia}px (eram 30)`);
+  }
+});
+teste('Toque no vão entre dois botões vale o mais perto (com o dedo; o mouse continua exigindo acertar)', () => {
+  go('teclado'); construirPendentes();
+  const el = $('#kbRight'), a = state.layout.right[0], c = tkR.centro(a), m = tkR.medidas(), r = el.getBoundingClientRect();
+  const toque = (tipo, pt)=>el.dispatchEvent(new PointerEvent(tipo, {bubbles:true, pointerId:77, pointerType:pt, clientX:r.left + el.clientLeft + c.x, clientY:r.top + el.clientTop + c.y - m.dia*.6}));
+  toque('pointerdown', 'mouse'); igual(tkR.held.size, 0, 'mouse no vão não toca');
+  toque('pointerdown', 'touch'); ok(tkR.held.has(a.id), 'dedo no vão toca o vizinho mais perto');
+  toque('pointerup', 'touch'); igual(tkR.held.size, 0, 'levantou o dedo: solta');
+  go('inicio');
+});
+teste('Celular: a linha das opções diz o que está escolhido, acompanha a escolha e abre o menu', async () => {
+  go('desafios'); $('[data-ch="find"]').click();
+  const menu = $('#fConfig'), linha = menu.querySelector('.menu-linha'), antes = fOpcao('fHand'), txt = ()=>linha.querySelector('.menu-linha-txt').textContent;
+  const r = document.querySelector('#chFind input[name="fHand"][value="left"]'); r.checked = true; r.dispatchEvent(new Event('change', {bubbles:true}));
+  ok(txt().startsWith('Esquerda · '), txt());
+  linha.click(); igual(linha.getAttribute('aria-expanded'), 'true'); ok(menu.classList.contains('aberto'));
+  linha.click(); igual(linha.getAttribute('aria-expanded'), 'false');
+  fEscolher('fHand', antes); r.dispatchEvent(new Event('change', {bubbles:true}));
+  go('melodias'); const modo = $('#melMode'), m0 = modo.value; modo.value = 'wait'; await esperar();
+  ok(/Espera/.test($('#melMenu .menu-linha-txt').textContent), $('#melMenu .menu-linha-txt').textContent);
+  modo.value = m0; await esperar(); go('inicio');
+});
+teste('Cores: verde só no botão de começar; "Trocar direção" não parece escolhido', () => {
+  ok(!$('#prGerar').matches('.btn-grande,.btn-vai'), 'Gerar o link não é verde'); ok($('#dirBtn').classList.contains('sec'));
+  go('estudo'); const b = $('#trilha .etapa.atual button'); ok(b && b.classList.contains('btn-vai'), 'Começar do Meu estudo é verde');
+  const f = $('#trilha .etapa.futura:not([hidden])'); if(f) igual(getComputedStyle(f).opacity, '1', 'etapa bloqueada sem transparência');
+  go('inicio');
 });

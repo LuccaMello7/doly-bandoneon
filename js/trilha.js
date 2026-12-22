@@ -92,7 +92,7 @@ function renderTrilha(){
     const escondida = !trilhaAberta && (i<ini || i>=fim);
     return `<li class="etapa ${est}" ${escondida?'hidden':''}><span class="etapa-num">${feitos[i]?'<svg aria-hidden="true"><use href="#i-check"/></svg>':i+1}</span>
       <div class="etapa-txt"><b>${e.t}</b><span class="muted">${e.d}</span></div>
-      ${est==='futura' ? '' : `<button type="button" class="btn ${est==='atual'?'':'sec'}" data-etapa="${e.id}">${est==='atual'?'Começar':'Revisar'}</button>`}</li>`;
+      ${est==='futura' ? '' : `<button type="button" class="${est==='atual'?'btn-vai peq':'btn sec'}" data-etapa="${e.id}">${est==='atual'?'Começar':'Revisar'}</button>`}</li>`;
   }).join('');
   $('#trilhaMais').hidden = es.length<=fim-ini;
   $('#trilhaMais').textContent = trilhaAberta ? 'Mostrar menos' : 'Ver o caminho inteiro';

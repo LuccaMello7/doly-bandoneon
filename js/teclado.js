@@ -6,6 +6,8 @@
 //   onPress(b, midi, dir, api)  chamado ao apertar um botão
 //   perRow        1 se o teclado fica sozinho na linha (afeta o tamanho automático)
 //   size, diaFator tamanho fixo da casa de cada botão e quanto dela o círculo ocupa (padrão 0,8)
+//   esticar       no celular, quanto as fileiras se afastam (padrão 1,6 com uma mão na tela e 1,3 com as duas)
+//   alturaMax     no celular, altura que o teclado pode ocupar (tela cheia): as fileiras se afastam até enchê-la
 //   largura()     largura disponível em px, quando o teclado fica numa área menor que a página
 //   editable, canSound, sound   edição do mapa e controle do som
 //   rotulo(b)     um nome próprio para o botão (texto; undefined = o normal)
@@ -20,21 +22,62 @@ function autoKeySize(maxX, perRow, largura){
   const per = perRow===1 ? 1 : (W>=860 ? 2 : 1);
   return Math.max(30, Math.min(48, Math.floor((W/per - (per===2?130:16)) / (maxX+1))));
 }
+// Celular em pé: o que limita o dedo é a largura, então o teclado usa a tela de ponta a ponta e as fileiras se afastam
+// (sobra altura) para caberem círculos maiores. A ordem e a inclinação das fileiras continuam as do instrumento.
+const TECLADO_CELULAR = 600, BORDA_KB = 6;
+function areaTeclado(){ const m = document.querySelector('main'); return (m && m.clientWidth) || document.documentElement.clientWidth; }
+// o maior círculo que não encosta no vizinho, com as colunas a sx e as fileiras a sy de distância
+function menorVizinho(bs, sx, sy){
+  let m = 1e9;
+  for(let i=1;i<bs.length;i++) for(let j=0;j<i;j++) m = Math.min(m, Math.hypot((bs[i].x-bs[j].x)*sx, (bs[i].y-bs[j].y)*sy));
+  return m;
+}
+function caberCirculo(bs, util, estica){
+  const maxX = Math.max(...bs.map(b=>b.x)); let a = 22, b = 64;
+  const cabe = d => { const s = (util-d)/maxX; return menorVizinho(bs, s, s*estica) >= d + 1.5; };
+  for(let i=0;i<7;i++){ const d = (a+b)/2; if(cabe(d)) a = d; else b = d; }
+  const dia = Math.floor(a), sx = (util-dia)/maxX;
+  return {sx, sy:sx*estica, dia};
+}
+// Medidas de um teclado: distância entre colunas (sx) e fileiras (sy), círculo (dia), margem interna e a caixa
+function medidaTeclado(hand, opts){
+  const bs = state.layout[hand], maxX = Math.max(...bs.map(b=>b.x)), maxY = Math.max(...bs.map(b=>b.y)), area = areaTeclado();
+  if(!opts.size && area < TECLADO_CELULAR){
+    const util = area - 24 - 2*BORDA_KB; let m = caberCirculo(bs, util, opts.esticar || (opts.perRow===1 ? 1.6 : 1.3));
+    if(opts.alturaMax) for(const e of [2.1, 1.9, 1.75, 1.6, 1.45, 1.3, 1.15, 1]){ m = caberCirculo(bs, util, e); if(maxY*m.sy + m.dia + 2*BORDA_KB <= opts.alturaMax) break; }
+    return Object.assign(m, {margem:BORDA_KB, larg:area-24, alt:Math.round(maxY*m.sy + m.dia + 2*BORDA_KB), fonte:Math.max(10, Math.round(m.dia*.3))});
+  }
+  const size = opts.size || autoKeySize(maxX, opts.perRow, opts.largura && opts.largura());
+  return {sx:size, sy:size, dia:Math.round(size*(opts.diaFator||0.8)), margem:8, larg:(maxX+1)*size+10, alt:(maxY+1)*size+10, fonte:Math.max(8, Math.round(size*0.21))};
+}
+const chaveMedida = m => [m.sx, m.sy, m.dia].map(v=>v.toFixed(1)).join('/');
+// Toque no vão entre os botões: vale o botão mais perto (só com o dedo; o mouse acerta o círculo).
+// itens: [{el, press, release}]; perto = distância máxima do centro, em círculos
+function tocarMaisPerto(area, itens, perto=.95){
+  const dedos = new Map();
+  area.addEventListener('pointerdown', e=>{
+    if(e.pointerType==='mouse' || e.target!==area) return;
+    let melhor = null, dist = 1e9;
+    for(const it of itens()){ const r = it.el.getBoundingClientRect(), d = Math.hypot(e.clientX - r.left - r.width/2, e.clientY - r.top - r.height/2) / r.width; if(d < dist){ dist = d; melhor = it; } }
+    if(!melhor || dist > perto) return;
+    melhor.press(e); dedos.set(e.pointerId, melhor);
+  });
+  for(const ev of ['pointerup','pointercancel']) area.addEventListener(ev, e=>{ const it = dedos.get(e.pointerId); if(it){ dedos.delete(e.pointerId); it.release(); } });
+}
 function createKeyboard(el, hand, opts={}){
   const uid='k'+(kbSeq++);
-  let size=48, dia=38;
+  let med=null;
   const held=new Set(), nodes={};
   el.addEventListener('contextmenu', e=>e.preventDefault());
+  tocarMaisPerto(el, ()=>Object.values(nodes).map(n=>({el:n.d, press:n.press, release:n.release})));
   function build(){
     api.pendente=false; pendentes.delete(api);
     el.innerHTML=''; el.className='kbd';
-    const bs=state.layout[hand], maxX=Math.max(...bs.map(b=>b.x)), maxY=Math.max(...bs.map(b=>b.y));
-    size=opts.size||autoKeySize(maxX, opts.perRow, opts.largura&&opts.largura()); dia=Math.round(size*(opts.diaFator||0.8)); api.size=size;
-    el.style.width=((maxX+1)*size+10)+'px'; el.style.height=((maxY+1)*size+10)+'px';
-    el.style.fontSize=Math.max(8, Math.round(size*0.21))+'px';
+    med=medidaTeclado(hand, opts); const dia=med.dia; api.size=med.sx; api.medida=chaveMedida(med);
+    el.style.width=med.larg+'px'; el.style.height=med.alt+'px'; el.style.fontSize=med.fonte+'px';
     for(const b of state.layout[hand]){
       const d=document.createElement('button'); d.className='key';
-      Object.assign(d.style,{left:(8+b.x*size)+'px', top:(8+b.y*size)+'px', width:dia+'px', height:dia+'px'});
+      Object.assign(d.style,{left:(med.margem+b.x*med.sx)+'px', top:(med.margem+b.y*med.sy)+'px', width:dia+'px', height:dia+'px'});
       d.type='button';
       const getDir=()=>opts.getDir?opts.getDir():state.dir;
       // vel = força do toque (controlador MIDI); o toque na tela e o teclado do computador valem 1
@@ -67,7 +110,10 @@ function createKeyboard(el, hand, opts={}){
     }
   }
   const api={
-    hand, el, build, refresh, held, size, perRow:opts.perRow, largura:opts.largura,
+    hand, el, build, refresh, held, size:48, medida:'',
+    mudouMedida:()=>chaveMedida(medidaTeclado(hand, opts))!==api.medida, // a tela mudou de tamanho: precisa refazer
+    centro:p=>({x:med.margem+p.x*med.sx+med.dia/2, y:med.margem+p.y*med.sy+med.dia/2}), // um ponto do mapa, em px do teclado
+    medidas:()=>med,
     direcao:()=>opts.getDir?opts.getDir():state.dir,
     // tocar e soltar um botão sem o mouse (teclado do computador e controlador MIDI)
     tocar(id, vel=1){ const n=nodes[id]; if(n) n.press(null, vel); },
@@ -109,8 +155,7 @@ window.addEventListener('resize', ()=>{
     let changed=false;
     for(const k of allKeyboards){
       if(k.pendente) continue;
-      const bs=state.layout[k.hand], maxX=Math.max(...bs.map(b=>b.x));
-      if(autoKeySize(maxX, k.perRow, k.largura&&k.largura())!==k.size && k.held.size===0){ k.build(); changed=true; }
+      if(k.held.size===0 && k.mudouMedida()){ k.build(); changed=true; }
     }
     if(changed && typeof onKeyboardsResized==='function') onKeyboardsResized();
   }, 150);

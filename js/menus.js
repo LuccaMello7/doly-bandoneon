@@ -56,6 +56,26 @@ function chipsDoMenu(menu){
     return rot && on ? [rot.textContent.trim(), (on.querySelector('b') || on).textContent.trim()] : null;
   }).filter(Boolean) : [];
 }
+// Celular: as opções viram uma linha com o que está escolhido ("Direita · Abrindo · Mudar"); tocar nela abre o menu
+// inteiro. O botão de começar fica fora da linha, sempre à vista. No computador nada muda (a linha fica escondida).
+function valoresDoMenu(menu){
+  const faixa = menu.querySelector('.menu-faixa span');
+  return [...chipsDoMenu(menu).map(c=>c[1]),
+    ...[...menu.querySelectorAll('.fd-seg input:checked')].map(r=>r.nextElementSibling.textContent.trim()), 
+    ...[...menu.querySelectorAll('.ac-modos .on,.ac-vel span')].map(x=>x.textContent.trim()), faixa && faixa.textContent.trim()].filter(Boolean);
+}
+function menuEnxuto(menu){
+  if(!menu || menu.classList.contains('enxuto')) return;
+  const linha = document.createElement('button'); linha.type = 'button'; linha.className = 'menu-linha'; linha.setAttribute('aria-expanded', 'false');
+  linha.innerHTML = '<span class="menu-linha-txt" translate="no"></span><span class="menu-linha-mudar">Mudar</span><svg class="menu-seta" aria-hidden="true"><use href="#i-arrow"/></svg>';
+  const txt = linha.firstChild;
+  const atualizar = ()=>{ const v = valoresDoMenu(menu).join(' · '); if(txt.textContent!==v) txt.textContent = v; };
+  linha.onclick = ()=>{ const abre = menu.classList.toggle('aberto'); linha.setAttribute('aria-expanded', abre); };
+  menu.prepend(linha); menu.classList.add('enxuto'); atualizar();
+  ['change','input'].forEach(ev=>menu.addEventListener(ev, atualizar));
+  // o código também muda as escolhas, e a troca de idioma refaz os botões
+  new MutationObserver(atualizar).observe(menu, {childList:true, subtree:true, characterData:true, attributes:true, attributeFilter:['class']});
+}
 // Desafios e quiz: parado, o menu inteiro; rodando, só a barra de resumo com "Parar" (#{p}Menu, #{p}Resumo, #{p}ResumoChips)
 function menuPratica(p, rodando, extras=[]){
   const menu = $(`#${p}Menu`), barra = $(`#${p}Resumo`), chips = $(`#${p}ResumoChips`);

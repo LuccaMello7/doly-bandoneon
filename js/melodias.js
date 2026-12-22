@@ -232,7 +232,7 @@ function fingerMelody(m){
   });
 }
 
-const mkOpts = {getDir:()=>mel.dir, onPress:(b,m,dir)=>melPress(b,m,dir), perRow:1};
+const mkOpts = {getDir:()=>mel.dir, onPress:(b,m,dir)=>melPress(b,m,dir), perRow:1, get esticar(){ return mel.cur && mel.cur.hand==='both' ? 1.3 : 1.6; }};
 const mkL = kb($('#mkLeft'),'left',mkOpts), mkR = kb($('#mkRight'),'right',mkOpts);
 const kbOf = hand => hand==='left' ? mkL : mkR;
 const melSpeed = () => +$('#melSpeed').value/100;
@@ -277,7 +277,7 @@ function renderMelList(){
     h = `<optgroup label="Escala guiada"><option value="${mel.cur.id}" selected>${esc(mel.cur.title)}${best!=null?` — ${best}%`:''}</option></optgroup>` + h; }
   $('#melSelect').innerHTML = h;
 }
-$('#melTango').onclick = ()=>{ loadMelody('choclo-intro'); $('#melTitle').scrollIntoView({behavior: movReduzido()?'auto':'smooth', block:'center'}); };
+$('#melTango').onclick = ()=>{ loadMelody('choclo-intro'); $(window.innerWidth<600 ? '#melPlayer' : '#melTitle').scrollIntoView({behavior: movReduzido()?'auto':'smooth', block: window.innerWidth<600 ? 'start' : 'center'}); };
 $('#melSelect').onchange = e=>{ if(!e.target.value.startsWith('esc:')) loadMelody(e.target.value); };
 
 function loadMelody(id){
@@ -301,6 +301,7 @@ function renderMelPlayer(){
   $('#melDesc').textContent = `${m.desc ? m.desc+' · ' : ''}${handLabel(m.hand)} · ${m.bpm} BPM`;
   $('#mkLeftWrap').style.display = m.hand!=='right'?'flex':'none';
   $('#mkRightWrap').style.display = m.hand!=='left'?'flex':'none';
+  [mkL, mkR].forEach(k=>{ if(!k.pendente && k.mudouMedida()) k.build(); }); // celular: uma mão só ganha botões maiores
   $('#melStrip').innerHTML = m.groups.map((g,k)=>{
     const w = 34 + Math.min(g.dur,4)*18;
     if(g.rest) return `<div class="mcard rest" data-g="${k}" style="width:${w}px">𝄽<span class="d">&nbsp;</span></div>`;
@@ -421,7 +422,7 @@ $('#melStart').onclick = ()=>{
   mel.running=true; mel.errors=0; mel.hits=0; botaoRodando($('#melStart'), true); melMenuJogo(true); melFeed('');
   ({listen:startListen, wait:startWait, timed:startTimed})[$('#melMode').value]();
   if(window.innerWidth<700) $('#guideIntroBox').open=false; // no celular, mais espaço para praticar
-  $('#melStrip').scrollIntoView({block:'start', behavior:'smooth'});
+  $(window.innerWidth<600 ? '#melPlayer' : '#melStrip').scrollIntoView({block:'start', behavior: movReduzido()?'auto':'smooth'}); // no celular o cartão inteiro cabe na tela
 };
 $('#melMode').onchange = ()=>{ stopMelody(); renderMelPlayer(); };
 // O botão verde diz o que vai acontecer no modo escolhido, e a linha embaixo do Modo explica cada um
@@ -438,8 +439,11 @@ function melMenuJogo(tocando){
   $('#melResumoChips').innerHTML = menuChips([[t('Modo'), modo ? modo.textContent.trim() : ''], [t('Velocidade'), $('#melSpeed').value + '%'],
     $('#melAuto').checked && [t('Fole'), t('automático')], $('#micToggle').checked && [t('Microfone'), t('ligado')]]);
 }
+// celular: Escalas, El Choclo, Nova e Importar ficam atrás de "Mais"
+$('#melMais').onclick = ()=>{ const abre = $('#melEscolha').classList.toggle('aberto'); $('#melMais').setAttribute('aria-expanded', abre); };
 $('#melParar').onclick = ()=>{ stopMelody(); melFeed(t('Parado.')); $('#melStart').focus({preventScroll:true}); };
 segmentar($('#melMode')); melRotuloStart();
+menuEnxuto($('#melMenu'));
 $('#melSpeed').oninput = e=>{ $('#melSpeedVal').textContent=e.target.value+'%'; };
 
 // Modo Ouvir: o app toca e mostra botões + direção

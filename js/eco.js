@@ -341,9 +341,9 @@ function ecoPonto(i, cls, ajudada){
 // "+20" que sobe do botão tocado
 function ecoFlutua(k, b, txt, cls){
   if(movReduzido()) return;
-  const s = k.size || 40, f = document.createElement('span');
+  const c = k.centro(b), f = document.createElement('span');
   f.className = 'eco-flutua ' + cls; f.textContent = txt;
-  f.style.left = (8 + b.x*s + s*0.4) + 'px'; f.style.top = (8 + b.y*s) + 'px';
+  f.style.left = c.x + 'px'; f.style.top = (c.y - k.medidas().dia/2) + 'px';
   k.el.appendChild(f); setTimeout(()=>f.remove(), 900);
 }
 // Faíscas saindo da faixa (rodada perfeita)

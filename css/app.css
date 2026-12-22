@@ -1040,7 +1040,7 @@ html:not(.sem-mov) [data-revela="cascata"]:not(.visto)>*{opacity:0}
 .pr-resumo{list-style:none;margin:0 0 16px;padding:0;display:flex;flex-direction:column;gap:8px}
 .pr-resumo li{display:flex;align-items:center;gap:8px;font-size:.9rem}
 .pr-resumo svg[aria-hidden]{color:var(--gold);width:18px;height:18px}
-.pr-previa .btn-grande{width:100%}
+.pr-previa .pr-gerar{width:100%;min-height:48px}
 .pr-saida:not([hidden]){display:flex;flex-direction:column;align-items:stretch;gap:8px;margin-top:12px;animation:sobe .35s both}
 .pr-saida input{width:100%;font-size:.85rem}
 .pr-acoes{display:flex;gap:8px;flex-wrap:wrap}
@@ -1542,7 +1542,7 @@ html[lang|="en"] .eco-mao::before{content:"R"}html[lang|="en"] .eco-mao[data-mao
 .ini-area{position:relative;width:8.25em;height:4.29em}
 .ini-mao.esq .ini-area{width:7.76em}
 .ini-mao-rot{position:absolute;left:0;right:0;top:-1.9rem;text-align:center;font-size:13px;color:var(--cinza)}
-.ini-k{position:absolute;font:inherit;width:.82em;height:.82em;border-radius:50%;border:0;padding:0;cursor:pointer;touch-action:none;
+.ini-k{position:absolute;left:calc(var(--x)*1em);top:calc(var(--y)*var(--estica,1)*1em);font:inherit;width:.82em;height:.82em;border-radius:50%;border:0;padding:0;cursor:pointer;touch-action:none;
   background:radial-gradient(circle at 34% 28%,#fffdf7 0,#ece5d6 52%,#bdb3a1 100%);box-shadow:0 .05em 0 rgba(0,0,0,.55),inset 0 -.04em .06em rgba(0,0,0,.18);
   transition:transform .12s var(--ease-saida),background .14s,box-shadow .12s}
 .ini-k span{display:block;font-size:.205em;font-weight:600;letter-spacing:-.02em;color:#3a3326;transition:opacity .14s,transform .14s;pointer-events:none}
@@ -2735,7 +2735,7 @@ main.prof-pagina{max-width:880px}
 .fd-alvo .fd-dir{gap:8px;padding:8px 16px;border-radius:12px;font-size:15px}
 .fd-alvo .fd-dir svg[aria-hidden]{width:18px;height:18px}
 .fd-alvo .fd-dir b{font-weight:650}
-.fd-alvo .fd-dir span{opacity:.8}
+.fd-alvo .fd-dir span{opacity:1}
 #chFind .side{transition:transform .5s var(--ease-saida),opacity .5s}
 #chFind .side.em-jogo .label{color:var(--osso);font-weight:600}
 @media (min-width:700px){#chFind .side.fora{transform:scale(.9);opacity:.55}}
@@ -3414,3 +3414,196 @@ body[data-aba="academia"]{background:radial-gradient(1100px 520px at 50% -160px,
 /* celular: um grupo de opções nunca fica mais largo que o cartão (o Nível do Ouvido cortava o "Difícil") */
 .menu-grupo{grid-template-columns:minmax(0,1fr)}
 @media (max-width:599px){.menu-seg-2l small{white-space:normal;line-height:1.2}.menu-seg-2l>button{padding:8px 4px}}
+
+/* ================== Um só jeito de mostrar o escolhido (2026-12) ==================
+   Contorno lilás sobre um véu lilás, em qualquer controle: abas da área, botões lado a lado, modos e filtros.
+   Azul e laranja continuam só no fole; verde, só no botão de começar. */
+.subnav button.active,.segmento .btn.on,.btn.sec.on,.menu-seg>button.on,.fd-seg input:checked+span,.ac-modos button.on,.pr-modos button.on,.pr-ex.on,.lesson-list button.active,
+.faq-cats button.on,.eco-modo button.on,.eco-filtro[aria-pressed="true"]{background:rgba(185,151,255,.16);color:var(--osso);box-shadow:inset 0 0 0 1px rgba(185,151,255,.6)}
+.eco-filtro[aria-pressed="true"] i{color:var(--cinza-2)}
+/* Meu estudo: um verde só. Com "Continue de onde parou" na tela, o Começar da etapa fica discreto */
+.inicio-grade:has(#continuar:not([hidden])) .etapa .btn-vai{background:transparent;color:var(--osso);box-shadow:inset 0 0 0 1px var(--borda-2)}
+/* etapas que ainda não abriram: apagadas pela cor do número, não pela transparência do texto */
+.etapa.futura{opacity:1}
+.etapa.futura .etapa-num{color:var(--cinza)}
+.etapa.futura .etapa-txt b{color:var(--cinza-2);font-weight:500}
+.etapa.futura .etapa-txt .muted{color:var(--cinza)}
+
+/* ================== Celular: o teclado primeiro (2026-12) ==================
+   Em pé, o teclado vai de ponta a ponta (js/teclado.js), as opções viram uma linha (menuEnxuto, em js/menus.js), a aba
+   já diz o nome da tela e, durante a prática, as barras de navegação saem para sobrar altura. */
+.menu-linha,.btn.so-celular{display:none}
+@media (max-width:599px){
+  .btn.so-celular{display:inline-flex}
+  /* idiomas: alvo de dedo; o botão verde do topo repetia o da tela */
+  #langs{gap:0}
+  #langs button{min-width:44px;min-height:48px;padding:8px 4px;font-size:14px}
+  header .topo-cta{display:none}
+  /* abas da área: só o nome, que é também o título da tela */
+  .subnav{gap:4px;margin-bottom:12px}
+  .subnav button{min-height:48px;padding:4px;border-radius:12px;font-size:13px}
+  .subnav button svg[aria-hidden]{display:none}
+  main>section>.pg-topo{gap:12px;margin:0 0 12px}
+  main>section>.pg-topo .pg-ic:not(.pg-av),main>section>.pg-topo p{display:none}
+  main>section>.pg-topo .pg-tit{font-size:20px}
+  main>section:is(#v-teclado,#v-melodias,#v-acordes,#v-desafios,#v-qualnota,#v-ritmo,#v-academia,#v-estudo)>.pg-topo{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  /* o que explica o professor em casa continua à vista: nas telas de professor a frase ajuda */
+  main>section:is(#v-professor,#v-turmas,#v-relatorios)>.pg-topo p{display:block;font-size:14px}
+  /* o teclado pode ser mais largo que o miolo do cartão: fica centrado e encosta nas bordas dele */
+  .instrument{padding:4px 0;flex-direction:column;flex-wrap:nowrap}
+  .side{gap:4px;max-width:none}
+  .kbd{touch-action:none;border-radius:18px;flex:none}
+  .key{letter-spacing:-.03em}
+  .tarefa>.kbd,#lKb{left:50%;transform:translateX(-50%)}
+  /* opções numa linha */
+  .menu-linha{display:flex;align-items:center;gap:8px;width:100%;min-height:48px;padding:8px 12px;border:0;border-radius:12px;background:var(--ameixa);box-shadow:inset 0 0 0 1px var(--borda);
+    color:var(--osso);font:500 14px/1.3 Onest,system-ui,sans-serif;text-align:left;cursor:pointer}
+  .menu-linha-txt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .menu-linha-mudar{flex:none;color:var(--lavanda-clara);font-weight:600}
+  .menu-linha .menu-seta{flex:none;width:16px;height:16px;margin-left:0;transform:rotate(90deg)}
+  .enxuto.aberto>.menu-linha .menu-seta{transform:rotate(-90deg)}
+  .menu-linha:focus-visible{outline:2px solid var(--lavanda);outline-offset:2px}
+  .enxuto{gap:12px;grid-template-columns:minmax(0,1fr)}
+  .enxuto:not(.aberto)>:not(.menu-linha):not(.menu-acoes):not(.fd-config-acoes){display:none}
+  .enxuto:not(.aberto) .menu-nota,.enxuto:not(.aberto) .fd-config-nota,.enxuto:not(.aberto) :is(#fHeat,#melEdit,#melAjBt){display:none}
+  /* o nome do exercício já está na aba: sobra a frase curta só no computador */
+  #chFind>h2,#chFind>h2+.muted,#chFind>.ponte,#chPauta>h2,#chPauta>h2+.muted,#chStaff>h2,#chStaff>h2+.muted,#chEar>h2,#chEar>h2+.muted{display:none}
+  #chEar>.menu,#chPauta>.menu,#chStaff>.menu,#eResumo,#pResumo,#sResumo{margin-top:0}
+  .segmento{margin-bottom:12px}#v-desafios>.segmento .btn{white-space:normal;line-height:1.2;font-size:13px}
+  /* Encontre a nota */
+  .fd-palco{margin-top:12px}
+  .fd-dica-info{display:none}
+  .fd-palco.parado{display:none}
+  .fd-alvo{min-height:0;padding:12px}
+  .fd-topo{gap:8px}
+  .fd-acoes{gap:8px}
+  .fd-palco .qn-hud{margin-bottom:8px}.fd-palco .qn-hud,.desafio-hud{flex-wrap:nowrap;gap:8px}.qn-hud-item{white-space:nowrap}
+  #chFind .side.em-jogo .label{display:none}
+  .desafio-hud .qn-bolinhas,.fd-palco .qn-bolinhas{order:0;width:auto;flex:1;justify-content:center;flex-wrap:nowrap;gap:4px}
+  .desafio-hud .qn-bolinhas i,.fd-palco .qn-bolinhas i{width:8px;height:8px}
+  /* só o teclado da mão escolhida; o outro empurrava tudo para baixo */
+  #chFind:has([name="fHand"][value="right"]:checked) .side:first-child,#chFind:has([name="fHand"][value="left"]:checked) .side:last-child,
+  #chPauta:has([data-v="right"].on) .side:first-child,#chPauta:has([data-v="left"].on) .side:last-child,
+  #chEar:has([data-v="right"].on) .side:first-child,#chEar:has([data-v="left"].on) .side:last-child{display:none}
+  #chFind .instrument{align-items:center}
+  .fd-palco,#melPlayer{scroll-margin-top:128px}
+  /* Teclado: as mãos e a tela cheia numa linha, e o fole entre as duas mãos numa faixa baixa */
+  .tk-card>.tk-rapido{flex-wrap:nowrap;gap:8px;margin:0}
+  .tk-rapido #tkVer{flex:1;min-width:0}.tk-rapido #tkVer .btn{flex:1;min-width:0;min-height:48px;padding:4px;font-size:14px}
+  .tk-rapido .muted,.tk-card>.girar,.tk-cheia-bt span{display:none}
+  .tk-rapido .tk-cheia-bt{flex:none;width:52px;height:52px;padding:0;justify-content:center}
+  .tk-card:not(.cheia) #tkInstrumento{padding:12px 0 8px;gap:8px}
+  .tk-card:not(.cheia) .bellows-wrap{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:8px 12px;min-height:48px}
+  .tk-card:not(.cheia) .bellows{height:28px}
+  #dirPill{min-height:48px;padding:8px 24px}
+  /* Melodias */
+  .melbar.menu{grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:12px}
+  #v-melodias>div>div{display:flow-root}
+  .mel-console{display:flex;flex-direction:column}
+  .mel-console .mel-pe{order:2}.mel-console .instrument{order:1}
+  .mel-console .mstrip{margin:4px 0}
+  .melbar .menu-rot{display:none}
+  .melbar:not(.aberto) #melMaisLista{display:none}
+  .melbar #melMaisLista{grid-column:1/-1}
+  #melTitle,#melDesc{display:none}
+  #melPlayer>.menu,#melResumo{margin:0 0 12px}
+  .mel-console .palco-rot{display:none}
+  .mel-console .instrument{padding:8px 0 0}
+  .mel-legenda{margin-top:12px}
+  /* Acordes: o acorde e o teclado; depois ouvir; por último o texto e o treino */
+  #v-acordes>.card{display:flex;flex-direction:column}
+  #chExplore:not([style*="none"]),#chTrainBox:not([style*="none"]){display:contents!important}
+  #v-acordes .instrument{order:1}
+  #chExplore>.row:has(#chPlay),#chTrainBox>.ch-acoes-treino,#chScore{order:2}
+  #chExplore>p.muted:not(#chNotes),#chExplore>.ch-treino,#chTrainBox>.ch-relembre,#chTrainBox>p.muted{order:3}
+  #chTitle{margin:12px 0 0!important}#chNotes{margin:0 0 8px}
+  #chVoicings{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:2px 16px}
+  #chVoicings::-webkit-scrollbar{display:none}#chVoicings>*{flex:none}
+  /* Ritmo: padrão, andamento e Tocar na primeira tela; a explicação vem depois */
+  .rt-palco{display:flex;flex-direction:column;gap:12px;padding:16px;border-radius:18px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--borda)}
+  .rt-palco>.card,.rt-andamento{display:contents}
+  .rt-cab,.rt-rot,.rt-faixa,.rt-padroes .menu-rot{display:none}
+  .rt-padroes{margin:0}.rt-steps{margin:0}.rt-steps .step{height:56px}
+  .rt-bpm{display:flex;align-items:baseline;gap:8px;margin:0}.rt-bpm b{font-size:28px}
+  .rt-andamento input[type=range]{margin:0;height:32px}
+  .rt-andamento .acao{padding:0;margin:0}.rt-andamento .menu-switch{margin:0}
+  .rt-andamento .menu-switch{order:1}#rDesc,.rt-conta,.rt-legenda{order:2;margin:0}
+  /* Academia: o exercício numa linha, o instrutor e o teclado; o aviso fica no pé da tela */
+  #v-academia.active:not(.ac-cheia){display:flex;flex-direction:column}
+  #v-academia .ac-aviso{order:9;margin:16px 0 0}
+  #acEscolha.recolhido{padding:8px 12px}
+  .ac-resumo{gap:12px}.ac-resumo-num{width:32px;height:32px}
+  #acResumoNivel{display:none}#acResumoTit{font-size:15px;line-height:1.25}
+  #acTrocar{min-height:48px}
+  #v-academia:not(.ac-cheia) .ac-layout{gap:12px}
+  .ac-ex-cab-txt small,.ac-ex-cab-txt h3{display:none}
+  #acCentro .ac-ex-cab p{margin:0;font-size:14px}
+  #acCentro .ac-barra{margin-top:12px;padding:0;border:0}
+  #acCentro .ac-barra .menu-linha{flex:1 1 100%}
+  #acCentro .ac-fole-linha{margin:8px 0;flex-wrap:nowrap}
+  #acCentro .ac-fole-seg{flex:1}.ac-fole-seg button{flex:1;min-height:48px}
+  #acCentro .ac-barra:not(.aberto)~.ac-fole-linha .ac-chave,.ac-fole-esp{display:none}
+  #acCentro .ac-barra.aberto~.ac-fole-linha{flex-wrap:wrap}
+  #acCentro .ac-teclados{flex-wrap:nowrap}
+  .ac-layout{scroll-margin-top:72px}.ac-layout>*{min-width:0}
+  #v-academia:not(.ac-cheia) .ac-instrutor{padding:8px 12px;margin:0}
+  .ac-instrutor #acProgTxt{display:none}.ac-instrutor .ac-prog{margin:0 0 8px}
+  .ac-instrutor .ac-chips{margin-top:4px;gap:4px}.ac-instrutor .ac-chip .muted{display:none}.ac-instrutor .ac-nota{font-size:1.6rem}
+  .ac-instrutor .ac-ap{grid-template-columns:repeat(2,minmax(0,1fr))}
+  /* Início: o instrumento de ponta a ponta e a apresentação pela metade (o resto continua no computador e nas páginas) */
+  .ini-palco{padding-bottom:24px}
+  .ini-aurora{inset:18% 0 0}
+  .ini-inst{margin-top:32px;padding:72px 4px 16px}
+  .ini-convite .so-teclado{display:none}
+  .ini-inst-grade{gap:40px}
+  .ini-mao{--estica:1.42;font-size:11.4cqi;padding:.2em;border-radius:18px;touch-action:none}
+  .ini-area{height:5.8em}.ini-mao.esq .ini-area{height:5.4em}
+  .ini-k span{font-size:.26em}
+  .ini-fole{padding:0 8px;gap:8px}
+  .ini-visor{padding:8px;gap:8px;min-width:0}.ini-nota{font-size:24px}.ini-visor dl{gap:2px 8px}
+  .ini-chave button{min-height:48px}
+  .ini-pauta,.ini-guia{margin-left:8px!important;margin-right:8px!important}
+  .ini-s{padding-top:48px}
+  .ini-s-cab{margin-bottom:16px}
+  .ini-s h2,.ini-fecho h2{font-size:1.6rem}
+  .ini-parte{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:12px 16px}
+  .ini-parte h3{font-size:16px}
+  .ini-parte .ini-etapas,.ini-caminho-pe{display:none}
+  .ini-feito{padding:16px}
+  .ini-mais>a{padding:16px 4px}
+  #v-inicio>.ini-s>.ini-pauta-painel,.ini-livre,.ini-videos,.ini-feito[data-go="eco"] .ini-demo{display:none}
+  /* rodapé: as abas do app já estão na barra de baixo */
+  .ini-pe>div:not(.ini-pe-marca):has(li:first-child [data-go]) li:has(>[data-go]),.ini-pe>div:not(.ini-pe-marca):not(:has(li>a:not([data-go]))){display:none}
+  .ini-doly{grid-template-columns:104px minmax(0,1fr);gap:16px;align-items:start}
+  .ini-doly h2{font-size:1.25rem}.ini-doly p{margin:8px 0;font-size:14px;line-height:1.5}
+  .ini-fecho{padding:32px 0;margin-top:32px}.ini-fecho .btn-vai{margin-top:16px}
+  .ini-elo{display:inline-flex;align-items:center;min-height:48px}
+  .ini-rodape{margin-top:32px}
+  /* RepeTCHÊ: jogando, o cabeçalho sai */
+  #v-eco:has(#ecoJogo:not([hidden]))>.pg-topo{display:none}
+  .eco-modo button{min-height:40px}
+  .etapa .btn-vai{grid-column:2;justify-self:start}
+  #chTrainBox>*{align-self:center}#chTrainBox>:is(.menu-resumo,.ch-relembre,.ch-acoes-treino){align-self:stretch}
+  /* praticando: só a prática na tela; a barra com "Parar" acompanha a rolagem */
+  .menu-resumo,.fd-resumo{flex-direction:row;align-items:center;padding:4px 4px 4px 12px;position:sticky;top:8px;z-index:14}
+  .menu-resumo .menu-chips,.fd-resumo .fd-chips{flex:1;flex-wrap:nowrap;overflow:hidden;gap:4px}
+  .menu-chip,.fd-chip{flex:none;padding:4px 8px}.menu-chip small,.fd-chip small{display:none}
+  .menu-resumo .btn,.fd-resumo .btn{width:auto;min-height:48px}
+  body:has(main>section.active :is(#fResumo,#pResumo,#sResumo,#qnResumo,#eResumo,#melResumo):not([hidden])) :is(#nav,#subnav,header),
+  body:has(#v-acordes.active #chTrainBox[style*="block"]) :is(#nav,#subnav,header),
+  body:has(#v-academia.active #acStart.rodando) #nav, /* só a de baixo: começa ao tocar num botão, e a tela não pode pular */
+  body:has(#v-eco.active #ecoJogo:not([hidden])) :is(#nav,#subnav,header){display:none}
+  body:has(#v-desafios.active .menu-resumo:not([hidden]),#v-desafios.active .fd-resumo:not([hidden])) #v-desafios>.segmento,
+  body:has(#eResumo:not([hidden]),#qnResumo:not([hidden])) .ouv-modos{display:none}
+}
+/* celular baixo (até 740px de altura): o que não é tocar cede a vez, para o teclado caber inteiro */
+@media (max-width:599px) and (max-height:740px){
+  body:has(#melResumo:not([hidden])) #melStaff{display:none!important}
+  #v-academia:not(.ac-cheia) .ac-ex-cab-txt{display:none}
+  #v-academia:not(.ac-cheia) #acCentro{display:flex;flex-direction:column}
+  #v-academia:not(.ac-cheia) #acCentro>:not(.ac-ex-cab):not(.ac-fole-linha):not(.ac-teclados):not(#acFeed){order:1}
+  #acTeclados:not([data-maos="duas"]) .ac-maolabel{display:none}
+  .fd-alvo{padding:8px}.fd-alvo .target{font-size:2rem}
+  .fd-lado-dir,:is(#chFind,#chPauta,#chEar) .side .label{display:none}
+  #chPauta .pauta-desafio .feedback{margin:8px 0 0}#pPauta svg{max-height:120px}
+}

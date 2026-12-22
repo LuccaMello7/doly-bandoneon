@@ -159,6 +159,7 @@ function acadLarguraTeclado(){
 const acadLadoALado = () => { const c=$('#acCentro'); return $('#acTeclados').dataset.maos==='duas' && c && c.clientWidth>=760; };
 const akL = kb($('#acKbLeft'),'left',acOpts), akR = kb($('#acKbRight'),'right',acOpts);
 const akOf = hand => hand==='left' ? akL : akR;
+menuEnxuto($('#acBarra')); // celular: modo, velocidade e mais opções numa linha
 const acadVel = () => +$('#acVel').value/100;
 const acadFoleAuto = () => $('#acAuto').checked;
 const acadGuia = () => $('#acGuia').checked;
@@ -608,7 +609,7 @@ $('#acStart').onclick = ()=>{
   acad.sortearDeNovo = false; acadInstrutor(0);
   if(acad.modo==='desafio' && !acad.ex.semTempo) iniciarNoTempo(); else avancar();
   // a tela vai até o teclado: no celular o instrutor (barra fixa) fica logo acima dele; no computador, a faixa do Começar
-  if(!acad.autoInicio && !acadCheia) (window.innerWidth<980 ? $('#acInstrutor') : $('#acCentro')).scrollIntoView({block:'start', behavior: movReduzido()?'auto':'smooth'});
+  if(!acad.autoInicio && !acadCheia) $(window.innerWidth<600 ? '.ac-layout' : window.innerWidth<980 ? '#acInstrutor' : '#acCentro').scrollIntoView({block:'start', behavior: movReduzido()?'auto':'smooth'});
 };
 $('#acOuvirBtn').onclick = ()=>{
   if(acad.demo || acad.rodando){ acadParar(); acadDica(-1); return; }
@@ -638,7 +639,7 @@ function acadComecarMemoria(){
   acadRecolher(true); $('#acMais').open = false; novaRodada();
   $('#acStart').textContent = t('Parar'); botaoRodando($('#acStart'), true);
   acadFeed(t('Ouça e memorize: {} notas.', acad.eventos.length));
-  if(!acadCheia) (window.innerWidth<980 ? $('#acInstrutor') : $('#acCentro')).scrollIntoView({block:'start', behavior: movReduzido()?'auto':'smooth'});
+  if(!acadCheia) $(window.innerWidth<600 ? '.ac-layout' : window.innerWidth<980 ? '#acInstrutor' : '#acCentro').scrollIntoView({block:'start', behavior: movReduzido()?'auto':'smooth'});
   acadTocarDemo(()=>{
     acad.demo = false; acad.timers.forEach(clearTimeout); acad.timers = []; acadDica(-1); renderFaixa(); acadInstrutor(0);
     if(acad.dir !== acad.grupos[0].fole) acadSetDir(acad.grupos[0].fole); // o fole volta para o começo da sequência
@@ -820,8 +821,7 @@ $('#acMic').onchange = async e=>{
 };
 // Ao abrir a aba: teclados no tamanho da área central e o exercício salvo
 function acadMostrar(){
-  [akL, akR].forEach(k=>{ const bs = state.layout[k.hand], maxX = Math.max(...bs.map(b=>b.x));
-    if(autoKeySize(maxX, 1, acadLarguraTeclado()) !== k.size) k.build(); });
+  [akL, akR].forEach(k=>{ if(k.mudouMedida()) k.build(); });
   if(acad.ex){ if(acad.rodando) acadDica(acad.g); else if(!acad.demo) acadPrevia(); }
   $('#acMic').checked = mic.on; acadValidacaoTexto();
 }
@@ -876,7 +876,7 @@ function renderContinuar(){
   el.hidden = !usou; if(!usou) return;
   el.innerHTML = `<div><h2 class="card-tit">${t('Continue de onde parou')}</h2><b>${t('Academia · Nível {}: {}', acad.ex.nivel, t(acad.ex.titulo))}</b>`
     + `<div class="muted">${acad.ex.desc}</div></div>`
-    + `<button type="button" class="btn" data-go="academia"><svg aria-hidden="true"><use href="#i-play"/></svg>${t('Continuar')}</button>`;
+    + `<button type="button" class="btn-vai peq" data-go="academia"><svg aria-hidden="true"><use href="#i-play"/></svg>${t('Continuar')}</button>`;
 }
 
 // Estado inicial

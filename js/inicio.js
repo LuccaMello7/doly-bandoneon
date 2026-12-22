@@ -14,12 +14,13 @@ function iniMontar(){
   iniBotoes.length = 0;
   for(const mao of ['left','right']){
     const area = iniEl[mao]; area.innerHTML = '';
+    if(!area.dataset.dedo){ area.dataset.dedo = '1'; tocarMaisPerto(area, ()=>iniBotoes.filter(it=>it.mao===mao).map(it=>({el:it.el, press:e=>{ e.preventDefault(); iniTocar(it); }, release:()=>iniSoltar(it)}))); }
     const lista = state.layout[mao], maxY = Math.max(...lista.map(b=>b.y)), alt = mao==='left' ? 4.29 - .82 : maxY;
     const dy = (alt - maxY) / 2; // a mão esquerda é mais baixa: fica centrada na mesma altura da direita
     for(const b of lista){
       const el = document.createElement('button');
       el.type = 'button'; el.className = 'ini-k';
-      el.style.left = b.x + 'em'; el.style.top = (b.y + Math.max(0, dy)) + 'em';
+      el.style.setProperty('--x', b.x); el.style.setProperty('--y', b.y + Math.max(0, dy)); // o CSS posiciona (no celular as fileiras se afastam)
       const span = document.createElement('span'); el.appendChild(span);
       const item = {b, mao, el, span, x: b.x + (mao==='right' ? 9 : 0)};
       el.addEventListener('pointerdown', e=>{ e.preventDefault(); el.setPointerCapture && el.setPointerCapture(e.pointerId); iniTocar(item); });

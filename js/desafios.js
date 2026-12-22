@@ -11,7 +11,7 @@ const fq={round:0,score:0,target:null,dir:'open',hand:'right',errors:0,dicas:0,a
 // nada mais para trocar aqui (fica a função, chamada em vários lugares)
 function botoesDesafio(){}
 // durante a rodada, sem nomes nos botões: senão o desafio é só achar a palavra escrita
-const fOpts=hand=>({ getDir:()=>fq.dir, showLabels:()=>fq.heat || (!fq.active && state.showLabels), sound:true, onPress:(b,m,dir,k)=>findPress(b,m,k) });
+const fOpts=hand=>({ getDir:()=>fq.dir, showLabels:()=>fq.heat || (!fq.active && state.showLabels), sound:true, onPress:(b,m,dir,k)=>findPress(b,m,k), esticar:1.6 }); // no celular aparece uma mão por vez
 // As escolhas do Encontre a nota são botões de rádio (controle segmentado): lê e muda pelo nome do grupo
 const fOpcao = nome => { const r = document.querySelector(`#chFind input[name="${nome}"]:checked`); return r ? r.value : ''; };
 function fEscolher(nome, valor){ const r = document.querySelector(`#chFind input[name="${nome}"][value="${valor}"]`); if(r) r.checked = true; }
@@ -57,8 +57,7 @@ function fSortearZona(){ const a = fq.answer; fq.zona = {x:a.x + (Math.random() 
 function fTirarCirculo(){ $$('#chFind .fd-circulo').forEach(c=>c.remove()); if(fq.zoomAn){ fq.zoomAn.cancel(); fq.zoomAn = null; } }
 function fDesenharCirculo(){
   $$('#chFind .fd-circulo').forEach(c=>c.remove()); if(!fq.zona) return null;
-  const el = $(fq.hand==='left' ? '#fkLeft' : '#fkRight'), s = fTeclado().size || 40, dia = Math.round(s * 0.8);
-  const cx = 8 + fq.zona.x * s + dia / 2, cy = 8 + fq.zona.y * s + dia / 2, r = 1.55 * s;
+  const el = $(fq.hand==='left' ? '#fkLeft' : '#fkRight'), k = fTeclado(), {x:cx, y:cy} = k.centro(fq.zona), r = 1.55 * k.size;
   const c = document.createElement('div'); c.className = 'fd-circulo'; c.setAttribute('aria-hidden', 'true');
   Object.assign(c.style, {left:`${cx - r}px`, top:`${cy - r}px`, width:`${2 * r}px`, height:`${2 * r}px`});
   el.appendChild(c);
@@ -194,7 +193,7 @@ function toggleHeat(){
 $('#fHeat').onclick=toggleHeat;
 // Antes de começar, o menu inteiro; durante o desafio, só uma barra com o resumo das escolhas e "Parar"
 function fMenuJogo(jogando){
-  $('#fConfig').hidden = jogando; $('#fResumo').hidden = !jogando;
+  $('#fConfig').hidden = jogando; $('#chFind').classList.toggle('jogando', jogando); $('#fResumo').hidden = !jogando;
   if(!jogando) return;
   const chip = (rotulo, valor) => `<span class="fd-chip"><small>${rotulo}</small>${escHtml(valor)}</span>`;
   const escolhido = nome => { const r = document.querySelector(`#chFind input[name="${nome}"]:checked`); return r ? r.nextElementSibling.textContent.trim() : ''; };
@@ -208,6 +207,7 @@ $$('#chFind .fd-seg input').forEach(r=>r.addEventListener('change', ()=>{
   if(r.name==='fDir' && fq.heat) paintHeat();
 }));
 { const aj = store.get('encontreAjustes', null); if(aj) for(const [nome, valor] of Object.entries(aj)) fEscolher(nome, valor); }
+menuEnxuto($('#fConfig'));
 $('#fListen').onclick=fOuvir;
 $('#fAlvo').onclick=fOuvir;
 $('#fDica').onclick=fDica;
@@ -280,7 +280,7 @@ $('#sAnswers').addEventListener('click',e=>{
 $('#sStart').onclick=()=>{ ac(); Object.assign(sq,{round:0,score:0,active:true,hist:[]}); $('#sFeed').textContent=''; menuPratica('s', true); nextStaff(); };
 function pararStaff(){ sq.active=false; drawStaff(sq.clef,null); $('#sFeed').textContent=''; $('#sHud').hidden = true; menuPratica('s', false); }
 $('#sParar').onclick = pararStaff;
-segmentar($('#sClef'), {rotulo:rotuloExplicado, classe:'menu-seg-2l'});
+segmentar($('#sClef'), {rotulo:rotuloExplicado, classe:'menu-seg-2l'}); menuEnxuto($('#sMenu'));
 $$('[data-ch]').forEach(b=>b.onclick=()=>{
   $$('[data-ch]').forEach(x=>x.classList.toggle('on',x===b));
   $('#chFind').style.display=b.dataset.ch==='find'?'block':'none';

@@ -318,6 +318,7 @@ function qnParar(){
 }
 $('#qnParar').onclick = qnParar;
 segmentar($('#qnMao')); segmentar($('#qnNivel'), {rotulo:rotuloExplicado, classe:'menu-seg-2l'});
+menuEnxuto($('#qnMenu'));
 $('#qnOpcoes').addEventListener('click', e=>{ const b = e.target.closest('.qn-op'); if(b && b.dataset.m!=='') qnResponder(+b.dataset.m); });
 $('#qnTreinar').addEventListener('click', e=>{ const b = e.target.closest('[data-ouvir]'); if(b){ playNote(+b.dataset.ouvir, 1.1); } });
 // Teclado do computador: 1 a 4 respondem, Espaço ou R repete, D pede dica, Enter vai para a próxima

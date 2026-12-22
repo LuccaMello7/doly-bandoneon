@@ -83,6 +83,10 @@ Seja honesto sobre o que não foi testado (celular real, MIDI real, microfone re
   botões acesos (`opts.rotulo` do teclado) e uma legenda das cores. Oitava exata primeiro; a vizinha só se a exata não existir naquela direção.
 
 ### Menus (menus.js): o jeito de escolher em todo o app
+
+No celular o menu vira uma linha com `menuEnxuto(menu)` (chamar logo depois dos `segmentar`); o verde fica em `.menu-acoes`.
+Teclado novo no celular: `esticar` diz quanto as fileiras se afastam (`medidaTeclado`). Para posicionar algo sobre um botão use
+`api.centro(b)`, nunca `b.x*size`: a distância entre fileiras não é a mesma das colunas. Regras em DESIGN.md, "Celular: o teclado primeiro".
 - `segmentar(select, {rotulo, classe})` troca um `<select>` curto por botões lado a lado. O `<select>` continua no DOM
   (escondido, classe `menu-fonte`) e é a fonte da verdade: o resto do código lê `.value` e escuta `change` como antes.
   Mudar `.value` pelo código acende o botão certo; se as opções mudarem (idioma, nomes das notas), os botões se refazem.

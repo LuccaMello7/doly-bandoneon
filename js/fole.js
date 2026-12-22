@@ -41,6 +41,7 @@ function setFoleLivre(v){
 $('#foleLivreBtn').onclick=()=>{ setFoleLivre(!bel.livre);
   if(bel.livre) avisar(t('Fole sem limite: ao chegar no fim, o fole volta sozinho e o som continua. No bandoneon de verdade é preciso trocar a direção.')); };
 setFoleLivre(bel.livre);
+let tkCheia=false;
 // Ver uma mão por vez (no celular sobra espaço e os botões ficam maiores)
 $('#tkVer').addEventListener('click', e=>{
   const b=e.target.closest('[data-ver]'); if(!b) return;
@@ -49,6 +50,10 @@ $('#tkVer').addEventListener('click', e=>{
   tkOpts.perRow = b.dataset.ver==='duas' ? undefined : 1; // uma mão sozinha usa a largura toda
   if(tkCheia) ajustarCheia(); else { tkL.build(); tkR.build(); }
 });
+// celular: "Duas mãos | Esquerda | Direita" sobe para junto do teclado (no computador fica nos ajustes)
+{ const casa = $('#tkVer').parentNode, depois = $('#tkVer').nextSibling;
+  const mover = ()=>{ if(tkCheia) return; if(innerWidth<TECLADO_CELULAR) $('.tk-rapido').prepend($('#tkVer')); else casa.insertBefore($('#tkVer'), depois); };
+  mover(); window.addEventListener('resize', mover); }
 // tocar na pílula do fole (ABRINDO/FECHANDO) troca a direção: no celular fica bem entre as mãos
 $('#dirPill').onclick=()=>$('#dirBtn').click();
 
@@ -56,7 +61,7 @@ $('#dirPill').onclick=()=>$('#dirBtn').click();
 // deitado eles ficam bem maiores). Usa a tela cheia do navegador quando existe; no iPhone, que não tem,
 // o cartão cobre a página. O seletor de mãos e o fole sobem para a barra de cima e voltam ao sair.
 const tkCard=$('#tkCard'), tkBarra=$('#tkCheiaBarra'), tkVolta={};
-let tkCheia=false, tkCheiaTimer=0;
+let tkCheiaTimer=0;
 const tkMover=el=>{ tkVolta[el.id]=[el.parentNode, el.nextSibling]; tkBarra.appendChild(el); };
 const tkDevolver=el=>{ const [p,n]=tkVolta[el.id]; p.insertBefore(el, n); };
 // tamanho do botão: o maior que deixa a(s) mão(s) inteira(s) na tela. Com duas mãos, testa lado a lado e
@@ -73,7 +78,12 @@ function tamanhoCheia(){
 function ajustarCheia(){
   if(!tkCheia) return;
   tkCard.style.setProperty('--barra', tkBarra.offsetHeight+'px');
-  tkOpts.size=tamanhoCheia(); tkOpts.diaFator=0.88; tkL.build(); tkR.build(); // círculo maior: alvo maior para o dedo
+  // em pé, o limite é a largura: as fileiras se afastam para encher a altura; deitado, vale o maior botão que cabe
+  delete tkOpts.size; delete tkOpts.alturaMax;
+  const maos=($('#tkInstrumento').dataset.ver||'duas')==='duas' ? 2 : 1, H=tkCard.clientHeight-tkBarra.offsetHeight-28;
+  if(areaTeclado()<TECLADO_CELULAR && tkCard.clientHeight>tkCard.clientWidth){ $('#tkInstrumento').classList.remove('lado'); tkOpts.alturaMax=(H-12*(maos-1))/maos; }
+  else { tkOpts.size=tamanhoCheia(); tkOpts.diaFator=0.88; } // círculo maior: alvo maior para o dedo
+  tkL.build(); tkR.build();
 }
 function entrarCheia(){
   if(tkCheia) return; tkCheia=true;
@@ -95,7 +105,7 @@ function sairCheia(){
     const ex=document.exitFullscreen||document.webkitExitFullscreen;
     try{ const p=ex.call(document); if(p && p.catch) p.catch(()=>{}); }catch(e){}
   }
-  delete tkOpts.size; delete tkOpts.diaFator; tkL.build(); tkR.build();
+  delete tkOpts.size; delete tkOpts.diaFator; delete tkOpts.alturaMax; tkL.build(); tkR.build();
 }
 $$('[data-tk-cheia]').forEach(b=>b.addEventListener('click', entrarCheia));
 $('#tkCheiaSair').onclick=sairCheia;

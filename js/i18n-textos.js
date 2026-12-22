@@ -902,6 +902,7 @@ const TEXTOS = {
 'No tempo, com contagem e metrônomo. Os auxílios diminuem conforme a sua precisão.': ['A tiempo, con cuenta y metrónomo. Las ayudas disminuyen según tu precisión.', 'In time, with a count-in and metronome. Aids are reduced as your accuracy improves.'],
 // Visual novo: tela Início e barra de abas
 'Mais': ['Más', 'More'],
+'Mudar': ['Cambiar', 'Change'],
 'Olá! 👋': ['¡Hola! 👋', 'Hi! 👋'],
 // tela Início (desenho novo). O título é partido em três pelo <em>: "Aprenda a tocar" + "bandoneon" + ", um botão de cada vez."
 'Gratuito e sem cadastro': ['Gratis y sin registro', 'Free, no sign-up'],

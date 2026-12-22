@@ -197,6 +197,8 @@ Uma paleta escura e quente, de um único acento de marca, onde cada cor viva tem
 
 **A Regra Sem Cor por Nível.** Níveis, áreas e exercícios não ganham cor própria. O que distingue é o número, o nome e o progresso (um fio ou uma barra lavanda), nunca um arco-íris.
 
+**A Regra do Escolhido Único (2026-12-21).** Em qualquer controle (abas da área, botões lado a lado, modos, filtros, exercícios) o escolhido aparece de um só jeito: véu lilás a 16% e contorno lilás de 1px a 60%. Nunca fundo branco, cinza ou lilás cheio. O fole é a exceção: a direção acesa usa o azul ou o laranja dela. Ação que não é "começar" (Gerar o link, Trocar direção) não é verde.
+
 ## Typography
 
 **Display Font:** Onest (com Segoe UI, system-ui, sans-serif)
@@ -225,7 +227,18 @@ Coluna central de até 1150px, com margem lateral de 32px no computador; o palco
 
 O ritmo vertical é largo: 112px entre seções (80px abaixo de 1000px), 48px entre a cabeça da seção e o conteúdo, 16px entre painéis irmãos, 32px de respiro dentro de painéis (24px no celular), 64px entre colunas de texto e imagem. Listas e grupos de números se separam por divisórias de 1px em vez de caixas.
 
-Pontos de quebra observados: 1000px (barra no topo e grade de três colunas do instrumento acima; abaixo, o instrumento empilha com a mão direita em cima e o fole vira uma faixa com chave e visor lado a lado), 600px (celular: o botão verde ocupa a largura inteira, a barra do topo mostra só marca, idiomas e o botão verde) e telas baixas de computador (altura até 880px), em que o palco encolhe para o instrumento caber no primeiro viewport.
+Pontos de quebra observados: 1000px (barra no topo e grade de três colunas do instrumento acima; abaixo, o instrumento empilha com a mão direita em cima e o fole vira uma faixa com chave e visor lado a lado), 600px (celular: o botão verde ocupa a largura inteira, a barra do topo mostra só marca, idiomas e a conta) e telas baixas de computador (altura até 880px), em que o palco encolhe para o instrumento caber no primeiro viewport.
+
+### Celular: o teclado primeiro (2026-12-21)
+Vale até 599px de largura (`css/app.css`, "Celular: o teclado primeiro").
+- **O teclado vai de ponta a ponta.** Em pé, a largura limita o dedo, então as fileiras se afastam (1,6 com uma mão, 1,3 com as duas) e o círculo é o maior que não encosta no vizinho: cerca de 38px numa tela de 390 (eram 30). Toque no vão vale o botão mais perto. Contas em `medidaTeclado` (`js/teclado.js`).
+- **Uma mão por vez** quando o exercício usa uma só. No Teclado, "Duas mãos | Esquerda | Direita" fica logo acima dele.
+- **Opções numa linha:** `menuEnxuto(menu)` mostra o que está escolhido e "Mudar". O botão verde nunca se esconde.
+- **A aba é o título:** nas telas de prática o cabeçalho some (continua para leitor de tela).
+- **Praticando, só a prática:** topo, abas e barra de baixo saem; "Parar" acompanha a rolagem. Na Academia só a barra de baixo sai, porque lá o exercício começa com um toque num botão e a tela não pode pular.
+- **Celular baixo (até 740px):** a pauta das Melodias e os rótulos cedem a vez ao teclado.
+- **Início:** só o essencial. Vídeos, Melodias com partitura e a lista de etapas ficam para o computador e para as páginas próprias.
+- **Alvos de toque:** 48px; idiomas com 48px de altura e 44px de largura.
 
 ## Elevation & Depth
 
