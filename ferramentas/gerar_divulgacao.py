@@ -24,9 +24,10 @@ TELAS = {
                    "[79,76,73,79,78,74,71,78].forEach(m=>iniPautaNota(m));" + ROLAR.format('#iniInst', 64)),
     'teclado': ('#teclado', "setTimeout(()=>{const k=[...document.querySelectorAll('#kbRight .key')];[12,19].forEach(i=>k[i]&&k[i].classList.add('down'));"
                             + ROLAR.format('#kbLeft', 120) + "},300)"),
-    'academia': ('#academia', "carregarExercicio('n6-choclo');document.querySelector('#acModo [data-modo=aprender]').click();acadRecolher(true);"
-                              "acad.rodando=true;novaRodada();acad.g=-1;avancar();avancar();avancar();faixaMarca(0,'ok');faixaMarca(1,'ok');"
-                              "setTimeout(()=>{" + ROLAR.format('#acTeclados', 250) + "},200)"),
+    # Academia: três notas já tocadas na primeira frase, a próxima acesa e o bandoneon no meio do caminho
+    'academia': ('#academia', "carregarExercicio('n6-choclo');document.querySelector('#acAuto').checked=true;acadIniciar();"
+                              "for(let i=0;i<3;i++){const e=acad.eventos[[...acad.pend][0]];acadToque(e.botao,e.botao[e.fole],e.fole,akOf(e.mao));}"
+                              "setTimeout(()=>{" + ROLAR.format('#acCentro', 64) + "},300)"),
     'relatorios': ('#relatorios', "document.querySelector('#relVerExemplo').click();setTimeout(()=>{" + ROLAR.format('#relDetalhe', 60) + "},200)"),
     'conquistas': ('#perfil', "state.layout.right.forEach((b,i)=>{if(i%4)state.progress.btnStats[statKey('right',b.id,'open')]={ok:i%5+2,err:i%3};});"
                               "state.layout.left.slice(0,16).forEach((b,i)=>state.progress.btnStats[statKey('left',b.id,'close')]={ok:3,err:i%3});"
@@ -61,7 +62,7 @@ SETA = '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="cu
 SLIDES = [
     ('inicio', 'Aprenda bandoneon.', 'Um botão de cada vez.', 'O bandoneon inteiro na tela do celular, com som de verdade.'),
     ('teclado', '71 botões, duas notas cada.', 'Abrindo e fechando o fole.', 'O teclado Rheinische 142, com o som gravado de um bandoneon de 1930.'),
-    ('academia', 'Um instrutor em cada nota.', 'Do primeiro botão ao tango.', 'O app mostra o botão, a mão e o fole e, no fim, diz o que revisar.'),
+    ('academia', 'Siga a luz.', 'Do primeiro botão ao tango.', 'O botão certo acende, a luz enfraquece a cada acerto e, no fim, você toca no escuro.'),
     ('relatorios', 'Para quem ensina.', 'Tarefa por link, relatório de volta.', 'O aluno estuda em casa. Você vê a nota, o ritmo e o fole de cada exercício.'),
 ]
 
@@ -135,7 +136,7 @@ h1{{margin-top:{44*k}px;font-size:{62*k}px}} .sub{{margin-top:{26*k}px;font-size
 .t2{{right:{70*k}px;top:{90*k}px;background-image:url({telas['academia'].as_uri()})}}
 </style></head><body><div class="luz"></div>
 <div class="txt"><div class="marca"><img src="{logo}">BanDoly</div><h1>Aprenda bandoneon.<span>Um botão de cada vez.</span></h1>
-<p class="sub">Teclado com som real, lições, exercícios com instrutor e ferramentas para professores. No navegador e no celular.</p>
+<p class="sub">Teclado com som real, lições, aulas que acendem o botão certo e ferramentas para professores. No navegador e no celular.</p>
 <div class="url">bandoly.app</div></div><div class="tel t1"></div><div class="tel t2"></div></body></html>'''
         foto(tmp, html, w, h, SAIDA / f'{nome}.png'); print('peça', nome)
 

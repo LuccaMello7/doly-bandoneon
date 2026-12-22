@@ -42,7 +42,7 @@ $('#partilhaFechar').onclick = ()=>$('#partilha').close();
    Três passos: (1) o exercício, em cartões com busca e filtro por nível; (2) o modo, a velocidade e a
    digitação; (3) o nome e a mensagem. Ao lado, a prévia de como o aluno vai ver, o link e o histórico.
    Os seletores escondidos #prEx e #prModo guardam a escolha (o resto do código lê deles). */
-const MODOS = {aprender:'Aprender', praticar:'Praticar', desafio:'Desafio'};
+const MODOS = {aprender:'com luz', praticar:'no escuro', desafio:'no tempo'}; // as etapas da Academia (js/academia.js)
 let prNivel = 'todos';
 const semAcentoPr = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 function preencherExerciciosProfessor(){
@@ -88,7 +88,7 @@ function sincronizarProfessor(){
   pr.classList.remove('muda'); void pr.offsetWidth; pr.classList.add('muda');
   $('#prResumo').innerHTML = [
     ...(prPlano.length ? [] : [['cap', t('Nível {} · {}', ex.nivel, t(ex.titulo))], ['target', t('Modo {}', t(MODOS[modo]))], ['metro', t('Velocidade {}%', vel)],
-    ['keys', $('#prDedos').checked ? t('Com a sua digitação') : t('Sem digitação: o instrutor dá dicas de posição')]]),
+    ['keys', $('#prDedos').checked ? t('Com a sua digitação') : t('Sem digitação: o app dá dicas de posição')]]),
     ...(dados.prazo ? [['check', t('Entregar até {}', dataCurta(dados.prazo))]] : []),
   ].map(([i, x])=>`<li><svg aria-hidden="true"><use href="#i-${i}"/></svg>${escHtml(x)}</li>`).join('');
   $('#prSaida').hidden = true;
@@ -163,7 +163,7 @@ $('#prWhats').onclick = ()=>window.open('https://wa.me/?text=' + encodeURICompon
 $('#prEnviar').onclick = ()=>compartilhar(t('Tarefa do BanDoly'), $('#prSaida').dataset.texto);
 function renderHistorico(){
   const h = store.get('profHist', []);
-  $('#prHist').innerHTML = h.length ? h.map((x, i)=>`<li><div><b>${x.n>1 ? t('Plano: {} exercícios', x.n) : escHtml(t(x.ex && exercicioPorId(x.ex) ? exercicioPorId(x.ex).titulo : x.titulo))}</b><span class="muted">${new Date(x.data+'T12:00').toLocaleDateString(IDIOMAS[state.lang].html)}${x.n>1 ? '' : ' · ' + t(MODOS[x.modo]||'Praticar')}</span></div>
+  $('#prHist').innerHTML = h.length ? h.map((x, i)=>`<li><div><b>${x.n>1 ? t('Plano: {} exercícios', x.n) : escHtml(t(x.ex && exercicioPorId(x.ex) ? exercicioPorId(x.ex).titulo : x.titulo))}</b><span class="muted">${new Date(x.data+'T12:00').toLocaleDateString(IDIOMAS[state.lang].html)}${x.n>1 ? '' : ' · ' + t(MODOS[x.modo]||MODOS.praticar)}</span></div>
       <button type="button" class="btn ghost" data-hist="${i}">${t('Mandar de novo')}</button></li>`).join('')
     : `<li class="muted">${t('As tarefas que você gerar aparecem aqui para mandar de novo.')}</li>`;
 }
@@ -221,11 +221,11 @@ function avisoTarefaHTML(tf, previa){
   const itens = tf.itens.map(x=>({...x, e:exercicioPorId(x.ex)})).filter(x=>x.e); if(!itens.length) return '';
   const quem = tf.prof ? t('Tarefa de {}', tf.prof) : t('Tarefa do professor'), feitos = itens.filter(x=>x.feito).length, tudo = feitos===itens.length;
   const um = itens.length===1 ? itens[0] : null;
-  const sub = [tf.msg ? escHtml(tf.msg) : um ? t('Modo {}, {}% da velocidade.', t(MODOS[um.modo]||'Praticar'), um.vel||70) : '',
+  const sub = [tf.msg ? escHtml(tf.msg) : um ? t('Modo {}, {}% da velocidade.', t(MODOS[um.modo]||MODOS.praticar), um.vel||70) : '',
     tf.prazo ? t('Entregar até {}.', dataCurta(tf.prazo)) : ''].filter(Boolean).join(' ');
   const lista = um ? '' : `<ol class="tarefa-itens">${itens.map((x, i)=>`<li class="${x.feito ? 'feito' : i===tf.i ? 'atual' : ''}"><button type="button" ${previa ? 'tabindex="-1" disabled' : `data-tarefa-item="${i}"`}>
       <span class="tarefa-marca">${x.feito ? '<svg aria-hidden="true"><use href="#i-check"/></svg>' : i+1}</span><span>${escHtml(t(x.e.titulo))}</span>
-      <small>${t(MODOS[x.modo]||'Praticar')} · ${x.vel||70}%${x.rel ? ' · ' + x.rel.nota + '%' : ''}</small></button></li>`).join('')}</ol>`;
+      <small>${t(MODOS[x.modo]||MODOS.praticar)} · ${x.vel||70}%${x.rel ? ' · ' + x.rel.nota + '%' : ''}</small></button></li>`).join('')}</ol>`;
   const acoes = previa ? `<button type="button" class="btn" tabindex="-1" disabled>${t('Fazer a tarefa')}</button>`
     : (tudo ? `<button type="button" class="btn" data-tarefa="enviar"><svg aria-hidden="true"><use href="#i-share"/></svg>${t('Enviar o relatório')}</button><button type="button" class="btn sec" data-tarefa="abrir">${t('Fazer de novo')}</button>`
         : `<button type="button" class="btn" data-tarefa="abrir">${feitos ? t('Continuar a tarefa') : t('Fazer a tarefa')}</button>`)
@@ -304,9 +304,9 @@ function alternarEdicaoDedos(){
   editandoDedos = !editandoDedos; acadParar(); acadPrevia();
   $('#acDigitar').classList.toggle('on', editandoDedos);
   $('#acStrip').classList.toggle('editando', editandoDedos);
-  $('#acDedoPop').hidden = true;
-  if(editandoDedos){ $('#acGuia').checked = true; renderFaixa(); acadFeed(t('Toque numa nota da faixa para escolher o dedo. Toque em "Editar digitação" de novo para terminar.')); }
-  else { acadFeed(t('Digitação salva. Ela aparece no instrutor como "digitação do professor".'), 'ok');
+  $('#acDedoPop').hidden = true; renderFaixa();
+  if(editandoDedos){ acadFeed(t('Toque numa nota da faixa para escolher o dedo. Toque em "Editar digitação" de novo para terminar.')); }
+  else { acadFeed(t('Digitação salva. Ela aparece no botão como "digitação do professor".'), 'ok');
     if(digitacaoDe(acad.ex.id) && !acad.ex.minha) avisar(`<span>${t('Quer oferecer esta digitação ao BanDoly? Ela só entra no app depois de revisada, com a fonte.')}</span><button type="button" class="btn sec" data-oferecer-dedos>${t('Enviar para revisão')}</button>`); }
 }
 // O app não inventa dedilhado: quem toca pode mandar o seu, com a fonte, pela janela de Sugestões (nada sai sem a pessoa enviar)
@@ -320,7 +320,7 @@ document.addEventListener('click', e=>{ if(!e.target.closest('[data-oferecer-ded
 $('#acDigitar').onclick = alternarEdicaoDedos;
 $('#acStrip').addEventListener('click', e=>{
   if(!editandoDedos) return;
-  const c = e.target.closest('.mcard'); if(!c) return;
+  const c = e.target.closest('.ac-lamp'); if(!c) return;
   e.stopPropagation();
   const g = acad.grupos[+c.dataset.g], pop = $('#acDedoPop'); if(!g) return;
   pop.innerHTML = g.ks.map(k=>{ const ev = acad.eventos[k];
@@ -337,7 +337,7 @@ $('#acDedoPop').addEventListener('click', e=>{
   const id = b.dataset.ev, n = b.dataset.dedo ? +b.dataset.dedo : null;
   salvarDedo(acad.ex.id, id, n);
   for(const lista of [acad.todos, acad.eventos]) lista.forEach(ev=>{ if(ev.id===id){ ev.dedo = n; ev.fonte = n==null ? null : 'professor'; } });
-  renderFaixa(); acadInstrutor(Math.max(0, acad.g)); $('#acDedoPop').hidden = true;
+  renderFaixa(); acadDica(acadAlvo()); $('#acDedoPop').hidden = true;
 });
 document.addEventListener('click', e=>{ if(!e.target.closest('#acDedoPop,#acStrip')) $('#acDedoPop').hidden = true; });
 

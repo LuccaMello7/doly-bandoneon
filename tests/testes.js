@@ -351,15 +351,16 @@ async function percorrerApp(){
     store.set('acadPartituras', par); rep.score = null; }
   go('acordes'); showChord(); $('#chTrain').click(); await esperar(); $('#chStop').click(); await esperar();
   go('ritmo'); renderSteps();
-  // Academia: os 6 níveis, os 3 modos, um erro, um relatório e o Desafio no tempo
+  // Academia: os 7 níveis, as quatro etapas, dois tipos de erro, um relatório e a contagem do tempo
   go('academia');
-  for(const n of ACADEMIA){ $(`#acNiveis [data-nivel="${n.nivel}"]`).click(); await esperar(); }
-  carregarExercicio('n3-legato'); $('#acModo [data-modo="praticar"]').click(); $('#acAuto').checked = true; $('#acStart').click();
+  for(const n of ACADEMIA){ acadAbrirNivel(n.nivel); await esperar(); }
+  carregarExercicio('n3-legato'); for(const b of $$('#acModo [data-etapa]')){ b.click(); await esperar(); } $('#acModo [data-modo="praticar"]').click(); $('#acAuto').checked = true; acadIniciar();
   { const e = acad.eventos[[...acad.pend][0]], b = state.layout[e.mao].find(x=>x[e.fole]!==e.midi); acadToque(b, b[e.fole], e.fole, akOf(e.mao)); }
   await esperar(); acadCompletar(); await esperar();
-  carregarExercicio('n4-alternar'); $('#acAuto').checked = false; $('#acModo [data-modo="aprender"]').click(); $('#acStart').click();
+  carregarExercicio('n4-alternar'); $('#acAuto').checked = false; $('#acModo [data-modo="aprender"]').click(); acadIniciar();
   { const e = acad.eventos[[...acad.pend][0]], o = e.fole==='open'?'close':'open'; acadToque(e.botao, e.botao[o], o, akOf(e.mao)); }
-  await esperar(); acadParar();
+  await esperar(); acadParar(); $('#acStart').click(); await esperar(); acadParar();
+  carregarExercicio('n2-memorizar'); await esperar();
   carregarExercicio('n5-sincronia'); $('#acModo [data-modo="desafio"]').click(); $('#acStart').click(); await esperar(); acadParar();
   go('inicio'); await esperar();
 }
@@ -398,7 +399,7 @@ teste('Academia: os exercícios fazem o que a descrição promete', () => {
   // sem digitação definida, nenhum texto promete um dedo
   ok(!/dedo indicado|digitação guiada/.test(todosExercicios().map(e=>e.desc).join(' ')));
   // de memória, errar não entrega a nota pedida
-  go('academia'); carregarExercicio('n2-memorizar'); $('#acModo [data-modo="aprender"]').click(); acad.ouviu = true; $('#acStart').click();
+  go('academia'); carregarExercicio('n2-memorizar'); $('#acModo [data-modo="aprender"]').click(); acadIniciar();
   const e = acad.eventos[0], outro = state.layout.right.find(b=>b.open !== e.midi);
   acadToque(outro, outro.open, 'open', {hand:'right'});
   ok(!$('#acFeed').textContent.includes(noteName(e.midi)), 'a mensagem de erro não diz a nota');
@@ -408,7 +409,7 @@ teste('Academia: Memorize a sequência toca antes de esconder, sorteia e cresce 
   go('academia'); const p0 = JSON.stringify(state.progress.academia['n2-memorizar'] || null);
   carregarExercicio('n2-memorizar'); $('#acModo [data-modo="aprender"]').click();
   ok($('#acOuvirBtn').hidden, 'sem o botão Ouvir: o Começar já toca');
-  ok($$('#acStrip .mcard').every(c=>c.textContent.startsWith('?')), 'antes de ouvir, a sequência fica escondida');
+  ok($$('#acStrip .ac-lamp').every(c=>c.textContent.startsWith('?')), 'antes de ouvir, a sequência fica escondida');
   igual(acadComecarPorToque(), false, 'tocar um botão não pula a escuta');
   // a sequência: notas vizinhas, mão direita, fole abrindo, tamanho do progresso
   for(let i = 0; i < 20; i++){ const m = acadSequenciaMemoria(5);
@@ -416,10 +417,10 @@ teste('Academia: Memorize a sequência toca antes de esconder, sorteia e cresce 
     ok(m.notes.every((n, k)=>!k || Math.abs(n.midi - m.notes[k-1].midi) <= 4), 'no máximo dois graus de distância'); }
   // Começar: primeiro o app toca, com a faixa à mostra
   $('#acStart').click();
-  ok(acad.demo && !acad.rodando, 'Começar toca a sequência primeiro'); ok(!$$('#acStrip .mcard')[0].textContent.startsWith('?'), 'enquanto toca, a faixa aparece');
+  ok(acad.demo && !acad.rodando, 'Começar toca a sequência primeiro'); ok(!$$('#acStrip .ac-lamp')[0].textContent.startsWith('?'), 'enquanto toca, a faixa aparece');
   // depois da escuta, a faixa some e a vez é da pessoa
-  acadParar(); acad.ouviu = true; $('#acStart').click();
-  ok(acad.rodando && $$('#acStrip .mcard').every(c=>c.textContent.startsWith('?')), 'tocando de memória, a faixa fica escondida');
+  acadParar(); acadIniciar();
+  ok(acad.rodando && $$('#acStrip .ac-lamp').every(c=>c.textContent.startsWith('?')), 'tocando de memória, a faixa fica escondida');
   const antes = tamanhoMemoria(); acadCompletar(); await new Promise(r=>setTimeout(r, 10));
   igual(tamanhoMemoria(), Math.min(8, antes + 1), 'acertou tudo: a próxima tem uma nota a mais');
   ok(!$('#acRevisar'), 'sem "repetir o trecho com erros": a próxima é outra sequência');
@@ -441,22 +442,24 @@ teste('Academia: exercícios funcionais nos 6 níveis, todos dentro do mapa', ()
 });
 teste('Academia: Aprender completo gera relatório e não afirma o dedo', () => {
   go('academia'); carregarExercicio('n2-sequencias'); $('#acModo [data-modo="aprender"]').click(); $('#acAuto').checked = true;
-  $('#acStart').click(); acadCompletar();
+  acadIniciar(); acadCompletar();
   const rel = $('#acRelatorio').textContent;
   igual(/100%/.test(rel), true, 'precisão'); igual(/Dedilhado verificado/.test(rel), false, 'dedo verificado');
   igual(/não indica nem confere o dedo/.test(rel), true, 'sem dedo de referência'); go('inicio');
 });
 teste('Academia: o erro mostra a diferença entre o pedido e o tocado', () => {
   go('academia'); carregarExercicio('n4-alternar'); $('#acModo [data-modo="aprender"]').click(); $('#acAuto').checked = false;
-  $('#acStart').click(); acadSetDir(acad.grupos[0].fole);
+  acadIniciar(); acadSetDir(acad.grupos[0].fole);
   const e = acad.eventos[[...acad.pend][0]], outro = e.fole==='open' ? 'close' : 'open';
   acadToque(e.botao, e.botao[outro], outro, akOf(e.mao));
-  igual(/botão certo, fole na direção errada/.test($('#acFeed').textContent), true); acadParar(); go('inicio');
+  igual($('#acFeed').textContent, t('O botão é esse, com o fole {}. Vire o fole e toque de novo.', dirLabel(e.fole).toLowerCase()));
+  const o = state.layout[e.mao].find(b=>rumo(b, e.botao)==='abaixo e à esquerda'); acadToque(o, o[e.fole], e.fole, akOf(e.mao));
+  ok($('#acFeed').textContent.includes(t('O {} fica {}.', noteName(e.midi), t('abaixo e à esquerda'))), 'diz para que lado fica o certo'); acadParar(); go('inicio');
 });
 teste('Academia: dedo sugerido aparece no botão; com validador ele passa a ser verificado', () => {
   go('academia'); carregarExercicio('n2-indicado');
   acad.todos.forEach((e,i)=>{ e.dedo = 2 + i%2; e.alternativas = [3]; }); aplicarTrecho();
-  $('#acModo [data-modo="aprender"]').click(); $('#acAuto').checked = true; $('#acStart').click();
+  $('#acModo [data-modo="aprender"]').click(); $('#acAuto').checked = true; acadIniciar();
   igual(document.querySelector('#acKbRight .key[data-dedo]') != null, true, 'número no botão');
   registrarValidadorDeDedos({dedoUsado: e => e.dedo}); acadCompletar();
   igual(/Dedilhado verificado: \d+ de \d+ certos/.test($('#acRelatorio').textContent), true);
@@ -669,14 +672,14 @@ teste('vibração e animações: Ajustes liga e desliga', () => {
   igual(document.documentElement.classList.contains('sem-mov'), movReduzido());
 });
 
-teste('Academia: tocar o botão que brilha começa o exercício com a nota mostrada', () => {
+teste('Academia: tocar o botão aceso começa o exercício com a nota mostrada', () => {
   go('academia'); carregarExercicio('n1-direita'); $('#acModo [data-modo="aprender"]').click(); $('#acAuto').checked = true;
   ok(!acad.rodando, 'ainda parado');
   const e = acad.eventos[acad.grupos[0].ks[0]];
-  ok(document.querySelector(`#acKbRight .key.guia`), 'o primeiro botão brilha antes de começar');
+  ok(document.querySelector(`#acKbRight .key.guia`), 'o primeiro botão já está aceso antes de começar');
   acadToque(e.botao, e.botao[e.fole], e.fole, akOf(e.mao));
   ok(acad.rodando, 'começou'); igual(acad.g, 1, 'avançou para a segunda nota'); ok(acad.res[0].ok, 'a primeira nota contou');
-  ok($('#acProgTxt').textContent.includes('2'), 'barra de progresso avançou');
+  ok($('#acStrip .ac-lamp.vez').dataset.g==='1' && $('#acStrip .ac-lamp').classList.contains('l1'), 'a primeira lâmpada enfraqueceu e a vez passou para a segunda');
   acadParar(); go('inicio');
 });
 teste('Academia: dicas de posição vêm do mapa e nunca citam um dedo', () => {
@@ -730,7 +733,7 @@ teste('professor: o link da tarefa abre o exercício com modo, velocidade, mensa
 });
 teste('professor: o relatório ganha o botão de enviar ao professor', async () => {
   go('academia'); carregarExercicio('n2-sequencias'); $('#acModo [data-modo="aprender"]').click(); $('#acAuto').checked = true;
-  $('#acStart').click(); acadCompletar(); await new Promise(r=>setTimeout(r,10));
+  acadIniciar(); acadCompletar(); await new Promise(r=>setTimeout(r,10));
   ok($('#acEnviarRel'), 'botão no relatório'); $('#acEnviarRel').click();
   ok(/Relatório da Academia/.test($('#partilhaTexto').value) || /Academy report/.test($('#partilhaTexto').value), 'texto do relatório');
   $('#partilha').close(); go('inicio');
@@ -745,7 +748,7 @@ teste('professor: plano com vários exercícios e prazo vai no link e o aluno fa
   abrirTarefa(linkTarefa().split('#tarefa=')[1]);
   let tf = tarefaGuardada(); igual(tf.itens.length, 2); igual(tf.prazo, '2026-12-01'); igual(acad.ex.id, 'n2-sequencias'); igual(acad.modo, 'aprender');
   igual($$('#v-academia .tarefa-itens li').length, 2, 'o aviso lista os exercícios');
-  $('#acAuto').checked = true; $('#acStart').click(); acadCompletar(); await new Promise(r=>setTimeout(r, 10));
+  $('#acAuto').checked = true; acadIniciar(); acadCompletar(); await new Promise(r=>setTimeout(r, 10));
   tf = tarefaGuardada(); ok(tf.itens[0].feito && tf.itens[0].rel && tf.itens[0].rel.n > 0, 'o primeiro fica feito, com o resultado'); igual(tf.i, 1, 'e a tarefa passa para o segundo');
   ok(!tf.itens[1].feito); igual(tf.ex, 'n3-escada');
   // o relatório por link: o professor abre e vê o exercício feito
@@ -877,14 +880,13 @@ teste('pauta no bandoneon: a nota da pauta é a do botão pedido e o acerto cont
   pautaPress(pq.answer, pq.target, pkR); igual(pq.score, 1);
   pararPauta(); $('[data-ch="find"]').click(); go('inicio');
 });
-teste('Academia: exercício de uma mão mostra só aquela mão; o de duas mostra as duas com o fole', () => {
+teste('Academia: aula de uma mão mostra só aquela mão; a de duas mostra as duas com o bandoneon no meio', () => {
   go('academia'); carregarExercicio('n3-escada');
   igual($('#acTeclados').dataset.maos, 'right'); ok($('#acMaoE').hidden && !$('#acMaoD').hidden);
+  carregarExercicio('n1-esquerda'); igual($('#acCentro').dataset.maos, 'left'); ok(!$('#acMaoE').hidden && $('#acMaoD').hidden);
   carregarExercicio('n5-sincronia'); igual($('#acTeclados').dataset.maos, 'duas'); ok(!$('#acMaoE').hidden && !$('#acMaoD').hidden);
-  $('#acModo [data-modo="aprender"]').click(); $('#acStart').click();
-  ok($('#acEscolha').classList.contains('recolhido'), 'a escolha recolhe ao começar');
-  igual($('#acResumoTit').textContent, acad.ex.titulo);
-  $('#acTrocar').click(); ok(!$('#acEscolha').classList.contains('recolhido')); ok(!acad.rodando);
+  igual($('#acExTitulo').textContent, acad.ex.titulo);
+  acadIniciar(); ok(acad.rodando); $('#acTrocar').click(); ok(!acad.rodando, 'ir para as aulas para o exercício');
   go('inicio');
 });
 teste('fole: avisa perto do fim, o botão da mensagem troca a direção e o modo sem limite é opcional', () => {
@@ -1086,15 +1088,13 @@ teste('RepeTCHÊ: os três modos de Ajuda são diferentes, e o palco mostra a m�
   $('#ecoMusicas [data-id="esq-do"]').click(); ecoLimpar(); igual($('#ecoMao').textContent, t('Mão esquerda')); ecoParar();
   $('#ecoAjuda').value = aj; $('#ecoAjuda').dispatchEvent(new Event('change')); eco.id = id0; store.set('ecoMusica', id0); go('inicio');
 });
-teste('Academia: o instrutor mostra Agora e Próximo separados, sem o desenho das mãos', () => {
-  go('academia'); carregarExercicio('n3-legato'); acadInstrutor(0);
-  const n0 = acad.grupos[0].ks.map(k=>acad.eventos[k])[0], n1 = acad.grupos[1].ks.map(k=>acad.eventos[k])[0];
-  igual($('#acAgora .ac-nota').textContent, noteName(n0.midi));
-  ok(!$('#acProxBox').hidden, 'cartão Próximo visível');
-  igual($('#acProximo .ac-prox-nota').textContent, noteName(n1.midi));
-  ok(!$('#acMaos') && typeof maos==='undefined', 'sem o desenho das mãos');
-  acadInstrutor(acad.grupos.length-1); ok($('#acProxBox').classList.contains('fim'), 'no último momento: fim do exercício');
-  go('inicio');
+teste('Academia: a nota da vez fica em destaque, com o fole e a dica; no escuro, sem dica de posição', () => {
+  go('academia'); carregarExercicio('n3-legato'); acadIniciar();
+  igual($('#acDiz').textContent, noteName(acad.eventos[0].midi)); ok($('#acFeed .ac-cor.open') && $('#acFeed .ac-dica'), 'fole e dica');
+  acadParar(); $('#acModo [data-etapa="2"]').click(); acadIniciar();
+  igual($('#acDiz').textContent, noteName(acad.eventos[0].midi)); ok($('#acFeed .ac-cor') && !$('#acFeed .ac-dica'), 'no escuro só o fole');
+  ok(!document.querySelector('#acKbRight .key.guia'), 'e nenhum botão aceso');
+  acadParar(); go('inicio');
 });
 teste('botão de começar muda de cor enquanto roda (Melodias e Desafios)', () => {
   go('melodias'); loadMelody(BUILTIN_MELODIES[0].id); $('#melStart').click();
@@ -1277,7 +1277,7 @@ teste('Organização: Teoria com aba, Ouvido com dois modos, Conquistas no Meu e
   $('#chIrTreino').click(); ok(currentView==='acordes' && ch.training, 'o atalho já começa o treino de acordes'); $('#chStop').click();
   go('academia'); $('#acAbrirEscalas').click(); ok(currentView==='melodias' && $('#scaleCard').style.display==='block', 'a Academia abre as escalas'); $('#scClose').click();
   // Pontes: Encontre a nota ↔ Academia nível 1
-  go('desafios'); $('[data-ch="find"]').click(); $('[data-abrir-nivel="1"]').click(); ok(currentView==='academia' && acad.nivel===1 && !$('#acPonte').hidden);
+  go('desafios'); $('[data-ch="find"]').click(); $('[data-abrir-nivel="1"]').click(); ok(currentView==='academia' && acad.nivel===1);
   $('#acPonte [data-abrir-desafio]').click(); ok(currentView==='desafios' && $('#chFind').style.display!=='none', 'e volta');
   // Afinador e nomes novos
   igual($('#subnav [data-v="microfone"]').textContent.trim(), 'Afinador');
@@ -1494,6 +1494,7 @@ teste('Praticar 5 minutos: três partes seguidas, dá para sair e continuar, e o
   const acertarTudo = ()=>{ acad.eventos.forEach(e=>{ acad.res[e.k] = {tentativas:1, ok:true, primeira:{certo:true}}; }); acadFim(); };
   go('inicio'); renderSessao(); igual($$('#sessPartes li').length, 3, 'o cartão mostra as três partes'); $('#sessBtn').click();
   ok(currentView==='academia' && acad.rodando && acad.ex.id===ACAD_SESSAO.id && !$('#sessBarra').hidden, 'parte 1: os botões, já tocando, com a barra');
+  ok(acad.uma, 'na sessão, uma passada só');
   acertarTudo(); ok(await espera(()=>$('#sessDlg').open), 'fim da parte 1: a janela chama a parte 2'); igual(sessaoHoje().feitas, 1);
   $('#sessParar').click(); ok(currentView==='inicio' && !sessao.ativa && $('#sessBarra').hidden, 'parou no meio');
   igual($('#sessBtnTxt').textContent, 'Continuar na parte 2'); $('#sessBtn').click();
@@ -1678,38 +1679,60 @@ teste('RepeTCHÊ: Pedir ajuda pisca o próximo botão, custa 50 pontos e não qu
   ok($('#ecoPedirAjuda').disabled, 'entre rodadas, sem ajuda');
   ecoParar(); go('inicio');
 });
-teste('Academia: pílulas, cartões iguais, controles no palco, fole segmentado, "Prepare-se" e volta ao exercício', () => {
-  go('academia'); const exAntes = acad.ex.id, modoAntes = acad.modo;
-  carregarExercicio('n2-sequencias');
-  igual($$('#acNiveis .ac-nivel').length, 7);
-  igual($('#acNiveis .ac-nivel.on .ac-ntit').textContent, t('Sequências'), 'nome curto na pílula');
-  ok($('#acNiveis .ac-nivel.on').title.includes(t('Primeiras sequências')), 'o nome inteiro fica no title');
-  const cartoes = $$('#acLista .ac-ex[data-ex]');
-  ok(cartoes.length && cartoes.every(c=>c.querySelector('.ac-ex-pe')), 'todo cartão tem o pé');
-  ok($('#acLista [data-ex="n2-sequencias"] .ac-ex-pe').textContent.includes('60 BPM'), 'o tipo mostra notas e andamento');
-  ok($('#acLista [data-ex="n2-indicador-medio"] .ac-breve'), 'pendente vira "Em breve"');
-  ok($('#acLista #acAbrirEscalas'), 'escalas viram o último cartão'); ok(!$('#v-academia .ac-escalas'), 'sem o banner');
-  ok($('#acCentro').contains($('#acStart')) && $('#acCentro').contains($('#acModo')) && $('#acCentro').contains($('#acVel')), 'os controles moram no palco');
-  igual($('#acExNivel').textContent, t('Nível {} · Exercício', 2));
-  $('#acFoleSeg [data-dir="close"]').click(); igual(acad.dir, 'close'); ok($('#acFoleSeg [data-dir="close"]').classList.contains('on'), 'Fechando aceso');
-  $('#acFoleSeg [data-dir="open"]').click(); igual(acad.dir, 'open');
-  // instrutor antes de começar: a primeira nota, sem "?"
-  $('#acModo [data-modo="aprender"]').click(); acadPrevia();
-  igual($('#acAgoraRot').textContent, t('Prepare-se'));
-  igual($('#acAgora .ac-nota').textContent, noteName(acad.eventos[0].midi), 'mostra a primeira nota');
-  // na memória: quantas notas e os três passos
-  carregarExercicio('n2-memorizar'); $('#acModo [data-modo="desafio"]').click(); acadPrevia();
-  ok($('#acAgora .ac-nota').textContent.startsWith(String(acad.eventos.length)), 'mostra quantas notas, não "?"'); igual($$('#acAgora .ac-passos li').length, 3);
-  // começar: volta a ser "Agora"
-  carregarExercicio('n2-sequencias'); $('#acModo [data-modo="aprender"]').click(); $('#acStart').click();
-  igual($('#acAgoraRot').textContent, t('Agora')); $('#acStart').click();
-  // volta à aba com progresso: o currículo vem recolhido
-  const prog = state.progress.academia; if(!Object.keys(prog).length) prog['n2-sequencias'] = {melhor:{}, _teste:1};
-  acadRecolher(false); go('inicio'); go('academia');
-  ok($('#acEscolha').classList.contains('recolhido'), 'voltou: currículo numa linha');
-  igual($('#acResumoTit').textContent, t(acad.ex.titulo));
-  if(prog['n2-sequencias'] && prog['n2-sequencias']._teste) delete prog['n2-sequencias'];
-  acadRecolher(false); carregarExercicio(exAntes); $(`#acModo [data-modo="${modoAntes}"]`).click(); go('inicio');
+// uma passada inteira pela frase, tudo certo
+function acadPassada(){ let n = acad.frases[acad.fr].ate - acad.frases[acad.fr].de; while(n--) { const g = acad.g; while(acad.rodando && acad.g===g && acad.pend.size) acadTocarCerto(); } }
+teste('Academia: a luz desce a cada acerto, volta no botão que errou e a aula acaba no escuro', () => {
+  go('academia'); const p0 = JSON.stringify(state.progress.academia['n3-escada'] || null); delete state.progress.academia['n3-escada'];
+  carregarExercicio('n3-escada'); $('#acAuto').checked = true; igual(acad.frases.length, 1); igual(acad.etapa, 0);
+  acadIniciar(); ok(acad.luz.every(l=>l===2)); acadPassada();
+  ok(acad.luz.every(l=>l===1), 'uma passada certa: meia-luz'); igual(acad.etapa, 1); igual($('#acCentro').dataset.etapa, '1');
+  // erra a segunda nota: só a luz dela volta
+  acadTocarCerto(); const e = acad.eventos[1], o = state.layout.right.find(b=>b[e.fole]!==e.midi); acadToque(o, o[e.fole], e.fole, akR); igual(acad.luz[1], 2);
+  while(acad.g>0) acadTocarCerto();
+  igual(acad.luz[1], 2); ok(acad.luz.every((l, i)=>i===1 || l===0), 'as outras apagaram'); igual(acad.etapa, 0, 'a etapa mostra a maior luz que falta');
+  igual($('#acDiz').textContent, t('Quase')); acadPassada(); acadPassada();
+  ok(acad.rodando); acadPassada(); ok(!acad.rodando && acad.estado==='fim', 'tudo no escuro');
+  igual($('#acDiz').textContent, t('Tudo no escuro')); ok(acadConcluido('n3-escada'), 'conta como concluída'); igual(progEx('n3-escada').melhor.praticar, 100);
+  igual($('#acProx').textContent, t('Agora no tempo')); ok($('#acProx').classList.contains('btn-vai') && !$('#acStart').classList.contains('btn-vai'), 'um verde só');
+  ok($('#acNiveis [data-ex="n3-escada"]').classList.contains('sei'), 'a lista marca a aula');
+  $('#acProx').click(); igual(acad.modo, 'desafio'); igual(acad.etapa, 3); igual(acad.estado, 'pronto');
+  state.progress.academia['n3-escada'] = JSON.parse(p0); if(!state.progress.academia['n3-escada']) delete state.progress.academia['n3-escada'];
+  saveProgress(); acadParar(); go('inicio');
+});
+teste('Academia: frases curtas, cortadas no fim do compasso, e a música longa volta para onde parou', () => {
+  go('academia');
+  for(const ex of todosExercicios().filter(e=>!e.pendente && !e.memorizar)){ carregarExercicio(ex.id); const n = acad.grupos.length, f = acad.frases;
+    igual(f[0].de, 0); igual(f[f.length-1].ate, n); ok(f.every((x, i)=>x.ate>x.de && x.ate-x.de<=16 && (!i || x.de===f[i-1].ate)), ex.id + ': as frases cobrem a aula sem buraco');
+    if(ex.texto && acad.barras) ok(f.slice(1).every(x=>acad.barras.some(b=>Math.abs(b-acad.grupos[x.de].inicio)<1e-6) || Math.abs(acad.grupos[x.de].inicio%1)<1e-6), ex.id + ': corta em compasso ou tempo'); }
+  const id = 'n6-ode', p0 = JSON.stringify(state.progress.academia[id] || null); delete state.progress.academia[id];
+  carregarExercicio(id); $('#acAuto').checked = true; ok(acad.frases.length>1); acadIniciar(); for(let i=0;i<3;i++) acadPassada();
+  igual(acad.fr, 1, 'sabe a primeira: vai para a segunda'); acadParar(); carregarExercicio('n1-direita'); carregarExercicio(id); igual(acad.fr, 1, 'voltou na frase em que parou');
+  $('.ac-fr[data-fr="-1"]').click(); igual(acad.fr, 0);
+  state.progress.academia[id] = JSON.parse(p0); if(!state.progress.academia[id]) delete state.progress.academia[id]; saveProgress(); carregarExercicio('n1-direita'); go('inicio');
+});
+teste('Academia: o bandoneon desenhado abre e fecha com as notas e vira o fole quando tocado', () => {
+  const d = document.createElement('div'); document.body.append(d); const b = criarBandoneon(d);
+  const larg = ()=>{ const [x, y] = [...d.querySelectorAll('.aa-c')].map(c=>+c.getAttribute('transform').match(/translate\(([-\d.]+)/)[1]); return x-y; };
+  b.abrir(0, 0); const fechado = larg(); b.abrir(1, 0); ok(larg() > fechado*1.4, 'aberto é mais largo'); igual(b.abertura(), 1); b.abrir(5, 0); igual(b.abertura(), 1, 'não passa do limite'); d.remove();
+  go('academia'); carregarExercicio('n4-alternar');
+  ok(acad.foles.every((f, i)=>(acad.grupos[i].fole==='open') === (f.depois>f.antes) && f.depois>=.05 && f.depois<=.95), 'abrindo ele cresce, fechando ele encolhe');
+  igual($('#acFoleDir').textContent, dirLabel('open')); $('#acAuto').checked = true; $('#acFoleBtn').click();
+  igual(acad.dir, 'close', 'tocar no bandoneon vira o fole'); ok(!acadFoleAuto(), 'e o fole passa a ser da pessoa'); igual($('#acCentro').dataset.fole, 'close');
+  ok(!document.querySelector('#acKbRight .key.guia'), 'com o fole ao contrário a luz espera'); $('#acFoleBtn').click(); ok(document.querySelector('#acKbRight .key.guia'));
+  go('inicio');
+});
+teste('Academia: todas as aulas à vista, uma etapa por vez e a volta ao exercício', () => {
+  go('academia'); const exAntes = acad.ex.id;
+  igual($$('#acAulas .ac-niv').length, 7); igual($$('#acNiveis [data-ex]').length, ACADEMIA.filter(n=>n.nivel<7).flatMap(acadFuncionais).length, 'todas as aulas prontas, nenhuma "Em breve"');
+  ok($('#acNivel7').contains($('#acImportar')) && $('#acNivel7').contains($('#acAbrirEscalas')), 'importar e escalas na última linha');
+  $('#acNiveis [data-ex="n2-sequencias"]').click(); igual(acad.ex.id, 'n2-sequencias'); ok($('#acNiveis [data-ex="n2-sequencias"]').getAttribute('aria-current')==='true');
+  ok($('#acCentro').contains($('#acStart')) && $('#acCentro').contains($('#acModo')) && $('#acCentro').contains($('#acVel')), 'os controles moram na sala');
+  igual($$('#acModo [data-etapa]:not([hidden])').length, 4); carregarExercicio('n1-direita'); ok($('#acModo [data-etapa="3"]').hidden, 'sorteio de botões não tem tempo');
+  carregarExercicio('n2-memorizar'); igual($$('#acModo [data-etapa]:not([hidden])').length, 2, 'de memória: no escuro ou no tempo'); carregarExercicio('n1-sem-ajuda'); ok($('#acModo').hidden);
+  // ouvir e começar: o app toca a frase primeiro; Pular entrega a vez
+  carregarExercicio('n2-sequencias'); $('#acStart').click(); ok(acad.demo && !acad.rodando); ok(!$('#acOuvirBtn').hidden); $('#acOuvirBtn').click(); ok(acad.rodando && acad.g===0);
+  $('#acStart').click(); ok(!acad.rodando); igual($('#acDiz').textContent, t('Siga a luz'));
+  carregarExercicio(exAntes); go('inicio');
 });
 teste('Plurais: singular e plural de verdade, sem "(s)"', () => {
   igual(plural(1, 'um', 'vários'), 'um'); igual(plural(0, 'um', 'vários'), 'vários'); igual(plural(-1, 'um', 'vários'), 'um');

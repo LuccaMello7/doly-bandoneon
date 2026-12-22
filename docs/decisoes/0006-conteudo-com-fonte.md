@@ -8,7 +8,7 @@ Um app de ensino perde a confiança se ensinar errado, e o repositório é públ
 
 ## Decisão
 Nada de dedilhado, técnica ou melodia escrita de memória: só de partitura legível ou de professor. Sem fonte,
-o instrutor mostra o que o mapa garante (nota, botão, mão, fole) e nunca afirma ter conferido o dedo.
+a Academia mostra o que o mapa garante (nota, botão, mão, fole) e nunca afirma ter conferido o dedo.
 Músicas prontas só em domínio público (na Argentina, 70 anos após a morte do autor); as protegidas o usuário
 importa para uso pessoal. Fotos, áudio e vídeo do Doly só com autorização da família.
 

@@ -200,10 +200,15 @@ Teclado novo no celular: `esticar` diz quanto as fileiras se afastam (`medidaTec
     dinâmica, com um fole só para as duas mãos.
 - **Academia** (academia.js):
   - 7 níveis (o 7 são as partituras do usuário: MusicXML ou MIDI, em partituras.js; o importador fica em Melodias);
-  - modos aprender, praticar e desafio;
-  - a avaliação separa nota, botão, mão, fole, ritmo e dedo; tocar o botão que brilha começa o exercício;
-  - a tela segue a ordem escolher (recolhe ao tocar) → barra de controle → teclado (só a mão usada, ou as
-    duas lado a lado com o fole no meio) → instrutor.
+  - "Siga a luz" (v99): `acad.etapa` 0 Com luz, 1 Meia-luz (modo `aprender`), 2 No escuro (`praticar`), 3 No tempo (`desafio`);
+    os nomes dos modos seguem nos dados (tarefas, relatórios). `acad.luz[g]` = 2 cheia, 1 meia, 0 apagada, -1 sabida; acerto
+    desce, erro volta a 2. `acad.estado` = pronto, demo, vez, tempo ou fim; `acadDiz()` e `acadBotoes()` desenham cada um;
+  - frases: `acadFrases()` corta em até 16 notas no fim do compasso; `acad.fr` é a atual, guardada em `progEx(id).fr`;
+  - concluída = `acadConcluido(id)`: tocada toda no escuro (`escuro`) ou 80% em praticar/desafio;
+  - `acadIniciar()` começa direto (use nos testes); `#acStart` pode tocar a frase antes (`acadTocarDemo`). `acad.uma` = uma
+    passada só (sessão de 5 minutos). A avaliação separa nota, botão, mão, fole, ritmo e dedo;
+  - `criarBandoneon(el)` (bandoneon.js) → `{abertura(), abrir(0..1, ms)}`; `acadFolego()` calcula o ar de cada nota;
+  - tamanho do teclado: `acadTamanho()` (altura e largura que sobram) e `acadAlturaCel()` (celular em tela cheia).
 - **Caminho e conquistas** (trilha.js):
   - três perguntas na primeira visita (`perfilAluno`) definem `ETAPAS`;
   - `ETAPAS` e `INSIGNIAS` têm `feito()` calculado a partir do progresso; só a data da insígnia é salva;
@@ -370,7 +375,7 @@ Teclado novo no celular: `esticar` diz quanto as fileiras se afastam (`medidaTec
 ## 8. Regras de conteúdo e privacidade
 
 - **Nunca invente** dedilhado, posição de notas nem melodias de memória. O dedilhado só entra com uma
-  fonte real (método, professor). Sem ela, o instrutor dá dicas de posição tiradas do mapa
+  fonte real (método, professor). Sem ela, a Academia dá dicas de posição tiradas do mapa
   (`dicasPosicao`). O app **nunca afirma ter conferido o dedo**.
 - Transcreva só de partitura legível. Se a imagem não deixa ler com segurança, diga isso e peça uma
   melhor ou um MusicXML. Foi assim com o "Canto" de El Choclo: só a introdução entrou.

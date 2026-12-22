@@ -29,7 +29,7 @@ turmas usam o banco.
   `defer`. Eles dividem o mesmo escopo global e rodam nesta ordem:
 
 <!--scripts-->
-`moldura, goatcounter, base, i18n-textos, i18n, licoes-traducao, audio, teclado, movimento, navegacao, menus, fole, desafios, ritmo, atalhos, controles, melodias, musicxml, escalas, microfone, acordes, academia, partituras, rotina, licoes, ajustes, ouvido, eco, qualnota, cascata, trilha, inicio, sessao, indice, professor, relatorio, teoria, contato, conta, turmas, repertorio, init`
+`moldura, goatcounter, base, i18n-textos, i18n, licoes-traducao, audio, teclado, movimento, navegacao, menus, fole, desafios, ritmo, atalhos, controles, melodias, musicxml, escalas, microfone, acordes, bandoneon, academia, partituras, rotina, licoes, ajustes, ouvido, eco, qualnota, cascata, trilha, inicio, sessao, indice, professor, relatorio, teoria, contato, conta, turmas, repertorio, init`
 <!--/scripts-->
 
   Código que roda no carregamento só usa o que veio antes; dentro de funções, tudo já existe. `init.js` é o último.

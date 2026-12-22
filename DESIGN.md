@@ -290,18 +290,30 @@ Diretos e calmos: uma cor chapada, sem gradiente, sem brilho.
 O lugar onde se toca, em qualquer tela de prática (Início, Melodias, RepeTCHÊ, Academia), é um console só, com tudo o que a pessoa precisa para tocar dentro dele, e o resto fora:
 - **Moldura:** cantos de 28px (24px no celular), borda de 1px a 7% de branco, fundo translúcido (4% → 1,2% de branco) e um fio de luz de 1px no alto (`.palco-console` em `css/app.css`). Rótulo opcional no canto ("BANDONEON", 13px, 600, caixa alta, .08em).
 - **Ordem dentro:** o que é (título do exercício ou da música) com o Começar ao lado → os controles (modo, velocidade, engrenagem de mais opções) → o fole → o teclado → a faixa de notas e o aviso de acerto/erro.
+- **A Academia tem a própria sala** (abaixo), sem moldura: lá a nota da vez vem primeiro e os controles ficam no pé.
 - **Nada de barra de controle em cartão separado acima do palco**, e nada fixo (sticky) que possa passar por baixo do menu do topo (64px): o que for sticky usa `top` ≥ 72px.
 - **Ajustes recolhidos:** chaves de apoio (fole automático, microfone, partitura, nomes…) ficam atrás de um botão "Ajustes" ou da engrenagem, e o botão mostra ao lado o que está ligado.
 
 ### Peças do palco
 - **Fole segmentado** (`.ac-fole-seg`, a chave do Início): "Abrindo | Fechando", o ativo em azul ou laranja com texto escuro, Espaço ao lado. Nunca quatro botões soltos na mesma linha.
 - **Chave em pílula** (`.ac-chave`): trilho de 30×18 que acende em lavanda, rótulo ao lado; para ligar/desligar coisas do palco.
-- **Pílulas de nível** (`#acNiveis`): número num círculo, nome curto, fio lavanda embaixo com o progresso; a ativa em lavanda a 16%. Numa fileira que rola de lado, nunca em grade de cartões grandes.
-- **Cartões de exercício**: todos da mesma altura — título, duas linhas de descrição, o tipo ("10 notas · 60 BPM"), a porcentagem e a barra de progresso. Indisponível vira "Em breve" com cadeado. No celular, carrossel (scroll-snap) que abre no escolhido. Atalhos para outras ferramentas viram o último cartão (tracejado), não banners no meio do caminho.
 - **Cartões de nota** (RepeTCHÊ): um por nota da rodada; "?" antes de acertar, o nome e "✓ certa" no acerto, vermelho com "era esta" no erro, traço embaixo na cor do fole (some em "Só ouvindo").
-- **Instrutor "Prepare-se"**: antes de começar, nunca "?": a primeira nota, a mão e o fole (do mapa), ou quantas notas e os passos, quando a nota é segredo. "Agora" só durante o exercício.
 - **Pré-visualização por botão**: prévias (de música, de som) abrem num botão de tocar, nunca tocando sozinhas.
 - **Avisos discretos**: o aviso "não substitui um professor" é uma linha com (i), não uma faixa com triângulo de alerta.
+
+### Academia: siga a luz (desde 2026-12-22)
+A ideia inteira cabe numa frase: o botão certo acende, a luz enfraquece a cada acerto e, no fim, a pessoa toca no escuro. A luz é a ajuda, e aprender é precisar cada vez menos dela.
+- **A luz é da cor do fole** (azul abrindo, laranja fechando), nunca de outra cor. Três forças: cheia (o botão brilha), meia (fraca e com 0,6 s de atraso, para a memória chegar antes) e apagada. Erro devolve a luz só do botão que errou.
+- **A sala escurece junto:** o teclado passa de madrepérola a madrepérola fosca e, no escuro, a botões de placa; o fundo desce para `#0d0a12`. Os nomes das notas continuam sempre à vista (só "Sem auxílio visual" os esconde).
+- **As quatro etapas** (`.ac-etapas`): Com luz, Meia-luz, No escuro e No tempo, com o desenho da própria luz e a escolhida em lilás. O app passa de uma para a outra sozinho; a pessoa também pode pular. Etapa que não existe na aula some, não fica apagada.
+- **A faixa de lâmpadas** (`.ac-lamp`): uma por nota da frase, na altura da nota, com um fio do tamanho da duração. A mesma força de luz do botão; sabida vira contorno lilás; errada no tempo, vermelho. A nota da vez tem um anel em osso. No tempo, uma agulha passa por cima.
+- **Frases curtas** (até 16 notas, cortadas no fim do compasso). Uma frase por vez; a próxima só vem quando a atual foi tocada no escuro.
+- **A nota da vez** é o maior texto da tela (até 56px), com uma frase embaixo: o fole (na cor dele) e onde fica o próximo botão. Antes de começar, nunca "?": o que vai acontecer.
+- **O bandoneon** (`js/bandoneon.js`, `.aa-*`): desenhado em SVG à moda do Doble A (caixa preta, filetes, flores de madrepérola, medalhão, alças), abre e fecha no tamanho do ar de cada nota, e a luz de dentro das pregas é a cor do fole. Tocar nele vira o fole. É desenho nosso: não usar foto nem o logotipo da fábrica.
+- **Um verde só:** Começar, ou "Agora no tempo"/"Próxima" quando a aula acaba.
+- **Todas as aulas à vista** (`.ac-aulas`), em linhas por nível, sem cartões, sem porcentagem e sem "Em breve". A bolinha ao lado do nome é a lâmpada da aula: vazia, acesa, meia ou lilás (concluída).
+- **No celular, tocando:** as etapas saem de cena e a tela sobe até o teclado caber junto com a nota da vez. Quem começa tocando num botão do teclado não vê a tela pular.
+- **Tela cheia:** só a sala. Com o celular deitado, o texto e o bandoneon ficam numa coluna à esquerda, a faixa em cima, e o teclado leva o resto da altura; Sair vira um X no canto.
 
 ### Chips
 - **Pílula de direção:** cápsula de 12px de texto, azul ou laranja translúcido, com o texto num tom claro da mesma cor.
@@ -343,7 +355,7 @@ Três gradientes radiais (rosa `rgba(255,158,250,.34)`, violeta `rgba(107,19,245
 
 ## Estados de cada tela
 
-Antes de desenhar ou mudar uma tela, liste os estados dela e desenhe cada um. Telas desenhadas só no estado "cheio" quebram nos outros (os "?" do instrutor antes do Começar eram um estado esquecido). A lista mínima:
+Antes de desenhar ou mudar uma tela, liste os estados dela e desenhe cada um. Telas desenhadas só no estado "cheio" quebram nos outros (os "?" da Academia antiga antes do Começar eram um estado esquecido). A lista mínima:
 
 1. **Primeira vez:** quem nunca usou (sem progresso, sem conta). O que precisa saber para começar?
 2. **Vazio:** nenhuma música importada, nenhuma turma, nenhum aluno, nenhum resultado.

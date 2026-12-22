@@ -243,7 +243,7 @@
     <div class="ini-duas">
       <a class="ini-painel ini-feito" href="#" data-go="academia">
         <h3>Academia</h3>
-        <p>Ejercicios en 6 niveles, del primer botón a las dos manos. El botón correcto se enciende, y el instructor muestra la nota de ahora y la siguiente.</p>
+        <p>Ejercicios en 6 niveles, del primer botón a las dos manos. El botón correcto se enciende, la luz se debilita con cada acierto y, al final, tocás a oscuras.</p>
         <div class="ini-demo" aria-hidden="true">
           <div class="ini-ap"><div><small>Ahora</small><b>Sol4</b><span class="ini-pil abre">Abriendo</span></div><div class="prox"><small>Siguiente</small><b>Lá4</b><span class="ini-pil fecha">Cerrando</span></div></div>
           <div class="ini-barra"><i></i></div>
@@ -537,7 +537,7 @@
   <div class="card" id="chFind">
     <h2>Encontrá la nota</h2>
     <p class="muted">La app muestra y toca una nota, con la dirección del fuelle. Encontrá el botón correcto en el teclado. Diez rondas.</p>
-    <p class="muted ponte">¿Preferís aprender con instructor e informe? <button type="button" class="link-btn" data-abrir-nivel="1">Ir a la Academia, nivel 1</button></p>
+    <p class="muted ponte">¿Preferís aprender siguiendo la luz del botón correcto? <button type="button" class="link-btn" data-abrir-nivel="1">Ir a la Academia, nivel 1</button></p>
     <div class="fd-config" id="fConfig">
       <div class="fd-grupos">
         <fieldset class="fd-grupo"><legend>Mano</legend><div class="fd-seg">
@@ -873,7 +873,7 @@
         <p class="muted" id="melDesc" style="margin-top:0"></p>
         <div class="menu" id="melMenu">
           <div class="menu-grupos">
-            <div class="menu-grupo"><span class="menu-rot">Modo</span><select id="melMode"><option value="listen">Escuchar</option><option value="wait">Espera</option><option value="timed">A tempo</option></select><p class="menu-ajuda" id="melModoAjuda"></p></div>
+            <div class="menu-grupo"><span class="menu-rot">Modo</span><select id="melMode"><option value="listen">Escuchar</option><option value="wait">Espera</option><option value="timed">A tiempo</option></select><p class="menu-ajuda" id="melModoAjuda"></p></div>
             <div class="menu-grupo"><span class="menu-rot">Velocidad</span><div class="menu-faixa"><input type="range" id="melSpeed" min="40" max="120" step="10" value="70" aria-label="Velocidad"><span id="melSpeedVal">70%</span></div></div>
           </div>
           <div class="menu-acoes">
@@ -1137,125 +1137,94 @@
     </div>
   </div>
 </section>
-<!-- ACADEMIA: exercícios progressivos com instrutor digital (js/academia.js) -->
+<!-- ACADEMIA: siga a luz (js/academia.js). A sala: a nota, a frase em lâmpadas, o bandoneon que abre e fecha e o teclado; embaixo, todas as aulas -->
 <section id="v-academia">
-  <div class="pg-topo"><span class="pg-ic t-academia"><svg aria-hidden="true"><use href="#i-cap"/></svg></span><div><h2 class="pg-tit">Academia de Bandoneón</h2><p class="muted">Seis niveles, del primer botón a las músicas con las dos manos, y un séptimo para tus partituras. El instructor acompaña cada nota y, al final, muestra qué repasar.</p></div></div>
+  <h2 class="ac-so-leitor">Academia de Bandoneón</h2>
   <div class="card tarefa-aviso" hidden></div>
-  <aside class="aviso aviso-curto ac-aviso" role="note"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><p><strong>BanDoly es un sitio para aprender y nunca reemplazará los consejos y la orientación de un profesor.</strong> Usá la app como apoyo para tus estudios y, siempre que puedas, aprendé con un profesor de bandoneón: él corrige la postura, el fuelle y la digitación, cosas que una app no puede ver.</p><p class="aviso-linha">BanDoly acompaña el estudio y no reemplaza a un profesor de bandoneón. <button type="button" class="aviso-ler">Leer el aviso</button></p></aside>
-  <!-- 1. escolher: níveis em fileira e os exercícios do nível (recolhe enquanto você toca) -->
-  <div class="card ac-escolha" id="acEscolha">
-    <div class="ac-resumo" id="acResumo">
-      <span class="ac-resumo-num" id="acResumoNum"></span>
-      <div class="ac-resumo-txt"><span class="muted" id="acResumoNivel"></span><b id="acResumoTit"></b></div>
-      <button type="button" class="btn sec" id="acTrocar">Cambiar ejercicio</button>
-    </div>
-    <div class="ac-escolha-corpo">
-      <div class="ac-niveis" id="acNiveis" role="group" aria-label="Niveles"></div>
-      <h3 id="acNivelTitulo"></h3>
-      <p class="muted" id="acNivelObjetivo"></p>
-      <p class="muted ponte" id="acPonte" hidden>¿Querés una ronda rápida, sin instructor? <button type="button" class="link-btn" data-abrir-desafio="find">Ir al desafío Encontrá la nota</button></p>
-    <!-- nível 7: importar uma partitura (js/partituras.js) -->
-    <div class="ac-partituras" id="acPartituras" hidden>
-      <div class="row">
-        <button type="button" class="btn" id="acImportar"><svg aria-hidden="true"><use href="#i-upload"/></svg>Importar partitura</button>
-        <span class="muted">MusicXML (.mxl, .musicxml) o MIDI (.mid)</span>
+  <div class="ac-sala" id="acCentro" data-maos="right" data-etapa="0" data-fole="open" data-luz="2" data-estado="pronto">
+    <div class="ac-txt">
+      <button type="button" class="ac-qual" id="acTrocar"><span id="acExNivel"></span><b id="acExTitulo"></b><span class="ac-qual-troca">Cambiar de clase</span></button>
+      <h3 class="ac-diz" id="acDiz" aria-live="polite"></h3>
+      <p class="feedback" id="acFeed" aria-live="polite"></p>
+      <div class="ac-acoes">
+        <button type="button" class="btn-vai btn-play" id="acStart">Comenzar</button>
+        <button type="button" class="btn sec btn-play" id="acOuvirBtn" hidden>Escuchar</button>
+        <button type="button" class="btn sec" id="acProx" hidden></button>
       </div>
-      <div class="feedback" id="acImpMsg" aria-live="polite"></div>
-      <details class="ac-pdf">
-        <summary>Tengo la partitura en PDF o en foto</summary>
-        <p>La app lee archivos de partitura digital, no imágenes. Para convertir un PDF o una foto:</p>
-        <ol>
-          <li>Instalá MuseScore 4 (gratis) desde musescore.org.</li>
-          <li>Usá Archivo → Importar PDF. La conversión la hace el sitio musescore.com y pide una cuenta gratuita.</li>
-          <li>Revisá las notas en la partitura convertida: la lectura automática puede equivocarse.</li>
-          <li>Usá Archivo → Exportar → MusicXML e importá el archivo acá.</li>
-        </ol>
-        <p>Usá partituras de dominio público o que tengas derecho a usar.</p>
+    </div>
+    <div class="ac-lado">
+      <div class="ac-etapas" id="acModo" role="group" aria-label="Cuánta luz">
+        <button type="button" data-modo="aprender" data-etapa="0"><i aria-hidden="true"></i>Con luz</button>
+        <button type="button" data-modo="aprender" data-etapa="1"><i aria-hidden="true"></i>Media luz</button>
+        <button type="button" data-modo="praticar" data-etapa="2"><i aria-hidden="true"></i>A oscuras</button>
+        <button type="button" data-modo="desafio" data-etapa="3"><i aria-hidden="true"></i>A tiempo</button>
+      </div>
+      <div class="ac-strip" id="acStrip"></div>
+      <div class="ac-conta"><span id="acSei"></span>
+        <button type="button" class="ac-fr" data-fr="-1" aria-label="Frase anterior"><svg aria-hidden="true"><use href="#i-arrow"/></svg></button><span id="acFrase"></span><button type="button" class="ac-fr" data-fr="1" aria-label="Frase siguiente"><svg aria-hidden="true"><use href="#i-arrow"/></svg></button></div>
+    </div>
+    <button type="button" class="ac-fole" id="acFoleBtn"><span class="ac-fole-desenho" id="acFole"></span><span class="ac-fole-diz"><b id="acFoleDir"></b><small id="acFoleNota">Tocá para cambiar</small></span></button>
+    <div class="ac-teclados" id="acTeclados" data-maos="right" data-fole="open">
+      <div class="ac-mao" id="acMaoE" hidden><div id="acKbLeft"></div></div>
+      <div class="ac-mao" id="acMaoD"><div id="acKbRight"></div></div>
+    </div>
+    <div class="ac-pe" id="acBarra">
+      <label class="ac-vel">Velocidad <input type="range" id="acVel" min="40" max="120" step="10" value="70"> <span id="acVelVal">70%</span></label>
+      <label class="ac-chave" title="La app cambia sola la dirección del fuelle. En ese caso el fuelle no se evalúa."><input type="checkbox" id="acAuto"><i aria-hidden="true"></i>Fuelle automático</label>
+      <details class="ac-mais" id="acMais">
+        <summary class="btn sec"><svg aria-hidden="true"><use href="#i-gear"/></svg>Más opciones</summary>
+        <div class="ac-mais-painel">
+          <div class="menu-switches">
+            <label class="menu-switch"><input type="checkbox" id="acMetro" checked><span class="menu-trilho" aria-hidden="true"></span><span class="menu-switch-txt"><b>Metrónomo</b><small>Un clic en cada tiempo, al escuchar y a tiempo.</small></span></label>
+            <label class="menu-switch"><input type="checkbox" id="acRepetir"><span class="menu-trilho" aria-hidden="true"></span><span class="menu-switch-txt"><b>Repetir</b><small>A tiempo, vuelve a empezar solo mientras haya errores.</small></span></label>
+            <label class="menu-switch"><input type="checkbox" id="acNomes" class="nomesToggle" checked><span class="menu-trilho" aria-hidden="true"></span><span class="menu-switch-txt"><b>Nombres en los botones</b><small>El nombre de la nota en cada botón del teclado.</small></span></label>
+            <label class="menu-switch"><input type="checkbox" id="acMic"><span class="menu-trilho" aria-hidden="true"></span><span class="menu-switch-txt"><b>Micrófono</b><small>Tocá en tu bandoneón: la app revisa nota y ritmo.</small></span></label>
+          </div>
+          <span id="acTrecho">Pasaje: de la nota <input type="number" id="acDe" min="1" value="1" class="ac-num-in" aria-label="Primera nota del pasaje"> a la <input type="number" id="acAte" min="1" value="1" class="ac-num-in" aria-label="Última nota del pasaje"></span>
+          <div class="row">
+            <button type="button" class="btn sec" id="acTranscricaoBtn" aria-expanded="false"><svg aria-hidden="true"><use href="#i-file"/></svg>Transcripción</button>
+            <button type="button" class="btn sec" id="acDigitar" title="Elegí el dedo de cada nota (para profesores)">Editar digitación</button>
+          </div>
+        </div>
       </details>
+      <button type="button" class="btn sec" id="acCheiaBtn"><svg aria-hidden="true"><use href="#i-expand"/></svg>Pantalla completa</button>
+      <button type="button" class="btn sec" id="acCheiaSair" hidden><svg aria-hidden="true"><use href="#i-x"/></svg>Salir de pantalla completa</button>
     </div>
-      <div class="ac-lista" id="acLista"></div>
-    </div>
+    <div class="ac-dedo-pop" id="acDedoPop" hidden></div>
   </div>
 
-  <!-- 2. tocar: o palco (o exercício, os controles, o fole, o teclado) e o instrutor ao lado -->
-  <div class="ac-layout">
-    <div class="card ac-centro palco-console" id="acCentro">
-      <div class="ac-ex-cab">
-        <div class="ac-ex-cab-txt"><small id="acExNivel"></small><h3 id="acExTitulo"></h3><p id="acExDesc"></p></div>
-        <div class="acao">
-          <button class="btn sec btn-play" id="acOuvirBtn">Escuchar</button>
-          <button class="btn sec ac-ic" id="acCheiaBtn" title="Pantalla completa" aria-label="Pantalla completa"><svg aria-hidden="true"><use href="#i-expand"/></svg></button>
-          <button class="btn sec" id="acCheiaSair" hidden><svg aria-hidden="true"><use href="#i-x"/></svg>Salir de pantalla completa</button>
-          <button class="btn btn-grande btn-play" id="acStart">Comenzar</button>
-        </div>
-      </div>
-      <!-- modo, velocidade e mais opções -->
-      <div class="ac-barra" id="acBarra">
-    <div class="ac-modos" id="acModo" role="group" aria-label="Modo">
-      <button type="button" data-modo="aprender" class="on">Aprender</button>
-      <button type="button" data-modo="praticar">Practicar</button>
-      <button type="button" data-modo="desafio">Desafío</button>
-    </div>
-    <label class="ac-vel">Velocidad <input type="range" id="acVel" min="40" max="120" step="10" value="70"> <span id="acVelVal">70%</span></label>
-    <details class="ac-mais" id="acMais">
-      <summary class="btn sec ac-ic" title="Más opciones" aria-label="Más opciones"><svg aria-hidden="true"><use href="#i-gear"/></svg></summary>
-      <div class="ac-mais-painel">
-        <div class="menu-switches">
-          <label class="menu-switch"><input type="checkbox" id="acMetro" checked><span class="menu-trilho" aria-hidden="true"></span><span class="menu-switch-txt"><b>Metrónomo</b><small>Un clic en cada tiempo, en el Desafío y al escuchar.</small></span></label>
-          <label class="menu-switch"><input type="checkbox" id="acRepetir"><span class="menu-trilho" aria-hidden="true"></span><span class="menu-switch-txt"><b>Repetir</b><small>Vuelve a empezar solo mientras haya errores.</small></span></label>
-          <label class="menu-switch"><input type="checkbox" id="acGuia" checked><span class="menu-trilho" aria-hidden="true"></span><span class="menu-switch-txt"><b>Guía en pantalla</b><small>Destaca el próximo botón y la posición de las manos.</small></span></label>
-          <label class="menu-switch"><input type="checkbox" id="acMic"><span class="menu-trilho" aria-hidden="true"></span><span class="menu-switch-txt"><b>Micrófono</b><small>Tocá en tu bandoneón: la app revisa nota y ritmo.</small></span></label>
-        </div>
-        <span id="acTrecho">Pasaje: de la nota <input type="number" id="acDe" min="1" value="1" class="ac-num-in" aria-label="Primera nota del pasaje"> a la <input type="number" id="acAte" min="1" value="1" class="ac-num-in" aria-label="Última nota del pasaje"></span>
-        <div class="row">
-          <button type="button" class="btn sec" id="acTranscricaoBtn" aria-expanded="false"><svg aria-hidden="true"><use href="#i-file"/></svg>Transcripción</button>
-          <button type="button" class="btn sec" id="acDigitar" title="Elegí el dedo de cada nota (para profesores)">Editar digitación</button>
-        </div>
-      </div>
-    </details>
-      </div>
-      <p class="muted ac-modo-info" id="acModoInfo"></p>
-      <!-- o fole: Abrindo | Fechando (Espaço troca) e as duas chaves -->
-      <div class="ac-fole-linha">
-        <span class="ac-fole-rot">Fuelle</span>
-        <div class="ac-fole-seg" id="acFoleSeg" role="radiogroup" aria-label="Fuelle"><button type="button" role="radio" data-dir="open"><i aria-hidden="true"></i>Abriendo</button><button type="button" role="radio" data-dir="close"><i aria-hidden="true"></i>Cerrando</button></div>
-        <kbd class="so-teclado" title="Cambia la dirección del fuelle">Espacio</kbd>
-        <span class="ac-fole-esp"></span>
-        <label class="ac-chave" title="La app cambia sola la dirección del fuelle. En ese caso el fuelle no se evalúa."><input type="checkbox" id="acAuto"><i aria-hidden="true"></i>Fuelle automático</label>
-        <label class="ac-chave"><input type="checkbox" id="acNomes" class="nomesToggle" checked><i aria-hidden="true"></i>Nombres en los botones</label>
-      </div>
-      <div class="ac-teclados" id="acTeclados" data-maos="duas" data-fole="open">
-        <div class="ac-mao" id="acMaoE"><div class="ac-maolabel">Mano izquierda</div><div id="acKbLeft"></div></div>
-        <div class="ac-fole-meio" aria-hidden="true"><span class="ac-fole-mini open" id="acFoleMini"></span></div>
-        <div class="ac-mao" id="acMaoD"><div class="ac-maolabel">Mano derecha</div><div id="acKbRight"></div></div>
-      </div>
-      <div class="mstrip ac-strip" id="acStrip"></div>
-      <div class="feedback" id="acFeed" aria-live="polite"></div>
-      <div class="ac-dicas-cel" id="acDicasCel"></div>
-      <div class="ac-dedo-pop" id="acDedoPop" hidden></div>
-    </div>
-
-    <!-- área lateral: instrutor digital -->
-    <aside class="card ac-instrutor" id="acInstrutor" aria-label="Instructor digital">
-      <h3>Instructor</h3>
-      <div class="ac-prog" aria-hidden="true"><span id="acProgTxt" class="muted"></span><span class="ac-prog-bar"><i id="acProgBar"></i></span></div>
-      <!-- "Agora" em destaque e "Próximo" num cartão tracejado (o mesmo tracejado do próximo botão no teclado) -->
-      <div class="ac-ap">
-        <div class="ac-agora-box"><span class="ac-rotulo" id="acAgoraRot">Ahora</span><div id="acAgora" aria-live="polite"></div></div>
-        <div class="ac-prox-box" id="acProxBox" hidden><span class="ac-rotulo">Siguiente</span><div id="acProximo"></div></div>
-      </div>
-      <div class="ac-dicas-box" id="acDicas"></div>
-      <div class="row ac-opcoes">
-        <label><input type="checkbox" id="acAmpliar"> Vista ampliada</label>
-      </div>
-      <p class="muted ac-validacao" id="acValidacao"></p>
-    </aside>
-  </div>
-
-  <!-- 4. depois de tocar: transcrição e relatório -->
+  <!-- depois de tocar: transcrição e relatório -->
   <div class="card ac-pos" id="acPos">
     <div class="ac-transcricao" id="acTranscricao" hidden></div>
     <div class="ac-relatorio" id="acRelatorio" aria-live="polite"></div>
+  </div>
+
+  <div class="ac-aulas" id="acAulas">
+    <h3>Todas las clases</h3>
+    <p class="ac-aulas-sub">Seguí el orden o saltá a la que quieras. La lamparita muestra cuánta luz usás todavía en cada una.</p>
+    <div id="acNiveis"></div>
+    <!-- nível 7: as músicas da pessoa (js/partituras.js) e as escalas (js/escalas.js) -->
+    <section class="ac-niv" id="acNivel7" data-nivel="7"><div><h4><b>Mis músicas</b></h4><p>Importá un MusicXML o MIDI, o creá una melodía en Melodías, y aprendela de la misma forma: frase por frase, hasta tocar a oscuras.</p></div>
+      <div class="ac-partituras" id="acPartituras">
+        <ul id="acMinhas"></ul>
+        <div class="row"><button type="button" class="btn sec" id="acImportar"><svg aria-hidden="true"><use href="#i-upload"/></svg>Importar partitura</button><button type="button" class="btn sec" id="acAbrirEscalas">Escalas en todas las tonalidades</button></div>
+        <div class="feedback" id="acImpMsg" aria-live="polite"></div>
+        <details class="ac-pdf">
+          <summary>Tengo la partitura en PDF o en foto</summary>
+          <p>La app lee archivos de partitura digital, no imágenes. Para convertir un PDF o una foto:</p>
+          <ol>
+            <li>Instalá MuseScore 4 (gratis) desde musescore.org.</li>
+            <li>Usá Archivo → Importar PDF. La conversión la hace el sitio musescore.com y pide una cuenta gratuita.</li>
+            <li>Revisá las notas en la partitura convertida: la lectura automática puede equivocarse.</li>
+            <li>Usá Archivo → Exportar → MusicXML e importá el archivo acá.</li>
+          </ol>
+          <p>Usá partituras de dominio público o que tengas derecho a usar.</p>
+        </details>
+      </div>
+    </section>
+    <p class="muted ponte" id="acPonte">¿Querés una ronda rápida, solo de encontrar notas? <button type="button" class="link-btn" data-abrir-desafio="find">Ir al desafío Encontrá la nota</button></p>
+    <p class="muted ac-validacao" id="acValidacao"></p>
+    <p class="muted ac-validacao">Dos clases del nivel 2, con los dedos 2 a 5, se suman cuando haya una digitación de referencia. BanDoly acompaña el estudio y no reemplaza a un profesor de bandoneón, que corrige la postura, el fuelle y la digitación.</p>
   </div>
 </section>
 <!-- BANDONEON REAL: o microfone escuta o instrumento (js/microfone.js) -->
@@ -1327,8 +1296,8 @@
       </div>
       <div class="card pr-passo" data-passo="2">
         <div class="pr-passo-tit"><span class="pr-num">2</span><div><h3>Ajustá la práctica</h3><p class="muted">El modo y la velocidad con que el alumno va a empezar.</p></div></div>
-        <div class="pr-modos" id="prModos" role="radiogroup" aria-label="Modo"><button type="button" role="radio" data-modo="aprender" aria-checked="false"><span class="pr-modo-ic"><svg aria-hidden="true"><use href="#i-target"/></svg></span><b>Aprender</b><small>El botón correcto brilla y la app espera la nota.</small></button><button type="button" role="radio" data-modo="praticar" class="on" aria-checked="true"><span class="pr-modo-ic"><svg aria-hidden="true"><use href="#i-keys"/></svg></span><b>Practicar</b><small>Al ritmo del alumno, señalando los errores.</small></button><button type="button" role="radio" data-modo="desafio" aria-checked="false"><span class="pr-modo-ic"><svg aria-hidden="true"><use href="#i-metro"/></svg></span><b>Desafío</b><small>A tiempo, con metrónomo y puntuación.</small></button></div>
-        <select id="prModo" hidden aria-hidden="true"><option value="aprender">Aprender</option><option value="praticar" selected>Practicar</option><option value="desafio">Desafío</option></select>
+        <div class="pr-modos" id="prModos" role="radiogroup" aria-label="Modo"><button type="button" role="radio" data-modo="aprender" aria-checked="false"><span class="pr-modo-ic"><svg aria-hidden="true"><use href="#i-target"/></svg></span><b>Con luz</b><small>El botón correcto se enciende y la luz se apaga de a poco.</small></button><button type="button" role="radio" data-modo="praticar" class="on" aria-checked="true"><span class="pr-modo-ic"><svg aria-hidden="true"><use href="#i-keys"/></svg></span><b>A oscuras</b><small>Sin luz, al ritmo del alumno, señalando los errores.</small></button><button type="button" role="radio" data-modo="desafio" aria-checked="false"><span class="pr-modo-ic"><svg aria-hidden="true"><use href="#i-metro"/></svg></span><b>A tiempo</b><small>Con cuenta previa, metrónomo y puntaje.</small></button></div>
+        <select id="prModo" hidden aria-hidden="true"><option value="aprender">Con luz</option><option value="praticar" selected>A oscuras</option><option value="desafio">A tiempo</option></select>
         <label class="pr-vel"><span>Velocidad</span><input type="range" id="prVel" min="40" max="120" step="10" value="70"><b id="prVelTxt">70%</b></label>
         <div class="pr-dedos">
           <label class="ctl-liga"><input type="checkbox" id="prDedos"> Incluir la digitación que definí</label>
@@ -1339,7 +1308,7 @@
       <div class="card pr-passo" data-passo="3">
         <div class="pr-passo-tit"><span class="pr-num">3</span><div><h3>Escribí al alumno</h3><p class="muted">Tu nombre y un mensaje corto aparecen en el aviso de la tarea.</p></div></div>
         <label class="pr-campo"><span>Tu nombre</span><input type="text" id="prNome" maxlength="40" placeholder="Ej.: Prof. Ana"></label>
-        <label class="pr-campo"><span>Mensaje</span><textarea id="prMsg" rows="3" maxlength="300" placeholder="Ex.: toque três vezes no modo Praticar antes da aula de quinta."></textarea></label>
+        <label class="pr-campo"><span>Mensaje</span><textarea id="prMsg" rows="3" maxlength="300" placeholder="Ex.: toque três vezes no escuro antes da aula de quinta."></textarea></label>
         <label class="pr-campo pr-prazo"><span>Entregar hasta (opcional)</span><input type="date" id="prPrazo"></label>
         <div class="pr-sugs" id="prSugs"><span class="muted">Sugerencias:</span><button type="button" class="pr-sug">Tocalo tres veces antes de la próxima clase.</button><button type="button" class="pr-sug">Empezá despacio y solo después aumentá la velocidad.</button><button type="button" class="pr-sug">Contame en qué pasaje tuviste más dificultad.</button></div>
       </div>
@@ -1647,6 +1616,7 @@
 <script src="../js/escalas.js" defer></script>
 <script src="../js/microfone.js" defer></script>
 <script src="../js/acordes.js" defer></script>
+<script src="../js/bandoneon.js" defer></script>
 <script src="../js/academia.js" defer></script>
 <script src="../js/partituras.js" defer></script>
 <script src="../js/rotina.js" defer></script>

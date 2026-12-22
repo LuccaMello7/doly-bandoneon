@@ -1,6 +1,6 @@
 /* ================== Praticar 5 minutos ================== */
 // Uma sessão pronta em três partes, para quem abre o app sem saber o que treinar: os botões que a pessoa mais erra
-// (Academia, modo Aprender), o próximo exercício do nível dela e uma fase da música do dia do RepeTCHÊ. As telas são as
+// (Academia, com luz), o próximo exercício do nível dela e uma fase da música do dia do RepeTCHÊ. As telas são as
 // mesmas de sempre: aqui só se escolhe o que vem, mostra a barra "Parte 1 de 3" e, no fim de cada parte (ganchosFim),
 // a janela que chama a seguinte. O dia de hoje fica em 'sessao' {dia, feitas, res, plano}: dá para sair e continuar depois.
 const SESSAO_PULA = ['n1-direita', 'n1-esquerda', 'n1-sem-ajuda']; // sorteios de botões: a primeira parte já é isso
@@ -51,9 +51,9 @@ function sessaoParte(i){
   if(p.tipo==='musica'){ eco.id = p.id; store.set('ecoMusica', eco.id); ecoComecar(p.fase); return; }
   const id = p.tipo==='botoes' ? ACAD_SESSAO.id : p.id, feito = state.progress.academia[id];
   carregarExercicio(id);
-  // a primeira vez é no Aprender (o app mostra o botão); com ele dominado, no Praticar
+  // a primeira vez é com luz (o app mostra o botão); com ele dominado, no escuro
   sessaoModo(p.tipo==='exercicio' && feito && (feito.melhor.aprender||0)>=80 ? 'praticar' : 'aprender');
-  $('#acStart').click();
+  acadIniciar();
 }
 const sessaoModo = m => { if(acad.modo!==m) $(`#acModo [data-modo="${m}"]`).click(); };
 function sessaoBarra(i){

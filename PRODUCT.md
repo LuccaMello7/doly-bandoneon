@@ -59,7 +59,7 @@ Quatro argumentos que o BanDoly sustenta e que devem aparecer sempre:
 - **Início:** o próprio bandoneon para tocar, com as duas mãos e o fole, e o caminho de estudo personalizado por três perguntas na primeira visita.
 - **Aprender:**
   - Meu estudo: caminho, rotina diária, sequência de dias, recordes e conquistas;
-  - Academia: 6 níveis com instrutor ("Prepare-se" antes, "Agora" durante), modos aprender, praticar e desafio, e o nível 7 com as partituras do próprio aluno (MusicXML ou MIDI);
+  - Academia: 6 níveis em que o botão certo acende e a luz enfraquece a cada acerto (com luz, meia-luz, no escuro e no tempo), frase por frase, com um bandoneon desenhado que abre e fecha com as notas, e o nível 7 com as partituras do próprio aluno (MusicXML ou MIDI);
   - 11 lições com quiz;
   - Teoria: 16 tópicos com laboratório e teste com "Por quê".
 - **Tocar:**

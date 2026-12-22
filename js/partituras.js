@@ -81,7 +81,7 @@ function guardarPartitura(titulo, texto, origem, id = 'p-' + Date.now().toString
   if(!est.notas) throw new Error(t('Nenhuma nota encontrada na partitura.'));
   const desc = t('{} notas · {}', est.notas, origem);
   store.set('acadPartituras', [...minhasPartituras().filter(p=>p.id!==id), {id, titulo, desc, texto}]);
-  renderAcadLista();
+  renderAulas();
   return {id, ...est};
 }
 function salvarPartitura(titulo, texto, origem){
@@ -98,7 +98,7 @@ function removerPartitura(id){
     const resto = minhasMusicas();
     carregarExercicio(resto.length ? resto[0].id : 'n1-direita');
   }
-  acad.nivel = 7; store.set('acadNivel', 7); renderAcadNiveis(); renderAcadLista(); renderMelList();
+  acad.nivel = 7; store.set('acadNivel', 7); renderAulas(); renderMelList();
 }
 
 /* ---------- Ler o arquivo ---------- */
@@ -162,4 +162,4 @@ function abrirTranscricao(abrir){
 $('#acTranscricaoBtn').onclick = () => abrirTranscricao($('#acTranscricao').hidden);
 
 
-renderAcadLista();
+renderAulas();

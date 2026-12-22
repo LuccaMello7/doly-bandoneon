@@ -16,7 +16,7 @@ function abrirDesafio(ch){
   if(ch==='ear'){ go('qualnota'); ouvidoModo('som'); return; } // o Ache pelo som mora na aba Ouvido
   go('desafios'); const b = $(`[data-ch="${ch}"]`); if(b) b.click();
 }
-function abrirNivel(n){ go('academia'); const b = $(`#acNiveis [data-nivel="${n}"]`); if(b) b.click(); }
+function abrirNivel(n){ go('academia'); acadAbrirNivel(n); }
 
 // Etapas do caminho. para(perfil) decide se a etapa entra; t e d podem depender do objetivo.
 const ETAPAS = [
@@ -28,7 +28,7 @@ const ETAPAS = [
    feito:()=>licaoFeita(2), ir:()=>abrirLicao(2)},
   {id:'microfone', t:'Conecte o seu bandoneon', d:'No Afinador, ligue o microfone e veja o app reconhecer as suas notas.',
    para:p=>p.inst==='sim', feito:()=>!!state.progress.marcos.mic, ir:()=>go('microfone')},
-  {id:'academia', t:'Academia · Nível 1', d:'Os primeiros exercícios com o instrutor: um botão de cada vez.',
+  {id:'academia', t:'Academia · Nível 1', d:'As primeiras aulas: siga a luz, um botão de cada vez.',
    feito:()=>algumaAcad(1), ir:()=>abrirNivel(1)},
   {id:'fole', t:'Fole e expressão', d:'Lição 4: como o fole controla o volume e onde trocar a direção.',
    feito:()=>licaoFeita(3), ir:()=>abrirLicao(3)},

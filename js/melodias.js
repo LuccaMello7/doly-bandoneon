@@ -112,6 +112,22 @@ const mel = {cur:null, idx:-1, g:-1, pending:new Set(), dir:'open', running:fals
              errors:0, hits:0, events:[], upcoming:null, editingId:null};
 
 function customMelodies(){ return store.get('melodies', []); }
+// Onde começa cada compasso, em tempos (pelas barras "|" da primeira mão escrita; sem barras, de 4 em 4 tempos)
+function repCompassos(texto){
+  let mao = '', primeira = null, linha = '';
+  for(let l of texto.split('\n')){
+    const h = l.match(/^\s*([^:\s]+)\s*:\s*(.*)$/), k = h ? h[1].toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '') : '';
+    if(/^(titulo|title|mao|mano|hand|bpm|descri\w+)$/.test(k)) continue;
+    if(/^(direita|derecha|right|esquerda|izquierda|left)$/.test(k)){ mao = /^[dr]/.test(k) ? 'right' : 'left'; l = h[2]; }
+    if(!l.trim()) continue;
+    if(primeira==null) primeira = mao;
+    if(mao===primeira) linha += ' ' + l;
+  }
+  const v = [0]; let ac = 0;
+  for(const c of linha.split('|')){ if(!c.trim()) continue; ac += parseMelody(c).notes.reduce((s,n)=>s+n.beats, 0); v.push(ac); }
+  if(v.length===2 && ac>4){ v.length = 1; for(let x=4; x<ac+4-EPS; x+=4) v.push(Math.min(x, ac)); }
+  return v;
+}
 // As partituras importadas na Academia também tocam aqui (Minhas músicas: uma lista só, veja js/academia.js)
 const partiturasComoMelodias = () => store.get('acadPartituras', []).map(p=>({id:p.id, text:p.texto, titulo:p.titulo, partitura:true}));
 function allMelodies(){ return BUILTIN_MELODIES.map(m=>({...m, builtin:true})).concat(customMelodies(), partiturasComoMelodias()); }

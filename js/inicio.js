@@ -247,7 +247,7 @@ function renderInicio(es, n, atual){
   const nv = niveis.find(x=>acadFuncionais(x).some(e=>!acadConcluido(e.id))) || niveis[niveis.length-1];
   $('#inAcadBarra').style.width = (exs.length ? 100*fe/exs.length : 0) + '%';
   $('#inAcadTxt').textContent = t('{} de {} exercícios concluídos', fe, exs.length);
-  $('#iniAcadNivel').textContent = t('Nível {}, com o instrutor ao lado.', nv.nivel);
+  $('#iniAcadNivel').textContent = t('Nível {}: siga a luz do botão certo.', nv.nivel);
   // RepeTCHÊ do dia: a música, a fase a fazer e o mapa de fases
   const id = ecoDoDia(), mm = ecoMusica(id), fs = ecoFases(id), prox = ecoProximaFase(id);
   $('#inEcoDia').textContent = mm.m.title;

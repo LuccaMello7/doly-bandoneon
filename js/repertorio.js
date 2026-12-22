@@ -85,22 +85,6 @@ function repMonta(texto, o={}){
   if(o.semis) m.notes.forEach(n=>{ if(!n.rest) n.midi += o.semis; });
   buildTimeline(m); fingerMelody(m); return m;
 }
-// Onde começa cada compasso, em tempos (pelas barras "|" da primeira mão escrita; sem barras, de 4 em 4 tempos)
-function repCompassos(texto){
-  let mao = '', primeira = null, linha = '';
-  for(let l of texto.split('\n')){
-    const h = l.match(/^\s*([^:\s]+)\s*:\s*(.*)$/), k = h ? h[1].toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '') : '';
-    if(/^(titulo|title|mao|mano|hand|bpm|descri\w+)$/.test(k)) continue;
-    if(/^(direita|derecha|right|esquerda|izquierda|left)$/.test(k)){ mao = /^[dr]/.test(k) ? 'right' : 'left'; l = h[2]; }
-    if(!l.trim()) continue;
-    if(primeira==null) primeira = mao;
-    if(mao===primeira) linha += ' ' + l;
-  }
-  const v = [0]; let ac = 0;
-  for(const c of linha.split('|')){ if(!c.trim()) continue; ac += parseMelody(c).notes.reduce((s,n)=>s+n.beats, 0); v.push(ac); }
-  if(v.length===2 && ac>4){ v.length = 1; for(let x=4; x<ac+4-EPS; x+=4) v.push(Math.min(x, ac)); }
-  return v;
-}
 // O que a mão faz: notas, botões diferentes, trocas de fole e o passo médio de um botão ao seguinte
 function repMede(m){
   const ns = m.notes.filter(n=>!n.rest), ok = ns.filter(n=>n.btn), ant = {}; let trocas = 0, dir = null, passo = 0;
@@ -222,7 +206,7 @@ async function repRecebe(arq, idFixo){
 // Veio do botão da Academia: volta para lá com o exercício pronto e a transcrição aberta
 function repNaAcademia(g){
   rep.paraAcademia = false; go('academia'); carregarExercicio(g.id);
-  acMsg(t('{} notas transcritas para os botões.', g.notas) + (g.fora ? ' ' + t('{} notas ficaram fora da extensão do bandoneon e serão puladas.', g.fora) : '') + ' ' + t('Veja a transcrição ou comece no modo Aprender.'), g.fora ? '' : 'ok');
+  const diz = t('{} notas transcritas para os botões.', g.notas) + (g.fora ? ' ' + t('{} notas ficaram fora da extensão do bandoneon e serão puladas.', g.fora) : '') + ' ' + t('Veja a transcrição ou comece pela luz.'); acMsg(diz, g.fora ? '' : 'ok'); avisar(`<span>${diz}</span>`); // o cartão de importar fica lá embaixo
   abrirTranscricao(true);
 }
 $('#mfParte').onchange = e=>{

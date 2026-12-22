@@ -42,7 +42,7 @@ Os 71 botões do bandoneon Rheinische 142, com o som gravado de um instrumento d
 APRENDA NO SEU RITMO
 • Lições curtas sobre o instrumento, o fole, a leitura e os ritmos do tango, com perguntas no fim.
 • Teoria musical: pauta, claves, figuras, compasso, escalas e acordes.
-• Academia: exercícios em níveis, do primeiro botão até músicas com as duas mãos. O instrutor mostra a nota, o botão e a direção do fole, e no fim diz o que você acertou e o que revisar.
+• Academia: exercícios em níveis, do primeiro botão até músicas com as duas mãos. O botão certo acende, a luz enfraquece a cada acerto e, no fim, você toca no escuro. Depois, o relatório diz o que revisar.
 
 PRATIQUE
 • Melodias e escalas guiadas, com a partitura acompanhando.

@@ -121,7 +121,7 @@ kbd{font-family:Onest,sans-serif}
 .anel .valor{stroke:var(--gold);stroke-dasharray:0 100;transition:stroke-dasharray .6s ease}
 .stat-ic{width:62px;height:62px;flex:none;border-radius:50%;display:grid;place-items:center;background:#ef6f9a22;color:var(--pink)}
 .stat-ic svg[aria-hidden]{width:28px;height:28px}
-.t-academia{background:linear-gradient(140deg,#3b6fd6,#2a4fa8)} .t-teclado{background:linear-gradient(140deg,#d98a2b,#b0611c)}
+ .t-teclado{background:linear-gradient(140deg,#d98a2b,#b0611c)}
  .t-ritmo{background:linear-gradient(140deg,#2aa57a,#1c7a5a)}
 .dica{font-size:.9rem;text-align:center;margin:4px 0 24px}
 .feat-ic{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;margin-bottom:8px}
@@ -221,39 +221,8 @@ figcaption{color:var(--muted);font-size:.85rem;margin-top:8px}
 .doly-fotos{align-items:start}
 @media (min-width:701px){.doly-fotos .larga{grid-column:span 2}.doly-fotos .inteira{grid-column:1/-1}}
 /* Academia de Bandoneón */
-.ac-niveis{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));}
-.ac-nivel{grid-template-columns:auto 1fr;}
-.ac-nivel.on{border-color:var(--gold)}
-.ac-num{grid-row:span 2;width:30px;height:30px;border-radius:50%;background:var(--gold);color:var(--navy);font-weight:600;display:flex;align-items:center;justify-content:center}
-.ac-ntit{font-weight:600;font-size:.9rem;line-height:1.2}
-.ac-nivel .bar{grid-column:1/-1;margin-top:4px}
 
-.ac-layout{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:16px;align-items:start}
-.ac-centro{min-width:0}
-.ac-centro #acKbLeft,.ac-centro #acKbRight{margin:0 auto 8px}
-.ac-maolabel{margin-top:8px}
-.ac-instrutor{position:sticky;top:20px}
-.ac-instrutor h3{margin-top:0}
-.ac-nota{font-size:2.6rem;line-height:1.05;}
-.ac-instrutor hr{border:0;border-top:1px solid var(--line);margin:8px 0}
-.ac-validacao{font-size:.8rem;margin-bottom:0}
-.ac-opcoes{font-size:.85rem}
-.ac-instrutor.grande .ac-nota{font-size:3rem}
-.ac-instrutor.grande .ac-chip{font-size:1.05rem}.ac-instrutor.grande .ac-prox-nota{font-size:2rem}
-
-@keyframes guia{50%{box-shadow:0 0 0 4px var(--gold),0 0 8px 2px #caa24755}}
-/* o próximo botão: tracejado dourado mais forte, "respirando" (o mesmo do cartão Próximo do instrutor) */
-.key.prox{outline-offset:4px;animation:proxPulsa 1.6s ease-in-out infinite}
-@keyframes proxPulsa{50%{outline-offset:7px}}
-.sem-mov .key.prox{animation:none}
 .key[data-dedo]::after{content:attr(data-dedo);position:absolute;top:-7px;right:-7px;width:18px;height:18px;border-radius:50%;background:var(--navy);color:var(--gold2);border:2px solid var(--gold);font-size:11px;line-height:14px;font-weight:600}
-.ac-strip .mcard sup{color:var(--gold2);font-weight:600}
-.ac-lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;margin-bottom:12px}
-.ac-ex{display:flex;flex-direction:column;gap:4px;text-align:left;background:var(--panel2);border:2px solid var(--line);border-radius:10px;padding:12px;color:var(--text);cursor:pointer;font:inherit}
-.ac-ex.on{border-color:var(--gold)}
-.ac-ex[disabled]{opacity:.55;cursor:not-allowed}
-.ac-ex .muted{font-size:.85rem}
-.ac-ok{color:var(--green);font-weight:600;font-size:.85rem}
 
 .ac-modos{display:inline-flex;overflow:hidden}
 .ac-modos button{background:transparent;border:0;padding:8px 16px;cursor:pointer;font:inherit}
@@ -262,14 +231,7 @@ figcaption{color:var(--muted);font-size:.85rem;margin-top:8px}
 .ac-relatorio:not(:empty){margin-top:16px;border-top:1px solid var(--line);padding-top:8px}
 .ac-relatorio li{margin:4px 0}
 .ac-rec{background:var(--ameixa-3);border:1px solid var(--borda-2);padding:8px 12px;border-radius:6px}
-@media (max-width:980px){
-  .ac-layout{grid-template-columns:1fr}
-  .ac-instrutor{order:-1}
-}
-@media (max-width:700px){
-  .ac-instrutor .ac-nota{font-size:1.5rem}
-  .ac-instrutor h3{display:none}
-}
+
 /* Celular */
 @media (max-width:700px){
   header{padding:8px 12px;gap:8px}
@@ -438,15 +400,9 @@ details>summary{cursor:pointer}
 .aviso strong{display:block;margin-bottom:4px;font-size:1.02rem}
 
 /* Academia · Minhas partituras (nível 7) */
-.ac-partituras{background:var(--panel2);border:1px dashed var(--gold);border-radius:12px;padding:16px;margin:0 0 12px}
-.ac-partituras .feedback:empty{display:none}
-.ac-pdf{margin-top:12px}
-.ac-pdf summary{cursor:pointer;color:var(--gold);font-weight:600}
+
 .ac-pdf ol{margin:8px 0;padding-left:1.4em}
-.ac-ex-minha{position:relative;display:flex}
-.ac-ex-minha .ac-ex{flex:1;padding-right:32px}
-.ac-del{position:absolute;top:6px;right:6px;width:26px;height:26px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--muted);cursor:pointer;font-size:.8rem;line-height:1}
-.ac-del:hover{color:var(--text);border-color:var(--red)}
+
 .ac-transcricao{margin:12px 0}
 .ac-transcricao h3{margin:0 0 4px}
 .ac-tab-wrap{max-height:340px;overflow:auto;border:1px solid var(--line);border-radius:10px}
@@ -874,28 +830,6 @@ html:not(.sem-mov) [data-revela="cascata"]:not(.visto)>*{opacity:0}
 .t-estudo{background:linear-gradient(140deg,#b997ff,#c2508a)}
 
 /* Academia: instrutor com movimento */
-.ac-prog{display:flex;flex-direction:column;gap:4px;margin:-2px 0 12px;font-size:.78rem}
-.ac-prog-bar{height:6px;border-radius:9px;background:#ffffff14;overflow:hidden}
-.ac-prog-bar i{display:block;height:100%;width:0;border-radius:9px;background:linear-gradient(90deg,var(--gold),var(--gold2));transition:width .45s cubic-bezier(.2,.8,.2,1)}
-#acInstrutor.troca .ac-nota{animation:notaEntra .45s cubic-bezier(.16,1,.3,1) both}
-#acInstrutor.troca .ac-chips{animation:sobe .4s .05s cubic-bezier(.2,.8,.2,1) backwards}
-#acInstrutor.troca .ac-prox-box{animation:proxEntra .5s .1s cubic-bezier(.16,1,.3,1) backwards}
-@keyframes proxEntra{from{opacity:0;transform:translateX(16px)}}
-.troca .ac-dicas li{animation:sobe .45s cubic-bezier(.2,.8,.2,1) backwards}
-.troca .ac-dicas li:nth-child(1){animation-delay:.18s}.troca .ac-dicas li:nth-child(2){animation-delay:.26s}.troca .ac-dicas li:nth-child(3){animation-delay:.34s}
-@keyframes notaEntra{from{opacity:0;transform:translateY(12px) scale(.85)}}
-.ac-instrutor{transition:box-shadow .3s}
-.ac-instrutor.ok{animation:instrOk .55s ease}
-.ac-instrutor.erro{animation:instrErro .4s ease}
-@keyframes instrOk{30%{box-shadow:0 0 0 3px var(--green),0 0 26px rgba(185,151,255,.4)}}
-@keyframes instrErro{20%,60%{translate:-5px 0;box-shadow:0 0 0 3px var(--red)}40%,80%{translate:5px 0}}
-.ac-dicas{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
-.ac-dicas li{position:relative;padding:8px 12px 8px 32px;border-radius:12px;font-size:.88rem;line-height:1.4}
-.ac-dicas li::before{content:"";position:absolute;border-radius:50%;}
-.ac-dicas .dica-fole::before{background:var(--close)} .ac-dicas .dica-mao::before{background:var(--violet)}
-.ac-dicas .dica-perto::before,.ac-dicas .dica-regiao::before{background:var(--green)} .ac-dicas .dica-longe::before{background:var(--red2)}
-.ac-dicas .dica-mesmo::before{background:var(--open)}
-.ac-strip .mcard{transition:transform .25s cubic-bezier(.16,1,.3,1),background .25s}
 
 /* ================== Sugestões, controles de tocar, professores ================== */
 .sug-btn{display:flex;align-items:center;gap:12px;background:transparent;border:0;color:var(--muted);padding:12px 16px;border-radius:14px;cursor:pointer;font:600 .9rem Onest,sans-serif;transition:color .2s,background .2s}
@@ -938,9 +872,7 @@ html:not(.sem-mov) [data-revela="cascata"]:not(.visto)>*{opacity:0}
 .tarefa-aviso>div:nth-child(2){flex:1 1 240px}
 .tarefa-aviso .tarefa-ic{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;flex:none}
 /* editor de digitação */
-.ac-centro{position:relative}
-#acStrip.editando .mcard{cursor:pointer;outline:2px dashed #b997ff66;outline-offset:2px}
-#acStrip.editando .mcard:hover{outline-color:var(--gold)}
+
 .ac-dedo-pop{position:absolute;z-index:20;border-radius:14px;padding:12px;animation:sobe .25s both;min-width:220px}
 .dedo-linha{display:flex;align-items:center;gap:8px;margin:4px 0}
 .dedo-linha span{flex:1;font-weight:600}
@@ -1084,58 +1016,19 @@ html:not(.sem-mov) [data-revela="cascata"]:not(.visto)>*{opacity:0}
 
 /* ================== Academia: escolher → ajustar → tocar ================== */
 /* níveis numa fileira: número com anel de progresso, nome curto embaixo */
-.ac-escolha{transition:padding .3s}
-.ac-niveis{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-bottom:16px}
-.ac-nivel{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;background:transparent;border:0;border-radius:16px;padding:12px 8px;color:var(--muted);cursor:pointer;font:inherit;transition:background .25s,color .25s,transform .25s cubic-bezier(.16,1,.3,1)}
-.ac-nivel .ac-num{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;position:relative;background:conic-gradient(var(--gold) calc(var(--p,0)*360deg),#ffffff14 0);grid-row:auto}
-.ac-nivel .ac-num::before{content:"";position:absolute;inset:5px;border-radius:50%;background:var(--panel2)}
-.ac-nivel .ac-num b{position:relative;font-size:1.15rem;color:var(--text)}
-.ac-nivel .ac-ntit{font-size:.78rem;font-weight:600;line-height:1.2}
 
-.ac-nivel.on{background:#b997ff14;color:var(--text)}
-.ac-nivel.on .ac-num::before{background:var(--gold)}
-.ac-nivel.on .ac-num b{color:#1b1404}
-.ac-nivel.completo .ac-num::after{content:"✓";position:absolute;right:-2px;top:-2px;width:18px;height:18px;border-radius:50%;background:var(--green);color:var(--ameixa);font-size:.7rem;font-weight:650;display:grid;place-items:center}
-@media (hover:hover){.ac-nivel:not(.on):hover{background:#ffffff0a;transform:translateY(-2px)}}
-.ac-escolha h3{margin:0 0 2px}
 /* recolhida enquanto você toca */
-.ac-resumo{display:none;align-items:center;gap:16px}
-.ac-resumo-num{width:40px;height:40px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--gold);color:#1b1404;font-weight:650}
-.ac-resumo-txt{flex:1;display:flex;flex-direction:column;min-width:0}
-.ac-resumo-txt .muted{font-size:.8rem}
-.ac-escolha.recolhido{padding-top:12px;padding-bottom:12px}
-.ac-escolha.recolhido .ac-resumo{display:flex;animation:sobe .35s both}
-.ac-escolha.recolhido .ac-escolha-corpo{display:none}
-.ac-escolha:not(.recolhido) .ac-escolha-corpo{animation:sobe .4s cubic-bezier(.2,.8,.2,1) both}
+
 /* barra de controle: modo, começar, ouvir, velocidade e mais opções */
-.ac-barra{display:flex;flex-direction:column;align-items:stretch;gap:0;z-index:12}
 
 /* faixa de ação: as opções ficam em cima; o botão principal (Começar) vem sozinho, grande, numa faixa separada */
 .acao{display:flex;flex-wrap:wrap;align-items:center;gap:12px 12px;margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
 .acao .btn-grande{min-width:190px;justify-content:center}
 
 @media (max-width:700px){.acao .btn-grande{flex:1 1 100%}}
-.ac-barra .ac-modos{margin:0}
-.ac-vel{display:inline-flex;align-items:center;gap:8px;font-weight:600;color:var(--muted)}
-.ac-vel input{width:110px}
-.ac-modo-info{flex-basis:100%;margin:0;font-size:.88rem}
-.ac-mais{position:relative}
-.ac-mais summary{list-style:none}
-.ac-mais summary::-webkit-details-marker{display:none}
-.ac-mais[open] summary{background:var(--cream);color:var(--navy)}
-.ac-mais-painel{position:absolute;right:0;top:calc(100% + 8px);z-index:30;width:min(360px,90vw);display:flex;flex-direction:column;gap:8px;background:var(--navy-dark);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 18px 40px #000b;animation:sobe .25s both}
-.ac-mais-painel>label,.ac-mais-painel>span{display:flex;align-items:center;gap:8px;font-weight:600}
-@media (max-width:700px){.ac-mais-painel{right:auto;left:0}}
+
 /* teclados: uma mão centralizada, ou as duas lado a lado com o fole no meio */
-.ac-teclados{display:flex;justify-content:center;align-items:center;gap:16px;flex-wrap:wrap;margin:8px 0}
-.ac-mao{display:flex;flex-direction:column;align-items:center}
-.ac-mao .ac-maolabel{margin:0 0 8px;font-weight:600}
-.ac-fole-meio{display:none}
-.ac-teclados[data-maos="duas"] .ac-fole-meio{display:flex;align-items:center;justify-content:center;width:56px;align-self:stretch}
-.ac-fole-mini{width:44px;height:120px;border-radius:4px;border-top:4px solid var(--gold);border-bottom:4px solid var(--gold);background:repeating-linear-gradient(90deg,#6d1f24 0 6px,#f3ead6 6px 7px,#4a1418 7px 13px);transition:box-shadow .3s}
-.ac-fole-mini.open{box-shadow:0 0 0 3px var(--open),0 0 18px #4f9cf066}
-.ac-fole-mini.close{box-shadow:0 0 0 3px var(--close),0 0 18px #f08a4b66}
-@media (max-width:759px){.ac-teclados{flex-direction:column}.ac-teclados[data-maos="duas"] .ac-fole-meio{width:auto;height:30px}.ac-fole-mini{width:120px;height:22px}}
+
 .ac-pos:has(>.ac-transcricao[hidden]):has(>.ac-relatorio:empty){display:none}
 .ac-pos .ac-relatorio:not(:empty){margin-top:0;border-top:0;padding-top:0}
 
@@ -1154,9 +1047,7 @@ html:not(.sem-mov) [data-revela="cascata"]:not(.visto)>*{opacity:0}
 .figura{width:34px;height:56px;flex:none}
 .figura .cab{fill:var(--text)}.figura .cab-vazia{fill:none;stroke:var(--text);stroke-width:2}
 .figura .ph,.figura .pb{stroke:var(--text);stroke-width:2;fill:none}
-@media (max-width:860px){
-  .ac-niveis{grid-template-columns:repeat(7,minmax(84px,1fr));overflow-x:auto;scrollbar-width:none}
-}
+
 /* desafio Pauta no bandoneon */
 .pauta-desafio{display:flex;flex-direction:column;align-items:center;gap:8px;margin:16px 0}
 .pauta-desafio .staff{width:min(340px,100%)}
@@ -1198,8 +1089,7 @@ html:not(.sem-mov) [data-revela="cascata"]:not(.visto)>*{opacity:0}
 
   .acao .btn.sec{flex:1 1 0}
   /* níveis da Academia: um pouco mais largos para o nome caber */
-  .ac-niveis{grid-template-columns:repeat(7,minmax(108px,1fr))}
-  .ac-nivel .ac-ntit{font-size:.72rem}
+
   /* conquistas em duas colunas */
   .insignias{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
   .insignia{padding:16px 12px 16px;border-radius:18px}
@@ -1385,32 +1275,8 @@ html[lang|="en"] .eco-mao::before{content:"R"}html[lang|="en"] .eco-mao[data-mao
 .sem-mov .eco *,.sem-mov .eco-faixa{animation:none!important}
 
 /* Instrutor da Academia: "Agora" grande, "Próximo" num cartão tracejado, dicas discretas */
-.ac-rotulo{display:block;margin-bottom:2px}
-.ac-agora-box{padding-bottom:12px}
-.ac-chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
-.ac-chip{display:inline-flex;gap:8px;align-items:center;background:#ffffff0d;border-radius:999px;padding:4px 12px;font-size:.88rem}
 
-.ac-prox-nota{font-weight:600;line-height:1.15}
-.ac-prox-box.fim{border-style:solid;border-color:var(--line);background:transparent}
-.ac-prox-box.fim .ac-prox-nota{font-size:1rem;color:var(--muted);font-weight:600}
-
-.ac-dicas-box .ac-dicas{margin-top:0}
-.ac-dicas-box .ac-dicas li,.ac-dicas-cel .ac-dicas li{font-size:.84rem;}
-.ac-dicas-cel{display:none}
 /* celular e tablet: o instrutor vira uma barra fixa logo acima do teclado, com Agora e Próximo lado a lado */
-@media (max-width:980px){
-  .ac-instrutor{position:sticky;top:62px;z-index:15;padding:12px 16px;box-shadow:0 12px 26px #0009}
-  .ac-instrutor h3,.ac-instrutor .ac-opcoes,.ac-instrutor .ac-validacao,.ac-dicas-box{display:none!important}
-  .ac-instrutor .ac-prog{margin:0 0 8px}
-  .ac-ap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:12px;align-items:stretch}
-  .ac-agora-box{padding:0}
-
-  .ac-instrutor .ac-nota{font-size:1.9rem}
-
-  .ac-chip{font-size:.78rem;padding:4px 8px}
-  .ac-instrutor .dirpill:not(.mini){padding:4px 12px;font-size:.82rem}
-  .ac-dicas-cel{display:block;margin-top:12px}
-}
 
 /* Botão de começar enquanto algo roda: deixa de ser dourado e vira "Parar" (ou "Recomeçar" nos Desafios), escuro com
    borda dourada e um anel que pulsa: fica claro que está tocando e onde tocar para parar. Vermelho fica só para erro. */
@@ -1427,44 +1293,10 @@ html[lang|="en"] .eco-mao::before{content:"R"}html[lang|="en"] .eco-mao[data-mao
 .aviso-ler{background:none;border:0;padding:0;font:inherit;text-decoration:underline;cursor:pointer}
 
 /* Academia em tela cheia: Começar/Parar, o instrutor (Agora e Próximo) e o teclado */
-#v-academia.ac-cheia{position:fixed;inset:0;z-index:50;margin:0;max-width:none;width:100%;height:100%;overflow:hidden;display:flex!important;
-  flex-direction:column;gap:8px;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:var(--bg)}
-#v-academia.ac-cheia>:not(.ac-layout){display:none!important}
-#v-academia.ac-cheia .ac-barra{margin:0;padding:8px 12px;flex:none}
 
-#v-academia.ac-cheia .acao{margin:0;padding:0;border:0}
-#v-academia.ac-cheia .acao .btn-grande{min-width:150px;flex:0 0 auto}
-#v-academia.ac-cheia .ac-layout{flex:1;min-height:0;display:flex;flex-direction:column;align-items:stretch;gap:8px}
-#v-academia.ac-cheia .ac-instrutor{position:static;order:-1;padding:8px 12px;margin:0;box-shadow:none;flex:none}
-#v-academia.ac-cheia .ac-instrutor h3,#v-academia.ac-cheia .ac-opcoes,#v-academia.ac-cheia .ac-validacao,#v-academia.ac-cheia .ac-dicas-box{display:none!important}
-#v-academia.ac-cheia .ac-prog{margin:0 0 8px}
-#v-academia.ac-cheia .ac-ap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:12px;align-items:stretch}
-#v-academia.ac-cheia .ac-agora-box{padding:0}
-#v-academia.ac-cheia .ac-prox-box{margin:0}
-#v-academia.ac-cheia .ac-nota{font-size:2rem}
-#v-academia.ac-cheia .ac-centro{flex:1;min-height:0;margin:0;padding:8px 12px;display:flex;flex-direction:column;align-items:center}
-#v-academia.ac-cheia .ac-centro>:not(.ac-teclados):not(#acFeed):not(.ac-fole-linha):not(.ac-ex-cab){display:none!important}
-#v-academia.ac-cheia .ac-fole-linha{margin:0;justify-content:center}
 /* com o fole automático o instrutor já mostra a direção: a linha do fole sai e o teclado ganha espaço */
-#v-academia.ac-cheia .ac-fole-linha:has(#acAuto:checked){display:none!important}
-#v-academia.ac-cheia .ac-fole-linha label:last-child{display:none}
-#v-academia.ac-cheia .ac-teclados{flex:1;min-height:0;flex-direction:column;flex-wrap:nowrap;justify-content:space-evenly;margin:0;gap:8px}
-#v-academia.ac-cheia .ac-teclados.lado{flex-direction:row}
-#v-academia.ac-cheia .ac-maolabel{display:none}
-#v-academia.ac-cheia .ac-teclados[data-maos="duas"] .ac-fole-meio{width:auto;height:26px;align-self:center}
-#v-academia.ac-cheia .ac-teclados.lado[data-maos="duas"] .ac-fole-meio{width:56px;height:auto;align-self:stretch}
-#v-academia.ac-cheia #acFeed{margin:0;min-height:1.4em;text-align:center}
+
 /* celular deitado (pouca altura): o instrutor vira uma coluna à esquerda e o teclado fica ao lado */
-@media (max-height:500px){
-  #v-academia.ac-cheia .ac-layout{flex-direction:row}
-  #v-academia.ac-cheia .ac-instrutor{width:230px;overflow:auto}
-  #v-academia.ac-cheia .ac-ap{grid-template-columns:1fr;gap:8px}
-  #v-academia.ac-cheia .ac-nota{font-size:1.6rem}
-  #v-academia.ac-cheia .ac-prox-nota{font-size:1.15rem}
-  #v-academia.ac-cheia .ac-centro{flex:1;min-width:0}
-  #v-academia.ac-cheia .ac-fole-linha .muted,#v-academia.ac-cheia .ac-fole-linha label{display:none}
-  #v-academia.ac-cheia .ac-barra{padding:8px 12px}
-}
 
 .eco-dia-feita{display:inline-block;margin:12px 0 0;padding:8px 16px;border-radius:999px;background:rgba(185,151,255,.13);color:var(--green);font-weight:600}
 .eco-dia-feita[hidden]{display:none}
@@ -1833,7 +1665,6 @@ button.dirpill:focus-visible{outline:2px solid var(--lavanda)}
 @keyframes pistaPulsa{50%{outline-offset:6px;outline-color:rgba(185,151,255,.45)}}
 .sem-mov .key.hint,.sem-mov .key.guia{animation:none}
 @media (prefers-reduced-motion:reduce){.key.hint,.key.guia{animation:none}}
-.key.prox{outline:2px dashed var(--lavanda)}
 .key.chord{background:radial-gradient(circle at 35% 30%,#f1ebff,#b997ff)!important;box-shadow:0 2px 0 rgba(0,0,0,.55)}
 .key.edit{outline:2px dashed var(--lavanda);outline-offset:1px}
 
@@ -1891,16 +1722,7 @@ button.dirpill:focus-visible{outline:2px solid var(--lavanda)}
 .aviso svg{stroke:var(--cinza-2)}
 .aviso strong{color:var(--osso);font-weight:600}
 .aviso-ler{color:var(--osso);font-weight:500;text-decoration-color:var(--borda-2);text-underline-offset:3px}
-.ac-rotulo{font-size:13px;font-weight:500;letter-spacing:0;text-transform:none;color:var(--cinza)}
-.ac-nota{color:var(--osso);font-weight:600;letter-spacing:-.03em}
-.ac-prox-box{margin:12px 0 12px;padding:12px 0 0;border:0;border-top:1px solid var(--borda);border-radius:0;background:none}
-.ac-prox-box .ac-rotulo{color:var(--cinza)}
-.ac-prox-nota{color:var(--lavanda);font-size:1.6rem;letter-spacing:-.02em}
-.ac-prox-box.fim{border:0;border-top:1px solid var(--borda)}
-.ac-dicas li{padding-left:24px;background:rgba(255,255,255,.04)}
-.ac-dicas li[class]::before,.ac-dicas li::before{width:8px;height:8px;top:14px;left:10px;background:var(--lavanda)}
-.ac-dicas .dica-fim::before{background:var(--ferro)}
-.ac-dicas-box .ac-dicas li,.ac-dicas-cel .ac-dicas li{color:var(--cinza-2)}
+
 /* Lições e Teoria */
 .lesson-list button{background:transparent;color:var(--cinza-2);font-weight:500;border-radius:10px}
 .lesson-list button:hover{background:rgba(255,255,255,.05);color:var(--osso)}
@@ -3172,10 +2994,6 @@ body[data-aba="academia"]{background:radial-gradient(1100px 520px at 50% -160px,
 :where(#v-academia){font-variant-numeric:tabular-nums}
 :where(#v-academia) .card{background-image:linear-gradient(90deg,transparent,rgba(255,255,255,.16),transparent),linear-gradient(180deg,rgba(255,255,255,.035),transparent 46%);
   background-size:calc(100% - 32px) 1px,100% 100%;background-position:center top,0 0;background-repeat:no-repeat}
-#acTeclados .kbd{transition:box-shadow .4s}
-#acTeclados[data-fole="open"] .kbd{box-shadow:inset 0 0 0 1px rgba(79,156,240,.4),0 0 40px -12px rgba(79,156,240,.6)}
-#acTeclados[data-fole="close"] .kbd{box-shadow:inset 0 0 0 1px rgba(240,138,75,.4),0 0 40px -12px rgba(240,138,75,.6)}
-.ac-maolabel{font-size:14px;color:var(--cinza-2)}
 
 /* Encontre a nota: antes de começar, o palco (nota, Ouvir, Dica) fica guardado; o teclado sobe para perto do botão Começar.
    As duas mãos alinhadas pelo alto, com os rótulos na mesma linha. */
@@ -3277,119 +3095,19 @@ body[data-aba="academia"]{background:radial-gradient(1100px 520px at 50% -160px,
 /* ================== Academia: do currículo ao palco em menos passos (2026-11) ==================
    Aviso numa linha, níveis em pílulas, cartões iguais, o palco com os controles dentro e o instrutor "Prepare-se". */
 /* aviso: (i) e uma linha, sem a faixa dourada (na primeira visita o texto inteiro aparece, sem alarme) */
-#v-academia .ac-aviso{background:none;border:0;box-shadow:none;border-radius:0;padding:0;margin:-8px 0 24px;gap:8px;color:var(--cinza-2);font-size:14px;align-items:flex-start}
-#v-academia .ac-aviso svg{width:20px;height:20px;stroke:var(--cinza-2);margin-top:1px}
-#v-academia .ac-aviso strong{color:var(--osso);font-size:14px}
-#v-academia .ac-aviso .aviso-ler{color:var(--osso);font-weight:500}
+
 /* níveis: pílulas numa fileira, com um fio de progresso */
-#acNiveis{display:flex;gap:8px;overflow-x:auto;margin:0 0 24px;padding-bottom:4px;scrollbar-width:none}
-#acNiveis::-webkit-scrollbar{display:none}
-#acNiveis .ac-nivel{position:relative;flex:0 0 auto;flex-direction:row;gap:8px;padding:8px 16px 8px 8px;border-radius:999px;background:var(--ameixa);box-shadow:inset 0 0 0 1px var(--borda);color:var(--cinza-2);overflow:hidden}
-#acNiveis .ac-nivel::after{content:"";position:absolute;left:0;bottom:0;height:2px;width:calc(var(--p,0)*100%);background:var(--lavanda)}
-#acNiveis .ac-nivel .ac-num{width:28px;height:28px;background:rgba(255,255,255,.08)}
-#acNiveis .ac-nivel .ac-num::before{display:none}
-#acNiveis .ac-nivel .ac-num b{font-size:14px;color:var(--osso)}
-#acNiveis .ac-nivel .ac-ntit{font-size:14px;font-weight:600;white-space:nowrap}
-#acNiveis .ac-nivel.on{background:rgba(185,151,255,.16);box-shadow:inset 0 0 0 1px var(--lavanda);color:var(--osso)}
-#acNiveis .ac-nivel.on .ac-num{background:var(--lavanda)}
-#acNiveis .ac-nivel.on .ac-num b{color:var(--bg)}
-#acNiveis .ac-nivel.completo .ac-num::after{width:14px;height:14px;font-size:9px;right:-4px;top:-4px}
-#acNivelTitulo{margin:0 0 4px;font-size:20px}
-#acNivelObjetivo{margin:0 0 16px;max-width:80ch}
+
 /* cartões do mesmo tamanho: título, duas linhas, o tipo, a porcentagem e a barra */
-#acLista{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0}
-#acLista .ac-ex{display:grid;grid-template-rows:auto 1fr auto auto;gap:4px;min-height:152px;padding:16px;border:0;border-radius:16px;background:var(--ameixa);box-shadow:inset 0 0 0 1px var(--borda)}
-#acLista .ac-ex>b{font-size:16px;font-weight:600}
-#acLista .ac-ex-desc{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;align-self:start;font-size:14px;line-height:1.5;max-height:3em}
-#acLista .ac-ex.on{background:rgba(185,151,255,.12);box-shadow:inset 0 0 0 1.5px var(--lavanda)}
-#acLista .ac-ex:disabled{opacity:.55;cursor:default}
-.ac-ex-pe{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;font-size:13px;color:var(--cinza-2)}
-.ac-ex-pe b{font-weight:600;color:var(--osso)}
-.ac-ex-pe b.ac-ok{color:var(--lavanda)}
-.ac-ex-barra{height:4px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden}
-.ac-ex-barra i{display:block;height:100%;border-radius:4px;background:var(--lavanda)}
-.ac-breve{display:inline-flex;align-items:center;gap:8px}
-.ac-breve svg{width:14px;height:14px}
-#acLista .ac-ex-escalas{background:transparent;box-shadow:inset 0 0 0 1px var(--borda);outline:1px dashed rgba(255,255,255,.14);outline-offset:-1px}
-#acLista .ac-ex-escalas .ac-ex-pe b{color:var(--lavanda)}
-@media (hover:hover){#acLista .ac-ex:not(:disabled):hover{box-shadow:inset 0 0 0 1px rgba(185,151,255,.5)}}
+
 /* o palco: o exercício e o Começar; a barra (modo, velocidade, mais opções); o fole; o teclado */
-#acCentro.palco-console{padding:24px 32px;background-color:transparent;scroll-margin-top:80px}
-.ac-ex-cab{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
-.ac-ex-cab-txt{flex:1 1 320px;min-width:0}
-.ac-ex-cab small{display:block;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--cinza-2);margin-bottom:4px}
-.ac-ex-cab h3{margin:0;font-size:22px;letter-spacing:-.01em}
-.ac-ex-cab p{margin:4px 0 0;color:var(--cinza-2);font-size:14px;max-width:70ch}
-#acCentro .acao{margin:0;padding:0;border:0;gap:12px;flex-wrap:nowrap}
-#acCentro .acao .btn-grande{min-width:168px}
-.ac-ic{width:44px;height:44px;padding:0;display:inline-grid;place-items:center}
-.ac-ic svg{margin:0}
-#acCentro .ac-barra{flex-direction:row;flex-wrap:wrap;align-items:center;gap:12px;margin-top:16px;padding:16px 0 0;border-top:1px solid rgba(255,255,255,.07);position:static;box-shadow:none;background:none}
-#acCentro .ac-modo-info{margin:8px 0 0;font-size:13px;color:var(--cinza-2)}
-#acCentro .ac-fole-linha{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:24px 0 8px}
-.ac-fole-rot{font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--cinza-2)}
-.ac-fole-seg{display:inline-flex;padding:4px;border-radius:12px;background:var(--ameixa);box-shadow:inset 0 0 0 1px var(--borda)}
-.ac-fole-seg button{border:0;background:transparent;color:var(--cinza-2);font:600 14px Onest,sans-serif;padding:8px 16px;border-radius:8px;display:inline-flex;align-items:center;gap:8px;cursor:pointer;transition:background .2s,color .2s}
-.ac-fole-seg button i{width:8px;height:8px;border-radius:50%;background:currentColor}
-.ac-fole-seg [data-dir="open"].on{background:var(--open);color:#0b1a2e}
-.ac-fole-seg [data-dir="close"].on{background:var(--close);color:#2a1100}
-.ac-fole-seg button:focus-visible{outline:2px solid var(--lavanda);outline-offset:2px}
-.ac-fole-linha kbd{font-size:12px}
-.ac-fole-esp{flex:1}
-.ac-chave{position:relative;display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--osso);padding:8px 12px 8px 8px;border-radius:999px;background:var(--ameixa);box-shadow:inset 0 0 0 1px var(--borda);cursor:pointer}
-.ac-chave input{position:absolute;opacity:0;width:1px;height:1px;margin:0}
-.ac-chave i{width:30px;height:18px;border-radius:999px;background:rgba(255,255,255,.12);position:relative;transition:background .2s}
-.ac-chave i::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:var(--osso);transition:left .2s}
-.ac-chave input:checked+i{background:var(--lavanda)}
-.ac-chave input:checked+i::after{left:14px}
-.ac-chave input:focus-visible+i{outline:2px solid var(--lavanda);outline-offset:2px}
-#acCentro #acFeed{font-size:15px;font-weight:500;color:var(--cinza-2);text-align:center}
-#acCentro #acFeed.ok{color:var(--lavanda)}
-#acCentro #acFeed.bad{color:#ff9a9a}
-#acCentro .ac-strip{justify-content:center}
+
 /* instrutor: preso abaixo do menu (antes ficava a 20px do topo, atrás do menu de 64px) e o "Prepare-se" */
-@media (min-width:980px){.ac-instrutor{top:80px}}
-.ac-prep-rot{display:block;font-size:13px;color:var(--cinza-2);margin-bottom:2px}
-.ac-prep-n{color:var(--osso)}
-.ac-prep-n small{font-size:.5em;font-weight:600;color:var(--cinza-2)}
-.ac-passos{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:12px;counter-reset:p}
-.ac-passos li{display:grid;grid-template-columns:28px 1fr;column-gap:12px;font-size:14px;counter-increment:p}
-.ac-passos li::before{content:counter(p);grid-row:span 2;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:rgba(185,151,255,.14);color:var(--lavanda);font-weight:650;font-size:13px}
-.ac-passos b{font-weight:600}
-.ac-passos span{color:var(--cinza-2);font-size:13px}
+
 /* volta ao exercício: a linha do currículo recolhido */
-#acEscolha.recolhido .ac-resumo-num{background:var(--lavanda);color:var(--bg)}
+
 /* tela cheia: do cabeçalho do palco ficam só o Começar/Parar, o Ouvir e o Sair */
-#v-academia.ac-cheia .ac-ex-cab{width:100%;justify-content:center}
-#v-academia.ac-cheia .ac-ex-cab-txt,#v-academia.ac-cheia #acCheiaBtn{display:none!important}
-#v-academia.ac-cheia .ac-centro.palco-console{border:0;background:none;padding:8px 12px}
-#v-academia.ac-cheia .ac-fole-esp{display:none}
-@media (max-width:999px){#acLista{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-width:640px){
-  #v-academia .ac-aviso{font-size:13px}
-  #acLista{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;margin:0 -16px;padding:0 16px 4px;scrollbar-width:none}
-  #acLista::-webkit-scrollbar{display:none}
-  #acLista .ac-ex,#acLista .ac-ex-minha{flex:0 0 78%;scroll-snap-align:start}
-  #acNivelObjetivo{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-  #acCentro.palco-console{padding:16px 12px;border-radius:24px}
-  .ac-ex-cab p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-  #acCentro .acao{width:100%}
-  #acCentro .acao .btn-grande{flex:1;min-width:0}
-  #acCentro .acao .ac-ic{flex:0 0 44px}
-  #acCentro .ac-modos button{flex:1}
-  #acCentro .ac-barra{gap:8px 12px}
-  #acCentro .ac-modos{width:100%}
-  #acCentro .ac-vel{flex:1;min-width:0}
-  #acCentro .ac-vel input{flex:1;width:auto;min-width:0}
-  #acCentro .ac-modo-info{display:none}
-  #acCentro .ac-fole-linha{gap:8px;margin-top:16px}
-  .ac-fole-linha kbd{display:none}
-  .ac-fole-esp{flex-basis:100%;height:0}
-  .ac-chave{font-size:13px;padding:4px 12px 4px 4px}
-  .ac-passos{display:none}
-  .ac-prep-n{font-size:26px}
-}
-#v-academia.ac-cheia .ac-passos{display:none}
+
 /* celular: um grupo de opções nunca fica mais largo que o cartão (o Nível do Ouvido cortava o "Difícil") */
 .menu-grupo{grid-template-columns:minmax(0,1fr)}
 @media (max-width:599px){.menu-seg-2l small{white-space:normal;line-height:1.2}.menu-seg-2l>button{padding:8px 4px}}
@@ -3503,27 +3221,7 @@ body[data-aba="academia"]{background:radial-gradient(1100px 520px at 50% -160px,
   .rt-andamento .acao{padding:0;margin:0}.rt-andamento .menu-switch{margin:0}
   .rt-andamento .menu-switch{order:1}#rDesc,.rt-conta,.rt-legenda{order:2;margin:0}
   /* Academia: o exercício numa linha, o instrutor e o teclado; o aviso fica no pé da tela */
-  #v-academia.active:not(.ac-cheia){display:flex;flex-direction:column}
-  #v-academia .ac-aviso{order:9;margin:16px 0 0}
-  #acEscolha.recolhido{padding:8px 12px}
-  .ac-resumo{gap:12px}.ac-resumo-num{width:32px;height:32px}
-  #acResumoNivel{display:none}#acResumoTit{font-size:15px;line-height:1.25}
-  #acTrocar{min-height:48px}
-  #v-academia:not(.ac-cheia) .ac-layout{gap:12px}
-  .ac-ex-cab-txt small,.ac-ex-cab-txt h3{display:none}
-  #acCentro .ac-ex-cab p{margin:0;font-size:14px}
-  #acCentro .ac-barra{margin-top:12px;padding:0;border:0}
-  #acCentro .ac-barra .menu-linha{flex:1 1 100%}
-  #acCentro .ac-fole-linha{margin:8px 0;flex-wrap:nowrap}
-  #acCentro .ac-fole-seg{flex:1}.ac-fole-seg button{flex:1;min-height:48px}
-  #acCentro .ac-barra:not(.aberto)~.ac-fole-linha .ac-chave,.ac-fole-esp{display:none}
-  #acCentro .ac-barra.aberto~.ac-fole-linha{flex-wrap:wrap}
-  #acCentro .ac-teclados{flex-wrap:nowrap}
-  .ac-layout{scroll-margin-top:72px}.ac-layout>*{min-width:0}
-  #v-academia:not(.ac-cheia) .ac-instrutor{padding:8px 12px;margin:0}
-  .ac-instrutor #acProgTxt{display:none}.ac-instrutor .ac-prog{margin:0 0 8px}
-  .ac-instrutor .ac-chips{margin-top:4px;gap:4px}.ac-instrutor .ac-chip .muted{display:none}.ac-instrutor .ac-nota{font-size:1.6rem}
-  .ac-instrutor .ac-ap{grid-template-columns:repeat(2,minmax(0,1fr))}
+
   /* Início: o instrumento de ponta a ponta e a apresentação pela metade (o resto continua no computador e nas páginas) */
   .ini-palco{padding-bottom:24px}
   .ini-aurora{inset:18% 0 0}
@@ -3570,8 +3268,7 @@ body[data-aba="academia"]{background:radial-gradient(1100px 520px at 50% -160px,
   /* a sessão: a barra no lugar do menu de baixo */
   .sess-barra{left:12px;right:12px;bottom:12px;transform:none;width:auto;max-width:none;padding:4px 4px 4px 16px;gap:12px}
   body.em-sessao :is(#nav,header){display:none}
-  .em-sessao #v-academia .ac-aviso,.em-sessao #acCentro .ac-ex-cab p,.em-sessao #acCentro .ac-barra:not(.aberto) .menu-linha{display:none}
-  .em-sessao .ac-layout{scroll-margin-top:12px}.em-sessao #v-academia:not(.ac-cheia) .ac-instrutor{top:8px}
+
   /* Lições: a lista vira uma linha; o texto e o exercício sobem */
   .lesson-layout{gap:12px}
   #lessonList{padding:8px}#lessonList h3{display:none}
@@ -3622,10 +3319,7 @@ body[data-aba="academia"]{background:radial-gradient(1100px 520px at 50% -160px,
 /* celular baixo (até 740px de altura): o que não é tocar cede a vez, para o teclado caber inteiro */
 @media (max-width:599px) and (max-height:740px){
   body:has(#melResumo:not([hidden])) :is(#melStaff,#melPapel){display:none!important}
-  #v-academia:not(.ac-cheia) .ac-ex-cab-txt{display:none}
-  #v-academia:not(.ac-cheia) #acCentro{display:flex;flex-direction:column}
-  #v-academia:not(.ac-cheia) #acCentro>:not(.ac-ex-cab):not(.ac-fole-linha):not(.ac-teclados):not(#acFeed){order:1}
-  #acTeclados:not([data-maos="duas"]) .ac-maolabel{display:none}
+
   .fd-alvo{padding:8px}.fd-alvo .target{font-size:2rem}
   .fd-lado-dir,:is(#chFind,#chPauta,#chEar) .side .label{display:none}
   #chPauta .pauta-desafio .feedback{margin:8px 0 0}#pPauta svg{max-height:120px}
@@ -3956,4 +3650,215 @@ body[data-aba="academia"]{background:radial-gradient(1100px 520px at 50% -160px,
   .rep-solta{min-height:0;margin-top:24px;padding:32px 16px}.rep-solta>div{padding:24px 16px}
   .rep-barra{gap:8px;margin-bottom:8px}.rep-barra .menu-select{flex:1 1 0}
   .mel-console .rep-fita{height:48px;margin-top:8px}
+}
+
+/* ================== Academia: siga a luz (2026-12) ==================
+   A tela é uma sala: a nota e a frase em cima, o bandoneon e o teclado embaixo. O botão da vez é a única luz forte, na cor do
+   fole, e enfraquece com os acertos; sem luz, a sala inteira escurece. --cor é a cor do fole de agora. */
+.ac-so-leitor{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#v-academia::before{content:"";position:fixed;inset:0;z-index:-1;background:#0d0a12;opacity:0;transition:opacity 1s;pointer-events:none}
+#v-academia:has(.ac-sala[data-etapa="1"])::before{opacity:.45}
+#v-academia:has(.ac-sala:is([data-etapa="2"],[data-etapa="3"]))::before{opacity:1}
+.ac-sala{--cor:var(--open);--cor-t:#9cc8ff;position:relative;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-areas:"txt lado" "fole kbd" "pe pe";gap:16px 40px;align-items:start;scroll-margin-top:80px}
+.ac-sala[data-fole="close"]{--cor:var(--close);--cor-t:#ffbd94}
+.ac-sala[data-maos="left"]{grid-template-columns:minmax(0,5fr) minmax(0,2fr) minmax(0,5fr);grid-template-areas:"txt lado lado" "kbe kbe fole" "pe pe pe"}
+.ac-sala[data-maos="duas"]{grid-template-columns:repeat(10,minmax(0,1fr));gap:16px 12px;grid-template-areas:"txt txt txt txt fole fole lado lado lado lado" "kbe kbe kbe kbe kbe kbd kbd kbd kbd kbd" "pe pe pe pe pe pe pe pe pe pe"}
+.ac-txt{grid-area:txt;min-width:0;min-height:216px;display:flex;flex-direction:column}
+.ac-lado{grid-area:lado;min-width:0}
+.ac-qual{align-self:flex-start;max-width:100%;display:inline-flex;flex-wrap:wrap;gap:0 12px;align-items:center;min-height:48px;margin:0 0 0 -12px;padding:4px 12px;border:0;border-radius:12px;background:none;color:var(--cinza-2);font:500 14px/1.3 Onest,system-ui,sans-serif;text-align:left;cursor:pointer}
+.ac-qual b{color:var(--osso);font-weight:600}
+.ac-qual-troca{color:var(--lavanda);text-decoration:underline;text-decoration-color:rgba(185,151,255,.4);text-underline-offset:4px}
+.ac-qual:hover{background:rgba(255,255,255,.06)}
+.ac-diz{margin:4px 0 0;font-size:52px;font-weight:600;line-height:1.04;letter-spacing:-.04em;text-wrap:balance}
+.ac-sala #acFeed{margin:8px 0 0;min-height:48px;max-width:34rem;font-size:16px;font-weight:400;line-height:1.5;color:var(--cinza-2)}
+.ac-sala #acFeed.ok{color:var(--lavanda)}
+.ac-sala #acFeed.bad{color:#ffb0a8}
+.ac-cor{font-weight:600}.ac-cor.open{color:#9cc8ff}.ac-cor.close{color:#ffbd94}
+.ac-acoes{display:flex;flex-wrap:wrap;gap:12px;margin-top:auto;padding-top:12px;min-height:64px}
+.ac-acoes .btn-vai{order:-1}
+.ac-acoes .btn{min-height:48px}
+
+/* as quatro etapas: a lâmpada que vai apagando */
+.ac-etapas{display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:4px;padding:4px;border-radius:14px;background:rgba(0,0,0,.26);box-shadow:inset 0 0 0 1px var(--borda)}
+.ac-etapas button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:4px;border:0;border-radius:10px;background:none;color:var(--cinza-2);font:500 14px/1.2 Onest,system-ui,sans-serif;white-space:nowrap;cursor:pointer}
+.ac-etapas button:hover{color:var(--osso)}
+.ac-etapas button.on{color:var(--osso);background:rgba(185,151,255,.16);box-shadow:inset 0 0 0 1px rgba(185,151,255,.6)}
+.ac-etapas i{flex:none;width:16px;height:16px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--cinza)}
+.ac-etapas [data-etapa="0"] i{background:#fff6df;box-shadow:0 0 12px 3px rgba(255,226,170,.7)}
+.ac-etapas [data-etapa="1"] i{background:linear-gradient(90deg,#fff6df 50%,transparent 50%)}
+.ac-etapas [data-etapa="3"] i{width:2px;border-radius:0;background:currentColor;box-shadow:-6px 0 0 -.5px var(--ferro),6px 0 0 -.5px var(--ferro)}
+
+/* a frase: cada nota é uma lâmpada, na altura e no tempo dela (js/academia.js mede e põe as posições) */
+.ac-strip{position:relative;height:112px;margin-top:12px}
+.ac-strip svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.ac-strip line{stroke-width:3;opacity:.45}.ac-strip line.open{stroke:var(--open)}.ac-strip line.close{stroke:var(--close)}
+.ac-strip #acAgulha{stroke:var(--osso);stroke-width:2;opacity:0}
+.ac-lamp{position:absolute;width:var(--l);height:var(--l);margin:calc(var(--l)/-2) 0 0 calc(var(--l)/-2);border-radius:50%;display:grid;place-items:center;font-size:max(10.5px,calc(var(--l)*.34));font-weight:600;line-height:1.1;text-align:center;transition:background-color .5s,box-shadow .5s,color .5s}
+.ac-lamp.open{--c:var(--open);--t:#0b1a2c;--ct:#9cc8ff}.ac-lamp.close{--c:var(--close);--t:#2c1406;--ct:#ffbd94}
+.ac-lamp.l2{background:var(--c);color:var(--t);box-shadow:0 0 20px 1px color-mix(in srgb,var(--c) 45%,transparent)}
+.ac-lamp.l1{background:color-mix(in srgb,var(--c) 34%,#1c1624);color:var(--osso)}
+.ac-lamp.l0{background:rgba(13,10,18,.8);color:var(--ct);box-shadow:inset 0 0 0 1.5px var(--c)}
+.ac-lamp.sei{background:#3a2f4e;color:var(--osso);box-shadow:inset 0 0 0 1.5px var(--lavanda)}
+.ac-lamp.errou{background:#3a1c1f;color:#ffb0a8;box-shadow:inset 0 0 0 1.5px var(--red)}
+.ac-lamp.vez{outline:2px solid var(--osso);outline-offset:3px;z-index:1}
+.ac-lamp.duas{height:calc(var(--l) + 14px);margin-top:calc(var(--l)/-2 - 8px);border-radius:20px;font-size:max(10px,calc(var(--l)*.3));line-height:1.3}
+.ac-lamp sup{font-size:.75em;color:inherit;margin-left:1px}
+.ac-conta{display:flex;align-items:center;gap:4px;min-height:32px;margin-top:4px;font-size:14px;color:var(--cinza-2)}
+#acSei{margin-right:auto}
+.ac-fr{width:32px;height:32px;display:grid;place-items:center;border:0;border-radius:8px;background:none;color:var(--cinza-2);cursor:pointer}
+.ac-fr:hover:not(:disabled){background:rgba(255,255,255,.08);color:var(--osso)}.ac-fr:disabled{opacity:.3;cursor:default}
+.ac-fr svg{width:16px;height:16px}.ac-fr[data-fr="-1"] svg{transform:scaleX(-1)}
+/* editar digitação: todas as notas, em linhas */
+.ac-strip.editando{height:auto;max-height:176px;overflow:auto;display:flex;flex-wrap:wrap;gap:8px;padding:4px}
+.ac-strip.editando .ac-lamp{position:static;margin:0;width:44px;height:44px;cursor:pointer;outline:1px dashed rgba(185,151,255,.6);outline-offset:1px}
+
+/* o Doble A: abre e fecha com as notas; tocar nele vira o fole */
+.ac-fole{grid-area:fole;align-self:center;position:relative;min-width:0;width:100%;padding:0 0 4px;border:0;border-radius:20px;background:none;color:var(--osso);font:inherit;cursor:pointer;touch-action:manipulation}
+.ac-fole-desenho{display:block}
+.ac-fole-diz{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:4px}
+.ac-fole-diz b{padding:4px 16px;border-radius:999px;background:var(--cor);color:#0b1a2c;font-size:15px;font-weight:600;line-height:1.5}
+.ac-sala[data-fole="close"] .ac-fole-diz b{color:#2c1406}
+.ac-fole-diz small{font-size:13px;color:var(--cinza-2)}
+.ac-fole:focus-visible{outline:2px solid var(--lavanda);outline-offset:2px}
+.ac-fole.vira .ac-fole-diz b{animation:acVira 1s ease-in-out infinite}
+@keyframes acVira{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--cor) 30%,transparent)}}
+.ac-fole .aa{display:block;width:100%;height:auto;margin:0;overflow:visible}
+.aa-chao{fill:#000;opacity:.35;filter:blur(6px)}
+.aa-luz{fill:color-mix(in srgb,var(--cor) 58%,#3b0f1c);transition:fill .35s}
+.aa-prega{fill:#120e0f}.aa-prega.madeira{fill:#241b18}
+.aa-brilho{stroke:rgba(255,255,255,.2);stroke-width:1;fill:none}
+.aa-ponta{fill:#cfcbd2;stroke:#55515b;stroke-width:.5}
+.aa-metal{stroke:#cbc7ce;stroke-width:2.4;fill:none}.aa-metal.fino{stroke-width:1.2;opacity:.7}
+.aa-filete{fill:none;stroke:#c9a86a;stroke-width:.9;opacity:.85}
+.aa-ramo{fill:none;stroke:#c9a86a;stroke-width:.8;opacity:.7}
+.aa-perola{fill:#e9e6df}
+.aa-alca{fill:none;stroke:#d9d2c4;stroke-width:6;stroke-linecap:round}
+.aa-bt{fill:#ece5d6}
+.aa-aro{fill:none;stroke:#5a3f16;stroke-width:1}
+.aa-letras{font:700 15px Georgia,"Times New Roman",serif;fill:#3a270a;text-anchor:middle;letter-spacing:-.5px}
+
+/* o teclado, na caixa de madeira */
+.ac-teclados{display:contents}
+.ac-mao{min-width:0;align-self:stretch;display:grid;justify-content:center;align-content:center;padding:12px 16px;border-radius:24px;background:linear-gradient(180deg,#2a211c,#17110e 24%);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 24px 60px -24px #000}
+#acMaoE{grid-area:kbe}#acMaoD{grid-area:kbd}
+.ac-sala .kbd{background:none;box-shadow:none;border-radius:0}
+.ac-sala:is([data-etapa="2"],[data-etapa="3"]) .ac-mao{background:linear-gradient(180deg,#1b1512,#0f0c0a 24%)}
+.ac-sala .key{letter-spacing:-.03em}
+/* a tecla do computador vai dentro do botão, embaixo do nome: no canto, o botão vizinho cobria */
+.ac-sala .key[data-tecla]::before{inset:auto;left:50%;bottom:3px;width:auto;height:auto;transform:translateX(-50%);border:0;background:none;color:inherit;font-size:10px;line-height:1.2;opacity:.6}
+.ac-sala[data-etapa="1"] .key:not(.guia,.down,.ok,.bad){background:#a99f8e;color:#1a1512}
+.ac-sala:is([data-etapa="2"],[data-etapa="3"]) .key:not(.guia,.down,.ok,.bad){background:#2e2723;color:#d6cfca;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+.ac-sala .key.guia{outline:0;z-index:2;color:#0b1a2c;background:radial-gradient(circle,#fff 0,color-mix(in srgb,var(--cor) 45%,#fff) 45%,var(--cor) 100%);box-shadow:0 0 0 3px var(--cor-t),0 0 34px 10px color-mix(in srgb,var(--cor) 70%,transparent);animation:acLuz 1.6s ease-in-out infinite}
+.ac-sala[data-fole="close"] .key.guia{color:#2c1406}
+@keyframes acLuz{50%{box-shadow:0 0 0 3px var(--cor-t),0 0 22px 4px color-mix(in srgb,var(--cor) 50%,transparent)}}
+/* meia-luz: fraca e atrasada, para a memória chegar antes */
+.ac-sala[data-luz="1"] .key.guia{box-shadow:0 0 0 2px var(--cor);filter:saturate(.75) brightness(.86);animation:acMeiaLuz 1.1s both}
+@keyframes acMeiaLuz{0%,60%{background:#a99f8e;color:#1a1512;box-shadow:none;filter:none}}
+.sem-mov .ac-sala .key.guia,.sem-mov .ac-fole.vira .ac-fole-diz b{animation:none}
+
+/* o pé: velocidade, fole automático e o resto */
+.ac-pe{grid-area:pe;display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;min-width:0}
+.ac-pe .btn{min-height:48px;font-size:14px}
+.ac-vel{display:inline-flex;align-items:center;gap:12px;min-height:48px;margin-right:auto;font-size:14px;font-weight:500;color:var(--cinza-2)}
+.ac-vel input{width:140px}#acVelVal{min-width:44px;color:var(--osso)}
+.ac-chave{position:relative;display:inline-flex;align-items:center;gap:12px;min-height:48px;font-size:14px;font-weight:500;color:var(--osso);cursor:pointer}
+.ac-chave input{position:absolute;opacity:0;width:1px;height:1px;margin:0}
+.ac-chave i{flex:none;width:36px;height:22px;border-radius:999px;background:var(--ferro);position:relative;transition:background .2s}
+.ac-chave i::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:var(--osso);transition:left .2s}
+.ac-chave input:checked+i{background:#7d5fc4}.ac-chave input:checked+i::after{left:17px}
+.ac-chave input:focus-visible+i{outline:2px solid var(--lavanda);outline-offset:2px}
+.ac-mais{position:relative}
+.ac-mais summary{list-style:none}.ac-mais summary::-webkit-details-marker{display:none}
+.ac-mais[open] summary{background:rgba(185,151,255,.16);box-shadow:inset 0 0 0 1px rgba(185,151,255,.6)}
+.ac-mais-painel{position:absolute;right:0;bottom:calc(100% + 8px);z-index:30;width:min(380px,calc(100vw - 32px));display:flex;flex-direction:column;gap:12px;padding:16px;border-radius:16px;background:var(--ameixa-2);box-shadow:inset 0 0 0 1px var(--borda-2),0 24px 48px -12px #000;animation:sobe .25s both}
+#acTrecho{display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-size:14px}#acTrecho[hidden]{display:none}
+.ac-pos{margin-top:24px}
+
+/* todas as aulas */
+.ac-aulas{margin-top:64px;scroll-margin-top:88px}
+.ac-aulas>h3{margin:0;font-size:32px;font-weight:600;letter-spacing:-.03em;line-height:1.1}
+.ac-aulas-sub{max-width:42rem;margin:8px 0 24px;color:var(--cinza-2)}
+.ac-niv{display:grid;grid-template-columns:300px minmax(0,1fr);gap:12px 40px;padding:24px 0;border-top:1px solid var(--borda)}
+main>#v-academia .ac-niv{display:grid}
+.ac-niv h4{margin:0;font-size:20px;font-weight:600;line-height:1.25;letter-spacing:-.02em}
+.ac-niv h4 b{font-weight:inherit}.ac-niv h4 span{margin-right:8px;color:var(--cinza)}
+.ac-niv p{margin:4px 0 0;font-size:14px;line-height:1.5;color:var(--cinza-2)}
+.ac-niv ul{display:flex;flex-wrap:wrap;align-content:flex-start;gap:8px;margin:0;padding:0;list-style:none}
+.ac-niv li{display:flex}
+.ac-aula{display:flex;align-items:center;gap:12px;min-height:48px;padding:8px 16px;border:0;border-radius:12px;background:var(--ameixa-2);color:var(--osso);font:500 15px/1.25 Onest,system-ui,sans-serif;text-align:left;cursor:pointer}
+.ac-aula:hover{background:var(--ameixa-3)}
+.ac-aula i{flex:none;width:12px;height:12px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--cinza)}
+.ac-aula.luz i{background:#fff6df;box-shadow:0 0 8px 1px rgba(255,226,170,.6)}
+.ac-aula.meia i{background:linear-gradient(90deg,#fff6df 50%,transparent 50%)}
+.ac-aula.sei{background:rgba(185,151,255,.16);box-shadow:inset 0 0 0 1px rgba(185,151,255,.6)}
+.ac-aula.sei i{width:14px;height:8px;border-radius:0;border:solid var(--lavanda);border-width:0 0 2px 2px;box-shadow:none;transform:rotate(-45deg) translate(2px,-2px)}
+.ac-aula[aria-current]{outline:2px solid var(--osso);outline-offset:2px}
+.ac-del{width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:12px;background:none;color:var(--cinza-2);cursor:pointer}
+.ac-del:hover{color:var(--osso);background:rgba(255,255,255,.06)}.ac-del svg{width:16px;height:16px}
+.ac-partituras{display:grid;gap:12px;justify-items:start;min-width:0}
+.ac-partituras .feedback:empty{display:none}
+.ac-pdf{margin:0}.ac-pdf summary{cursor:pointer;font-size:14px;font-weight:500;color:var(--cinza-2)}
+.ac-aulas .ponte{margin:24px 0 0}.ac-aulas .ac-validacao{max-width:60rem;margin:8px 0 0;font-size:13px}
+
+@media (min-width:860px) and (max-height:820px){.ac-diz{font-size:44px}.ac-txt{min-height:184px}.ac-strip{height:92px}.ac-sala{row-gap:12px}}
+/* tablet e celular: o bandoneon sobe para o lado da nota e o teclado fica com a largura toda */
+@media (max-width:859px){
+  .ac-sala,.ac-sala[data-maos]{grid-template-columns:minmax(0,1fr) minmax(0,220px);grid-template-areas:"qual qual" "diz fole" "feed fole" "acoes acoes" "lado lado" "kbe kbe" "kbd kbd" "pe pe";gap:0 16px}
+  .ac-txt{display:contents}
+  .ac-qual{grid-area:qual}.ac-diz{grid-area:diz;align-self:end}.ac-sala #acFeed{grid-area:feed;align-self:start;min-height:72px}.ac-acoes{grid-area:acoes;padding-top:8px}
+  .ac-lado{margin-top:12px}.ac-fole{align-self:start}.ac-mao{margin-top:12px}.ac-pe{margin-top:16px}
+  .ac-niv{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:599px){
+  .ac-sala,.ac-sala[data-maos]{grid-template-columns:minmax(0,1fr) 124px;gap:0 12px;scroll-margin-top:72px}
+  .ac-qual{gap:0 8px;font-size:13px}
+  .ac-diz{font-size:32px}
+  .ac-desc:not(.sempre){display:none}
+  .ac-sala #acFeed{min-height:64px;font-size:14.5px;line-height:1.45;margin-top:4px}
+  .ac-fole-diz{flex-direction:column;gap:0}.ac-fole-diz b{padding:4px 12px;font-size:13px;line-height:1.4}.ac-fole-diz small{font-size:12px;line-height:1.3}
+  .ac-acoes{gap:8px;min-height:56px}.ac-acoes>*{flex:1 1 0;padding-left:12px;padding-right:12px}
+  .ac-etapas button{flex-direction:column;gap:4px;min-height:48px;font-size:13px;padding:4px 2px}
+  .ac-strip{height:88px;margin-top:8px}.ac-conta{min-height:32px;margin-top:0;font-size:13px}.ac-fr{width:44px;height:36px}
+  .ac-mao{margin:4px -12px 0;padding:4px 0;border-radius:0;overflow:visible}
+  .ac-vel{flex:1 1 100%}.ac-vel input{flex:1;width:auto;min-width:0}
+  .ac-mais{flex:1}.ac-mais summary{justify-content:center}.ac-mais-painel{right:auto;left:0}
+  .ac-chave{flex:1 1 100%}.ac-pe>#acCheiaBtn,.ac-pe>#acCheiaSair{flex:1}
+  .ac-aulas{margin-top:40px}.ac-aulas>h3{font-size:26px}.ac-niv{padding:16px 0}
+  .em-sessao .ac-sala{scroll-margin-top:12px}
+}
+/* celular tocando: as etapas saem para o teclado caber junto com a nota da vez */
+@media (max-width:599px){
+  .ac-sala.enxuta .ac-etapas,.ac-sala.enxuta[data-maos="duas"] .ac-conta{display:none}
+}
+@media (max-width:599px) and (max-height:740px){
+  .ac-diz{font-size:28px}.ac-sala #acFeed{min-height:56px;font-size:14px;line-height:1.35}
+  .ac-etapas button{min-height:48px;gap:2px}.ac-etapas i{width:12px;height:12px}
+  .ac-lado{margin-top:8px}.ac-strip{height:72px;margin-top:4px}.ac-conta{min-height:24px}.ac-fr{height:24px}
+}
+/* tela cheia: só a sala */
+#v-academia.ac-cheia{position:fixed;inset:0;z-index:50;width:100%;max-width:none;height:100%;margin:0;padding:16px 24px calc(8px + env(safe-area-inset-bottom));overflow:auto;background:var(--bg)}
+#v-academia.ac-cheia:has(.ac-sala:is([data-etapa="2"],[data-etapa="3"])){background:#0d0a12}
+#v-academia.ac-cheia>:not(.ac-sala){display:none!important}
+#v-academia.ac-cheia .ac-sala{max-width:1600px;margin:0 auto}
+@media (max-width:599px){
+  #v-academia.ac-cheia{padding:8px 12px calc(8px + env(safe-area-inset-bottom))}
+  #v-academia.ac-cheia .ac-sala[data-maos="duas"] :is(.ac-etapas,.ac-conta,.ac-qual){display:none}
+}
+/* celular deitado: o que ler fica numa coluna, a faixa em cima e o teclado com o resto da altura; Sair vira um X no canto */
+@media (max-height:500px) and (min-width:600px){
+  #v-academia.ac-cheia{padding:8px 16px}
+  #v-academia.ac-cheia .ac-sala{grid-template:"diz lado" 60px "feed kbd" auto "fole kbd" minmax(0,1fr) "acoes kbd" auto "pe pe" auto/minmax(0,3fr) minmax(0,8fr);gap:0 16px}
+  #v-academia.ac-cheia .ac-sala[data-maos="left"]{grid-template:"diz lado" 60px "feed kbe" auto "fole kbe" minmax(0,1fr) "acoes kbe" auto "pe pe" auto/minmax(0,3fr) minmax(0,8fr)}
+  #v-academia.ac-cheia .ac-sala[data-maos="duas"]{grid-template:"diz fole lado lado" 60px "acoes fole lado lado" auto "kbe kbe kbd kbd" auto "pe pe pe pe" auto/minmax(0,3fr) minmax(0,1fr) minmax(0,2fr) minmax(0,2fr);gap:0 8px}
+  #v-academia.ac-cheia :is(.ac-etapas,.ac-conta,.ac-qual,#acFoleNota),#v-academia.ac-cheia [data-maos="duas"] #acFeed:not(.bad){display:none}
+  #v-academia.ac-cheia .ac-txt{display:contents}
+  #v-academia.ac-cheia .ac-diz{grid-area:diz;align-self:center;font-size:28px;margin:0}
+  #v-academia.ac-cheia #acFeed{grid-area:feed;align-self:start;min-height:56px;margin:0;font-size:13px;line-height:1.35}
+  #v-academia.ac-cheia [data-maos="duas"] #acFeed{grid-area:lado;z-index:1;min-height:0;align-self:end;padding:4px 8px;background:var(--bg)}
+  #v-academia.ac-cheia .ac-acoes{grid-area:acoes;flex-wrap:nowrap;gap:8px;min-height:0;padding:0}#v-academia.ac-cheia .ac-acoes>*{flex:1 1 0;min-height:48px;padding:0 8px;font-size:13px}
+  #v-academia.ac-cheia .ac-lado{margin:0;padding-right:56px}#v-academia.ac-cheia .ac-strip{height:60px;margin:0}
+  #v-academia.ac-cheia .ac-fole{align-self:center}#v-academia.ac-cheia .ac-fole-desenho{max-width:168px;margin:0 auto}
+  #v-academia.ac-cheia .ac-mao{margin:0;padding:4px 8px;border-radius:16px}
+  #v-academia.ac-cheia .ac-pe{margin-top:12px}
+  #v-academia.ac-cheia #acCheiaSair{position:fixed;top:8px;right:calc(12px + env(safe-area-inset-right));z-index:3;width:44px;min-height:48px;padding:0;gap:0;font-size:0;justify-content:center}#v-academia.ac-cheia #acCheiaSair svg{width:20px;height:20px;margin:0}
 }
