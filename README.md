@@ -263,7 +263,7 @@ tests/                testes automáticos
 - **Caminho e conquistas** não guardam "feito" à mão: cada etapa (`ETAPAS`) e cada insígnia (`INSIGNIAS`) em `js/trilha.js` tem uma função `feito()` que olha o progresso. Só a data em que a insígnia foi ganha fica salva.
 - **Acerto e erro** no teclado passam por `api.mark(id, 'ok' | 'bad')`, que também anima o botão e vibra o celular. Para comemorar um bom resultado, chame `comemorar()`.
 - **Desempenho**: os scripts têm `defer`; cada teclado só é desenhado quando a aba dele aparece (`construirPendentes`, em `js/teclado.js`); o som gravado é baixado no primeiro toque. Evite ler medidas do layout (`offsetWidth`, `clientWidth`) de coisas escondidas durante o carregamento: isso obriga o navegador a montar a página inteira antes da hora.
-- **Páginas para o Google**: `ferramentas/gerar_licoes.py` (lições) e `ferramentas/gerar_teoria.py` (teoria) geram as páginas a partir do conteúdo do app; os testes avisam se estiverem desatualizadas.
+- **Páginas para o Google**: `ferramentas/gerar_licoes.py` (lições), `ferramentas/gerar_teoria.py` (teoria) e `ferramentas/gerar_indice.py` (índice de estudos) geram as páginas a partir do conteúdo do app; os testes avisam se estiverem desatualizadas.
 - Os arquivos JS **compartilham o escopo global** e são carregados em ordem. Código que roda no carregamento só pode usar o que já foi definido nos arquivos anteriores.
 
 ### Traduções

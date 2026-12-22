@@ -1,7 +1,7 @@
 // Service worker: guarda o app no aparelho para funcionar offline.
 // Estratégia "rede primeiro": online sempre pega a versão mais nova; offline usa o cache.
 // Ao adicionar um arquivo novo ao index.html, inclua-o em ARQUIVOS (os testes conferem).
-const CACHE = 'bandoly-v96'; // mudar o nome apaga o cache antigo na ativação
+const CACHE = 'bandoly-v97'; // mudar o nome apaga o cache antigo na ativação
 // O som gravado (3,3 MB) tem um cache só dele, que não é refeito a cada versão do app. Ele não entra na instalação:
 // é guardado quando a pessoa toca pela primeira vez. Se o arquivo do som mudar, suba o número.
 const CACHE_SONS = 'bandoly-sons-1', SONS = 'sons/bandoneon.js';
@@ -32,6 +32,7 @@ const ARQUIVOS = [
   "professores/",
   "teoria/",
   "licoes/",
+  "indice/",
   "notas-do-bandoneon/",
   "acordes/",
   "escalas/",
@@ -59,6 +60,7 @@ const ARQUIVOS = [
   "js/turmas.js",
   "js/inicio.js",
   "js/sessao.js",
+  "js/indice.js",
   "imagens/doly/estudio-retrato.jpg",
   "imagens/doly/videos/pvjzxZ0KdsY.jpg",
   "imagens/doly/videos/CxJt4BrC0qE.jpg",
@@ -99,6 +101,7 @@ const POR_IDIOMA = {
     "es/teoria/",
     "es/perguntas-frequentes/",
     "es/licoes/",
+    "es/indice/",
     "es/notas-do-bandoneon/",
     "es/acordes/",
     "es/escalas/",
@@ -109,6 +112,7 @@ const POR_IDIOMA = {
     "en/teoria/",
     "en/perguntas-frequentes/",
     "en/licoes/",
+    "en/indice/",
     "en/notas-do-bandoneon/",
     "en/acordes/",
     "en/escalas/",

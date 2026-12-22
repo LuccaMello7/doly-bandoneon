@@ -29,7 +29,7 @@ turmas usam o banco.
   `defer`. Eles dividem o mesmo escopo global e rodam nesta ordem:
 
 <!--scripts-->
-`moldura, goatcounter, base, i18n-textos, i18n, licoes-traducao, audio, teclado, movimento, navegacao, menus, fole, desafios, ritmo, atalhos, controles, melodias, musicxml, escalas, microfone, acordes, academia, partituras, rotina, licoes, ajustes, ouvido, eco, qualnota, cascata, trilha, inicio, sessao, professor, relatorio, teoria, contato, conta, turmas, init`
+`moldura, goatcounter, base, i18n-textos, i18n, licoes-traducao, audio, teclado, movimento, navegacao, menus, fole, desafios, ritmo, atalhos, controles, melodias, musicxml, escalas, microfone, acordes, academia, partituras, rotina, licoes, ajustes, ouvido, eco, qualnota, cascata, trilha, inicio, sessao, indice, professor, relatorio, teoria, contato, conta, turmas, init`
 <!--/scripts-->
 
   Código que roda no carregamento só usa o que veio antes; dentro de funções, tudo já existe. `init.js` é o último.
@@ -42,7 +42,7 @@ turmas usam o banco.
 
 <!--areas-->
 - inicio: inicio
-- aprender: estudo, academia, licoes, teoria
+- aprender: indice, estudo, academia, licoes, teoria
 - tocar: teclado, melodias, acordes, microfone
 - treinar: desafios, qualnota, eco, ritmo
 - professores: professor, relatorios, turmas
@@ -59,7 +59,7 @@ turmas usam o banco.
   comentário do topo explicando o que a tela faz.
 - **Fora do app:**
   - `doly-costa/`, `perguntas-frequentes/`, `privacidade/`, `termos/`, `professores/`: páginas estáticas.
-  - `es/`, `en/`, `licoes/`, `teoria/`, `notas-do-bandoneon/`: **geradas** por `ferramentas/gerar_*.py`.
+  - `es/`, `en/`, `licoes/`, `teoria/`, `indice/`, `notas-do-bandoneon/`: **geradas** por `ferramentas/gerar_*.py`.
   - `supabase/*.sql`: o banco (tabelas, regras de acesso e funções).
   - `tests/`: `testes.js` roda dentro do `index.html` num Edge invisível (`rodar_testes.py`).
 

@@ -33,7 +33,7 @@ NAO_E_TEXTO = [re.compile(p) for p in (
 )]
 # Iguais em todos os idiomas: nomes próprios, símbolos e exemplos de notas do formato de texto
 IGUAIS = {'Ana', 'Gmail', 'Outlook', 'Yahoo Mail', 'iCloud Mail', 'UOL Mail', 'Google', 'contato@bandoly.app', 'T T S T T T S', 'T S T T S T T', 'S T T T S T T', 'T T T S T T S', 'T+S', 'Ban', 'Doly', '×', '‹', '›', 'WhatsApp', 'E-mail', 'Idioma / Language', 'Português', 'Español', 'English', 'Rheinische 142', 'Bandoneon V2.5', 'm7', 'm6', '442 Hz',
-          'bpm: 80', 'metronome per-minute',
+          'bpm: 80', 'metronome per-minute', 'btn btn-play', 'ind-grande chama',
           # vídeos do Doly (translate="no"): nomes de músicas e de canais do YouTube
           'Cena de Campanha', 'Sarau do Solar', 'Pampa Pietá', 'De Catres e Corredores', 'Edgar Paiva',
           'Museu WK - Acordeões e Bandoneões', 'Almir Sampaio Barbosa', 'Adriano Lima Gaúcho',

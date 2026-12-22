@@ -133,6 +133,7 @@
 
 <main>
 <div class="subnav" id="subnav" role="tablist" aria-label="Pestañas de esta área" hidden>
+  <button type="button" role="tab" data-area="aprender" data-v="indice"><svg aria-hidden="true"><use href="#i-bellows"/></svg>Índice</button>
   <button type="button" role="tab" data-area="aprender" data-v="estudo"><svg aria-hidden="true"><use href="#i-route"/></svg>Mi estudio</button>
   <button type="button" role="tab" data-area="aprender" data-v="academia"><svg aria-hidden="true"><use href="#i-cap"/></svg>Academia</button>
   <button type="button" role="tab" data-area="aprender" data-v="licoes"><svg aria-hidden="true"><use href="#i-book"/></svg>Lecciones</button>
@@ -232,6 +233,10 @@
     <div class="ini-s-cab"><h2>Del primer botón al primer tango.</h2><p id="iniCaminhoSub"></p></div>
     <div class="ini-painel ini-caminho" id="iniCaminhoLista"></div>
     <div class="ini-caminho-pe"><span>El camino se ajusta a las tres preguntas de la primera visita: si ya tocás, si tenés el instrumento y qué querés tocar.</span><button type="button" class="btn-vai" id="iniCaminhoCta">Empezar la etapa 1 <svg aria-hidden="true"><use href="#i-arrow"/></svg></button></div>
+    <a class="ini-painel ind-porta" href="indice/" data-local data-go="indice">
+      <div class="ind-porta-txt"><h3>Todo lo que se puede estudiar, en un solo fuelle.</h3><p>El índice reúne las lecciones, los ejercicios y las músicas por tema, y muestra el camino hasta la música que querés tocar.</p><span class="ini-ir">Abrir el índice <svg aria-hidden="true"><use href="#i-arrow"/></svg></span></div>
+      <div class="ind-porta-fole" aria-hidden="true"></div>
+    </a>
   </div>
   <div class="ini-s ini-so-novo">
     <div class="ini-s-cab"><h2>La app muestra la próxima nota antes de que te equivoques.</h2></div>
@@ -330,6 +335,10 @@
       <div class="ini-painel"><h3>Academia</h3><p id="iniAcadNivel"></p><div class="ini-barra"><i id="inAcadBarra"></i></div><div class="ini-barra-t"><span id="inAcadTxt"></span></div><a class="ini-ir" href="#" data-go="academia">Abrir <svg aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
       <div class="ini-painel"><h3 id="iniRotinaTit"></h3><p id="iniRotinaTxt"></p><div class="ini-segs" id="iniRotinaSegs" aria-hidden="true"></div><a class="ini-ir" href="#" data-go="estudo">Abrir la rutina <svg aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
     </div>
+    <a class="ini-painel ind-porta" href="indice/" data-local data-go="indice">
+      <div class="ind-porta-txt"><h3>Todo lo que se puede estudiar, en un solo fuelle.</h3><p>El índice reúne las lecciones, los ejercicios y las músicas por tema, y muestra el camino hasta la música que querés tocar.</p><span class="ini-ir">Abrir el índice <svg aria-hidden="true"><use href="#i-arrow"/></svg></span></div>
+      <div class="ind-porta-fole" aria-hidden="true"></div>
+    </a>
     <h3 class="ini-secao-tit">Explorar herramientas</h3>
     <nav class="ini-modos" aria-label="Explorar herramientas">
       <a href="#" data-go="teclado"><span class="ic"><svg aria-hidden="true"><use href="#i-keys"/></svg></span><b>Teclado libre</b><span>Los 71 botones, con el sonido real</span></a>
@@ -346,7 +355,7 @@
   <footer class="ini-rodape">
     <div class="ini-pe">
       <div class="ini-pe-marca"><span class="ini-pe-logo"><img src="../icones/logo-cabecalho.png" alt="" width="30" height="30"><b translate="no">BanDoly</b></span><p>Aprendé bandoneón en el navegador. En homenaje a Doly Costa, de Caçapava do Sul.</p></div>
-      <div><p class="ini-pe-tit">Aprender</p><ul><li><a href="#" data-go="estudo">Mi estudio</a></li><li><a href="#" data-go="academia">Academia</a></li><li><a href="#" data-go="licoes">Lecciones</a></li><li><a href="#" data-go="teoria">Teoría</a></li><li><a href="notas-do-bandoneon/" data-local>Mapa de notas</a></li><li><a href="acordes/" data-local>Mapa de acordes</a></li><li><a href="escalas/" data-local>Mapa de escalas</a></li></ul></div>
+      <div><p class="ini-pe-tit">Aprender</p><ul><li><a href="indice/" data-local data-go="indice">Índice de estudios</a></li><li><a href="#" data-go="estudo">Mi estudio</a></li><li><a href="#" data-go="academia">Academia</a></li><li><a href="#" data-go="licoes">Lecciones</a></li><li><a href="#" data-go="teoria">Teoría</a></li><li><a href="notas-do-bandoneon/" data-local>Mapa de notas</a></li><li><a href="acordes/" data-local>Mapa de acordes</a></li><li><a href="escalas/" data-local>Mapa de escalas</a></li></ul></div>
       <div><p class="ini-pe-tit">Tocar y entrenar</p><ul><li><a href="#" data-go="teclado">Teclado</a></li><li><a href="#" data-go="melodias">Melodías</a></li><li><a href="#" data-go="eco" translate="no">RepeTCHÊ</a></li><li><a href="#" data-go="microfone">Afinador</a></li></ul></div>
       <div><p class="ini-pe-tit">Acerca de</p><ul><li><a href="doly-costa/" data-local>Doly Costa</a></li><li><a href="perguntas-frequentes/" data-local>Preguntas frecuentes</a></li><li><a href="professores/" data-local>Para profesores</a></li><li><a href="privacidade/" data-local>Privacidad</a></li><li><a href="termos/" data-local>Términos de uso</a></li><li><button type="button" class="ini-lnk" data-sugestao>Sugerencias</button></li></ul></div>
     </div>
@@ -419,6 +428,23 @@
   </div>
   <div class="insignias" id="insignias"></div>
   <button type="button" class="btn sec so-celular ins-mais" id="insMais" aria-expanded="false" aria-controls="insignias">Ver todos los logros</button>
+  </div>
+</section>
+
+<!-- ÍNDICE DE ESTUDOS (js/indice.js) -->
+<section id="v-indice">
+  <div class="ind-topo"><h2>Todo el bandoneón. <span>En un solo fuelle.</span></h2><p id="indSub"></p></div>
+  <div class="ind-pedido">
+    <div class="ind-quero"><p id="indQuero">Quiero tocar</p><div class="ind-musicas" id="indMusicas" role="group" aria-labelledby="indQuero"></div></div>
+    <div class="ind-busca"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="search" id="indBusca" placeholder="Buscá: volumen" aria-label="Buscar en el índice" autocomplete="off"><button type="button" id="indLimpa" aria-label="Borrar la búsqueda" hidden><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
+  </div>
+  <div class="ind-faixa"><p id="indFaixa" role="status"></p><button type="button" class="ind-liga" id="indTira" hidden>Quitar el camino</button><button type="button" class="ind-liga" id="indSom" aria-pressed="true"><svg aria-hidden="true"><use href="#i-volume"/></svg><span id="indSomTxt">Sonido al abrir</span></button></div>
+  <div class="ind-palco"><div class="ind-aurora" aria-hidden="true"></div>
+    <div class="ind-fole" id="indFole">
+      <div class="ind-placa"><i></i><i></i><button type="button" id="indAnt" aria-label="Tema anterior"><svg aria-hidden="true"><use href="#i-voltar"/></svg></button><i></i><i></i></div>
+      <div class="ind-pregas" id="indPregas"></div>
+      <div class="ind-placa"><i></i><i></i><button type="button" id="indProx" aria-label="Tema siguiente"><svg aria-hidden="true"><use href="#i-arrow"/></svg></button><i></i><i></i></div>
+    </div>
   </div>
 </section>
 
@@ -1554,6 +1580,7 @@
 <script src="../js/trilha.js" defer></script>
 <script src="../js/inicio.js" defer></script>
 <script src="../js/sessao.js" defer></script>
+<script src="../js/indice.js" defer></script>
 <script src="../js/professor.js" defer></script>
 <script src="../js/relatorio.js" defer></script>
 <script src="../js/teoria.js" defer></script>

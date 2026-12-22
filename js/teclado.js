@@ -9,6 +9,7 @@
 //   esticar       no celular, quanto as fileiras se afastam (padrão 1,6 com uma mão na tela e 1,3 com as duas)
 //   alturaMax     no celular, altura que o teclado pode ocupar (tela cheia): as fileiras se afastam até enchê-la
 //   largura()     largura disponível em px, quando o teclado fica numa área menor que a página
+//   caixa()       largura exata em px de uma área pequena: usa os maiores círculos que cabem nela, como no celular (Índice)
 //   editable, canSound, sound   edição do mapa e controle do som
 //   rotulo(b)     um nome próprio para o botão (texto; undefined = o normal)
 //   rotuloHtml(b) o mesmo, em HTML (ex.: as duas notas do botão, uma em cima da outra, no Afinador)
@@ -42,10 +43,10 @@ function caberCirculo(bs, util, estica){
 // Medidas de um teclado: distância entre colunas (sx) e fileiras (sy), círculo (dia), margem interna e a caixa
 function medidaTeclado(hand, opts){
   const bs = state.layout[hand], maxX = Math.max(...bs.map(b=>b.x)), maxY = Math.max(...bs.map(b=>b.y)), area = areaTeclado();
-  if(!opts.size && area < TECLADO_CELULAR){
-    const util = area - 24 - 2*BORDA_KB; let m = caberCirculo(bs, util, opts.esticar || (opts.perRow===1 ? 1.6 : 1.3));
+  if(opts.caixa || (!opts.size && area < TECLADO_CELULAR)){
+    const larg = opts.caixa ? opts.caixa() : area - 24, util = larg - 2*BORDA_KB; let m = caberCirculo(bs, util, opts.esticar || (opts.perRow===1 ? 1.6 : 1.3));
     if(opts.alturaMax) for(const e of [2.1, 1.9, 1.75, 1.6, 1.45, 1.3, 1.15, 1]){ m = caberCirculo(bs, util, e); if(maxY*m.sy + m.dia + 2*BORDA_KB <= opts.alturaMax) break; }
-    return Object.assign(m, {margem:BORDA_KB, larg:area-24, alt:Math.round(maxY*m.sy + m.dia + 2*BORDA_KB), fonte:Math.max(10, Math.round(m.dia*.3))});
+    return Object.assign(m, {margem:BORDA_KB, larg, alt:Math.round(maxY*m.sy + m.dia + 2*BORDA_KB), fonte:Math.max(10, Math.round(m.dia*.3))});
   }
   const size = opts.size || autoKeySize(maxX, opts.perRow, opts.largura && opts.largura());
   return {sx:size, sy:size, dia:Math.round(size*(opts.diaFator||0.8)), margem:8, larg:(maxX+1)*size+10, alt:(maxY+1)*size+10, fonte:Math.max(8, Math.round(size*0.21))};

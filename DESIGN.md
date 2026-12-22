@@ -367,6 +367,16 @@ Na maquete, mostre pelo menos o estado principal, o "antes de começar" e o celu
 - **Durante a sessão, no celular,** a barra "Parte 1 de 3" fica no lugar do menu de baixo, e o topo e os textos de apoio saem, para o teclado caber inteiro.
 - **Entre uma parte e outra** há uma janela só, com um botão de ir. "Voltar ao Início" não é ir adiante: fica em osso, sem verde.
 
+## Índice de estudos (desde 2026-12-22)
+
+- **O índice é um fole:** uma prega por assunto, uma aberta por vez. No computador (1200px ou mais) as pregas ficam em pé; abaixo disso, deitadas, e a prega aberta para logo abaixo do topo.
+- **A luz é o progresso:** cada prega se enche de lavanda conforme a pessoa estuda (`--p`). Nada é marcado à mão e nenhum assunto tem cor própria.
+- **Toda prega se experimenta** antes de ler: um botão, um fole de puxar, uma nota na pauta, um compasso ou um teclado.
+- **Nome da nota sempre à vista** nos teclados do índice, mesmo com os nomes desligados em Ajustes: a tela serve a quem está sem o instrumento na mão. A etiqueta da tecla do computador não aparece ali, porque cobriria o nome.
+- **"Quero tocar"** numera as paradas até uma música: a feita em lavanda com o sinal de certo, a da vez em osso, as outras só com contorno. O que não faz parte do caminho apaga para 42%.
+- **Um verde só:** o botão de ir da prega aberta. Em tela baixa ele sobe para antes da prova.
+- **No Início,** um cartão com o fole pequeno leva ao índice e mostra a mesma luz.
+
 ### Telas longas no celular
 - A lista das Lições vira uma linha ("Lição 3 de 11 · Ver todas") e a lição tem "Ir para o exercício".
 - Melodias parada mostra o teclado logo depois do Começar; tocando, a partitura volta para cima dele.

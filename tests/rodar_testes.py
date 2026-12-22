@@ -43,7 +43,7 @@ def main():
     # o mesmo para as páginas das lições, geradas a partir de js/licoes.js e js/licoes-traducao.js
     ferramenta = lambda nome, *args: subprocess.run([sys.executable, str(RAIZ / 'ferramentas' / nome), *args],
                                                     capture_output=True, text=True, encoding='utf-8')
-    geradores = ('gerar_idiomas.py', 'gerar_licoes.py', 'gerar_teoria.py', 'gerar_referencia.py')
+    geradores = ('gerar_idiomas.py', 'gerar_licoes.py', 'gerar_teoria.py', 'gerar_indice.py', 'gerar_referencia.py')
     with ThreadPoolExecutor(6) as grupo:  # as conferências não dependem umas das outras: rodam ao mesmo tempo
         feitos = list(grupo.map(lambda g: ferramenta(g, '--verificar'), geradores))
         grade = grupo.submit(ferramenta, 'grade8.py', '--verificar').result()

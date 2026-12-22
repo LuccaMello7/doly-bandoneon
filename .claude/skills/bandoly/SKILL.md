@@ -14,7 +14,7 @@ fala **português do Brasil**: responda e escreva tudo em pt-BR.
 
 1. `python tests/rodar_testes.py` → precisa dar **N/N testes passaram**. Ele também confere:
    - que todo `src`/`href` do `index.html` está em `ARQUIVOS` no `sw.js`;
-   - que as páginas geradas estão atualizadas (`gerar_idiomas.py`, `gerar_licoes.py`, `gerar_teoria.py` e `gerar_referencia.py` com `--verificar`).
+   - que as páginas geradas estão atualizadas (`gerar_idiomas.py`, `gerar_licoes.py`, `gerar_teoria.py`, `gerar_indice.py` e `gerar_referencia.py` com `--verificar`).
 2. Mexeu no `index.html`, em `doly-costa/`, em `perguntas-frequentes/` ou no dicionário → `python ferramentas/gerar_idiomas.py`.
 3. Mexeu nas lições (`js/licoes.js`, `js/licoes-traducao.js`) → `python ferramentas/gerar_licoes.py`.
 4. Mexeu nos textos da teoria (`js/teoria-textos.js`) → `python ferramentas/gerar_teoria.py`. Mexeu no mapa
@@ -58,7 +58,7 @@ Seja honesto sobre o que não foi testado (celular real, MIDI real, microfone re
 
 ### Navegação
 - Início + 4 áreas, em `AREAS` (navegacao.js). Organização de 2026-11-11: cada coisa num lugar só.
-  - **aprender:** estudo (Meu estudo: caminho, rotina, recordes e, no fim, as **Conquistas** com o mapa de acertos,
+  - **aprender:** indice (Índice de estudos, js/indice.js), estudo (Meu estudo: caminho, rotina, recordes e, no fim, as **Conquistas** com o mapa de acertos,
     `#conquistas`), academia (o nível 7 é **Minhas músicas**; tem atalho para as Escalas guiadas), licoes, teoria (aba própria);
   - **tocar:** teclado, melodias (com as Escalas guiadas), acordes (exploração e treino), microfone (aba **Afinador**);
   - **treinar:** desafios (Encontre a nota, Leitura na pauta, Pauta no bandoneon e um atalho "Acordes" que começa o treino em
@@ -160,6 +160,14 @@ Teclado novo no celular: `esticar` diz quanto as fileiras se afastam (`medidaTec
   Roteiro de teste com pessoas e leitura dos números: `docs/pesquisa/teste-com-pessoas.md`.
 - Dedilhado com fonte: ao terminar a edição da digitação, o professor pode "Enviar para revisão" (`textoDigitacao`, professor.js).
 
+### Índice de estudos (js/indice.js)
+- `INDICE`: 8 assuntos, cada estudo numa linha `['grupo','tipo','alvo','título','onde','busca']`; o gerador da página lê essas linhas,
+  então não junte duas. Estudo novo no app (lição, exercício, tópico, melodia) → acrescente uma linha, traduza e rode `gerar_indice.py`.
+- `IND_FEITO[tipo]` diz se está feito (sempre pelo progresso salvo) e `IND_IR[tipo]` abre. `#ir-<id>` abre um estudo pelo endereço.
+- `IND_MUSICAS`: as paradas até cada música saem do que a partitura dela pede. São uma proposta: falta a revisão de um professor.
+- `IND_PROVAS[assunto]`: algo para experimentar. Teclado: `indTeclado(prova, mão)`, sempre com o nome das notas (pedido do dono).
+  A prova de prega fechada fica com `hidden`, para o teclado do computador tocar só a que está à vista.
+
 ### Peças principais
 - **Teclado** (`kb(el, mão, opções)`, teclado.js):
   - opções: `getDir`, `showLabels`, `onPress(b, midi, dir, api)`, `perRow`, `largura()`, `editable`, `canSound`;
@@ -255,6 +263,7 @@ Teclado novo no celular: `esticar` diz quanto as fileiras se afastam (`medidaTec
   `icones/qr-professores.svg` saem de `python ferramentas/gerar_panfleto.py`.
 - `perguntas-frequentes/`: busca e categorias pelo script da página; o FAQPage (JSON-LD) fica fixo no `<head>`, entre
   `<!--faq-ld-->` e `<!--/faq-ld-->`, montado por `gerar_idiomas.py` a partir das perguntas (também na versão pt).
+- `indice/`: gerada por `ferramentas/gerar_indice.py` a partir da lista `INDICE` de js/indice.js (um estudo por linha), depois das lições e da teoria.
 - `licoes/` e `teoria/`: geradas por `ferramentas/gerar_licoes.py` e `ferramentas/gerar_teoria.py`, nos três idiomas.
 - `notas-do-bandoneon/` (mapa dos 71 botões e tabela de onde fica cada nota) e `acordes/` (índice + 36 páginas: maior,
   menor e 7 nas 12 tônicas, com os 4 mapas mão × fole): geradas por `ferramentas/gerar_referencia.py`, que roda o

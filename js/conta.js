@@ -18,7 +18,7 @@ const SUPA_CHAVE = 'sb_publishable_Dn-1zGaZDa6S7ie58bsD1Q_FLfhayDd';
 const SUPA_SESSAO = 'sb-venbupxwqgofwjkhixhc-auth-token'; // onde a biblioteca guarda o login neste navegador
 const TERMOS_VERSAO = '2026-11-10';
 // O que é deste aparelho e não viaja para a conta: MIDI, microfone, teclado do computador, avisos já vistos, aba
-const NAO_SINCRONIZA = new Set(['ultimaAba', 'pcLigado', 'pcDica', 'midiBotoes', 'midiCC', 'midiForca', 'micLimiar',
+const NAO_SINCRONIZA = new Set(['ultimaAba', 'indSom', 'pcLigado', 'pcDica', 'midiBotoes', 'midiCC', 'midiForca', 'micLimiar',
   'avisoProfVisto', 'instalarNao', 'aberturas', 'lang', 'contaAceite',
   'relatorios', 'turmaConvite', 'funil', 'sessao']); // relatórios recebidos de alunos e o convite de turma pendente também ficam só no aparelho
 

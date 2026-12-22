@@ -17,6 +17,7 @@ function abrirPeloEndereco(){
   if(h.startsWith('turma=')){ abrirConviteTurma(h.slice(6)); return; } // convite para a turma de um professor (js/turmas.js)
   const tm = h.match(/^teoria-([a-z0-9]+)$/); // #teoria-8 ou #teoria-intervalos (a teoria carrega sob demanda)
   if(tm){ abrirTeoria(/^\d+$/.test(tm[1]) ? tm[1]-1 : tm[1]); return; }
+  if(h.startsWith('ir-') && indItens[h.slice(3)]){ indAbrirEstudo(h.slice(3)); return; } // um estudo do índice (js/indice.js), vindo da página indice/
   if(m && LESSONS[m[1]-1]){ curLesson = m[1]-1; renderLesson(); go('licoes'); }
   else if(/^[a-z]+$/.test(h) && $('#v-'+h)) go(h);
 }

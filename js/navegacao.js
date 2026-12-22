@@ -3,7 +3,7 @@
 // abas (as <section id="v-…">), que aparecem como pílulas no topo (#subnav). No computador as áreas
 // ficam no menu lateral; no celular, na barra de baixo. Tocar numa área volta à última aba usada nela.
 const AREAS = {
-  inicio:['inicio'], aprender:['estudo','academia','licoes','teoria'], tocar:['teclado','melodias','acordes','microfone'],
+  inicio:['inicio'], aprender:['indice','estudo','academia','licoes','teoria'], tocar:['teclado','melodias','acordes','microfone'],
   treinar:['desafios','qualnota','eco','ritmo'], professores:['professor','relatorios','turmas'],
   perfil:['conta','ajustes'], // as Conquistas ficam no Meu estudo (go('perfil') leva até elas) // "Você": sem botão no menu; abre pelo Entrar / círculo da conta no topo (js/conta.js)
 };

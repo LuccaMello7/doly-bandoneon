@@ -293,6 +293,11 @@ function textosEmPortugues(){
   return [...achados];
 }
 async function percorrerApp(){
+  // Índice: cada prega com a sua prova, um caminho, uma busca com e sem resultado
+  { go('indice'); for(let i=0;i<INDICE.length;i++){ indAbrir(i); await esperar(); }
+    indEscolher(IND_MUSICAS[2]); await esperar();
+    for(const s of ['tango', 'zzzz', '']){ $('#indBusca').value = s; $('#indBusca').dispatchEvent(new Event('input')); await esperar(); }
+    indEscolher(null); $('#indSom').click(); await esperar(); $('#indSom').click(); }
   for(const v of ['inicio','estudo','teoria','teclado','desafios','melodias','acordes','qualnota','eco','ritmo','ajustes','academia','microfone','perfil','professor','conta','relatorios','turmas']){ go(v); await esperar(); }
   // Professores: um plano montado, um relatório de exemplo e uma turma com alunos passam pela tradução
   { go('professor'); $('#prAdd').click(); await esperar(); prPlano = []; renderPlano();
@@ -515,7 +520,7 @@ teste('navegação por áreas: cada área mostra só as suas abas e volta à úl
   igual($('#nav [data-area].active').dataset.area, 'tocar');
   igual($$('#subnav [data-v]').filter(b=>!b.hidden).map(b=>b.dataset.v), ['teclado','melodias','acordes','microfone']);
   go('licoes'); $('#nav [data-area="tocar"]').click(); igual(currentView, 'acordes');
-  igual($$('#subnav [data-area="aprender"]').map(b=>b.dataset.v), ['estudo','academia','licoes','teoria']);
+  igual($$('#subnav [data-area="aprender"]').map(b=>b.dataset.v), ['indice','estudo','academia','licoes','teoria']);
   go('teoria'); ok($('#subnav [data-v="teoria"]').classList.contains('active'), 'Teoria acende a própria aba'); go('licoes'); go('acordes');
   $('#nav [data-area="aprender"]').click(); igual(currentView, 'licoes');
   go('inicio'); ok($('#subnav').hidden, 'o Início não tem abas');
@@ -1692,4 +1697,56 @@ teste('Cores: verde só no botão de começar; "Trocar direção" não parece es
   go('estudo'); const b = $('#trilha .etapa.atual button'); ok(b && b.classList.contains('btn-vai'), 'Começar do Meu estudo é verde');
   const f = $('#trilha .etapa.futura:not([hidden])'); if(f) igual(getComputedStyle(f).opacity, '1', 'etapa bloqueada sem transparência');
   go('inicio');
+});
+
+/* ---------- Índice de estudos (js/indice.js) ---------- */
+teste('Índice: todo estudo leva a algo que existe, e as lições e os tópicos de teoria estão nele', async () => {
+  await carregarTeoria();
+  const de = tipo=>Object.values(indItens).filter(x=>x.tipo===tipo).map(x=>x.alvo);
+  igual(de('licao').map(Number).sort((a, b)=>a - b), LESSONS.map((_, i)=>i+1).filter(n=>n!==7), 'as lições, menos a 7 (rotina, que é o Meu estudo)');
+  igual(de('teoria').sort(), TEORIA.map(x=>x.id).sort(), 'os tópicos de teoria');
+  for(const id of de('acad')){ carregarExercicio(id); igual(acad.ex && acad.ex.id, id, 'exercício ' + id); }
+  for(const id of de('mel')) ok(!!melodiaPronta(id), 'melodia ' + id);
+  for(const id of de('aba')) ok(!!$('#v-' + id), 'aba ' + id);
+  for(const m of IND_MUSICAS){ ok(m.paradas.every(p=>indItens[p]), m.id + ': paradas'); igual(m.paradas[m.paradas.length-1], 'mel-' + m.id, 'o caminho termina na música'); }
+  go('inicio');
+});
+teste('Índice: os teclados mostram sempre o nome das notas, e os nomes acompanham o fole', () => {
+  go('indice');
+  try { for(const id of ['esquerda', 'escalas', 'acordes', 'repertorio']){
+    const i = INDICE.findIndex(a=>a.id===id), mao = id==='esquerda' ? 'left' : 'right'; indAbrir(i); construirPendentes();
+    const p = ind.pregas[i].prova, txt = ()=>[...p.querySelectorAll('.key')].map(k=>k.textContent.trim()).sort(), quer = d=>state.layout[mao].map(b=>noteName(b[d])).sort();
+    p.trocarFole('open'); igual(txt(), quer('open'), id + ' abrindo'); indTrocarFole(); igual(txt(), quer('close'), id + ' fechando'); p.trocarFole('open'); }
+    indAbrir(0); ok($('#indPregas .ind-grande b').textContent.length>=2, 'o botão da primeira prega também tem nome');
+  } finally { go('inicio'); }
+});
+teste('Índice: uma prega aberta por vez, só a prova dela à vista e um verde só', () => {
+  go('indice'); indAbrir(5); indAbrir(6);
+  igual(ind.pregas.filter(p=>!p.prova.hidden).length, 1); igual($$('#indPregas .aberta').length, 1);
+  igual($$('#indPregas .ind-b[aria-expanded="true"]').length, 1); ok(ind.pregas[6].vai.classList.contains('btn-vai')); igual($$('#v-indice .btn-grande').length, 0);
+  go('inicio');
+});
+teste('Índice: a luz e o botão de ir seguem o progresso; o caminho numera as paradas', () => {
+  const antes = JSON.stringify(state.progress.lessons), rota = ind.rota; go('indice');
+  try { state.progress.lessons = {}; ind.rota = null; indAbrir(0); const c0 = indConta(INDICE[0]).n;
+    igual(indProximo(0).id, 'licao-1'); ok(ind.pregas[0].vai.textContent.includes('O que é o bandoneon'));
+    state.progress.lessons = {0:true, 1:true, 2:true}; renderIndice(); igual(indConta(INDICE[0]).n, c0 + 3); ok(Number(ind.pregas[0].luz.style.getPropertyValue('--p')) > 0);
+    indEscolher(IND_MUSICAS[2]); igual($$('#indPregas .ind-paradas .ind-num').length, IND_MUSICAS[2].paradas.length, 'todas as paradas nas pregas');
+    igual(indProximo(0).id, IND_MUSICAS[2].paradas.find(p=>!indFeito(indItens[p]))); igual(ind.aberta, indProximo(0).a, 'abre na próxima parada'); ok(!$('#indTira').hidden);
+    indEscolher(null); igual($$('#indPregas .ind-paradas .ind-num').length, 0); ok($('#indTira').hidden);
+  } finally { state.progress.lessons = JSON.parse(antes); ind.rota = rota; go('inicio'); }
+});
+teste('Índice: a busca ignora acentos, abre a prega do primeiro resultado e avisa quando não acha', () => {
+  go('indice'); indAbrir(0); const q = $('#indBusca'), busca = s=>{ q.value = s; q.dispatchEvent(new Event('input')); };
+  busca('sincopa'); igual(INDICE[ind.aberta].id, 'ritmo'); ok($$('#indPregas .ind-prega.fora').length>=5, 'as outras apagam');
+  busca('cumpars'); igual(INDICE[ind.aberta].id, 'repertorio'); igual($('#indPregas .aberta mark').textContent.toLowerCase(), 'cumpars');
+  busca('zzzz'); ok($('#indFaixa').textContent.includes('Nada com esse nome')); ok(!indProximo(0));
+  $('#indLimpa').click(); igual(ind.busca, ''); igual($$('#indPregas .ind-prega.fora').length, 0); go('inicio');
+});
+teste('Índice: abrir um estudo leva ao lugar certo', () => {
+  indAbrirEstudo('licao-4'); igual(currentView, 'licoes'); igual(curLesson, 3);
+  indAbrirEstudo('acad-n3-escada'); igual(currentView, 'academia'); indAbrirEstudo('ouvido-som'); igual(currentView, 'qualnota');
+  indAbrirEstudo('mel-ode'); igual(currentView, 'melodias'); indAbrirEstudo('desafio-staff'); igual(currentView, 'desafios');
+  indAbrirEstudo('nao-existe'); igual(currentView, 'desafios', 'um endereço velho não quebra nada'); go('inicio');
+  igual($('.ind-porta-fole').children.length, INDICE.length, 'a porta no Início tem uma prega por assunto');
 });
