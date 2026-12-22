@@ -92,6 +92,7 @@ const INDICE = [
   ['Tocar', 'mel', 'cumparsita', 'La Cumparsita', 'Melodias', 'tango'],
   ['Tocar', 'mel', 'choclo-intro', 'El Choclo (introdução)', 'Melodias', 'tango'],
   ['Tocar', 'mel', 'tico-tico', 'Tico-tico no fubá', 'Melodias', 'choro'],
+  ['Tocar', 'mel', 'suipacha', 'Suipacha', 'Melodias', 'tango Arolas 1921'],
   ['Tocar', 'minhas', '7', 'As suas partituras', 'Academia', 'importar MusicXML MIDI'],
 ]},
 ];

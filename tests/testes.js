@@ -343,6 +343,12 @@ async function percorrerApp(){
   go('melodias'); $('#scaleOpen').click(); $('#scGo').click(); $('#melMode').value='wait'; $('#melStart').click(); await esperar();
   { const c=pendingNotes()[0]; melPress(c.btn,c.midi,c.dir); } await esperar(); stopMelody();
   loadMelody('ode-duas'); $('#melStart').click(); await esperar(); stopMelody();
+  // as três telas de Melodias, os dois erros do importador e o painel com cada escolha
+  { const par = store.get('acadPartituras', []); repTela('estante'); await esperar(); $('#repOuvir').click(); await esperar(); repParar();
+    repTela('importar'); await esperar(); await repRecebe(new File(['x'], 'a.pdf')); await esperar(); await repRecebe(new File(['x'], 'a.xml')); await esperar();
+    $('#repExemplo').click(); for(let i=0;i<9;i++) await esperar(); repTela('estante'); await esperar();
+    for(const id of ['suipacha', 'choclo-intro']){ loadMelody(id); await esperar(); $('#mfTrecho [data-v="1"]').click(); $('#mfTom [data-v="1"]').click(); await esperar(); }
+    store.set('acadPartituras', par); rep.score = null; }
   go('acordes'); showChord(); $('#chTrain').click(); await esperar(); $('#chStop').click(); await esperar();
   go('ritmo'); renderSteps();
   // Academia: os 6 níveis, os 3 modos, um erro, um relatório e o Desafio no tempo
@@ -493,6 +499,76 @@ teste('Minhas partituras: a partitura importada vira exercício com botão, fole
   removerPartitura(acad.ex.id); window.confirm = conf;
   igual(minhasPartituras().length, antes);
   carregarExercicio(exAntes);
+});
+
+/* ---------- Melodias: estante, importador e estudo (js/repertorio.js) ---------- */
+const telaAberta = () => ['repEstante','repImportar','repEstudo'].filter(id=>!$('#'+id).hidden).join();
+teste('Melodias: três telas, uma por vez; a estante abre primeiro e a aba leva de volta a ela', () => {
+  go('inicio'); rep.tela = 'estante'; go('melodias'); igual(telaAberta(), 'repEstante');
+  $('.rep-mus[data-mel="cumparsita"]').click(); igual(telaAberta(), 'repEstudo'); igual(mel.cur.id, 'cumparsita');
+  go('teclado'); go('melodias'); igual(telaAberta(), 'repEstudo', 'voltar de outra aba continua onde estava');
+  go('melodias'); igual(telaAberta(), 'repEstante', 'tocar em Melodias de novo volta à estante');
+  $('#scaleOpen').click(); igual(telaAberta(), 'repEstudo'); igual($('#scaleCard').style.display, 'block'); $('#scClose').click(); igual(telaAberta(), 'repEstante');
+  $('#melNew').click(); igual($('#melEditor').style.display, 'block'); $('#melCancel').click(); igual(telaAberta(), 'repEstante');
+  ok([...$$('.rep-mus .rep-n')].every(x=>/\d+ notas, \d+ trocas? de fole/.test(x.textContent)), 'os cartões contam notas e trocas');
+  for(const id of ['repEstante','repImportar','repEstudo']) ok($$(`#${id} :is(.btn-vai,.btn-grande)`).length<=1, id + ': um verde só');
+  ok($$('[data-estudo]').length>=14 && [...$$('[data-estudo]')].every(b=>indItens[b.dataset.estudo]), 'todo "Estude antes" leva a um estudo que existe');
+  $('[data-estudo="acad-n3-legato"]').click(); igual(currentView, 'academia'); igual(acad.ex.id, 'n3-legato'); go('inicio');
+});
+teste('Suipacha: 16 compassos de dois tempos, um para cada compasso da página impressa', () => {
+  igual(repCompassos(melodiaPronta('suipacha')), Array.from({length:17}, (_,i)=>i*2));
+  igual(REP_PAPEL.suipacha.linhas.reduce((s,l)=>s+l[2].length-1, 0), 16);
+  go('melodias'); loadMelody('suipacha'); ok(!$('#melPapel').hidden && $('#melStaff').style.display==='none', 'a página no lugar da pauta');
+  const ultimo = mel.cur.notes.length-1; markCur(ultimo); ok($('#melPapel .rep-folha i.on') && $('#melFita .rep-agulha.on'), 'compasso e agulha acompanham'); igual(repCompassoDe(mel.cur.notes[ultimo].t), 15);
+  markCur(-1); ok(!$('#melPapel .rep-folha i.on')); go('inicio');
+});
+teste('Compassos: valem as barras da primeira mão; sem barras, de 4 em 4 tempos', () => {
+  igual(repCompassos('título: x\nbpm: 90\ndireita: Dó4 Ré4 | Mi4:2 |\nesquerda: Dó3:1 |'), [0,2,4]);
+  igual(repCompassos('title: x\nleft: C3:2 C3:2 |\nright: C4 D4 | E4 F4 |\nleft: C3:1 |'), [0,4,8]);
+  igual(repCompassos('título: x\nDó4 Ré4 Mi4 Fá4 Sol4 Lá4'), [0,4,6]);
+});
+teste('Deixar mais fácil: trecho, mão, tom e velocidade refazem a música sem mudar a guardada', () => {
+  const v0 = $('#melSpeed').value, vel = v=>{ $('#melSpeed').value = v; $('#melSpeed').dispatchEvent(new Event('input')); $('#melSpeed').dispatchEvent(new Event('change')); };
+  go('melodias'); vel('100'); loadMelody('ode-duas'); const n = playableNotes().length, texto = mel.cur.text;
+  ok(!$('#mfMaosBox').hidden); $('#mfMaos [data-v="right"]').click(); igual(mel.cur.hand, 'right'); ok(playableNotes().length<n && playableNotes().every(x=>x.hand==='right'));
+  $('#mfTrecho [data-v="1"]').click(); igual(mel.cur.totalBeats, 16); igual(mel.cur.notes[0].t, 0); igual($('#mfTrecho .on').textContent, '5–8');
+  const rec = state.progress.melodies['ode-duas']; mel.running = true; finishMel('fim', 100); igual(state.progress.melodies['ode-duas'], rec, 'treino de um trecho não vira recorde');
+  igual(mel.cur.text, texto, 'o texto guardado não muda');
+  loadMelody('choclo-intro'); const a = playableNotes()[0].midi; ok($('#mfMaosBox').hidden, 'uma mão só: sem a escolha'); $('#mfTom [data-v="1"]').click();
+  igual(playableNotes()[0].midi, a + mel.cur.semis); ok(mel.cur.semis!==0 && mel.cur.notes.every(x=>x.rest || x.btn), 'nenhuma nota se perde no tom novo');
+  loadMelody('choclo-intro'); igual(mel.cur.semis, 0, 'abrir de novo volta ao original'); const t100 = countChanges(); vel('40'); ok(countChanges()>t100, 'mais devagar, mais trocas de fole'); ok(!$('#mfObs').hidden);
+  vel(v0); loadMelody(BUILTIN_MELODIES[0].id); go('inicio');
+});
+teste('Importar: uma porta só, para MusicXML e MIDI; a Academia usa a mesma e volta com o exercício', async () => {
+  const antes = store.get('acadPartituras', []), ex0 = acad.ex.id;
+  igual($$('input[type=file][accept*=".mid"]').length, 1); ok(!$('#acImp') && !$('#melImport'));
+  go('melodias'); $('[data-rep="importar"]').click(); igual(telaAberta(), 'repImportar');
+  igual(await repRecebe(new File(['x'], 'tango.pdf')), null); ok(/PDF/.test($('#repMsg.erro').textContent) && telaAberta()==='repImportar', 'diz por que não abre');
+  igual(await repRecebe(new File(['isto não é música'], 'errado.xml')), null); ok(/MusicXML/.test($('#repMsg.erro').textContent));
+  igual(store.get('acadPartituras', []).length, antes.length, 'erro não guarda nada');
+  $('#repExemplo').click(); for(let i=0; i<40 && telaAberta()!=='repEstudo'; i++) await esperar();
+  igual(mel.cur.id, 'p-exemplo'); igual(mel.cur.hand, 'right', 'começa pela melodia'); $('#mfMaos [data-v="both"]').click(); igual(mel.cur.hand, 'both');
+  await repRecebe(new File([repXml(melodiaPronta('ode-duas'), 2, 'Ode')], 'ode.musicxml'), 'p-exemplo'); igual(store.get('acadPartituras', []).length, antes.length+1, 'o exemplo não se repete');
+  go('melodias'); ok(!$('#repSuas').hidden && $('#repSuasLista [data-mel="p-exemplo"]'), 'aparece em Suas músicas');
+  go('academia'); $('#acImportar').click(); igual(telaAberta(), 'repImportar'); const id = await repRecebe(new File([midiTeste()], 'teste.mid'));
+  igual(currentView, 'academia'); igual(acad.ex.id, id); ok(!$('#acTranscricao').hidden && $('#acImpMsg').textContent); abrirTranscricao(false); acMsg('');
+  store.set('acadPartituras', antes); rep.score = null; carregarExercicio(ex0); loadMelody(BUILTIN_MELODIES[0].id); go('inicio');
+});
+teste('Importar: duas faixas de MIDI viram duas mãos, e a parte se troca enquanto a partitura está na memória', async () => {
+  const antes = store.get('acadPartituras', []), ns = (g, st)=>[0,1,2,3].map(i=>({start:i, dur:1, midi:g+i, staff:st}));
+  const parte = (name, g)=>({name, notes:ns(g, 1), measures:[0,4], staves:1, midi:true}), ler = lerPartitura;
+  lerPartitura = async()=>({title:'Duas\nfaixas', tempo:90, parts:[parte('Canto', 72), parte('Baixo', 45)]});
+  try{
+    go('melodias'); const id = await repRecebe(new File(['x'], 'duas.mid')); igual($$('#mfParte option').length, 3); igual(mel.cur.title, 'Duas faixas'); igual(parseMelody(mel.cur.text).hand, 'both');
+    $('#mfParte').value = '1'; $('#mfParte').onchange({target:$('#mfParte')}); igual(mel.cur.hand, 'left', 'a parte grave vai para a esquerda'); igual(minhasPartituras().find(p=>p.id===id).texto, mel.cur.text);
+    loadMelody('ode'); ok($('#mfParteBox').hidden, 'outra música, outra história');
+  } finally { lerPartitura = ler; store.set('acadPartituras', antes); rep.score = null; loadMelody(BUILTIN_MELODIES[0].id); go('inicio'); }
+});
+teste('Chacarera e estante: a melodia apoia em 1 e 4, a base em 3 e 5; um som por vez, e sair da aba para tudo', async () => {
+  for(const k of [1,2]) igual([...$$(`.rep-lin[data-parte="${k}"] i`)].map((c,i)=>c.classList.contains('bate') ? i+1 : 0).filter(Boolean), REP_CHAC[k].tempos);
+  go('inicio'); rep.tela = 'estante'; go('melodias'); await carregarSons(); $('#repChacToca').click(); ok($('#repChacToca').classList.contains('rodando'));
+  $('#repOuvir').click(); ok(!$('#repChacToca').classList.contains('rodando') && $('#repOuvir').classList.contains('rodando'), 'um som por vez');
+  go('teclado'); ok(!$('#repOuvir').classList.contains('rodando') && !rep.tempos.length && $('#repOuvir').textContent==='Ouvir'); go('inicio');
 });
 
 /* ---------- Execução ---------- */

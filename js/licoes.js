@@ -100,7 +100,7 @@ const LESSONS = [
     <li><b>Tonalidade e compasso</b>: muitos tangos estão em tom menor e em 2/4 ou 4/4.</li>
     <li><b>Indicações de caráter</b>: <i>marcato</i>, <i>legato</i>, <i>rall.</i> (desacelerando), <i>a tempo</i>, e dinâmicas como <i>p</i>, <i>f</i> e <i>sfz</i>.</li>
   </ul>
-  <p>Dica: com uma partitura digital (MuseScore), exporte em MusicXML e use <a href="#" data-go="melodias">Melodias → Importar MusicXML</a> para praticar trecho a trecho. Prefira obras em domínio público ou partituras que você tem direito de usar.</p>`,
+  <p>Dica: com uma partitura digital (MuseScore), exporte em MusicXML e use <a href="#" data-go="melodias">Melodias → Importar uma música</a> para praticar trecho a trecho. Prefira obras em domínio público ou partituras que você tem direito de usar.</p>`,
   quiz:[{q:'O que significa "D.C." numa partitura?',o:['Diminuir o volume','Voltar ao começo','Dobrar o compasso','Tocar com a mão direita'],a:1},
         {q:'Numa parte de orquestra típica, o bandoneon muitas vezes…',o:['Tem uma pauta só, em clave de sol','Não tem partitura','Lê só cifras','Usa clave de dó'],a:0}]},
 ];

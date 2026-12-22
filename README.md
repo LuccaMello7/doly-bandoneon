@@ -234,6 +234,7 @@ js/                   um arquivo por parte do app, carregados em ordem pelo inde
   desafios.js         Encontre a nota (com revisão inteligente) e Leitura na pauta
   ritmo.js            padrões de tango e "toque junto"
   melodias.js         player de melodias, formato de texto, fole automático e partitura
+  repertorio.js       a estante, o importador e "Deixar mais fácil" da aba Melodias
   musicxml.js         importação de partituras
   escalas.js          escalas guiadas
   microfone.js        detecção de altura (algoritmo YIN) e a aba Bandoneon real (afinador)

@@ -909,4 +909,4 @@ carregarExercicio(exercicioPorId(store.get('acadEx', '')) ? store.get('acadEx') 
 acad.nivel = acad.ex.nivel; renderAcadNiveis(); renderAcadLista(); renderContinuar();
 $(`#acModo [data-modo="${store.get('acadModo','aprender')}"]`).click();
 // Escalas guiadas (o motor fica em Melodias): a Academia ganhou uma entrada para elas
-function acadAbrirEscalas(){ go('melodias'); const c = $('#scaleCard'); if(c.style.display==='none') $('#scaleOpen').click(); else c.scrollIntoView({block:'start'}); }
+function acadAbrirEscalas(){ go('melodias'); $('#scaleOpen').click(); }

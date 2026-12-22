@@ -65,6 +65,7 @@ Quatro argumentos que o BanDoly sustenta e que devem aparecer sempre:
 - **Tocar:**
   - teclado livre;
   - Melodias e escalas guiadas, com partitura;
+  - Repertório (Melodias): músicas em domínio público prontas, um importador só (MusicXML ou MIDI) e "Deixar mais fácil" (mão, tom, trecho e velocidade);
   - acordes;
   - Bandoneon real: afinador e calibragem.
 - **Treinar:**

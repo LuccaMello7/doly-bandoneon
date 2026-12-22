@@ -1,6 +1,6 @@
 /* ================== Inicialização ================== */
 // Carregado por último: aqui todas as funções dos outros arquivos já existem.
-loadMelody(BUILTIN_MELODIES[0].id);
+loadMelody(BUILTIN_MELODIES[0].id); repTela('estante'); // Melodias começa pela estante (repertorio.js)
 renderLesson();
 renderProgress();
 

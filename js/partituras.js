@@ -1,5 +1,5 @@
 /* ================== Academia · Minhas músicas (as partituras importadas) ================== */
-// O usuário importa uma partitura (MusicXML ou MIDI) e ela vira um exercício do nível 7 da
+// O usuário importa uma partitura (MusicXML ou MIDI, em js/repertorio.js) e ela vira um exercício do nível 7 da
 // Academia. A transcrição usa o mesmo caminho das melodias: a partitura vira o formato de texto
 // (melodyFromScore, em musicxml.js), e fingerMelody escolhe o botão e a direção do fole de cada
 // nota. Pausas e durações vêm da partitura. As partituras ficam salvas neste navegador
@@ -76,14 +76,17 @@ function estatisticasTexto(texto){
   const notas = m.notes.filter(n=>!n.rest);
   return {notas: notas.length, fora: notas.filter(n=>n.error || !n.btn).length};
 }
-function salvarPartitura(titulo, texto, origem){
+function guardarPartitura(titulo, texto, origem, id = 'p-' + Date.now().toString(36)){ // com um id que já existe, troca a guardada
   const est = estatisticasTexto(texto);
   if(!est.notas) throw new Error(t('Nenhuma nota encontrada na partitura.'));
-  const id = 'p-' + Date.now().toString(36);
   const desc = t('{} notas · {}', est.notas, origem);
-  store.set('acadPartituras', [...minhasPartituras(), {id, titulo, desc, texto}]);
-  carregarExercicio(id);
-  return est;
+  store.set('acadPartituras', [...minhasPartituras().filter(p=>p.id!==id), {id, titulo, desc, texto}]);
+  renderAcadLista();
+  return {id, ...est};
+}
+function salvarPartitura(titulo, texto, origem){
+  const {id, notas, fora} = guardarPartitura(titulo, texto, origem); carregarExercicio(id);
+  return {notas, fora};
 }
 function removerPartitura(id){
   const p = minhasMusicas().find(x=>x.id===id); if(!p) return;
@@ -98,8 +101,7 @@ function removerPartitura(id){
   acad.nivel = 7; store.set('acadNivel', 7); renderAcadNiveis(); renderAcadLista(); renderMelList();
 }
 
-/* ---------- Importar ---------- */
-let acScore = null, acArquivo = '';
+/* ---------- Ler o arquivo ---------- */
 function acMsg(txt, cls=''){ const m = $('#acImpMsg'); m.className = 'feedback ' + cls; m.textContent = txt; }
 async function lerPartitura(arquivo){
   const buf = await arquivo.arrayBuffer(), u8 = new Uint8Array(buf);
@@ -107,23 +109,7 @@ async function lerPartitura(arquivo){
   const texto = (u8[0]===0x50 && u8[1]===0x4b) ? await unzipMxl(buf) : new TextDecoder().decode(u8); // .mxl é um ZIP
   return parseMusicXML(texto);
 }
-$('#acImportar').onclick = () => {
-  const i = document.createElement('input'); i.type = 'file'; i.accept = '.mxl,.musicxml,.xml,.mid,.midi';
-  i.onchange = async () => {
-    const f = i.files[0]; if(!f) return;
-    acMsg('');
-    try { acScore = await lerPartitura(f); acArquivo = f.name; }
-    catch(e){ acScore = null; $('#acImp').hidden = true; acMsg(`${f.name}: ${e.message}`, 'bad'); return; }
-    $('#acImp').hidden = false;
-    $('#acImpInfo').innerHTML = `<b>${escHtml(acScore.title)}</b> · ${escHtml(f.name)}${acScore.tempo ? ` · ${acScore.tempo} BPM` : ''}`;
-    const juntas = juntarDuasPartes(acScore);
-    $('#acImpParte').innerHTML = acScore.parts.map((p,k)=>`<option value="${k}">${escHtml(p.name)}${p.juntas ? '' : ` (${t('{} notas', p.notes.length)})`}</option>`).join('');
-    // MIDI com melodia e baixo em faixas separadas: começa com as duas mãos
-    $('#acImpParte').value = String(juntas!=null && acScore.parts[0].midi ? juntas : Math.max(0, acScore.parts.findIndex(p=>p.notes.length)));
-    acPautas();
-  };
-  i.click();
-};
+$('#acImportar').onclick = () => repAbrirImportar(true); // a porta de entrada é uma só: Melodias → Importar (js/repertorio.js)
 // Com duas ou mais partes (ex.: MIDI com melodia e baixo em faixas separadas), acrescenta uma
 // opção que junta duas delas: a mais aguda na mão direita e a mais grave na esquerda.
 function juntarDuasPartes(score){
@@ -136,42 +122,6 @@ function juntarDuasPartes(score){
     measures: a.measures.length >= b.measures.length ? a.measures : b.measures});
   return score.parts.length - 1;
 }
-// Opções de pauta da parte escolhida (mesma lógica do importador de Melodias)
-function acPautas(){
-  const p = acScore.parts[+$('#acImpParte').value], ops = [];
-  if(p.juntas){ $('#acImpPauta').innerHTML = `<option value="hands">${t('Duas mãos')}</option>`; acPautaPadrao(); return; }
-  const nomePauta = k => p.staves<2 ? '' : p.midi ? (k===1 ? t('notas agudas (a partir do Dó central)') : t('notas graves')) : (k===1 ? t('superior') : k===p.staves ? t('inferior') : '');
-  for(let k=1; k<=p.staves; k++){ const n = nomePauta(k); ops.push(`<option value="${k}">${k}${n ? ` (${n})` : ''}</option>`); }
-  if(p.staves>1){
-    ops.push(`<option value="hands">${t('Duas mãos (de cima → direita, de baixo → esquerda)')}</option>`);
-    ops.push(`<option value="all">${t('Todas numa mão só')}</option>`);
-  }
-  $('#acImpPauta').innerHTML = ops.join('');
-  if(p.midi && p.staves>1) $('#acImpPauta').value = 'all'; // MIDI: a separação no Dó central é só uma sugestão
-  acPautaPadrao();
-}
-function acPautaPadrao(){
-  const st = $('#acImpPauta').value, p = acScore.parts[+$('#acImpParte').value];
-  const grave = p.staves>1 && st===String(p.staves);
-  $('#acImpMao').value = grave ? 'left' : 'right'; $('#acImpLinha').value = grave ? 'low' : 'high';
-  $('#acImpMao').disabled = $('#acImpLinha').disabled = st==='hands';
-}
-$('#acImpParte').onchange = acPautas;
-$('#acImpPauta').onchange = acPautaPadrao;
-$('#acImpCancelar').onclick = () => { $('#acImp').hidden = true; acScore = null; acMsg(''); };
-$('#acImpGo').onclick = () => {
-  try {
-    const r = melodyFromScore(acScore, {part:+$('#acImpParte').value, staff:$('#acImpPauta').value,
-      pick:$('#acImpLinha').value, hand:$('#acImpMao').value, fitOctave:$('#acImpOitava').checked});
-    const est = salvarPartitura(acScore.title, r.text, acArquivo);
-    $('#acImp').hidden = true; acScore = null;
-    acMsg(t('{} notas transcritas para os botões.', est.notas)
-      + (r.shift ? ' ' + t(plural(r.shift/12, 'A música foi deslocada {} oitava para caber na mão.', 'A música foi deslocada {} oitavas para caber na mão.'), (r.shift>0?'+':'') + r.shift/12) : '')
-      + (est.fora ? ' ' + t('{} notas ficaram fora da extensão do bandoneon e serão puladas.', est.fora) : '')
-      + ' ' + t('Veja a transcrição ou comece no modo Aprender.'), est.fora ? '' : 'ok');
-    abrirTranscricao(true);
-  } catch(e){ acMsg(e.message, 'bad'); }
-};
 // (As melodias de Melodias já aparecem aqui sozinhas: veja minhasMusicas em js/academia.js)
 
 /* ---------- Transcrição: cada nota com o seu botão ---------- */

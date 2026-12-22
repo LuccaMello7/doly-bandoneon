@@ -740,21 +740,114 @@
   </div>
 </section>
 
-<!-- MELODIAS -->
+<!-- MELODIAS: três telas (js/repertorio.js): a estante, o importador e o estudo -->
 <section id="v-melodias">
-  <div class="pg-topo"><span class="pg-ic t-melodias"><svg aria-hidden="true"><use href="#i-music"/></svg></span><div><h2 class="pg-tit">Melodias</h2><p class="muted">Ouça, toque no modo Espera e depois no tempo. Também há escalas guiadas e importação de partituras.</p></div></div>
-  <div class="card melbar menu" id="melEscolha">
-    <div class="menu-grupo"><span class="menu-rot">Melodia</span><select id="melSelect" class="menu-select" aria-label="Escolher melodia"></select></div>
-    <button type="button" class="btn sec so-celular" id="melMais" aria-expanded="false" aria-controls="melMaisLista">Mais</button>
-    <div class="menu-botoes" id="melMaisLista">
-      <button class="btn sec" id="scaleOpen"><svg aria-hidden="true"><use href="#i-music"/></svg>Escalas guiadas</button>
-      <button class="btn sec destaque-tango" id="melTango"><svg aria-hidden="true"><use href="#i-music"/></svg>Tango: El Choclo</button>
-      <button class="btn sec" id="melNew">+ Nova</button>
-      <button class="btn sec" id="melImportBtn"><svg aria-hidden="true"><use href="#i-upload"/></svg>Importar MusicXML</button>
+  <div id="repEstante">
+    <div class="rep-abre">
+      <div>
+        <h2 class="rep-h">Toque um tango impresso em 1921. <span>Ou traga a sua música.</span></h2>
+        <p class="rep-lide">Tangos prontos, com o botão e a direção do fole de cada nota. E, se você já tem a partitura, o BanDoly mostra como ela fica no bandoneon.</p>
+        <button type="button" class="btn-vai" data-rep="importar"><svg aria-hidden="true"><use href="#i-upload"/></svg>Importar uma música</button>
+        <p class="rep-leve">Aceita MusicXML e MIDI. O arquivo é lido aqui mesmo, no seu aparelho.</p>
+      </div>
+      <figure class="rep-capa">
+        <div id="repCapa"></div>
+        <figcaption><p><b>Suipacha, de Eduardo Arolas</b>Página original da revista O Malho, Rio de Janeiro, 1921.</p>
+          <button type="button" class="btn sec btn-play" id="repOuvir">Ouvir</button><button type="button" class="btn" data-mel="suipacha">Estudar</button></figcaption>
+      </figure>
+    </div>
+
+    <div class="rep-bloco" id="repSuas" hidden>
+      <h3>Suas músicas</h3>
+      <p class="rep-sub">As que você importou ou escreveu. Também aparecem na Academia e no RepeTCHÊ.</p>
+      <div class="rep-lista" id="repSuasLista" translate="no"></div>
+    </div>
+
+    <div class="rep-bloco">
+      <h3>Mais músicas prontas para estudar</h3>
+      <p class="rep-sub">A faixa mostra o caminho do fole: azul é abrindo, laranja é fechando.</p>
+      <div class="rep-prontas">
+        <button type="button" class="rep-mus" data-mel="cumparsita"><span class="rep-fita"></span><span class="rep-mus-txt"><b translate="no">La Cumparsita</b><small>Gerardo Matos Rodríguez, 1916</small><small class="rep-n"></small></span></button>
+        <button type="button" class="rep-mus" data-mel="choclo-intro"><span class="rep-fita"></span><span class="rep-mus-txt"><b translate="no">El Choclo</b><small>Ángel Villoldo, 1903. Introdução</small><small class="rep-n"></small></span></button>
+        <button type="button" class="rep-mus" data-mel="tico-tico"><span class="rep-fita"></span><span class="rep-mus-txt"><b translate="no">Tico-tico no fubá</b><small>Zequinha de Abreu, 1917</small><small class="rep-n"></small></span></button>
+      </div>
+      <div class="rep-mais">
+        <p>Para começar do começo:</p>
+        <button type="button" class="btn sec" data-mel="estrelinha">Brilha, brilha estrelinha</button>
+        <button type="button" class="btn sec" data-mel="ode">Ode à Alegria</button>
+        <button type="button" class="btn sec" data-mel="ode-duas">Ode à Alegria a duas mãos</button>
+        <button type="button" class="btn sec" id="scaleOpen">Escalas guiadas</button>
+        <button type="button" class="btn sec" id="melNew">Escrever uma melodia</button>
+      </div>
+    </div>
+
+    <div class="rep-bloco" id="repChacarera">
+      <h3>Chacarera: comece pelo ritmo</h3>
+      <p class="rep-sub">Ela junta dois compassos ao mesmo tempo. A melodia apoia em dois, a base, em três.</p>
+      <div class="rep-chac">
+        <div class="rep-roda">
+          <div class="rep-lin" data-parte="1"><span><b>Melodia</b>em 6/8</span><i class="bate"></i><i></i><i></i><i class="bate"></i><i></i><i></i></div>
+          <div class="rep-lin" data-parte="2"><span><b>Base</b>em 3/4</span><i></i><i></i><i class="bate"></i><i></i><i class="bate"></i><i></i></div>
+          <div class="rep-lin" aria-hidden="true"><span></span><em>1</em><em>2</em><em>3</em><em>4</em><em>5</em><em>6</em></div>
+          <div class="rep-roda-barra">
+            <button type="button" class="btn btn-play" id="repChacToca">Tocar</button>
+            <div class="menu-seg" id="repChacQual" role="group" aria-label="O que ouvir"><button type="button" data-v="1" aria-pressed="false">Melodia</button><button type="button" data-v="2" aria-pressed="false">Base</button><button type="button" data-v="3" class="on" aria-pressed="true">Juntas</button></div>
+            <div class="rep-pes"><button type="button" class="rep-pe" data-n="45" aria-label="Bater a base"></button><button type="button" class="rep-pe" data-n="69" aria-label="Bater a melodia"></button></div>
+          </div>
+        </div>
+        <div class="rep-chac-txt">
+          <p><b>Bata junto:</b> o botão da esquerda é a base, o da direita é a melodia.</p>
+          <p><b>Como a chacarera simples se organiza:</b></p>
+          <ol><li>Introdução</li><li class="c">Estrofe</li><li>Interlúdio</li><li class="c">Estrofe</li><li>Interlúdio</li><li class="c">Estrofe</li><li class="c">Estribilho</li></ol>
+          <p>Depois tudo se repete, na segunda parte. A primeira chacarera completa entra aqui quando houver uma partitura livre ou autorizada pelo autor.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="rep-bloco">
+      <h3>Os tangos que o Rio lia em 1921 e 1922</h3>
+      <p class="rep-sub">As revistas cariocas imprimiam partituras de tango. As páginas estão em domínio público, e cada uma entra aqui depois de transcrita nota por nota e conferida.</p>
+      <div class="rep-rio">
+        <figure><img src="imagens/partituras/olhos-negros.webp" width="720" height="146" loading="lazy" alt="Cabeçalho impresso da partitura Olhos negros"><figcaption><b translate="no">Olhos negros</b>Vicente Greco. O Malho, 1922. Em preparação.</figcaption></figure>
+        <figure><img src="imagens/partituras/el-cuzquito.webp" width="720" height="139" loading="lazy" alt="Cabeçalho impresso da partitura El Cuzquito"><figcaption><b translate="no">El Cuzquito</b>Vicente Greco. O Malho, 1922. Em preparação.</figcaption></figure>
+      </div>
+      <p class="rep-fila">Na fila: Catamarca e Papas calientes, de Arolas; Saladillo, de Greco; El Baquiano e Gente menuda, de Bardi.</p>
+    </div>
+
+    <div class="rep-bloco">
+      <h3>Prepare-se para Piazzolla, Gardel e Chico Buarque</h3>
+      <p class="rep-sub">Aqui a pauta fica vazia, porque essas músicas ainda têm dono. Você estuda o que elas pedem, consegue a partitura e usa o mesmo botão de importar.</p>
+      <div class="rep-mestres">
+        <div class="rep-mestre"><div><h4 translate="no">Libertango</h4><p>Astor Piazzolla</p><div class="rep-vazia" aria-hidden="true"></div></div><div class="rep-antes"><p>Estude antes</p><div><button type="button" data-estudo="licao-6">Ritmo 3-3-2</button><button type="button" data-estudo="acad-n3-repeticao">Repetição controlada</button><button type="button" data-estudo="acad-n4-sem-interromper">Trocar o fole sem interromper</button></div></div></div>
+        <div class="rep-mestre"><div><h4 translate="no">Adiós Nonino</h4><p>Astor Piazzolla</p><div class="rep-vazia" aria-hidden="true"></div></div><div class="rep-antes"><p>Estude antes</p><div><button type="button" data-estudo="licao-4">Fole e expressão</button><button type="button" data-estudo="acad-n3-legato">Legato</button><button type="button" data-estudo="licao-10">Duas mãos, um fole só</button></div></div></div>
+        <div class="rep-mestre"><div><h4 translate="no">Oblivion</h4><p>Astor Piazzolla</p><div class="rep-vazia" aria-hidden="true"></div></div><div class="rep-antes"><p>Estude antes</p><div><button type="button" data-estudo="acad-n3-legato">Legato</button><button type="button" data-estudo="teoria-dinamica">Dinâmica: o fole fala</button><button type="button" data-estudo="acad-n4-abrindo">Só abrindo, só fechando</button></div></div></div>
+        <div class="rep-mestre"><div><h4 translate="no">Por una cabeza</h4><p>Carlos Gardel e Alfredo Le Pera</p><div class="rep-vazia" aria-hidden="true"></div></div><div class="rep-antes"><p>Estude antes</p><div><button type="button" data-estudo="licao-6">Marcato e síncopa</button><button type="button" data-estudo="acad-n4-sem-interromper">Trocar o fole sem interromper</button></div></div></div>
+        <div class="rep-mestre"><div><h4 translate="no">El día que me quieras</h4><p>Carlos Gardel e Alfredo Le Pera</p><div class="rep-vazia" aria-hidden="true"></div></div><div class="rep-antes"><p>Estude antes</p><div><button type="button" data-estudo="acad-n3-legato">Legato</button><button type="button" data-estudo="licao-4">Fole e expressão</button></div></div></div>
+        <div class="rep-mestre"><div><h4 translate="no">João e Maria</h4><p>Sivuca e Chico Buarque. Valsa</p><div class="rep-vazia" aria-hidden="true"></div></div><div class="rep-antes"><p>Estude antes</p><div><button type="button" data-estudo="teoria-compasso">Compasso e tempo</button><button type="button" data-estudo="acad-n3-legato">Legato</button><button type="button" data-estudo="licao-4">Fole e expressão</button></div></div></div>
+        <div class="rep-mestre"><div><h4 translate="no">Tango do covil</h4><p>Chico Buarque. Da Ópera do Malandro</p><div class="rep-vazia" aria-hidden="true"></div></div><div class="rep-antes"><p>Estude antes</p><div><button type="button" data-estudo="licao-6">Marcato e síncopa</button><button type="button" data-estudo="acad-n4-sem-interromper">Trocar o fole sem interromper</button></div></div></div>
+      </div>
+      <p class="rep-porque">A obra de Piazzolla é protegida no Brasil e na Argentina até o fim de 2062. As canções de Chico Buarque também são protegidas. As duas de Gardel já são livres no Brasil, mas ainda protegidas nos Estados Unidos, onde o site está hospedado. Edições oficiais de Piazzolla saem por editoras como Boosey &amp; Hawkes, Tonos e Curci. As sugestões de estudo ainda serão revistas por um professor.</p>
     </div>
   </div>
-  <div>
-    <div>
+
+  <div id="repImportar" hidden>
+    <button type="button" class="rep-volta" data-rep="estante"><svg aria-hidden="true"><use href="#i-voltar"/></svg>Repertório</button>
+    <h2 class="rep-h">Importar uma música</h2>
+    <div class="rep-solta" id="repSolta"><div>
+      <h3><span class="rep-mouse">Solte o arquivo aqui</span><span class="rep-toque">Escolha o arquivo da música</span></h3>
+      <p id="repMsg" role="status">MusicXML (.mxl, .musicxml, .xml) ou MIDI (.mid)</p>
+      <input type="file" id="repArq" accept=".mxl,.musicxml,.xml,.mid,.midi" hidden>
+      <button type="button" class="btn-vai" id="repEscolher">Escolher arquivo</button>
+      <button type="button" class="rep-volta" id="repExemplo">Testar com um arquivo de exemplo</button>
+      <p class="rep-ajuda">No MuseScore, use Arquivo, Exportar, MusicXML. PDF e foto ainda não abrem aqui.</p>
+    </div></div>
+  </div>
+
+  <div id="repEstudo" hidden>
+    <div class="rep-barra" id="melEscolha">
+      <button type="button" class="rep-volta" data-rep="estante"><svg aria-hidden="true"><use href="#i-voltar"/></svg>Repertório</button>
+      <select id="melSelect" class="menu-select" aria-label="Escolher melodia"></select>
+    </div>
       <div class="card" id="scaleCard" style="display:none">
         <h2 style="margin-top:0">Escalas guiadas</h2>
         <div class="menu">
@@ -773,6 +866,7 @@
         <div class="feedback bad" id="scErr"></div>
         <details><summary class="muted">Seu progresso nas escalas (clique numa célula para abrir)</summary><div id="scGrid"></div></details>
       </div>
+    <div class="rep-mesa" id="repMesa">
       <div class="card" id="melPlayer">
         <h2 id="melTitle" style="margin-bottom:4px"></h2>
         <p class="muted" id="melDesc" style="margin-top:0"></p>
@@ -800,7 +894,9 @@
         <div class="palco-console mel-console">
         <span class="palco-rot">Bandoneon</span>
         <div id="melDirPill" class="dirpill open">Abrindo</div>
+        <div class="rep-papel-estudo" id="melPapel" hidden></div>
         <div class="staffwrap" id="melStaff" aria-hidden="true"></div>
+        <div class="rep-fita" id="melFita" aria-hidden="true"></div>
         <div class="mroll" id="melRoll" hidden><canvas id="melRollCv" aria-hidden="true"></canvas></div>
         <div class="mstrip" id="melStrip"></div>
         <div class="mel-pe">
@@ -815,20 +911,15 @@
         </div>
         <p class="muted mel-legenda">O botão com contorno lilás é o próximo a tocar. A cor de cada nota mostra a direção sugerida do fole: <span class="dirpill open" style="padding:1px 8px">abrindo</span> <span class="dirpill close" style="padding:1px 8px">fechando</span>. Troque a direção com <kbd>Espaço</kbd> ou marque "Fole automático".</p>
       </div>
-      <div class="card" id="melImport" style="display:none">
-        <h3 style="margin-top:0">Importar MusicXML</h3>
-        <p class="muted" id="impInfo"></p>
-        <div class="row">
-          <label>Parte: <select id="impPart"></select></label>
-          <label>Pauta: <select id="impStaff"></select></label>
-          <label>Mão: <select id="impHand"><option value="right">Direita</option><option value="left">Esquerda</option></select></label>
-          <label>Linha: <select id="impPick"><option value="high">Nota mais aguda (melodia)</option><option value="low">Nota mais grave (baixo)</option></select></label>
-          <label title="Desloca a melodia em oitavas para caber na extensão da mão escolhida"><input type="checkbox" id="impOct" checked> Ajustar oitava à mão</label>
-        </div>
-        <div class="row" style="margin-top:12px"><button class="btn" id="impGo">Gerar melodia</button><button class="btn sec" id="impCancel">Cancelar</button></div>
-        <div class="feedback bad" id="impErr"></div>
-        <p class="muted" style="margin-bottom:0">No MuseScore: <i>Arquivo → Exportar → MusicXML</i> (.mxl ou .musicxml). Se houver acordes ou várias vozes, o app fica com a nota mais aguda (ou a mais grave) de cada momento. Notas de enfeite (appoggiaturas) são ignoradas.</p>
-      </div>
+      <aside class="card rep-facil" id="melFacil" aria-labelledby="melFacilT">
+        <h2 id="melFacilT">Deixar mais fácil</h2>
+        <div id="mfParteBox" hidden><h3><label for="mfParte">Quem toca a melodia?</label></h3><select id="mfParte" class="menu-select" translate="no"></select><p class="rep-obs">Escolha agora: depois de recarregar a página, só a parte escolhida continua guardada.</p></div>
+        <div id="mfMaosBox" hidden><h3>O que tocar</h3><div class="menu-seg" id="mfMaos" role="group" aria-label="O que tocar"><button type="button" data-v="right">Só a melodia</button><button type="button" data-v="left">Só o baixo</button><button type="button" data-v="both">Duas mãos</button></div></div>
+        <div><h3>Tom</h3><div class="menu-seg" id="mfTom" role="group" aria-label="Tom"><button type="button" data-v="0">Original</button><button type="button" data-v="1">Mais confortável</button></div><p class="rep-obs" id="mfTomTxt"></p></div>
+        <div id="mfTrechoBox"><h3>Trecho, em compassos</h3><div class="rep-trechos" id="mfTrecho" role="group" aria-label="Trecho, em compassos"></div></div>
+        <div><dl class="rep-conta" id="mfConta"></dl><p class="rep-obs" id="mfObs"></p></div>
+      </aside>
+    </div>
       <div class="card" id="melEditor" style="display:none">
         <h3 style="margin-top:0">Editor de melodia</h3>
         <textarea id="melText" rows="11" spellcheck="false" aria-label="Texto da melodia"></textarea>
@@ -850,7 +941,6 @@
           </ul>
         </details>
       </div>
-    </div>
   </div>
 </section>
 
@@ -955,7 +1045,7 @@
     </div>
     <div class="eco-repert" aria-labelledby="ecoSuasTit">
       <h3 class="eco-secao-tit" id="ecoSuasTit">Minhas músicas</h3>
-      <div class="eco-vazio" id="ecoSuasVazio"><p><b>Nenhuma ainda.</b> As músicas que você cria em Melodias ou importa na Academia aparecem aqui, com as mesmas fases. Ficam só no seu aparelho.</p><button type="button" class="btn sec" data-go="melodias"><svg aria-hidden="true"><use href="#i-plus"/></svg>Criar ou importar</button></div>
+      <div class="eco-vazio" id="ecoSuasVazio"><p><b>Nenhuma ainda.</b> As músicas que você cria ou importa em Melodias aparecem aqui, com as mesmas fases.</p><button type="button" class="btn sec" data-go="melodias"><svg aria-hidden="true"><use href="#i-plus"/></svg>Criar ou importar</button></div>
       <div class="eco-musicas" id="ecoSuas" aria-label="Minhas músicas"></div>
     </div>
   </div>
@@ -1068,17 +1158,6 @@
       <div class="row">
         <button type="button" class="btn" id="acImportar"><svg aria-hidden="true"><use href="#i-upload"/></svg>Importar partitura</button>
         <span class="muted">MusicXML (.mxl, .musicxml) ou MIDI (.mid)</span>
-      </div>
-      <div class="ac-imp" id="acImp" hidden>
-        <p class="muted" id="acImpInfo"></p>
-        <div class="row">
-          <label>Parte: <select id="acImpParte"></select></label>
-          <label>Pauta: <select id="acImpPauta"></select></label>
-          <label>Mão: <select id="acImpMao"><option value="right">Direita</option><option value="left">Esquerda</option></select></label>
-          <label>Linha: <select id="acImpLinha"><option value="high">Nota mais aguda (melodia)</option><option value="low">Nota mais grave (baixo)</option></select></label>
-          <label title="Desloca a música em oitavas para caber na extensão da mão escolhida"><input type="checkbox" id="acImpOitava" checked> Ajustar oitava à mão</label>
-        </div>
-        <div class="row" style="margin-top:12px"><button type="button" class="btn" id="acImpGo">Transcrever para o bandoneon</button><button type="button" class="btn sec" id="acImpCancelar">Cancelar</button></div>
       </div>
       <div class="feedback" id="acImpMsg" aria-live="polite"></div>
       <details class="ac-pdf">
@@ -1586,6 +1665,7 @@
 <script src="js/contato.js" defer></script>
 <script src="js/conta.js" defer></script>
 <script src="js/turmas.js" defer></script>
+<script src="js/repertorio.js" defer></script>
 <script src="js/init.js" defer></script>
 </body>
 </html>

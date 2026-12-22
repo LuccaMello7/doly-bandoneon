@@ -29,7 +29,7 @@ turmas usam o banco.
   `defer`. Eles dividem o mesmo escopo global e rodam nesta ordem:
 
 <!--scripts-->
-`moldura, goatcounter, base, i18n-textos, i18n, licoes-traducao, audio, teclado, movimento, navegacao, menus, fole, desafios, ritmo, atalhos, controles, melodias, musicxml, escalas, microfone, acordes, academia, partituras, rotina, licoes, ajustes, ouvido, eco, qualnota, cascata, trilha, inicio, sessao, indice, professor, relatorio, teoria, contato, conta, turmas, init`
+`moldura, goatcounter, base, i18n-textos, i18n, licoes-traducao, audio, teclado, movimento, navegacao, menus, fole, desafios, ritmo, atalhos, controles, melodias, musicxml, escalas, microfone, acordes, academia, partituras, rotina, licoes, ajustes, ouvido, eco, qualnota, cascata, trilha, inicio, sessao, indice, professor, relatorio, teoria, contato, conta, turmas, repertorio, init`
 <!--/scripts-->
 
   Código que roda no carregamento só usa o que veio antes; dentro de funções, tudo já existe. `init.js` é o último.
@@ -54,6 +54,8 @@ turmas usam o banco.
   - `teclado.js`: `kb()`, o teclado do bandoneon, usado por todas as telas de prática.
   - `audio.js`: as vozes, o `foleBus` e a pressão do fole.
   - `melodias.js`: o formato de texto das músicas e o fluxo `parseMelody` → `buildTimeline` → `fingerMelody`.
+  - `repertorio.js`: as três telas de Melodias (estante, importar, estudo), a única porta de entrada de partituras e o painel
+    "Deixar mais fácil", que refaz a música a partir do texto (`repMonta`) sem mudar a que está guardada.
   - `fole.js`, `controles.js`: fole, teclado do computador e MIDI.
 - **Telas:** um arquivo por área (`academia`, `eco`, `licoes`, `teoria`, `professor`, `turmas`…), com o
   comentário do topo explicando o que a tela faz.

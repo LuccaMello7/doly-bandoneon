@@ -122,7 +122,7 @@ kbd{font-family:Onest,sans-serif}
 .stat-ic{width:62px;height:62px;flex:none;border-radius:50%;display:grid;place-items:center;background:#ef6f9a22;color:var(--pink)}
 .stat-ic svg[aria-hidden]{width:28px;height:28px}
 .t-academia{background:linear-gradient(140deg,#3b6fd6,#2a4fa8)} .t-teclado{background:linear-gradient(140deg,#d98a2b,#b0611c)}
-.t-melodias{background:linear-gradient(140deg,#7a5be0,#5a3fb8)} .t-ritmo{background:linear-gradient(140deg,#2aa57a,#1c7a5a)}
+ .t-ritmo{background:linear-gradient(140deg,#2aa57a,#1c7a5a)}
 .dica{font-size:.9rem;text-align:center;margin:4px 0 24px}
 .feat-ic{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;margin-bottom:8px}
 .feat-ic svg[aria-hidden]{width:22px;height:22px}
@@ -286,9 +286,6 @@ figcaption{color:var(--muted);font-size:.85rem;margin-top:8px}
   .instrument{gap:8px}
   .btn{font-size:.9rem}
 }
-.melbar .row{gap:12px}
-.melbar label.grow{flex:1 1 260px;min-width:0;display:flex;align-items:center;gap:8px;color:var(--muted)}
-.melbar select{flex:1;min-width:0;width:100%;font-size:1rem}
 .guide summary{cursor:pointer;color:var(--gold);font-weight:600}
 #micStatus{min-height:1.4em;margin-top:8px}
 #micStatus .ok{color:var(--green)} #micStatus .bad{color:var(--close)}
@@ -442,8 +439,6 @@ details>summary{cursor:pointer}
 
 /* Academia · Minhas partituras (nível 7) */
 .ac-partituras{background:var(--panel2);border:1px dashed var(--gold);border-radius:12px;padding:16px;margin:0 0 12px}
-.ac-imp{margin-top:12px}
-.ac-imp select{max-width:100%}
 .ac-partituras .feedback:empty{display:none}
 .ac-pdf{margin-top:12px}
 .ac-pdf summary{cursor:pointer;color:var(--gold);font-weight:600}
@@ -1855,9 +1850,6 @@ button.dirpill:focus-visible{outline:2px solid var(--lavanda)}
 .grupo .btn,.mapmenu summary.btn{min-height:40px;padding:8px 12px;font-size:14px}
 .pressao-val{font-weight:600;color:var(--osso)}
 /* o atalho para o tango nas Melodias: fantasma com o ícone em lavanda (o vinho do fole é do instrumento) */
-.destaque-tango{background:transparent!important;color:var(--osso)!important;border:0!important;box-shadow:inset 0 0 0 1px rgba(185,151,255,.45)!important}
-.destaque-tango svg[aria-hidden]{color:var(--lavanda)}
-@media (hover:hover){.destaque-tango:hover{box-shadow:inset 0 0 0 1px var(--lavanda)!important}}
 
 /* ===== Tocar → Teclado: o painel de ajustes em cima e o instrumento no palco, com a luz por trás ===== */
 .tk-card{background:none;box-shadow:none;padding:0;border-radius:0}
@@ -2843,7 +2835,6 @@ main.prof-pagina{max-width:880px}
 .menu-chip small{font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--cinza)}
 .menu-resumo .btn{flex:none}
 /* Melodias */
-.melbar.menu{grid-template-columns:minmax(0,1fr) auto;align-items:end}
 #melPlayer>.menu,#melResumo{margin:16px 0 8px}
 /* Acordes */
 #chMenu .menu-grupos{grid-template-columns:1fr 1fr 1.3fr}
@@ -2861,7 +2852,7 @@ main.prof-pagina{max-width:880px}
 .menu-cab:focus-visible{outline:2px solid var(--lavanda);outline-offset:4px;border-radius:8px}
 .menu-corpo{display:grid;gap:16px;margin-top:16px}
 .menu-corpo .mapmenu{margin:0}
-@media (max-width:899px){.melbar.menu{grid-template-columns:1fr}#chMenu .menu-grupos{grid-template-columns:1fr 1fr}#chMenu .menu-grupos>:last-child{grid-column:1/-1}}
+@media (max-width:899px){#chMenu .menu-grupos{grid-template-columns:1fr 1fr}#chMenu .menu-grupos>:last-child{grid-column:1/-1}}
 @media (max-width:599px){
   .menu-seg-notas{grid-template-columns:repeat(6,minmax(0,1fr))}
   .menu-seg-tipos{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -3203,7 +3194,7 @@ body[data-aba="academia"]{background:radial-gradient(1100px 520px at 50% -160px,
 .mel-aj-resumo:empty{display:none}
 .mel-aj-bt[aria-expanded="true"]{box-shadow:inset 0 0 0 1px var(--lavanda)}
 #melMenu .mel-ajustes{margin-top:16px}
-.mel-console{margin-top:24px;padding:56px 32px 24px}
+.mel-console{scroll-margin-top:72px;margin-top:24px;padding:56px 32px 24px}
 .mel-console #melDirPill{position:absolute;top:12px;right:24px;margin:0}
 .mel-console .staffwrap{margin-top:0}
 .mel-console .instrument{padding:16px 0 8px}
@@ -3406,7 +3397,7 @@ body[data-aba="academia"]{background:radial-gradient(1100px 520px at 50% -160px,
 /* ================== Um só jeito de mostrar o escolhido (2026-12) ==================
    Contorno lilás sobre um véu lilás, em qualquer controle: abas da área, botões lado a lado, modos e filtros.
    Azul e laranja continuam só no fole; verde, só no botão de começar. */
-.subnav button.active,.segmento .btn.on,.btn.sec.on,.menu-seg>button.on,.fd-seg input:checked+span,.ac-modos button.on,.pr-modos button.on,.pr-ex.on,.lesson-list button.active,
+.subnav button.active,.segmento .btn.on,.btn.sec.on,.menu-seg>button.on,.rep-trechos button.on,.fd-seg input:checked+span,.ac-modos button.on,.pr-modos button.on,.pr-ex.on,.lesson-list button.active,
 .faq-cats button.on,.eco-modo button.on,.eco-filtro[aria-pressed="true"]{background:rgba(185,151,255,.16);color:var(--osso);box-shadow:inset 0 0 0 1px rgba(185,151,255,.6)}
 .eco-filtro[aria-pressed="true"] i{color:var(--cinza-2)}
 /* Meu estudo: um verde só. Com "Continue de onde parou" na tela, o Começar da etapa fica discreto */
@@ -3485,14 +3476,9 @@ body[data-aba="academia"]{background:radial-gradient(1100px 520px at 50% -160px,
   .tk-card:not(.cheia) .bellows{height:28px}
   #dirPill{min-height:48px;padding:8px 24px}
   /* Melodias */
-  .melbar.menu{grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:12px}
-  #v-melodias>div>div{display:flow-root}
   .mel-console{display:flex;flex-direction:column}
   .mel-console .mel-pe{order:2}.mel-console .instrument{order:1}
-  .mel-console .mstrip{margin:4px 0}
-  .melbar .menu-rot{display:none}
-  .melbar:not(.aberto) #melMaisLista{display:none}
-  .melbar #melMaisLista{grid-column:1/-1}
+
   #melTitle,#melDesc{display:none}
   #melPlayer>.menu,#melResumo{margin:0 0 12px}
   .mel-console .palco-rot{display:none}
@@ -3596,7 +3582,7 @@ body[data-aba="academia"]{background:radial-gradient(1100px 520px at 50% -160px,
   #lessonBody .btn[data-lic-ir]{display:inline-flex;margin-bottom:8px}
   #lessonKbd,#lessonTarefa{scroll-margin-top:72px}
   /* Melodias parada: o teclado logo depois do Começar; tocando, volta a ordem de leitura */
-  #melPlayer:has(#melMenu:not([hidden])) .mel-console>:is(.staffwrap,.mstrip,.mroll){order:2}
+  #melPlayer:has(#melMenu:not([hidden])) .mel-console>:is(.staffwrap,.mstrip,.mroll,.rep-fita,.rep-papel-estudo){order:2}
   #melPlayer:has(#melMenu:not([hidden])) .mel-console>.mel-pe{order:3}
   #melPlayer:has(#melMenu:not([hidden])) .mel-console>.instrument{margin-bottom:12px}
   /* Meu estudo: a rotina em linhas, os dois mapas lado a lado e as conquistas mais próximas */
@@ -3635,7 +3621,7 @@ body[data-aba="academia"]{background:radial-gradient(1100px 520px at 50% -160px,
 }
 /* celular baixo (até 740px de altura): o que não é tocar cede a vez, para o teclado caber inteiro */
 @media (max-width:599px) and (max-height:740px){
-  body:has(#melResumo:not([hidden])) #melStaff{display:none!important}
+  body:has(#melResumo:not([hidden])) :is(#melStaff,#melPapel){display:none!important}
   #v-academia:not(.ac-cheia) .ac-ex-cab-txt{display:none}
   #v-academia:not(.ac-cheia) #acCentro{display:flex;flex-direction:column}
   #v-academia:not(.ac-cheia) #acCentro>:not(.ac-ex-cab):not(.ac-fole-linha):not(.ac-teclados):not(#acFeed){order:1}
@@ -3826,3 +3812,148 @@ body[data-aba="academia"]{background:radial-gradient(1100px 520px at 50% -160px,
 @media (min-width:1200px) and (max-height:860px){.ind-vai{order:1}.ind-prova{order:2}}
 @media (min-width:1200px){.aberta .ind-luz{opacity:0}.aberta .ind-cab{visibility:hidden}}
 .sem-mov :is(.ind-pregas,.ind-prega,.ind-luz,.ind-dentro,.ind-grande,.ind-num){transition:none;animation:none}
+
+/* ================== Melodias: estante, importador e estudo (js/repertorio.js) ================== */
+#v-melodias{--placa:#1a1512;--papel:#dcb489}
+.rep-h{margin:0;font-weight:650;font-size:clamp(2.1rem,4vw,3.4rem);line-height:1.04;letter-spacing:-.035em;color:var(--osso);text-wrap:balance}
+.rep-h span{color:var(--lavanda)}
+.rep-abre{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:56px;align-items:center;padding-top:24px}
+.rep-lide{max-width:30rem;margin:24px 0 0;font-size:17px;line-height:1.55;color:var(--cinza-2)}
+.rep-abre .btn-vai{margin-top:32px;min-height:56px;padding:8px 24px;font-size:17px}
+.btn-vai[data-rep]:hover svg[aria-hidden]{transform:translateY(-2px)}
+.rep-leve{margin:12px 0 0;font-size:14px;color:var(--cinza)}
+.rep-capa{position:relative;isolation:isolate;margin:0}
+.rep-capa::before{content:"";position:absolute;inset:-14% -24px -14% -12%;z-index:-1;filter:blur(36px);opacity:.75;pointer-events:none;background:radial-gradient(40% 46% at 68% 62%,rgba(255,86,50,.24),transparent 72%),radial-gradient(46% 52% at 30% 48%,rgba(107,19,245,.46),transparent 72%)}
+.rep-papel{position:relative;overflow:hidden;border-radius:6px;background:var(--papel)}
+.rep-capa .rep-papel{box-shadow:0 24px 48px rgba(0,0,0,.45)}
+.rep-folha{position:relative;aspect-ratio:1200/1267;transition:transform .6s var(--ease-saida)}
+.rep-folha.suipacha{background:url(../imagens/partituras/suipacha.webp) 0 0/100% 100%}
+.rep-folha i{position:absolute;background:rgba(122,62,222,.2);box-shadow:inset 0 0 0 2px rgba(98,40,196,.75);border-radius:8px;opacity:0;transition:opacity .2s}
+.rep-folha i.on{opacity:1}
+.rep-capa figcaption{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:16px}
+.rep-capa figcaption p{flex:1 1 240px;margin:0;font-size:15px;line-height:1.4;color:var(--cinza-2)}
+.rep-capa figcaption b{display:block;font-weight:600;font-size:18px;color:var(--osso)}
+.rep-capa .btn{min-height:48px;min-width:104px}
+.rep-bloco{margin-top:80px}
+.rep-bloco>h3{margin:0;font-weight:600;font-size:clamp(1.6rem,2.6vw,2.1rem);line-height:1.12;letter-spacing:-.028em;color:var(--osso);text-wrap:balance}
+.rep-sub{max-width:44rem;margin:8px 0 0;line-height:1.55;color:var(--cinza-2)}
+.rep-prontas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:24px}
+.rep-mus{display:flex;flex-direction:column;padding:0;border:0;border-radius:16px;overflow:hidden;background:var(--ameixa-2);color:var(--osso);font:inherit;text-align:left;cursor:pointer;transition:background-color .2s}
+.rep-mus .rep-fita{width:100%;height:128px;border-radius:0}
+.rep-mus-txt{display:block;padding:16px 24px 24px}
+.rep-mus b{display:block;font-weight:600;font-size:20px;line-height:1.2;letter-spacing:-.02em}
+.rep-mus small{display:block;margin-top:4px;font-size:14px;line-height:1.45;color:var(--cinza-2)}
+.rep-mais{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:24px}
+.rep-mais p{margin:0 8px 0 0;color:var(--cinza-2)}
+.rep-mais .btn{min-height:48px}
+.rep-lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:8px 16px;margin-top:24px}
+.rep-lista button{padding:12px 16px;border:0;border-radius:12px;background:var(--ameixa-2);color:var(--osso);font:inherit;text-align:left;cursor:pointer;transition:background-color .2s}
+.rep-lista b{display:block;font-weight:600;overflow-wrap:anywhere}
+.rep-lista small{display:block;font-size:14px;color:var(--cinza-2);overflow-wrap:anywhere}
+@media (hover:hover){.rep-mus:hover,.rep-lista button:hover{background:var(--ameixa-3)}}
+/* a fita do fole: azul abrindo, laranja fechando, e as notas por cima */
+.rep-fita{position:relative;display:block;overflow:hidden;border-radius:12px;background:var(--placa)}
+.rep-rolo{position:absolute;inset:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+.rep-rolo::-webkit-scrollbar{display:none}
+.rep-rolo>span{position:relative;display:block;height:100%}
+.rep-fita svg{position:absolute;inset:0;width:100%;height:100%;display:block;stroke:none}
+.rep-fita .open{fill:var(--open)}.rep-fita .close{fill:var(--close)}.rep-fita .right{fill:var(--osso)}.rep-fita .left{fill:#cdb6ff}
+.rep-agulha{position:absolute;top:0;bottom:0;left:0;width:2px;background:var(--osso);opacity:0;pointer-events:none}
+.rep-agulha.on{opacity:1}
+/* chacarera: o que bate em lilás; a cor do fole não entra aqui */
+.rep-chac{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:24px 48px;align-items:center;margin-top:24px}
+.rep-roda{display:grid;gap:12px;padding:24px;border-radius:16px;background:var(--placa)}
+.rep-lin{display:grid;grid-template-columns:104px repeat(6,minmax(0,1fr));gap:4px;align-items:center}
+.rep-lin>span{font-size:14px;line-height:1.3;color:var(--cinza-2)}
+.rep-lin b{display:block;font-weight:600;font-size:16px;color:var(--osso)}
+.rep-lin i{height:56px;border-radius:8px;background:var(--ameixa-2);transition:background-color .12s,transform .12s}
+.rep-lin i.bate{background:#7d63b8}.rep-lin i.ja{background:var(--ferro)}.rep-lin i.bate.ja{background:#cdb6ff;transform:scale(1.05)}
+.rep-lin.off{opacity:.35}
+.rep-lin em{font-style:normal;font-size:13px;text-align:center;color:var(--cinza)}
+.rep-roda-barra{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:4px}
+.rep-roda-barra .btn{min-width:112px;min-height:48px}
+.rep-pes{display:flex;gap:12px;margin-left:auto}
+.rep-pe{width:64px;height:64px;padding:0;border:0;border-radius:50%;color:#2c261c;font:600 17px/1 Onest,system-ui,sans-serif;cursor:pointer;touch-action:manipulation;transition:transform .1s;
+  background:radial-gradient(circle at 34% 28%,#fffdf7 0,#ece5d6 52%,#bdb3a1 100%);box-shadow:0 2px 0 rgba(0,0,0,.6)}
+.rep-pe.ja{transform:scale(.93);box-shadow:0 0 0 4px var(--lavanda)}
+.rep-chac-txt{line-height:1.55;color:var(--cinza-2)}
+.rep-chac-txt p{margin:16px 0 0}.rep-chac-txt p:first-child{margin:0}
+.rep-chac-txt b{font-weight:550;color:var(--osso)}
+.rep-chac-txt ol{display:flex;flex-wrap:wrap;gap:4px;margin:16px 0 0;padding:0;list-style:none}
+.rep-chac-txt li{padding:8px 12px;border-radius:8px;background:var(--ameixa-3);font-size:13px;line-height:1.3}
+.rep-chac-txt li.c{background:rgba(185,151,255,.2);color:var(--osso)}
+.rep-rio{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:24px}
+.rep-rio figure{display:flex;flex-direction:column;margin:0;border-radius:6px;overflow:hidden;background:var(--papel)}
+.rep-rio img{display:block;width:100%;height:auto;aspect-ratio:1400/280;object-fit:cover;mix-blend-mode:multiply}
+.rep-rio figcaption{flex:1;padding:16px 24px;background:var(--ameixa-2);font-size:14px;line-height:1.45;color:var(--cinza-2)}
+.rep-rio b{display:block;font-weight:600;font-size:18px;color:var(--osso)}
+.rep-fila{max-width:60rem;margin:16px 0 0;color:var(--cinza-2)}
+.rep-mestres{margin-top:24px;border-top:1px solid var(--borda)}
+.rep-mestre{display:grid;grid-template-columns:320px minmax(0,1fr);gap:12px 32px;align-items:center;padding:24px 0;border-bottom:1px solid var(--borda)}
+.rep-mestre h4{margin:0;font-weight:600;font-size:20px;line-height:1.2;letter-spacing:-.02em;color:var(--osso)}
+.rep-mestre h4+p{margin:4px 0 0;font-size:14px;color:var(--cinza)}
+.rep-vazia{height:40px;margin-top:12px;background:repeating-linear-gradient(180deg,var(--ferro) 0 1px,transparent 1px 9px) 0 0/100% 37px no-repeat}
+.rep-antes p{margin:0 0 8px;font-size:14px;color:var(--cinza-2)}
+.rep-antes div{display:flex;flex-wrap:wrap;gap:8px}
+.rep-antes button{min-height:40px;padding:8px 16px;border:0;border-radius:999px;background:transparent;box-shadow:inset 0 0 0 1px var(--borda-2);color:var(--osso);font:500 14px/1.2 Onest,system-ui,sans-serif;cursor:pointer;transition:box-shadow .2s}
+@media (hover:hover){.rep-antes button:hover{box-shadow:inset 0 0 0 1px rgba(229,231,235,.45)}}
+.rep-porque{max-width:60rem;margin:16px 0 0;font-size:14px;line-height:1.55;color:var(--cinza)}
+/* importar: uma porta só, no meio de um fole */
+.rep-volta{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:8px 12px;border:0;border-radius:10px;background:none;color:var(--cinza-2);font:500 15px/1.2 Onest,system-ui,sans-serif;cursor:pointer}
+.rep-volta svg[aria-hidden]{width:20px;height:20px}
+@media (hover:hover){.rep-volta:hover{color:var(--osso);background:rgba(255,255,255,.06)}}
+#repImportar>.rep-volta{margin:0 0 8px -12px}
+.rep-solta{display:grid;place-items:center;min-height:clamp(416px,58vh,560px);margin-top:32px;padding:24px;border-radius:20px;background:repeating-linear-gradient(90deg,#33202f 0 34px,#22141f 34px 38px,#54324d 38px 42px)}
+.rep-solta>div{width:100%;max-width:400px;padding:32px;border-radius:16px;background:var(--ameixa);text-align:center;transition:transform .3s var(--ease-saida)}
+.rep-solta.sobre{outline:3px solid var(--lavanda)}.rep-solta.sobre>div{transform:scale(1.03)}
+.rep-solta h3{margin:0;font-weight:600;font-size:24px;line-height:1.15;letter-spacing:-.025em;color:var(--osso)}
+.rep-toque{display:none}
+@media (pointer:coarse){.rep-mouse{display:none}.rep-toque{display:inline}}
+.rep-solta p{margin:8px 0 24px;font-size:15px;line-height:1.5;color:var(--cinza-2);overflow-wrap:anywhere}
+.rep-solta p.erro{color:var(--red2);font-weight:500}
+.rep-solta .btn-vai{width:100%}.rep-solta .rep-volta{margin-top:8px}
+.rep-solta .rep-ajuda{margin:16px 0 0;padding-top:16px;border-top:1px solid var(--borda);font-size:14px}
+/* estudo: o tocador e, ao lado (ou embaixo, com duas mãos), "Deixar mais fácil" */
+.rep-barra{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 0 16px}
+.rep-barra .rep-volta{margin-left:-12px}.rep-barra .menu-select{flex:0 1 360px;min-width:0}
+#repEstudo:has(#scaleCard[style*="block"]) #repMesa,#repEstudo:has(#melEditor[style*="block"]) #repMesa{display:none}
+.rep-mesa{display:grid;gap:24px;align-items:start}
+.rep-mesa>*{min-width:0;margin:0}
+.mel-console .rep-fita{height:56px;margin-top:8px}
+.mel-console .mstrip{margin:8px 0 4px}
+.mel-console .mel-pe .feedback{margin:0;min-height:24px}
+.mel-console #micStatus:empty{min-height:0;margin:0}
+.rep-papel-estudo .rep-papel{border-radius:10px}
+.rep-facil{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,264px),1fr));gap:24px 32px;align-items:start}
+.rep-facil h2{grid-column:1/-1;margin:0;font-weight:600;font-size:22px;line-height:1.15;letter-spacing:-.025em}
+.rep-facil h3{margin:0 0 8px;font-weight:550;font-size:15px;color:var(--osso)}
+.rep-facil .menu-seg>button{padding:8px;font-size:14px}
+.rep-facil .menu-seg>button:disabled{opacity:.4;cursor:default}
+.rep-obs{margin:8px 0 0;font-size:14px;line-height:1.45;color:var(--cinza-2)}
+.rep-trechos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;max-height:160px;margin:-4px;padding:4px;overflow-y:auto}
+.rep-trechos button{min-height:48px;padding:4px 8px;border:0;border-radius:10px;background:var(--ameixa);color:var(--cinza-2);font:500 14px/1.2 Onest,system-ui,sans-serif;cursor:pointer}
+.rep-conta{display:grid;gap:4px;margin:0}
+.rep-conta div{display:flex;justify-content:space-between;gap:12px;font-size:15px}
+.rep-conta dt{color:var(--cinza-2)}
+.rep-conta dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rep-conta dd span{font-weight:400;color:var(--cinza)}
+@media (min-width:1200px){
+  .rep-mesa:not(.larga){grid-template-columns:minmax(0,1fr) 344px}
+  .rep-mesa:not(.larga) .rep-facil{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:1099px){.rep-mestre{grid-template-columns:224px minmax(0,1fr)}}
+@media (max-width:859px){
+  .rep-abre,.rep-chac{grid-template-columns:minmax(0,1fr);gap:32px}
+  .rep-abre{padding-top:8px}.rep-lide{margin-top:12px;font-size:16px}.rep-abre .btn-vai{width:100%;margin-top:24px}
+  .rep-capa::before{inset:-14% -12px}.rep-capa figcaption p{flex-basis:100%}.rep-capa figcaption .btn{flex:1}
+  .rep-bloco{margin-top:56px}
+  .rep-prontas,.rep-rio,.rep-mestre{grid-template-columns:minmax(0,1fr)}.rep-mus .rep-fita{height:96px}
+  .rep-mais p{flex-basis:100%}
+  .rep-roda{padding:16px}.rep-lin{grid-template-columns:72px repeat(6,minmax(0,1fr))}.rep-lin i{height:48px}
+  .rep-roda-barra .btn{flex:1 1 120px}.rep-roda-barra .menu-seg{flex:1 1 224px}
+  .rep-pes{margin:0 auto;gap:24px}.rep-pe{width:76px;height:76px}
+  .rep-antes button{min-height:48px}
+  .rep-solta{min-height:0;margin-top:24px;padding:32px 16px}.rep-solta>div{padding:24px 16px}
+  .rep-barra{gap:8px;margin-bottom:8px}.rep-barra .menu-select{flex:1 1 0}
+  .mel-console .rep-fita{height:48px;margin-top:8px}
+}

@@ -377,6 +377,15 @@ Na maquete, mostre pelo menos o estado principal, o "antes de começar" e o celu
 - **Um verde só:** o botão de ir da prega aberta. Em tela baixa ele sobe para antes da prova.
 - **No Início,** um cartão com o fole pequeno leva ao índice e mostra a mesma luz.
 
+## Repertório (Melodias, desde 2026-12-22)
+
+- **Três telas, uma por vez:** a estante, o importador e o estudo. A estante começa por uma música para ouvir na hora, com a página impressa de verdade, e não por um menu.
+- **Uma porta só para importar.** Nenhuma outra tela ganha um importador próprio: a Academia leva a esta e volta com o exercício pronto.
+- **A fita do fole** (`repFita`) é o retrato de uma música: azul abrindo, laranja fechando, as notas em osso (esquerda em lilás claro) por cima. Serve de capa do cartão e de linha do tempo no estudo.
+- **Pauta vazia** é a imagem de música protegida: nome, autor, o que estudar antes, e nenhuma nota.
+- **"Deixar mais fácil"** mostra o antes e o depois em números (13 → 10 botões). Fica ao lado do tocador; com duas mãos ou em tela pequena, embaixo, porque o teclado precisa da largura.
+- **Ritmo se marca em lilás** (chacarera). Azul e laranja continuam só do fole.
+
 ### Telas longas no celular
 - A lista das Lições vira uma linha ("Lição 3 de 11 · Ver todas") e a lição tem "Ir para o exercício".
 - Melodias parada mostra o teclado logo depois do Começar; tocando, a partitura volta para cima dele.

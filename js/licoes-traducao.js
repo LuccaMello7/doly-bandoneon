@@ -101,7 +101,7 @@ es: [
     <li><b>Tonalidad y compás</b>: muchos tangos están en tono menor y en 2/4 o 4/4.</li>
     <li><b>Indicaciones de carácter</b>: <i>marcato</i>, <i>legato</i>, <i>rall.</i> (desacelerando), <i>a tempo</i>, y dinámicas como <i>p</i>, <i>f</i> y <i>sfz</i>.</li>
   </ul>
-  <p>Consejo: con una partitura digital (MuseScore), exportá en MusicXML y usá <a href="#" data-go="melodias">Melodías → Importar MusicXML</a> para practicar fragmento por fragmento. Prefiere obras de dominio público o partituras que tengas derecho a usar.</p>`,
+  <p>Consejo: con una partitura digital (MuseScore), exportá en MusicXML y usá <a href="#" data-go="melodias">Melodías → Importar una música</a> para practicar fragmento por fragmento. Prefiere obras de dominio público o partituras que tengas derecho a usar.</p>`,
   quiz:[{q:'¿Qué significa "D.C." en una partitura?',o:['Disminuir el volumen','Volver al principio','Duplicar el compás','Tocar con la mano derecha']},
         {q:'En una parte de orquesta típica, el bandoneón muchas veces…',o:['Tiene un solo pentagrama, en clave de sol','No tiene partitura','Lee solo cifrados','Usa clave de do']}]},
 ],
@@ -204,7 +204,7 @@ en: [
     <li><b>Key and time signature</b>: many tangos are in a minor key and in 2/4 or 4/4.</li>
     <li><b>Expression marks</b>: <i>marcato</i>, <i>legato</i>, <i>rall.</i> (slowing down), <i>a tempo</i>, and dynamics such as <i>p</i>, <i>f</i> and <i>sfz</i>.</li>
   </ul>
-  <p>Tip: with a digital score (MuseScore), export to MusicXML and use <a href="#" data-go="melodias">Melodies → Import MusicXML</a> to practice it section by section. Prefer public-domain works or scores you have the right to use.</p>`,
+  <p>Tip: with a digital score (MuseScore), export to MusicXML and use <a href="#" data-go="melodias">Melodies → Import a piece</a> to practice it section by section. Prefer public-domain works or scores you have the right to use.</p>`,
   quiz:[{q:'What does "D.C." mean in a score?',o:['Lower the volume','Go back to the beginning','Double the bar','Play with the right hand']},
         {q:'In an orquesta típica part, the bandoneon often…',o:['Has a single staff, in treble clef','Has no score','Reads only chord symbols','Uses the C clef']}]},
 ],

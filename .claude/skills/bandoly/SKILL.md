@@ -168,6 +168,17 @@ Teclado novo no celular: `esticar` diz quanto as fileiras se afastam (`medidaTec
 - `IND_PROVAS[assunto]`: algo para experimentar. Teclado: `indTeclado(prova, mão)`, sempre com o nome das notas (pedido do dono).
   A prova de prega fechada fica com `hidden`, para o teclado do computador tocar só a que está à vista.
 
+### Repertório (js/repertorio.js)
+- Melodias tem três telas (`repTela('estante'|'importar'|'estudo')`). `loadMelody`, `loadScale`, `#scaleOpen` e `openEditor` vão para o estudo;
+  tocar na aba estando nela volta à estante. `[data-rep]`, `[data-mel]` e `[data-estudo]` são os botões delas.
+- **Importar é uma porta só:** `repRecebe(arquivo)` lê, guarda (`guardarPartitura`) e abre. `repAbrirImportar(true)` (Academia) volta para lá no fim.
+  A parte da partitura só se troca enquanto ela está na memória (`rep.score`).
+- **Deixar mais fácil:** `repMonta(texto, {maos, semis, vel, ini, fim})` refaz a música sem mudar o texto guardado; o fole segue a velocidade
+  escolhida (`m.vel`). Trecho, ou uma mão de uma música pronta, não vira recorde (`repParcial`).
+- **Página impressa:** `REP_PAPEL[id]` tem as barras de compasso em pontos da imagem; em outro tom ela dá lugar à pauta.
+- Suipacha foi transcrita da imagem de O Malho (1921) e o andamento é uma escolha nossa: falta a conferência de um músico. As sugestões
+  "Estude antes" e o ritmo da chacarera também. Música protegida entra só como pauta vazia, nunca com notas.
+
 ### Peças principais
 - **Teclado** (`kb(el, mão, opções)`, teclado.js):
   - opções: `getDir`, `showLabels`, `onPress(b, midi, dir, api)`, `perRow`, `largura()`, `editable`, `canSound`;
@@ -188,7 +199,7 @@ Teclado novo no celular: `esticar` diz quanto as fileiras se afastam (`medidaTec
   - Fluxo: `parseMelody` → `buildTimeline` → `fingerMelody`, que escolhe o fole por programação
     dinâmica, com um fole só para as duas mãos.
 - **Academia** (academia.js):
-  - 7 níveis (o 7 são as partituras do usuário: MusicXML ou MIDI, em partituras.js);
+  - 7 níveis (o 7 são as partituras do usuário: MusicXML ou MIDI, em partituras.js; o importador fica em Melodias);
   - modos aprender, praticar e desafio;
   - a avaliação separa nota, botão, mão, fole, ritmo e dedo; tocar o botão que brilha começa o exercício;
   - a tela segue a ordem escolher (recolhe ao tocar) → barra de controle → teclado (só a mão usada, ou as

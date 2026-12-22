@@ -87,6 +87,18 @@ bpm: 72
 descrição: Ángel Villoldo, 1903. A introdução de um dos tangos mais famosos, em domínio público.
 Sol5:8 Mi5:8 Dó#5:8 Sol5:8 | Fá#5:8 Ré5:8 Si4:8 Fá#5:8 | Mi5:8 Dó#5:8 Lá#4:8 Mi5:8 | Ré5:4 p:4 |
 Sol5:8 Mi5:8 Dó#5:8 Sol5:8 | Fá#5:8 Ré5:8 Si4:8 Fá#5:8 | Mi5:8 Dó#5:8 Lá#4:8 Dó#5:8 | Ré5:8 Lá4:8 p:4`},
+{id:'suipacha', text:`título: Suipacha
+mão: direita
+bpm: 60
+descrição: Eduardo Arolas. A primeira parte do tango, em domínio público, transcrita da página da revista O Malho, de 1921.
+Lá4:16 Sol#4:16 Lá4:16 Si4:16 Dó5:16 Ré5:8 Mi5:16 | Fá5:8. Mi5:16 Mi5:16 Sol#5:16 Ré5:8 |
+p:16 Mi5:16 Mi5:16 Sol#5:16 Ré5:8. Mi5:16 | Ré5:8. Dó5:16 Dó5:16 Lá5:16 Dó5:8 |
+p:16 Dó5:16 Dó5:16 Lá5:16 Dó5:8. Ré5:16 | Dó5:8. Si4:16 Si4:16 Sol#5:16 Si4:8 |
+p:16 Si4:16 Si4:16 Sol#5:16 Si4:8. Dó5:16 | Si4:8. Lá4:16 Lá4:16 Sol#4:16 Lá4:8 |
+Lá4:16 Sol#4:16 Lá4:16 Si4:16 Dó5:16 Ré5:8 Mi5:16 | Fá5:8. Mi5:16 Mi5:16 Sol#5:16 Ré5:8 |
+p:16 Mi5:16 Mi5:16 Sol#5:16 Ré5:8. Mi5:16 | p:16 Ré5:8 Dó5:16 Dó5:16 Lá5:16 Dó5:8 |
+p:16 Dó5:16 Dó5:16 Lá5:16 Dó5:8. Ré5:16 | Dó5:8. Si4:16 Si4:16 Sol#5:16 Si4:8 |
+p:16 Si4:16 Si4:16 Sol#5:16 Si4:8 Dó5:16 Si4:16 | Lá4:4 Lá5:4`},
 ];
 // Modelo de "Nova melodia" no idioma atual (o leitor aceita as palavras-chave nos três idiomas)
 const melTemplate = () => ({
@@ -178,7 +190,7 @@ function buildTimeline(m){
 const BELLOWS_SEC = 6;
 function fingerMelody(m){
   if(!m.groups) buildTimeline(m);
-  const spb = 60/m.bpm, has = (n,d)=>state.layout[n.hand].some(b=>b[d]===n.midi);
+  const spb = 60/(m.bpm*(m.vel||1)), has = (n,d)=>state.layout[n.hand].some(b=>b[d]===n.midi);
   for(const n of m.notes){ n.error=false; n.conflict=false; n.dir=null; n.btn=null; }
   let states = [{dir:null, run:0, cost:0, prev:null}], restBefore=false;
   const steps = [];
@@ -232,7 +244,7 @@ function fingerMelody(m){
   });
 }
 
-const mkOpts = {getDir:()=>mel.dir, onPress:(b,m,dir)=>melPress(b,m,dir), perRow:1, get esticar(){ return mel.cur && mel.cur.hand==='both' ? 1.3 : 1.6; }};
+const mkOpts = {largura:()=>typeof repLargura==='function' ? repLargura() : 0, getDir:()=>mel.dir, onPress:(b,m,dir)=>melPress(b,m,dir), perRow:1, get esticar(){ return mel.cur && mel.cur.hand==='both' ? 1.3 : 1.6; }};
 const mkL = kb($('#mkLeft'),'left',mkOpts), mkR = kb($('#mkRight'),'right',mkOpts);
 const kbOf = hand => hand==='left' ? mkL : mkR;
 const melSpeed = () => +$('#melSpeed').value/100;
@@ -256,6 +268,7 @@ function markCur(i){
   const c=$(`#melStrip .mcard[data-g="${g}"]`), strip=$('#melStrip');
   if(c){ const r=c.getBoundingClientRect(), s=strip.getBoundingClientRect(); strip.scrollLeft += (r.left+r.width/2) - (s.left+s.width/2); }
   staffCursor(g);
+  if(typeof repCursor==='function') repCursor(g); // a agulha da fita e o compasso da página (repertorio.js)
   if(typeof rollIniciar==='function') rollIniciar(); // notas caindo (cascata.js)
 }
 function cardCls(i, cls){ const c=cardEl(i); if(!c) return; c.classList.remove('ok','bad'); c.classList.add(cls); }
@@ -277,20 +290,18 @@ function renderMelList(){
     h = `<optgroup label="Escala guiada"><option value="${mel.cur.id}" selected>${esc(mel.cur.title)}${best!=null?` — ${best}%`:''}</option></optgroup>` + h; }
   $('#melSelect').innerHTML = h;
 }
-$('#melTango').onclick = ()=>{ loadMelody('choclo-intro'); $(window.innerWidth<600 ? '#melPlayer' : '#melTitle').scrollIntoView({behavior: movReduzido()?'auto':'smooth', block: window.innerWidth<600 ? 'start' : 'center'}); };
 $('#melSelect').onchange = e=>{ if(!e.target.value.startsWith('esc:')) loadMelody(e.target.value); };
 
 function loadMelody(id){
   stopMelody();
   const src = allMelodies().find(x=>x.id===id) || allMelodies()[0];
-  const m = parseMelody(src.text);
-  Object.assign(m, {id:src.id, builtin:!!src.builtin, text:src.text});
-  fingerMelody(m); mel.cur = m;
-  $('#melEditor').style.display='none'; $('#melPlayer').style.display='block';
-  renderMelList(); renderMelPlayer();
+  mel.g = -1; mel.cur = repPreparar(src, true);
+  $('#scaleCard').style.display='none'; $('#melEditor').style.display='none';
+  repMesa(); repTela('estudo'); renderMelList(); renderMelPlayer();
 }
 function onLayoutChange(){
-  if(mel.cur){ stopMelody(); fingerMelody(mel.cur); renderMelPlayer(); }
+  rep.pronta = false; rep.cache = null; if(currentView==='melodias' && rep.tela==='estante') repEstante();
+  if(mel.cur){ if(mel.cur.guide){ stopMelody(); fingerMelody(mel.cur); renderMelPlayer(); } else repRefaz(); }
   if(typeof acadAoMudarMapa==='function') acadAoMudarMapa(); // a Academia refaz os exercícios com o mapa novo
 }
 
@@ -301,6 +312,7 @@ function renderMelPlayer(){
   $('#melDesc').textContent = `${m.desc ? m.desc+' · ' : ''}${handLabel(m.hand)} · ${m.bpm} BPM`;
   $('#mkLeftWrap').style.display = m.hand!=='right'?'flex':'none';
   $('#mkRightWrap').style.display = m.hand!=='left'?'flex':'none';
+  repMesa(); if(currentView==='melodias') construirPendentes(); // a mão que estava escondida
   [mkL, mkR].forEach(k=>{ if(!k.pendente && k.mudouMedida()) k.build(); }); // celular: uma mão só ganha botões maiores
   $('#melStrip').innerHTML = m.groups.map((g,k)=>{
     const w = 34 + Math.min(g.dur,4)*18;
@@ -315,7 +327,7 @@ function renderMelPlayer(){
   if(conflicts) warn.push(conflicts===1 ? '1 nota da mão esquerda não existe na mesma direção de fole da mão direita naquele momento (será pulada).' : `${conflicts} notas da mão esquerda não existem na mesma direção de fole da mão direita naquele momento (serão puladas).`);
   if(m.bad.length) warn.push(`Trechos não reconhecidos: ${m.bad.join(' ')}`);
   $('#melWarn').style.display = warn.length?'block':'none'; $('#melWarn').textContent = warn.join(' ');
-  drawMelStaff();
+  drawMelStaff(); repFitaEstudo(); repPainel();
   const first = m.groups.find(g=>!g.rest && g.dir);
   mel.pending = new Set();
   setMelDir(first ? first.dir : 'open'); markCur(-1); if(first) hintGroup(m.groups.indexOf(first));
@@ -338,7 +350,7 @@ function staffPos(n){ // índice diatônico (oitava*7+letra) e acidente
 }
 function drawMelStaff(){
   const m=mel.cur, box=$('#melStaff');
-  if(!$('#melStaffOn').checked){ box.style.display='none'; return; }
+  if(repPapelEstudo() || !$('#melStaffOn').checked){ box.innerHTML=''; box.style.display='none'; return; } // a página impressa, quando há, fica no lugar da pauta
   box.style.display='block';
   const PX=44, X0=58, hands = m.hand==='both'?['right','left']:[m.hand];
   const staffs = hands.map((h,k)=>({hand:h, top:48+k*90, bottomD:h==='right'?30:18, clef:h==='right'?'𝄞':'𝄢'}));
@@ -410,19 +422,20 @@ function finishMel(msg, score){
   stopMelody(); melFeed(msg, score==null?'':score>=80?'ok':'bad'); markCur(-1); mel.g=-1;
   if(score!=null){
     const id=mel.cur.id, prev=state.progress.melodies[id];
-    if(prev==null || score>prev){ state.progress.melodies[id]=score; saveProgress(); renderMelList(); if(mel.cur.guide) renderScaleGrid(); }
+    if(!repParcial() && (prev==null || score>prev)){ state.progress.melodies[id]=score; saveProgress(); renderMelList(); if(mel.cur.guide) renderScaleGrid(); }
     logPractice(mel.cur.guide ? 'escala' : 'melodia');
     if(score>=90) comemorar();
   }
 }
 $('#melStart').onclick = ()=>{
   if(mel.running){ stopMelody(); melFeed('Parado.'); return; }
+  if(!mel.cur.guide && mel.cur.vel!==melSpeed()) repRefaz(); // o fole depende da velocidade
   if(!playableNotes().length) return;
   ac(); $$('#melStrip .mcard').forEach(c=>c.classList.remove('ok','bad'));
   mel.running=true; mel.errors=0; mel.hits=0; botaoRodando($('#melStart'), true); melMenuJogo(true); melFeed('');
   ({listen:startListen, wait:startWait, timed:startTimed})[$('#melMode').value]();
   if(window.innerWidth<700) $('#guideIntroBox').open=false; // no celular, mais espaço para praticar
-  $(window.innerWidth<600 ? '#melPlayer' : '#melStrip').scrollIntoView({block:'start', behavior: movReduzido()?'auto':'smooth'}); // no celular o cartão inteiro cabe na tela
+  $(window.innerWidth<600 ? '#melPlayer' : '.mel-console').scrollIntoView({block:'start', behavior: movReduzido()?'auto':'smooth'}); // no celular o cartão inteiro cabe na tela
 };
 $('#melMode').onchange = ()=>{ stopMelody(); renderMelPlayer(); };
 // O botão verde diz o que vai acontecer no modo escolhido, e a linha embaixo do Modo explica cada um
@@ -439,8 +452,6 @@ function melMenuJogo(tocando){
   $('#melResumoChips').innerHTML = menuChips([[t('Modo'), modo ? modo.textContent.trim() : ''], [t('Velocidade'), $('#melSpeed').value + '%'],
     $('#melAuto').checked && [t('Fole'), t('automático')], $('#micToggle').checked && [t('Microfone'), t('ligado')]]);
 }
-// celular: Escalas, El Choclo, Nova e Importar ficam atrás de "Mais"
-$('#melMais').onclick = ()=>{ const abre = $('#melEscolha').classList.toggle('aberto'); $('#melMais').setAttribute('aria-expanded', abre); };
 $('#melParar').onclick = ()=>{ stopMelody(); melFeed(t('Parado.')); $('#melStart').focus({preventScroll:true}); };
 segmentar($('#melMode')); melRotuloStart();
 menuEnxuto($('#melMenu'));
@@ -556,14 +567,14 @@ function timedPress(m, when, fromMic){
 
 // Editor
 function openEditor(text, id){
-  stopMelody(); mel.editingId=id;
-  $('#melText').value=text; $('#melErr').textContent=''; $('#melErr').className='feedback bad'; $('#melImport').style.display='none';
+  stopMelody(); mel.editingId=id; rep.origem=rep.tela; repTela('estudo');
+  $('#melText').value=text; $('#melErr').textContent=''; $('#melErr').className='feedback bad';
   $('#melDelete').style.display = id?'inline-block':'none';
   $('#melEditor').style.display='block'; $('#melText').focus();
 }
 $('#melNew').onclick=()=>openEditor(melTemplate(), null);
 $('#melEdit').onclick=()=>openEditor(mel.cur.text, mel.cur.builtin?null:mel.cur.id);
-$('#melCancel').onclick=()=>{ $('#melEditor').style.display='none'; };
+$('#melCancel').onclick=()=>{ $('#melEditor').style.display='none'; repTela(rep.origem); };
 $('#melSave').onclick=()=>{
   const text=$('#melText').value, m=parseMelody(text);
   if(!m.notes.some(n=>!n.rest)){ $('#melErr').textContent='Nenhuma nota reconhecida.'; return; }
@@ -579,7 +590,7 @@ $('#melDelete').onclick=()=>{
   store.set('melodies', customMelodies().filter(x=>x.id!==mel.editingId));
   store.set('acadPartituras', store.get('acadPartituras', []).filter(x=>x.id!==mel.editingId));
   delete state.progress.melodies[mel.editingId]; if(state.progress.academia) delete state.progress.academia[mel.editingId]; saveProgress();
-  loadMelody(BUILTIN_MELODIES[0].id);
+  loadMelody(BUILTIN_MELODIES[0].id); repTela('estante');
 };
 
 /* ---------- Ajustes: as cinco chaves ficam atrás de um botão, que mostra ao lado o que está ligado ---------- */

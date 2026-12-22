@@ -40,7 +40,9 @@ IGUAIS = {'Ana', 'Gmail', 'Outlook', 'Yahoo Mail', 'iCloud Mail', 'UOL Mail', 'G
           'Adiós Nonino', 'Quejas de Bandoneón', 'Oblivion', 'Tangos Ontem, Hoje e Sempre', 'Lucca Mello',
           'bruniinhars', 'Camila García', 'Rodrigo Faller',
           '(display-mode: standalone)', 'MacIntel',  # código do convite para instalar (init.js)
-          'RepeTCHÊ', 'BanDoly', 'Doly Costa', 'Muy bueno!', 'La Cumparsita', 'Tico-tico no fubá'}  # nome do jogo e a fala do gaúcho: iguais em todos os idiomas
+          'RepeTCHÊ', 'BanDoly', 'Doly Costa', 'Muy bueno!', 'La Cumparsita', 'Tico-tico no fubá',
+          'Suipacha', 'El Cuzquito', 'Libertango', 'Astor Piazzolla', 'Por una cabeza', 'El día que me quieras', 'João e Maria', 'Tango do covil', 'Piano', 'Files',
+          'Gerardo Matos Rodríguez, 1916', 'Zequinha de Abreu, 1917'}  # nome do jogo e a fala do gaúcho: iguais em todos os idiomas
 NAO_E_TEXTO.append(re.compile(r'^[A-Za-zÀ-ÿ]{1,3}[#♯♭b]?\d'))
 NAO_E_TEXTO.append(re.compile(r'^[a-z_]+(,[a-z_]+)+$'))  # listas de colunas do banco: turma_id,nome  # Sol4, Bb5, Dó4:4, Mi4:8t…
 NAO_E_TEXTO.append(re.compile(r'^(scale|rotate)\(|^\{\}px \{\}px$|^dirpill '))

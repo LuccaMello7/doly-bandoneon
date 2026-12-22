@@ -73,8 +73,8 @@ function fillScaleStarts(){
 $('#scType').innerHTML = Object.entries(SCALE_TYPES).map(([k,t])=>`<option value="${k}">${t.name}</option>`).join('');
 $('#scType').onchange = fillScaleTonics;
 ['#scTonic','#scHand','#scOct'].forEach(id=>$(id).onchange=()=>{ fillScaleStarts(); renderScaleGrid(); });
-$('#scaleOpen').onclick = ()=>{ const c=$('#scaleCard'); const show=c.style.display==='none'; c.style.display=show?'block':'none'; if(show){ fillScaleTonics(); c.scrollIntoView({block:'start', behavior:'smooth'}); } };
-$('#scClose').onclick = ()=>{ $('#scaleCard').style.display='none'; };
+$('#scaleOpen').onclick = ()=>{ rep.origem = rep.tela; repTela('estudo'); $('#melEditor').style.display='none'; $('#scaleCard').style.display='block'; fillScaleTonics(); };
+$('#scClose').onclick = ()=>{ $('#scaleCard').style.display='none'; repTela(rep.origem); };
 $('#scGo').onclick = ()=>loadScale($('#scType').value, +$('#scTonic').value, $('#scHand').value, +$('#scOct').value, +$('#scStart').value, $('#scDir').value);
 
 const scaleId = (type, pc, hand, octs) => `esc:${type}:${pc}:${hand}:${octs}`;
@@ -88,8 +88,8 @@ function loadScale(type, pc, hand, octs, start, dirMode){
   const m = {title:`Escala: ${title}`, desc:plural(octs, `${octs} oitava`, `${octs} oitavas`), hand, bpm:72, notes, bad:[],
     id:scaleId(type,pc,hand,octs), builtin:true, guide:{type, pc, hand, octs, start, dirMode}, // parâmetros guardados para refazer ao trocar o idioma
     text:`título: Escala: ${title}\nmão: ${hand==='left'?'esquerda':'direita'}\nbpm: 72\n${notes.map(tok).join(' ')}`};
-  fingerMelody(m); mel.cur = m;
-  $('#melEditor').style.display='none'; $('#melImport').style.display='none'; $('#scaleCard').style.display='none'; $('#melPlayer').style.display='block';
+  fingerMelody(m); mel.g = -1; mel.cur = m; repMesa(); repTela('estudo');
+  $('#melEditor').style.display='none'; $('#scaleCard').style.display='none'; $('#melPlayer').style.display='block';
   if($('#melMode').value==='listen') $('#melMode').value='wait';
   renderMelList(); renderMelPlayer();
 }
