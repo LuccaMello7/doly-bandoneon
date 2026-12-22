@@ -237,7 +237,7 @@ Vale até 599px de largura (`css/app.css`, "Celular: o teclado primeiro").
 - **A aba é o título:** nas telas de prática o cabeçalho some (continua para leitor de tela).
 - **Praticando, só a prática:** topo, abas e barra de baixo saem; "Parar" acompanha a rolagem. Na Academia só a barra de baixo sai, porque lá o exercício começa com um toque num botão e a tela não pode pular.
 - **Celular baixo (até 740px):** a pauta das Melodias e os rótulos cedem a vez ao teclado.
-- **Início:** só o essencial. Vídeos, Melodias com partitura e a lista de etapas ficam para o computador e para as páginas próprias.
+- **Início:** as cenas ficam do tamanho do conteúdo; só a primeira ocupa a tela inteira.
 - **Alvos de toque:** 48px; idiomas com 48px de altura e 44px de largura.
 
 ## Elevation & Depth
@@ -359,9 +359,7 @@ O teclado Rheinische 142 inteiro, tocável. Cada mão é uma placa quase preta (
 
 ### Movimento que responde (desde 2026-11-11)
 - **Anel no toque:** todo botão tocado (Início e teclados do app) solta um anel na cor do fole que cresce e some em .6s; no celular, vibração de 8 ms.
-- **Fole que respira (Início):** as pregas abrem enquanto há nota soando com o fole abrindo e fecham com o fole fechando (`--ar`, 0 a 1). No Teclado, a simulação do ar já fazia isso.
 - **Visor:** a nota nova sobe 7px ao entrar.
-- **Partitura viva (Início):** as 8 últimas notas tocadas, em clave de sol (Dó4 para cima) ou de fá; a última em lavanda. "Ouvir um trecho de tango" toca a primeira frase de El Choclo no instrumento, acendendo os botões.
 - **Aurora que ouve:** a luz atrás do instrumento cresce e clareia com o volume (`--som`), e para sozinha no silêncio.
 - **Troca de aba:** o conteúdo entra deslizando 28px no sentido do menu.
 - **Números que contam:** Conta, Conquistas (mapa de botões) e Relatórios contam do zero ao abrir.
@@ -408,7 +406,7 @@ Na maquete, mostre pelo menos o estado principal, o "antes de começar" e o celu
 - **Nome da nota sempre à vista** nos teclados do índice, mesmo com os nomes desligados em Ajustes: a tela serve a quem está sem o instrumento na mão. A etiqueta da tecla do computador não aparece ali, porque cobriria o nome.
 - **"Quero tocar"** numera as paradas até uma música: a feita em lavanda com o sinal de certo, a da vez em osso, as outras só com contorno. O que não faz parte do caminho apaga para 42%.
 - **Um verde só:** o botão de ir da prega aberta. Em tela baixa ele sobe para antes da prova.
-- **No Início,** um cartão com o fole pequeno leva ao índice e mostra a mesma luz.
+- **No Início** de quem volta, a porta "Aprender" leva ao índice.
 
 ## Repertório (Melodias, desde 2026-12-22)
 
@@ -432,9 +430,24 @@ As quatro abas de Tocar (Livre, Melodias, Acordes, Afinador) são um palco só, 
 - **O resto fica abaixo da dobra** (`.tc-mais`): partitura inteira, "Deixar mais fácil", lista de formas. As opções raras ficam na engrenagem de cada aba.
 - **No celular** aparece uma mão por vez, a velocidade é uma lista e "Ouvir" é só o ícone.
 
+## Início: um dia no pampa (desde 2026-12-22)
+
+A página inicial é uma paisagem só, presa na tela (`js/inicio.js`, `css/inicio.css`). Rolar muda a hora: amanhece, entardece, anoitece e amanhece de novo.
+- **O gaúcho anda com a pessoa** de cena em cena, com uma frase curta por cena. Ele nunca fala em voz alta sozinho: a voz só responde ao que a pessoa toca, e espera a nota acabar.
+- **Toca-se antes de ler.** A primeira cena é um botão, o mesmo botão com o fole fechando e quatro notas da Ode à Alegria. As três perguntas só abrem no botão verde.
+- **Cada cena mostra uma área funcionando,** não um print dela: a melodia que vira coxilha (Tocar), três rodadas (RepeTCHÊ), a luz que enfraquece (Academia).
+- **O caminho é um varal:** uma lâmpada por parada, acesa quando feita, com anel lavanda na escolhida.
+- **Quem volta vê três cenas:** os 5 minutos de hoje (uma lâmpada por dia da semana no varal), a parada em que está e quatro portas. Para essa pessoa o céu segue o relógio.
+- **O céu é a hora, nunca a direção do fole.** Azul e laranja ficam só no fole, nas barras e nas lâmpadas de nota.
+- **Um verde por tela:** Começar. Com a sessão do dia feita, o verde passa para a próxima parada. Os outros botões são em osso (`.pp-osso`) ou fantasma.
+- **Texto sobre a paisagem** precisa de céu escuro atrás ou de um painel ameixa a 60%. O sol nunca fica atrás de um texto.
+- **Os nomes das notas ficam sempre nos botões e nas barras.** Barra estreita leva o nome em cima.
+- **A foto vem primeiro, a animação depois.** Os quadros do gaúcho (2 a 4 MB) só são baixados depois que a página abriu, e nunca em rede lenta ou sem movimento.
+- **No celular** ele ocupa um lugar reservado em cada cena (`.pp-vaga`), e não há sol.
+
 ## RepeTCHÊ no galpão (desde 2026-12-22)
 
-O gaúcho toca, a pessoa repete, e a cada rodada entra mais uma nota (`js/eco.js`, `js/gaucho.js`, `css/eco.css`). É a seção mais lúdica do site e a única com personagem.
+O gaúcho toca, a pessoa repete, e a cada rodada entra mais uma nota (`js/eco.js`, `js/gaucho.js`, `css/eco.css`). É a seção mais lúdica do site; o personagem dela também recebe a pessoa no Início.
 - **O gaúcho é o maior elemento da tela** e age o tempo todo: o fole dele abre e fecha com as notas (o mesmo lado que a pessoa vai usar), ele fala, estranha o erro, sorri, tira o chapéu e responde ao toque. Um jeito por acontecimento; nunca um laço sem motivo.
 - **O corte dele é limpo:** os quadros saem sempre do vídeo original em alta, com transparência. Nunca ampliar os quadros nem usar os vídeos pequenos antigos.
 - **O balão** traz uma frase curta por vez, no "tu" gaúcho em português e no voseo em espanhol. O que é instrução continua escrito também fora dele.
@@ -445,7 +458,7 @@ O gaúcho toca, a pessoa repete, e a cada rodada entra mais uma nota (`js/eco.js
 - **Os nomes das notas ficam sempre nos botões,** nas três ajudas (Com luzes, Só o fole, De ouvido).
 - **Um verde só:** Começar na sala; no fim, a próxima fase ou, se faltou cuia, Jogar de novo.
 - **Para relembrar:** fase feita volta depois de 1, 3 e 7 dias, três por vez no máximo. Nada do que foi feito se perde.
-- **No Início** ele tem uma vitrine na largura toda. O botão dela é em osso: o verde continua sendo o de praticar.
+- **No Início** ele é o anfitrião da página, e uma cena deixa jogar três rodadas. O botão dela é em osso: o verde continua sendo o de começar.
 - **Sem movimento,** ele fica num quadro parado por jeito, e o jogo é o mesmo.
 
 ### Telas longas no celular

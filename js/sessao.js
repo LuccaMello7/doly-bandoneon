@@ -32,8 +32,8 @@ function sessaoPartesHtml(plano, feitas, res){
 function renderSessao(){
   const s = sessaoHoje(), feitas = s ? s.feitas : 0, pronta = feitas>=3;
   $('#v-inicio').classList.toggle('sess-feita', pronta);
-  $('#sessTit').textContent = pronta ? 'Sessão de hoje feita' : 'Praticar 5 minutos';
-  $('#sessSub').textContent = pronta ? 'Amanhã o app monta outra. Se quiser continuar, siga o seu caminho ou faça mais uma.' : 'O app escolheu três partes curtas para hoje. É só começar.';
+  $('#sessSub').hidden = !pronta; $('#sessSub').textContent = pronta ? 'Amanhã o app monta outra. Se quiser continuar, siga o seu caminho ou faça mais uma.' : '';
+  iniSaudar();
   $('#sessPartes').innerHTML = sessaoPartesHtml(s ? s.plano : sessaoMontar(), feitas, s ? s.res : []);
   $('#sessBtnTxt').textContent = pronta ? 'Fazer mais uma' : feitas ? t('Continuar na parte {}', feitas+1) : 'Começar';
 }

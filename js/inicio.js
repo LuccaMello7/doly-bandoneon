@@ -1,286 +1,322 @@
-/* ================== Tela Início ================== */
-// O Início é o próprio instrumento: as duas mãos do bandoneon (o mapa de state.layout, o mesmo do Teclado) e o fole
-// no meio. Tocar segura a nota como no Teclado (startVoice/stopVoice); trocar o fole (chave ou Espaço) troca o nome
-// dos 71 botões em cascata, da esquerda para a direita. Quem chega vê a apresentação e o caminho; quem já praticou
-// (classe "volta", posta por renderInicio) vê a próxima etapa, a sequência de dias e o "Praticar hoje".
-// Desenho: .impeccable/surfaces/index-html.md (mundo do Doppler, aprovado pelo dono em 2026-11-10).
+/* ================== Tela Início: "Um dia no pampa" ================== */
+// Uma paisagem só, presa na tela: rolar a página muda a hora (do amanhecer à noite, e amanhece de novo), e o gaúcho
+// (js/gaucho.js) anda de cena em cena. Quem chega tem sete cenas, com três teclados que tocam de verdade; quem já praticou
+// (classe "volta", posta por renderInicio) tem três: os 5 minutos de hoje, a parada em que está e as portas das áreas.
+// Para quem volta, o céu segue o relógio. Visual em css/inicio.css; regras em DESIGN.md, "Início: um dia no pampa".
 
-const ini = {fole:'open', ativos:{}, demo:null, ar:.5};
-let iniDemo = true; // primeira impressão: um botão já aparece tocado (some no primeiro toque)
-const iniEl = {left:$('#iniMaoEsq'), right:$('#iniMaoDir')};
-const iniBotoes = []; // {b, mao, el, span, x}
+const iniSec = $('#v-inicio'), iniVolta = () => iniSec.classList.contains('volta'), iniCel = () => innerWidth<1000;
+const iniEspera = ms => new Promise(r=>setTimeout(r, ms));
 
-function iniMontar(){
-  iniBotoes.length = 0;
-  for(const mao of ['left','right']){
-    const area = iniEl[mao]; area.innerHTML = '';
-    if(!area.dataset.dedo){ area.dataset.dedo = '1'; tocarMaisPerto(area, ()=>iniBotoes.filter(it=>it.mao===mao).map(it=>({el:it.el, press:e=>{ e.preventDefault(); iniTocar(it); }, release:()=>iniSoltar(it)}))); }
-    const lista = state.layout[mao], maxY = Math.max(...lista.map(b=>b.y)), alt = mao==='left' ? 4.29 - .82 : maxY;
-    const dy = (alt - maxY) / 2; // a mão esquerda é mais baixa: fica centrada na mesma altura da direita
-    for(const b of lista){
-      const el = document.createElement('button');
-      el.type = 'button'; el.className = 'ini-k';
-      el.style.setProperty('--x', b.x); el.style.setProperty('--y', b.y + Math.max(0, dy)); // o CSS posiciona (no celular as fileiras se afastam)
-      const span = document.createElement('span'); el.appendChild(span);
-      const item = {b, mao, el, span, x: b.x + (mao==='right' ? 9 : 0)};
-      el.addEventListener('pointerdown', e=>{ e.preventDefault(); el.setPointerCapture && el.setPointerCapture(e.pointerId); iniTocar(item); });
-      for(const ev of ['pointerup','pointercancel','lostpointercapture']) el.addEventListener(ev, ()=>iniSoltar(item));
-      el.addEventListener('keydown', e=>{ if((e.key==='Enter' || e.key===' ') && !e.repeat){ e.preventDefault(); e.stopPropagation(); iniTocar(item); } });
-      el.addEventListener('keyup', e=>{ if(e.key==='Enter' || e.key===' ') iniSoltar(item); });
-      area.appendChild(el); iniBotoes.push(item);
-    }
-  }
-  iniRotular(false);
-  iniMostrarDemo();
+/* ---------- O gaúcho: age, fala no balão e, se a voz estiver ligada, em voz alta ---------- */
+const iniG = criarGaucho($('#iniGauCv')), iniRede = navigator.connection || {}, iniLeve = iniRede.saveData || /2g|3g/.test(iniRede.effectiveType || '');
+let iniTCalmo = 0, iniTVoz = 0;
+const iniCalmo = (ms=900) => { clearTimeout(iniTCalmo); iniTCalmo = setTimeout(()=>iniG.jeito('parado'), ms); };
+// a frase no balão; com aviso=true ela também chega ao leitor de tela (as que dizem o que fazer)
+function iniDiz(pt, aviso){
+  const b = $('#iniBalao'), txt = pt ? t(pt) : ''; if(aviso) $('#iniAviso').textContent = txt;
+  if(b.dataset.pt===pt && b.textContent===txt) return;
+  b.dataset.pt = pt; b.textContent = txt; b.classList.remove('novo'); void b.offsetWidth; b.classList.add('novo');
 }
-// Nomes dos botões na direção atual do fole; ao trocar, em cascata (sem animação: troca direto)
-function iniRotular(animar){
-  for(const it of iniBotoes){
-    const m = it.b[ini.fole], txt = noteName(m);
-    it.el.setAttribute('aria-label', t('{} abrindo, {} fechando', noteName(it.b.open), noteName(it.b.close)));
-    if(!animar || movReduzido()){ it.span.textContent = txt; continue; }
-    setTimeout(()=>{ it.span.classList.add('sai'); setTimeout(()=>{ it.span.textContent = txt; it.span.classList.remove('sai'); }, 140); }, it.x * 34);
-  }
-}
-function iniTrocaFole(d){
-  d = d || (ini.fole==='open' ? 'close' : 'open'); if(d===ini.fole) return;
-  // nota segurada: solta e toca a do outro lado, como no instrumento
-  const segurados = iniBotoes.filter(it=>ini.ativos[it.mao+it.b.id]);
-  segurados.forEach(it=>stopVoice('ini'+it.mao+it.b.id, true));
-  ini.fole = d; $('#iniInst').dataset.fole = d;
-  $$('#iniInst .ini-chave button').forEach(b=>b.setAttribute('aria-pressed', b.dataset.fole===d));
-  segurados.forEach(it=>{ startVoice('ini'+it.mao+it.b.id, it.b[d], it.mao); iniVisor(it); });
-  iniGuiaFole();
-  if(ini.demo && !segurados.length) iniVisor(ini.demo);
-  iniRotular(true);
-}
-// O bisonoro sem ler nada: Fá#4 aceso e o visor com as duas notas do botão. Trocar o fole mostra a outra nota;
-// o primeiro toque num botão desfaz a encenação.
-function iniMostrarDemo(){
-  if(!iniDemo) return;
-  const it = iniBotoes.find(x=>x.mao==='right' && x.b.open===66 && x.b.close===67) || iniBotoes.find(x=>x.mao==='right' && x.b.open!==x.b.close);
-  if(!it) return;
-  iniBotoes.forEach(x=>x.el.classList.remove('demo'));
-  it.el.classList.add('demo'); ini.demo = it; iniVisor(it);
-}
-function iniFimDemo(){ iniDemo = false; if(ini.demo) ini.demo.el.classList.remove('demo'); ini.demo = null; }
-function iniVisor(it){
-  const n = $('#iniNota'), nome = noteName(it.b[ini.fole]); n.classList.remove('vazio');
-  if(n.textContent !== nome){ n.textContent = nome; n.classList.remove('muda'); void n.offsetWidth; n.classList.add('muda'); } // a nota nova sobe
-  $('#iniAbre').textContent = noteName(it.b.open); $('#iniFecha').textContent = noteName(it.b.close);
-}
-function iniTocar(it){
-  contarFunil('tocou'); iniFimDemo(); iniGuiaToque(it); $('#iniConvite').classList.add('some'); // tocou: o convite acima do instrumento sai
-  const k = it.mao + it.b.id; if(ini.ativos[k]) return;
-  ini.ativos[k] = true; it.el.classList.add('on');
-  startVoice('ini'+k, it.b[ini.fole], it.mao);
-  iniVisor(it);
-  anelToque(it.el); vibrar('toque'); iniRespirar(); iniPautaNota(it.b[ini.fole]); auroraViva($('#v-inicio .ini-palco'));
-}
-function iniSoltar(it){
-  const k = it.mao + it.b.id; if(!ini.ativos[k]) return;
-  delete ini.ativos[k]; it.el.classList.remove('on'); stopVoice('ini'+k);
-}
-// Teclado do computador (js/controles.js): com o mapa ligado, as teclas tocam estes botões quando o Início está aberto
-const iniKb = {};
-for(const mao of ['left','right']) iniKb[mao] = {
-  hand: mao,
-  tocar: id=>{ const it = iniBotoes.find(x=>x.mao===mao && x.b.id===id); if(it) iniTocar(it); },
-  soltar: id=>{ const it = iniBotoes.find(x=>x.mao===mao && x.b.id===id); if(it) iniSoltar(it); },
-};
-$$('#iniInst .ini-chave button').forEach(b=>b.addEventListener('click', ()=>iniTrocaFole(b.dataset.fole)));
-window.addEventListener('blur', ()=>iniBotoes.forEach(iniSoltar));
-iniMontar();
+// a voz espera a nota acabar: nunca fala por cima do que a pessoa toca
+function iniFalaDepois(chave, ms=600){ clearTimeout(iniTVoz); iniTVoz = setTimeout(()=>{ if(!iniTeclados.some(k=>k.ativos.size)) ecoVoz(chave); }, ms); }
+// Os quadros dele (2 a 4 MB) vêm só depois que a página terminou de abrir; até lá, e em rede lenta ou sem animação, fica a foto
+function iniChamaGaucho(){ if(iniLeve || movReduzido() || currentView!=='inicio') return; carregarGaucho().then(ok=>{ if(ok && currentView==='inicio') iniG.sauda(); }); }
+addEventListener('load', ()=>setTimeout(iniChamaGaucho, 1200));
+iniSec.addEventListener('pointerdown', ()=>{ if(!iniLeve && ecoCfg.voz) carregarFalas(); }, {once:true});
+$('#iniGauBt').onclick = ()=>{ ac(); iniG.jeito('fala'); iniDiz('Muy bueno!'); if(ecoCfg.voz) gauchoVoz(); iniCalmo(1250); };
 
-/* ---------- O fole respira: enquanto há nota soando, as pregas abrem (fole abrindo) ou fecham (fechando) ---------- */
-let iniArRaf = 0, iniArT = 0;
-function iniRespirar(){
-  if(iniArRaf || movReduzido()) return;
-  iniArT = performance.now();
-  const passo = agora=>{
-    const n = Object.keys(ini.ativos).length + (iniTrecho.tocando ? 1 : 0), dt = Math.min(.05, (agora - iniArT) / 1000); iniArT = agora;
-    if(!n){ iniArRaf = 0; return; }
-    ini.ar = Math.max(0, Math.min(1, ini.ar + (ini.fole==='open' ? 1 : -1) * dt * .16 * Math.min(3, n)));
-    $('#iniInst').style.setProperty('--ar', ini.ar.toFixed(3));
-    iniArRaf = requestAnimationFrame(passo);
+/* ---------- Um teclado pequeno, de uma mão, com os nomes sempre à vista ---------- */
+// O mapa é o da pessoa (state.layout). Tocar segura a nota, como no Teclado. aoTocar(id, midi) conta o que foi tocado.
+const iniTeclados = [];
+function iniTeclado(id, mao, aoTocar){
+  const el = $(id), cx = el.closest('.pp-kbx'), rot = cx.querySelector('.pp-fole'), chave = `kb-ini${iniTeclados.length}-`;
+  let L = [], ks = {};
+  const k = {hand:mao, dir:'open', ativos:new Set(),
+    botao: b => ks[b], midi: b => L.find(x=>x.id===b)[k.dir],
+    acha: (m, dir='open') => { const b = L.find(x=>x[dir]===m); return b ? b.id : null; },
+    monta(){
+      if(L===state.layout[mao] && el.children.length) return;
+      L = state.layout[mao]; ks = {}; el.innerHTML = '';
+      for(const b of L){
+        const d = document.createElement('button'); d.type = 'button'; d.className = 'pp-k'; d.dataset.b = b.id; ks[b.id] = d; el.appendChild(d);
+        d.addEventListener('pointerdown', e=>{ e.preventDefault(); if(d.setPointerCapture) d.setPointerCapture(e.pointerId); k.tocar(b.id); });
+        for(const ev of ['pointerup','pointercancel','lostpointercapture']) d.addEventListener(ev, ()=>k.soltar(b.id));
+        d.addEventListener('keydown', e=>{ if((e.key==='Enter' || e.key===' ') && !e.repeat){ e.preventDefault(); e.stopPropagation(); k.tocar(b.id); } });
+        d.addEventListener('keyup', e=>{ if(e.key==='Enter' || e.key===' ') k.soltar(b.id); });
+      }
+      k.rotula(false); k.mede();
+    },
+    mede(){
+      const w = el.clientWidth; if(!w || !L.length) return;
+      const mx = Math.max(...L.map(b=>b.x)), my = Math.max(...L.map(b=>b.y)), d = Math.min(w/(mx+1)*.88, 62), s = (w-d)/mx, sy = s*1.1;
+      el.style.setProperty('--d', d + 'px'); el.style.height = my*sy + d + 4 + 'px';
+      for(const b of L){ ks[b.id].style.left = b.x*s + 'px'; ks[b.id].style.top = b.y*sy + 'px'; }
+    },
+    // trocar o fole troca os nomes em cascata, da esquerda para a direita
+    rotula(animar){
+      cx.dataset.fole = k.dir; rot.textContent = t(k.dir==='open' ? 'Abrindo' : 'Fechando');
+      for(const b of L){ const d = ks[b.id], txt = noteName(b[k.dir]); d.setAttribute('aria-label', t('{} abrindo, {} fechando', noteName(b.open), noteName(b.close)));
+        if(animar && !movReduzido()) setTimeout(()=>{ d.textContent = noteName(b[k.dir]); }, b.x*28); else d.textContent = txt; }
+    },
+    fole(dir){ // a nota segurada passa para o outro lado, como no instrumento
+      if(dir===k.dir) return; k.ativos.forEach(b=>stopVoice(chave + b, true)); k.dir = dir; k.rotula(true); k.ativos.forEach(b=>startVoice(chave + b, k.midi(b), mao));
+    },
+    alvo(b){ el.querySelectorAll('.alvo').forEach(x=>x.classList.remove('alvo')); if(b && ks[b]) ks[b].classList.add('alvo'); },
+    marca(b, c, ms=320){ const d = ks[b]; if(!d) return; d.classList.add(c); setTimeout(()=>d.classList.remove(c), ms); },
+    tocar(b){
+      if(k.ativos.has(b) || !ks[b]) return; contarFunil('tocou'); clearTimeout(iniTVoz); gauchoCala(); iniParaOde();
+      k.ativos.add(b); ks[b].classList.add('toca'); startVoice(chave + b, k.midi(b), mao); anelToque(ks[b]); vibrar('toque');
+      iniG.sopra(k.dir, .45); iniCalmo(); aoTocar(b, k.midi(b));
+    },
+    soltar(b){ if(!k.ativos.delete(b)) return; ks[b].classList.remove('toca'); stopVoice(chave + b); },
   };
-  iniArRaf = requestAnimationFrame(passo);
+  tocarMaisPerto(el, ()=>L.map(b=>({el:ks[b.id], press:e=>{ e.preventDefault(); k.tocar(b.id); }, release:()=>k.soltar(b.id)})));
+  if('ResizeObserver' in window) new ResizeObserver(k.mede).observe(el);
+  iniTeclados.push(k); k.monta(); return k;
 }
+const iniSoltarTudo = () => iniTeclados.forEach(k=>[...k.ativos].forEach(k.soltar));
+window.addEventListener('blur', iniSoltarTudo);
 
-/* ---------- Partitura viva: as últimas notas tocadas, na clave de sol (Dó4 para cima) ou na de fá ---------- */
-const iniNotas = [], INI_PAUTA_MAX = 8;
-function iniPautaNota(midi){
-  iniNotas.push(midi); if(iniNotas.length > INI_PAUTA_MAX) iniNotas.shift();
-  $('#iniPautaDica').hidden = true; iniPautaRender(true);
+// A Ode à Alegria (Beethoven, domínio público), do repertório: a primeira frase, com o fole e o botão sugeridos pelo app
+let iniOdeNotas = null;
+function iniOde(){
+  if(iniOdeNotas) return iniOdeNotas;
+  const m = parseMelody(melodiaPronta('ode')); buildTimeline(m); fingerMelody(m);
+  let soma = 0; iniOdeNotas = m.notes.filter(n=>!n.rest && n.btn && (soma += n.beats) <= 16).map(n=>({midi:n.midi, dir:n.dir, beats:n.beats, id:n.btn.id}));
+  return iniOdeNotas;
 }
-function iniPautaRender(nova){
-  if(typeof pautaSVG !== 'function') return; // teoria.js carrega depois; o primeiro desenho vem no DOMContentLoaded
-  const n = iniNotas.length, W = 540, x = i => 104 + i * 54;
-  const nota = (m, i) => ({...dDoMidi(m), x:x(i), semHaste:true, cls:(i === n-1 ? 'ultima' : '') + (nova && i === n-1 ? ' entra' : '')});
-  const sol = iniNotas.map((m, i)=>m >= 60 ? nota(m, i) : null).filter(Boolean), fa = iniNotas.map((m, i)=>m < 60 ? nota(m, i) : null).filter(Boolean);
-  $('#iniPauta').innerHTML = pautaSVG('sol', sol, W) + pautaSVG('fa', fa, W);
-  $('#iniPauta').setAttribute('aria-label', n ? t('Notas tocadas: {}', iniNotas.map(noteName).join(', ')) : t('As notas que você tocou, na partitura'));
-}
-document.addEventListener('DOMContentLoaded', ()=>iniPautaRender(false));
+// as quatro primeiras notas dela, todas abrindo o fole (Mi, Mi, Fá, Sol)
+const iniQuatro = () => iniOde().slice(0, 4).map(n=>({midi:n.midi, id:n.dir==='open' ? n.id : iniOla1.acha(n.midi)}));
 
-/* ---------- Ouvir um trecho de tango: a introdução de El Choclo (Villoldo, 1903, domínio público) no instrumento ---------- */
-const iniTrecho = {tocando:false, timers:[]};
-function iniPararTrecho(){
-  iniTrecho.timers.forEach(clearTimeout); iniTrecho.timers = []; iniTrecho.tocando = false;
-  iniBotoes.forEach(x=>{ if(!ini.ativos[x.mao + x.b.id]) x.el.classList.remove('on'); });
-  const b = $('#iniTrechoBtn'); b.textContent = t('Ouvir um trecho de tango'); botaoRodando(b, false);
+/* ---------- Cena 1: o primeiro minuto ----------
+   Um botão; o mesmo botão com o fole fechando (outra nota: o bisonoro); quatro notas da Ode. Vem antes de qualquer pergunta:
+   as três perguntas (js/trilha.js) abrem no botão verde. Segurar o botão e trocar o fole também conta. */
+const iniGuia = {passo:0, qi:0, alvo:null};
+const iniOla1 = iniTeclado('#iniKbOla', 'right', (id, midi)=>{
+  if(iniGuia.passo===0 && id===iniGuia.alvo && iniOla1.dir==='open'){ iniGuia.passo = 1; iniOla1.alvo(); $('#iniFole').classList.add('chama'); iniDiz('Isso! Agora fecha o fole.', true); iniFalaDepois('isso'); }
+  else if(iniGuia.passo===1 && id===iniGuia.alvo && iniOla1.dir==='close') iniGuiaBisonoro();
+  else if(iniGuia.passo===2 && iniOla1.dir==='open' && midi===iniQuatro()[iniGuia.qi].midi){
+    if(++iniGuia.qi===4){ iniGuia.passo = 3; iniOla1.alvo(); iniG.jeito('festa'); iniDiz('Bah, que lindo! Isso já é Beethoven.', true); iniFalaDepois('lindo'); iniCalmo(2600); }
+    else iniOla1.alvo(iniQuatro()[iniGuia.qi].id); }
+  iniGuiaRender();
+});
+function iniGuiaBisonoro(){
+  iniGuia.passo = 2; iniGuia.qi = 0; iniOla1.alvo(); iniDiz('Viu? O mesmo botão deu outra nota. Abre de novo!', true); $('#iniFole').classList.add('chama');
+  if(!store.get('guiaInicio', false)){ store.set('guiaInicio', true); contarUso('guia-inicio'); renderTrilha(); }
 }
-$('#iniTrechoBtn').onclick = ()=>{
-  if(iniTrecho.tocando){ iniPararTrecho(); return; }
-  ac(); carregarSons(); iniFimDemo();
-  const m = parseMelody(melodiaPronta('choclo-intro')); buildTimeline(m); fingerMelody(m);
-  const notas = m.notes.filter(n=>!n.rest && n.btn), fimFrase = notas.findIndex(n=>n.beats >= 1); // a primeira frase, até a nota longa
-  const frase = notas.slice(0, fimFrase >= 0 ? fimFrase + 1 : 13), spb = 60 / (m.bpm || 72), t0 = AC.currentTime + .15, inicio = frase[0].t;
-  iniTrecho.tocando = true; const b = $('#iniTrechoBtn'); b.textContent = t('Parar'); botaoRodando(b, true);
-  frase.forEach(n=>{
-    const quando = (n.t - inicio) * spb;
-    playNote(n.midi, n.beats * spb * .9, n.hand, t0 + quando);
-    iniTrecho.timers.push(setTimeout(()=>{
-      if(n.dir && n.dir !== ini.fole) iniTrocaFole(n.dir);
-      const it = iniBotoes.find(x=>x.mao === n.hand && x.b.id === n.btn.id); if(!it) return;
-      it.el.classList.add('on'); anelToque(it.el); iniVisor(it); iniPautaNota(n.midi); iniRespirar(); auroraViva($('#v-inicio .ini-palco'));
-      iniTrecho.timers.push(setTimeout(()=>{ if(!ini.ativos[it.mao + it.b.id]) it.el.classList.remove('on'); }, n.beats * spb * 850));
-    }, 150 + quando * 1000));
-  });
-  const fim = Math.max(...frase.map(n=>n.t - inicio + n.beats));
-  iniTrecho.timers.push(setTimeout(()=>{ iniPararTrecho(); avisar(`<span>${t('Esse foi o começo de El Choclo, de 1903. Quer tocar? Experimente o RepeTCHÊ: o bandoneon toca e você repete.')}</span>`); }, 400 + fim * spb * 1000));
-};
-ganchosAba.push(v=>{ if(v !== 'inicio' && iniTrecho.tocando) iniPararTrecho(); });
-
-/* ---------- Minuto guiado: o bisonoro em três passos (primeira visita) ----------
-   Vem antes de qualquer pergunta: a pessoa toca primeiro, e as três perguntas (js/trilha.js) abrem no fim, para montar o caminho.
-   1. toque o botão aceso → 2. troque o fole e toque o mesmo botão → 3. "nota diferente!" e o convite para montar o caminho.
-   Segurar o botão e trocar o fole também conta. Feito ou pulado, não aparece mais (store 'guiaInicio'). */
-const guia = {passo:0, alvo:null, fole:null};
-function iniGuiaMostrar(){
-  if(store.get('guiaInicio', false) || !ini.demo){ $('#iniGuia').hidden = true; return; }
-  guia.alvo = ini.demo; guia.passo = 1; iniGuiaRender();
+function iniGuiaRender(){ $$('#iniPassos li').forEach((l, i)=>{ l.classList.toggle('on', i===iniGuia.passo); l.classList.toggle('ok', i<iniGuia.passo); }); }
+function iniGuiaComeca(){
+  const R = state.layout.right, b = R.find(x=>x.open===60 && x.close!==60) || R.find(x=>x.open!==x.close) || R[0];
+  Object.assign(iniGuia, {passo:0, qi:0, alvo:b.id}); $('#iniFole').classList.remove('chama'); iniOla1.fole('open'); iniOla1.alvo(b.id); iniGuiaRender();
 }
-function iniGuiaRender(){
-  const box = $('#iniGuia'); box.hidden = !guia.passo; $('#v-inicio').classList.toggle('guiando', !!guia.passo);
-  $$('#iniInst .ini-chave button').forEach(b=>b.classList.toggle('guia', guia.passo===2 && b.dataset.fole!==ini.fole && ini.fole===guia.fole));
-  if(!guia.passo) return;
-  $$('#iniGuia .ini-guia-pontos li').forEach((li, i)=>{ li.classList.toggle('feito', i < guia.passo - 1); li.classList.toggle('atual', i === guia.passo - 1); });
-  iniBotoes.forEach(x=>x.el.classList.remove('guia'));
-  if(guia.passo < 3 && guia.alvo) guia.alvo.el.classList.add('guia');
-  const dir = d => d==='open' ? t('abrindo') : t('fechando'), b = guia.alvo.b;
-  const [forte, resto] = guia.passo === 1 ? [t('Toque o botão aceso.'), t('Ele fica na mão direita. Ouça a nota.')]
-    : guia.passo === 2 ? [t('Agora troque o fole e toque o mesmo botão.'), t(innerWidth<TECLADO_CELULAR ? 'Use a chave {}, embaixo do teclado.' : 'Use a chave {} ou a tecla Espaço.', ini.fole==='open' ? t('Fechando') : t('Abrindo'))]
-    : [t('Nota diferente!'), t('O mesmo botão deu {} {} e {} {}. Cada botão dá duas notas: uma abrindo o fole, outra fechando. Isso é o bisonoro.',
-        noteName(b.open), dir('open'), noteName(b.close), dir('close'))];
-  $('#iniGuiaTxt').innerHTML = `<b>${escHtml(forte)}</b> ${escHtml(resto)}`;
-  $('#iniGuiaAcoes').innerHTML = guia.passo === 3
-    ? `<button type="button" class="btn-vai" id="iniGuiaLicao">${t(perfilAluno() ? 'Começar a primeira lição' : 'Montar o meu caminho')}<svg aria-hidden="true"><use href="#i-arrow"/></svg></button><button type="button" class="btn-fantasma" id="iniGuiaLivre">${t('Tocar à vontade')}</button>` : '';
-  $('#iniGuiaPular').hidden = guia.passo === 3;
-  if(guia.passo === 3){ $('#iniGuiaLicao').onclick = ()=>{ iniGuiaFim(); $('#heroCta').click(); }; $('#iniGuiaLivre').onclick = iniGuiaFim; }
-}
-function iniGuiaToque(it){
-  if(!guia.passo || guia.passo === 3 || it !== guia.alvo) return;
-  if(guia.passo === 1){ guia.fole = ini.fole; guia.passo = 2;
-    const c = $('#iniInst .ini-chave'); if(c.getBoundingClientRect().bottom > innerHeight - 96) setTimeout(()=>c.scrollIntoView({block:'nearest', behavior: movReduzido() ? 'auto' : 'smooth'}), 500); } // a chave do fole ficou atrás do menu
-  else if(ini.fole !== guia.fole) iniGuiaConcluir();
+// O fole da primeira cena: a chave na tela ou a barra de espaço (js/atalhos.js)
+function iniTrocaFole(){
+  iniOla1.fole(iniOla1.dir==='open' ? 'close' : 'open'); $('#iniFole').classList.remove('chama'); if(iniG.est!=='festa') iniG.sopra(iniOla1.dir, .5); iniCalmo();
+  if(iniGuia.passo===1 && iniOla1.dir==='close'){ if(iniOla1.ativos.has(iniGuia.alvo)) iniGuiaBisonoro(); else { iniOla1.alvo(iniGuia.alvo); iniDiz('Toca o mesmo botão.', true); } }
+  else if(iniGuia.passo===2 && iniOla1.dir==='open'){ iniOla1.alvo(iniQuatro()[iniGuia.qi].id); iniDiz('Segue a luz: quatro notas.', true); }
   iniGuiaRender();
 }
-function iniGuiaFole(){ // segurando o botão aceso e trocando o fole também vale
-  if(guia.passo === 2 && guia.alvo && ini.fole !== guia.fole && ini.ativos[guia.alvo.mao + guia.alvo.b.id]){ iniGuiaConcluir(); iniGuiaRender(); }
-  else if(guia.passo === 2) iniGuiaRender();
-}
-function iniGuiaConcluir(){ guia.passo = 3;
-  setTimeout(()=>{ if(guia.passo===3 && $('#iniGuia').getBoundingClientRect().top < 64) $('#iniGuia').scrollIntoView({block:'start', behavior: movReduzido() ? 'auto' : 'smooth'}); }, 900); // ouviu a nota: o convite volta à vista
-  store.set('guiaInicio', true); contarUso('guia-inicio'); vibrar && vibrar(30); }
-// o teclado foi refeito (voltou de outra aba): o passo continua, no mesmo botão
-function iniGuiaReligar(){
-  if(!guia.passo) return;
-  guia.alvo = iniBotoes.find(x=>x.mao===guia.alvo.mao && x.b.id===guia.alvo.b.id) || iniBotoes[0]; iniGuiaRender();
-}
-function iniGuiaFim(){ guia.passo = 0; store.set('guiaInicio', true); iniBotoes.forEach(x=>x.el.classList.remove('guia')); iniGuiaRender(); }
-$('#iniGuiaPular').onclick = iniGuiaFim;
-iniGuiaMostrar();
+$('#iniFole').onclick = ()=>{ ac(); iniTrocaFole(); };
 
-/* ---------- O caminho, em quatro partes ---------- */
+/* ---------- O caminho: uma lâmpada por parada, em quatro partes ---------- */
 const INI_PARTES = [
   {t:'Primeiros botões', ids:['conhecer','teclado','bisonoro','microfone','academia','fole']},
   {t:'Ouvido e mapa dos botões', ids:['encontre','ouvido','eco','escala']},
   {t:'Ler música', ids:['teoria-pauta','leitura','teoria-tempo','ritmo','acordes']},
   {t:'Repertório', ids:['melodia','tango','duas','final']},
 ];
-function iniCaminho(es, atual){
-  const idx = id => es.findIndex(e=>e.id===id);
-  $('#iniCaminhoSub').textContent = t('São {} etapas em quatro partes. O app sempre mostra qual é a próxima, e você segue no seu ritmo.', es.length);
-  $('#iniCaminhoLista').innerHTML = INI_PARTES.map(p=>{
-    const lista = es.filter(e=>p.ids.includes(e.id)); if(!lista.length) return '';
-    return `<div class="ini-parte"><h3>${p.t}</h3><span class="ini-qtd">${lista.length===1 ? '1 etapa' : `${lista.length} etapas`}</span>
-      <ol class="ini-etapas">${lista.map(e=>{ const i = idx(e.id), est = (e.feito() ? 'feita' : i===atual ? 'atual' : '') + (e.id==='final' ? ' meta' : '');
-        return `<li class="${est}">${e.t}</li>`; }).join('')}</ol></div>`;
-  }).join('');
+const iniCam = {es:[], atual:0, sel:0};
+function iniCaminho(es, n, atual){
+  const voltou = iniVolta(), N = es.length; Object.assign(iniCam, {es, atual, sel:atual<0 ? N-1 : atual});
+  $('#iniCamTit').textContent = !voltou ? 'Do primeiro botão ao primeiro tango.' : atual<0 ? 'Todas as lâmpadas acesas.' : t('Você está na parada {} de {}.', atual+1, N);
+  $('#iniCamSub').textContent = !voltou ? t('São {} paradas. Cada uma acende uma lâmpada, e o app sempre mostra qual é a próxima.', N)
+    : atual<0 ? 'Caminho completo! A Medalha Doly Costa é sua.' : n ? t(plural(n, 'Já é {} lâmpada acesa. A próxima é esta aqui.', 'Já são {} lâmpadas acesas. A próxima é esta aqui.'), n) : 'A primeira lâmpada está esperando por você.';
+  const partes = INI_PARTES.map(p=>({t:p.t, l:es.filter(e=>p.ids.includes(e.id))})).filter(p=>p.l.length);
+  $('#iniParadas').style.gridTemplateColumns = iniCel() ? '' : partes.map(p=>p.l.length + 'fr').join(' ');
+  $('#iniParadas').innerHTML = partes.map(p=>`<div><div>${p.l.map(e=>{ const i = es.indexOf(e), y = Math.sin(i/Math.max(1, N-1)*Math.PI*2.1 + .5)*26 + 28;
+    return `<button type="button" class="pp-lamp${e.feito() ? ' acesa' : ''}" style="--y:${y.toFixed(1)}px" data-i="${i}" aria-label="${escHtml(`${i+1}. ${t(e.t)}`)}"></button>`; }).join('')}</div><h3>${p.t}</h3></div>`).join('');
+  iniParada(iniCam.sel); iniFio();
 }
+function iniParada(i){
+  const e = iniCam.es[i]; if(!e) return; iniCam.sel = i;
+  $$('#iniParadas .pp-lamp').forEach((l, x)=>l.setAttribute('aria-pressed', x===i));
+  $('#iniParadaTit').textContent = `${i+1}. ${t(e.t)}`; $('#iniParadaTxt').textContent = e.d;
+  const b = $('#iniParadaBt'), feita = e.feito(); b.hidden = !feita && i!==iniCam.atual;
+  b.textContent = feita ? 'Revisar' : i===0 ? 'Começar' : 'Continuar'; b.classList.toggle('vez', !feita);
+}
+$('#iniParadas').addEventListener('click', e=>{ const l = e.target.closest('.pp-lamp'); if(l) iniParada(+l.dataset.i); });
+$('#iniParadaBt').onclick = ()=>{ if(iniCam.sel===iniCam.atual) $('#heroCta').click(); else iniCam.es[iniCam.sel].ir(); };
+// o fio que liga as lâmpadas, de uma ponta à outra da tela (só no computador)
+function iniFio(){
+  const el = $('#iniEstrada'), o = el.getBoundingClientRect(), ls = $$('#iniParadas .pp-lamp'); if(!o.width || iniCel() || !ls.length) return;
+  const q = ls.map(l=>{ const r = l.getBoundingClientRect(); return [r.left - o.left + r.width/2, r.top - o.top + 8]; });
+  q.unshift([-o.left - 20, q[0][1] - 24]); q.push([innerWidth - o.left, q[q.length-1][1] - 50]);
+  el.querySelector('path').setAttribute('d', iniCurva(q));
+}
+const iniCurva = q => 'M' + q[0] + q.slice(1).map((p, i)=>{ const a = q[i], x = (a[0] + p[0])/2; return 'C' + [x, a[1], x, p[1], ...p].join(' '); }).join('');
+if('ResizeObserver' in window) new ResizeObserver(iniFio).observe($('#iniEstrada'));
+
+/* ---------- Cena 3: a melodia é uma coxilha ---------- */
+const iniMorroEl = $('#iniMorro'), iniToca = {vez:0, tocando:false};
+function iniMorro(){
+  const w = iniMorroEl.clientWidth, h = iniMorroEl.clientHeight; if(!w) return;
+  const O = iniOde(), tot = O.reduce((s, n)=>s + n.beats, 0), u = w/(tot + .4), y = m => h*.66 - (m-60)/7*h*.5; let x = u*.2;
+  const p = O.map(n=>{ const r = {x, l:n.beats*u, y:y(n.midi), n}; x += r.l; return r; }), c = p.map(q=>[q.x + q.l/2, q.y + 26]);
+  c.unshift([-w*.09, h+60]); c.push([w+10, c[c.length-1][1] - 20]); iniMorroEl.setAttribute('viewBox', `0 0 ${w} ${h}`);
+  iniMorroEl.innerHTML = `<path class="terra" d="${iniCurva(c)}L${w+10} ${h+60}Z"/>` + p.map((q, i)=>{ const nm = noteName(q.n.midi), meio = q.x + q.l/2;
+    return `<g data-i="${i}" tabindex="0" role="button" aria-label="${nm}, ${t(q.n.dir==='open' ? 'abrindo' : 'fechando')}"><rect x="${q.x+2}" y="${q.y-17}" width="${Math.max(4, q.l-4)}" height="34" rx="${Math.max(2, Math.min(12, q.l/2-3))}" class="${q.n.dir}"/><text x="${meio}" y="${q.l<24 ? q.y-24 : q.y+5}">${q.l<42 ? nm.slice(0, -1) : nm}</text></g>`; }).join('');
+}
+if('ResizeObserver' in window) new ResizeObserver(()=>iniMorro()).observe(iniMorroEl);
+function iniNota(i, seg){
+  const n = iniOde()[i], g = iniMorroEl.querySelector(`[data-i="${i}"]`); iniMorroEl.querySelectorAll('.on').forEach(x=>x.classList.remove('on'));
+  if(g){ g.classList.add('on'); setTimeout(()=>g.classList.remove('on'), seg*1000); }
+  playNote(n.midi, seg*.92, 'right'); iniG.sopra(n.dir, seg); $('#iniAgora').textContent = `${noteName(n.midi)} · ${t(n.dir==='open' ? 'Abrindo' : 'Fechando')}`;
+}
+function iniParaOde(){ if(!iniToca.tocando) return; iniToca.vez++; iniToca.tocando = false; $('#iniOuvir').textContent = 'Ouvir a Ode à Alegria'; $('#iniAgora').textContent = ''; }
+$('#iniOuvir').onclick = async ()=>{
+  if(iniToca.tocando){ iniParaOde(); iniCalmo(200); return; }
+  const eu = ++iniToca.vez; iniToca.tocando = true; $('#iniOuvir').textContent = 'Parar'; ac(); gauchoCala(); await carregarSons();
+  for(let i = 0; i<iniOde().length && eu===iniToca.vez; i++){ const seg = iniOde()[i].beats*.5; iniNota(i, seg); await iniEspera(seg*1000); }
+  if(eu===iniToca.vez){ iniParaOde(); iniG.jeito('festa'); iniCalmo(1500); }
+};
+const iniPegaNota = e => { const g = e.target.closest('g[data-i]'); if(!g) return; iniParaOde(); ac(); contarFunil('tocou'); iniNota(+g.dataset.i, .5); iniCalmo(); };
+iniMorroEl.addEventListener('pointerdown', iniPegaNota);
+iniMorroEl.addEventListener('keydown', e=>{ if(e.key==='Enter' || e.key===' '){ e.preventDefault(); e.stopPropagation(); iniPegaNota(e); } });
+
+/* ---------- Cena 4: três rodadas de RepeTCHÊ, com as quatro primeiras notas da Ode ---------- */
+const iniJogo = {n:0, pos:0, vez:false, id:0};
+$('#iniVaral').innerHTML = Array.from({length:8}, (_, i)=>`<i style="--y:${(Math.sin(i/7*Math.PI)*22 - 6).toFixed(0)}px"></i>`).join('');
+const iniLamps = [...$('#iniVaral').children], iniEcoDiz = txt => { $('#iniEcoTxt').textContent = txt; };
+const iniEco1 = iniTeclado('#iniKbEco', 'right', (id, midi)=>{
+  if(!iniJogo.vez) return; const q = iniQuatro(), certo = q[iniJogo.pos];
+  if(midi===certo.midi){ iniEco1.alvo(); iniEco1.marca(id, 'bom'); iniLamps[iniJogo.pos++].className = 'abre'; if(iniJogo.pos===iniJogo.n) iniPassou(); else iniLamps[iniJogo.pos].className = 'vez'; }
+  else { iniEco1.marca(id, 'ruim'); iniG.jeito('triste'); iniDiz('Opa! É este aqui.', true); iniFalaDepois('opa'); iniEco1.alvo(certo.id); iniCalmo(1100); }
+});
+async function iniRodada(eu){
+  const vivo = () => eu===iniJogo.id && currentView==='inicio';
+  Object.assign(iniJogo, {vez:false, pos:0}); iniLamps.forEach(l=>{ l.className = ''; }); iniEcoDiz(t('Escute')); iniG.jeito('ouve'); iniDiz('Escuta bem…', true);
+  await iniEspera((iniJogo.n===2 ? ecoVoz('escuta')*1000 : 0) + 350);
+  for(let i = 0; i<iniJogo.n; i++){ if(!vivo()) return; const q = iniQuatro()[i]; iniLamps[i].classList.add('abre'); iniEco1.marca(q.id, 'toca', 400); playNote(q.midi, .42, 'right'); iniG.sopra('open', .42); await iniEspera(520); }
+  if(!vivo()) return; iniLamps.forEach(l=>{ l.className = ''; }); iniLamps[0].className = 'vez';
+  iniJogo.vez = true; iniEcoDiz(t('Sua vez: {} notas', iniJogo.n)); iniG.jeito('ouve'); iniDiz('Tua vez, tchê!', true); if(iniJogo.n===2) ecoVoz('tuavez');
+}
+async function iniPassou(){
+  const eu = iniJogo.id; iniJogo.vez = false; iniG.jeito('festa'); await iniEspera(500); if(eu!==iniJogo.id) return;
+  if(iniJogo.n<4){ iniDiz('Que ouvido, tchê!'); iniJogo.n++; await iniEspera(Math.max(700, ecoVoz(iniJogo.n===3 ? 'ouvido' : 'isso')*1000)); if(eu===iniJogo.id) iniRodada(eu); return; }
+  iniG.jeito('fala'); iniDiz('Muy bueno!'); if(ecoCfg.voz) gauchoVoz(); iniCalmo(1250); iniJogo.n = 0; iniEcoDiz(t('Quatro notas de memória')); $('#iniEcoVai').textContent = 'De novo'; $('#iniEcoVai').disabled = false;
+}
+function iniEcoParar(){ iniJogo.id++; Object.assign(iniJogo, {n:0, pos:0, vez:false}); iniLamps.forEach(l=>{ l.className = ''; }); iniEco1.alvo(); iniEcoDiz(t('Experimente três rodadas aqui mesmo')); $('#iniEcoVai').disabled = false; }
+$('#iniEcoVai').onclick = async ()=>{
+  const eu = ++iniJogo.id; ac(); iniSoltarTudo(); $('#iniEcoVai').disabled = true; iniEcoDiz(t('Afinando…'));
+  await Promise.all([carregarSons(), ecoCfg.voz && !iniLeve ? carregarFalas() : 0]); if(eu!==iniJogo.id) return; iniJogo.n = 2; iniRodada(eu);
+};
+$('#iniEcoJogar').onclick = ()=>{ go('eco'); ecoEscolher(ecoDoDia()); ecoDiz(t('Buenas! Te aprochega.')); if(ecoCfg.voz) carregarFalas().then(()=>{ if(currentView==='eco' && !eco.fase) ecoVoz('buenas'); }); };
+
+/* ---------- Cena 5: a luz enfraquece (a ideia da Academia, com um botão da mão esquerda) ---------- */
+const iniLuz = {n:0, alvo:null, t:0}, INI_LUZ = ['Toque o botão aceso.', 'De novo. Agora com menos luz.', 'Agora no escuro. Você lembra onde era?', 'Achou no escuro. É assim que se decora.'];
+function iniLuzRender(txt){
+  $$('#iniLuzes li').forEach((l, i)=>{ l.classList.toggle('on', i===iniLuz.n); l.classList.toggle('ok', i<iniLuz.n); });
+  $('#iniKbLuz').dataset.l = iniLuz.n; $('#iniLuzTxt').textContent = t(txt || INI_LUZ[iniLuz.n]);
+}
+function iniLuzComeca(){ clearTimeout(iniLuz.t); const b = state.layout.left.find(x=>x.open===48) || state.layout.left[0]; iniLuz.n = 0; iniLuz.alvo = b.id; iniLuz1.alvo(b.id); iniLuzRender(); }
+const iniLuz1 = iniTeclado('#iniKbLuz', 'left', id=>{
+  if(iniLuz.n===3) return;
+  if(id===iniLuz.alvo){ iniLuz1.marca(id, 'bom'); iniLuz.n++; if(iniLuz.n===3){ iniLuz1.alvo(); iniLuz.t = setTimeout(iniLuzComeca, 6000); } iniLuzRender(); }
+  else { iniLuz1.marca(id, 'ruim'); if(iniLuz.n===2){ iniLuz.n = 1; iniLuzRender('Não era esse. A luz volta um pouco.'); } }
+  $('#iniAviso').textContent = $('#iniLuzTxt').textContent;
+});
+
+/* ---------- A hora do dia e o lugar do gaúcho seguem a rolagem ----------
+   h: hora (0 amanhece, .8 noite, 1 amanhece de novo) · x, a: onde ele fica e a altura dele (fração da tela) · sol: posição (%)
+   luz: quanto ele aparece no escuro · galpao: 1 mostra o telhado · fala: a frase do balão */
+const INI_CENAS = {
+  ola:     {h:0,   x:.235, a:.8,  sol:[45,58], fala:'Buenas! Toca o botão aceso.', sauda:true},
+  caminho: {h:.2,  x:.87,  a:.47, sol:[89,24], fala:'É devagarinho que se chega.'},
+  tocar:   {h:.42, x:.16,  a:.56, sol:[33,34], fala:'Escuta só a coxilha!'},
+  eco:     {h:.62, x:.245, a:.82, sol:[46,60], fala:'Bora ver até onde tu lembras!', galpao:1},
+  escuro:  {h:.8,  x:.8,   a:.7,  sol:[46,90], fala:'Apaga a luz, que tu já sabes!', luz:.34},
+  doly:    {h:.92, x:.16,  a:.64, sol:[54,90], fala:'Esse aí é o mestre.', luz:.72, sauda:true},
+  fim:     {h:1,   x:.8,   a:.74, sol:[57,56], fala:'Te aprochega!', sauda:true},
+  hoje:    {h:.2,  x:.235, a:.8,  sol:[41,42], fala:'Que bom te ver de novo!', sauda:true},
+  portas:  {h:.2,  x:1.3,  a:.4,  sol:[89,-20], fala:''},
+};
+const INI_CEU = [[0,'33244a','7d4a66','e0986c','6e4350','4a2e40','2a1a26'],[.2,'4b3560','8c5068','cf8a66','71444f','533242','2e1d29'],[.42,'43304f','8d4a50','dd9250','74433e','532f37','2e1c24'],[.62,'3c2745','7a3f4f','b5633f','5d3640','44283a','22141b'],[.8,'120d1c','1d1430','33213f','281a33','1d1326','120b17'],[.92,'150e1f','241832','4a2d42','33202f','241724','150d17'],[1,'3a2850','85506c','eaa87c','71454f','4f3044','2c1c28']]
+  .map(l=>[l[0], ...l.slice(1).map(s=>[0,2,4].map(i=>parseInt(s.slice(i, i+2), 16)))]);
+const iniMix = (a, b, k) => a + (b-a)*k, iniEntre = (v, a=0, b=1) => Math.max(a, Math.min(b, v));
+const iniHora = () => { const h = new Date().getHours(); return h>=6 && h<12 ? .2 : h>=12 && h<17 ? .42 : h>=17 && h<19 ? .62 : h===5 ? 0 : .82; };
+const iniOnde = {cena:null, pede:0};
+function iniAgenda(){ if(!iniOnde.pede && currentView==='inicio') iniOnde.pede = requestAnimationFrame(()=>{ iniOnde.pede = 0; iniAtualiza(); }); }
+function iniAtualiza(){
+  if(currentView!=='inicio') return;
+  document.body.classList.toggle('ini-rolou', scrollY>24); // a barra do topo ganha o vidro quando há conteúdo por baixo
+  const meio = innerHeight/2, volta = iniVolta(), real = iniHora();
+  const c = $$('#v-inicio [data-cena]').filter(el=>el.offsetHeight).map(el=>{ const r = el.getBoundingClientRect(); return {el, m:r.top + r.height/2, ...INI_CENAS[el.dataset.cena], ...(volta ? {h:real} : {})}; });
+  if(!c.length) return;
+  let i = c.findIndex(q=>q.m>meio); if(i<0) i = c.length;
+  const a = c[Math.max(0, i-1)], b = c[Math.min(c.length-1, i)], k = a===b ? 0 : iniEntre((meio - a.m)/(b.m - a.m)), f = iniEntre((k-.3)/.4), e = movReduzido() ? Math.round(k) : f*f*(3-2*f);
+  // o céu
+  const h = iniMix(a.h, b.h, k), j = Math.max(1, INI_CEU.findIndex(q=>q[0]>=h)), A = INI_CEU[j-1], B = INI_CEU[j], z = (h-A[0])/(B[0]-A[0]), M = $('#iniMundo').style, G = $('#iniGau').style;
+  const cor = n => `rgb(${A[n].map((v, o)=>Math.round(iniMix(v, B[n][o], z)))})`;
+  ['--c1','--c2','--c3','--m1','--m2'].forEach((v, n)=>M.setProperty(v, cor(n+1))); $('#iniChao').style.setProperty('--ch', cor(6));
+  M.setProperty('--est', iniEntre(h<.97 ? (h-.6)*6 : (1-h)*20).toFixed(2)); M.setProperty('--sx', iniMix(a.sol[0], b.sol[0], e) + 'vw'); M.setProperty('--sy', iniMix(a.sol[1], b.sol[1], e) + 'vh');
+  M.setProperty('--so', h>.72 && h<.94 ? 0 : .92); M.setProperty('--gal', iniMix(a.galpao||0, b.galpao||0, e).toFixed(3));
+  // o gaúcho
+  const x = iniMix(a.x, b.x, e); G.setProperty('--gx', x.toFixed(4)); G.setProperty('--gh', iniMix(a.a, b.a, e).toFixed(4)); G.setProperty('--gl', iniMix(a.luz||1, b.luz||1, e).toFixed(2));
+  const cur = k<.5 ? a : b, nome = cur.el.dataset.cena, g = $('#iniGau');
+  if(nome!==iniOnde.cena){ const antes = iniOnde.cena; iniOnde.cena = nome; iniParaOde(); if(antes==='eco' && iniJogo.id) iniEcoParar(); iniDiz(cur.fala); if(cur.sauda) iniG.sauda(); else iniG.jeito('parado'); }
+  // no celular ele entra em cada cena, no lugar reservado (.pp-vaga)
+  const vaga = iniCel() ? cur.el.querySelector('.pp-vaga') : null, pai = iniCel() ? vaga : iniSec;
+  g.hidden = iniCel() ? !vaga : x>1.15;
+  if(pai && g.parentNode!==pai){ if(pai===iniSec) iniSec.insertBefore(g, $('#iniChao')); else pai.appendChild(g); }
+}
+function iniEstrelas(){
+  const c = $('#iniEstrelas'), w = c.width = innerWidth, h = c.height = innerHeight, g = c.getContext('2d'); let s = 7; const r = () => (s = s*16807%2147483647)/2147483647; g.fillStyle = '#fff';
+  for(let i = 0; i<w*h/7000; i++){ g.globalAlpha = .25 + r()*.7; g.beginPath(); g.arc(r()*w, r()*h*.7, r()*1.3 + .3, 0, 7); g.fill(); }
+}
+addEventListener('scroll', iniAgenda, {passive:true});
+let iniLarg = 0; // no celular a barra do navegador muda a altura a cada rolagem: só a largura refaz o desenho
+addEventListener('resize', ()=>{ if(iniLarg!==innerWidth){ iniLarg = innerWidth; iniEstrelas(); if(iniCam.es.length) $('#iniParadas').style.gridTemplateColumns = iniCel() ? '' : INI_PARTES.map(p=>iniCam.es.filter(e=>p.ids.includes(e.id)).length).filter(Boolean).map(n=>n + 'fr').join(' '); } iniAgenda(); });
+
+// Teclado do computador (js/controles.js): com o mapa ligado, as teclas tocam o teclado da cena que está na tela
+const iniNaTela = () => iniVolta() ? null : {ola:iniOla1, eco:iniEco1, escuro:iniLuz1}[iniOnde.cena] || null;
+const iniKb = {get right(){ const k = iniNaTela(); return k && k.hand==='right' ? k : undefined; }, get left(){ const k = iniNaTela(); return k && k.hand==='left' ? k : undefined; }};
 
 /* ---------- Quem volta ---------- */
+let iniNome = ''; // só o primeiro nome, de quem entrou com o Google (js/conta.js)
+function iniSaudar(){
+  const h = new Date().getHours(), parte = h>=5 && h<12 ? 0 : h>=12 && h<18 ? 1 : 2,
+    quem = iniNome ? t(['Bom dia, {}!', 'Boa tarde, {}!', 'Boa noite, {}!'][parte], iniNome) : t(['Bom dia!', 'Boa tarde!', 'Boa noite!'][parte]);
+  $('#iniOla').textContent = `${quem} ${t(typeof sessaoFeita==='function' && sessaoFeita() ? 'A sessão de hoje está feita.' : 'Hoje são só 5 minutos.')}`;
+}
 // es = etapas do aluno, n = feitas, atual = índice da próxima (-1: caminho completo). Chamada por renderTrilha (trilha.js).
 function renderInicio(es, n, atual){
-  if(!$('#iniInst')) return;
-  const voltou = n>0 || Object.keys(state.progress.days||{}).length>0;
-  $('#v-inicio').classList.toggle('volta', voltou);
-  $('#topoCtaTxt').textContent = voltou ? 'Continuar' : 'Começar';
-  iniCaminho(es, atual);
-  $('#iniEtapaTxt').textContent = atual<0 ? t('Caminho completo: {} de {} etapas', n, es.length) : t('Etapa {} de {}', atual+1, es.length);
-  $('#inContTit').textContent = atual<0 ? 'Caminho completo! A Medalha Doly Costa é sua.' : es[atual].t;
-  $('#inContSub').textContent = atual<0 ? '' : es[atual].d;
-  $('#inContBtnTxt').textContent = atual<0 ? 'Ver as suas conquistas' : n===0 ? 'Começar' : 'Continuar';
-  $('#iniTrilho').innerHTML = es.map((e,i)=>`<i class="${e.feito() ? 'f' : i===atual ? 'a' : ''}"></i>`).join('');
-  // a semana, com as iniciais dos dias no idioma da página
+  const voltou = n>0 || Object.keys(state.progress.days||{}).length>0, mudou = voltou!==iniVolta();
+  iniSec.classList.toggle('volta', voltou); $('#topoCtaTxt').textContent = voltou ? 'Continuar' : 'Começar';
+  iniCaminho(es, n, atual); iniSaudar();
+  // a semana, uma lâmpada por dia, com as iniciais no idioma da página
   const L = (typeof IDIOMAS!=='undefined' && IDIOMAS[state.lang]) ? IDIOMAS[state.lang].html : 'pt-BR';
-  $('#iniSemana').innerHTML = Array.from({length:7}, (_,k)=>{ const d = new Date(); d.setDate(d.getDate()-(6-k));
-    const on = !!state.progress.days[dayKey(d)];
-    return `<span class="${on ? 'on' : ''} ${k===6 ? 'hoje' : ''}">${d.toLocaleDateString(L, {weekday:'narrow'})}<i></i></span>`; }).join('');
-  // o pé do cartão da sequência: o recorde e os dias com prática nos últimos 7
-  const rec = recordeDias(), sem = Array.from({length:7}, (_,k)=>{ const d = new Date(); d.setDate(d.getDate()-k); return !!state.progress.days[dayKey(d)]; }).filter(Boolean).length;
-  $('#iniRecorde').textContent = rec===1 ? '1 dia' : `${rec} dias`;
-  $('#iniSemanaN').textContent = `${sem} de 7 dias`;
-  // Academia: nível em curso e exercícios feitos
-  const niveis = ACADEMIA.filter(x=>x.nivel<7), exs = niveis.flatMap(acadFuncionais), fe = exs.filter(e=>acadConcluido(e.id)).length;
-  const nv = niveis.find(x=>acadFuncionais(x).some(e=>!acadConcluido(e.id))) || niveis[niveis.length-1];
-  $('#inAcadBarra').style.width = (exs.length ? 100*fe/exs.length : 0) + '%';
-  $('#inAcadTxt').textContent = t('{} de {} exercícios concluídos', fe, exs.length);
-  $('#iniAcadNivel').textContent = t('Nível {}: siga a luz do botão certo.', nv.nivel);
-  // RepeTCHÊ em destaque: a música do dia, a fase a fazer e uma lâmpada por fase
-  const id = ecoDoDia(), fs = ecoFases(id), prox = ecoProximaFase(id);
-  $('#inEcoDia').textContent = ecoTitulo(ecoMusica(id).m.title);
-  $('#iniEcoFase').textContent = prox==='tudo' ? 'A música inteira' : fs.length<2 ? '' : t('Fase {} de {}', prox+1, fs.length);
-  $('#iniEcoFases').innerHTML = fs.map((_,i)=>`<i class="${ecoFaseFeita(id,i) ? 'on' : ''}"></i>`).join('');
+  $('#iniSemana').innerHTML = Array.from({length:7}, (_, k)=>{ const d = new Date(); d.setDate(d.getDate() - (6-k));
+    return `<i class="${state.progress.days[dayKey(d)] ? 'on' : ''}" style="--y:${(Math.sin(k/6*Math.PI)*20 - 6).toFixed(0)}px"><small>${k===6 ? t('hoje') : d.toLocaleDateString(L, {weekday:'narrow'})}</small></i>`; }).join('');
+  const rec = recordeDias(); $('#iniRecorde').textContent = rec>streak() ? t('Recorde: {} dias', rec) : ''; // só quando há um recorde a alcançar
   if(typeof renderSessao==='function') renderSessao(); // Praticar 5 minutos (js/sessao.js)
-  // Rotina de hoje
-  const feitas = state.progress.days[dayKey()] || {}, falta = ROUTINE.find(r=>!feitas[r.k]);
-  $('#iniRotinaTit').textContent = t('{} de {} tarefas', ROUTINE.filter(r=>feitas[r.k]).length, ROUTINE.length);
-  $('#iniRotinaSegs').style.setProperty('--n', ROUTINE.length);
-  $('#iniRotinaSegs').innerHTML = ROUTINE.map(r=>`<i class="${feitas[r.k] ? 'f' : ''}"></i>`).join('');
-  $('#iniRotinaTxt').textContent = falta ? t('Próxima: {}.', t(falta.t)) : 'Rotina de hoje completa.';
+  if(mudou) iniOnde.cena = null;
+  iniAgenda();
 }
-$('#inContBtn').onclick = ()=>$('#heroCta').click();
 $('#iniIdiomas').addEventListener('click', e=>{ const b = e.target.closest('[data-lang]'); if(b) irParaIdioma(b.dataset.lang); });
 $$('#iniIdiomas [data-lang]').forEach(b=>b.toggleAttribute('aria-current', b.dataset.lang===state.lang));
 $('#topoCta').onclick = ()=>$('#heroCta').click(); // o botão verde da barra do topo leva à próxima etapa, de qualquer aba
-// No Início, o botão verde do topo repetia o Começar/Continuar da tela: ele só aparece depois que esse botão sai de vista
-if('IntersectionObserver' in window){
-  const aVista = new Set(), io = new IntersectionObserver(es=>{
-    es.forEach(e=>{ if(e.isIntersecting) aVista.add(e.target); else aVista.delete(e.target); });
-    document.body.classList.toggle('cta-a-vista', aVista.size>0);
-  });
-  ['#heroCta', '#inContBtn', '#sessBtn', '#iniGuia'].forEach(sel=>io.observe($(sel)));
-}
 $('#iniFechoCta').onclick = ()=>$('#heroCta').click();
-$('#iniCaminhoCta').onclick = ()=>$('#heroCta').click();
-$('#iniEcoJogar').onclick = ()=>{ go('eco'); ecoEscolher(ecoDoDia()); ecoDiz(t('Buenas! Te aprochega.')); if(ecoCfg.voz) carregarFalas().then(()=>{ if(currentView==='eco' && !eco.fase) ecoVoz('buenas'); }); };
-// O gaúcho da vitrine: a foto no começo; quando a vitrine aparece na tela (e a rede não é lenta), ele se mexe
-{ const g = criarGaucho($('#iniEcoCv')), rede = navigator.connection || {}, leve = rede.saveData || /2g|3g/.test(rede.effectiveType || '');
-  if('IntersectionObserver' in window) new IntersectionObserver((es, io)=>{ if(!es.some(e=>e.isIntersecting) || leve || movReduzido()) return; io.disconnect(); carregarGaucho().then(ok=>{ if(ok) setTimeout(()=>g.sauda(), 500); }); }, {threshold:.5}).observe($('#iniEcoJogar'));
-  $('#iniEcoJogar').addEventListener('pointerenter', ()=>{ if(gauQuadros && g.est!=='sauda') g.sauda(); }); }
+// No Início, o botão verde do topo repetia o Começar/Continuar da tela: ele só aparece depois que esse botão sai de vista
+const INI_VERDES = ['#heroCta', '#sessBtn', '#iniParadaBt', '#iniFechoCta'];
+function iniCtaAVista(){
+  document.body.classList.toggle('cta-a-vista', INI_VERDES.some(sel=>{ const r = $(sel).getBoundingClientRect(); return r.height>0 && r.bottom>=0 && r.top<=innerHeight; }));
+}
+if('IntersectionObserver' in window){ const io = new IntersectionObserver(iniCtaAVista); INI_VERDES.forEach(sel=>io.observe($(sel))); }
 $('#iniVerCaminho').onclick = e=>{ e.preventDefault(); $('#iniCaminho').scrollIntoView({behavior: movReduzido() ? 'auto' : 'smooth'}); };
 // o mapa dos botões pode mudar em Livre → Mapa de botões
-ganchosAba.push(nova=>{ if(nova==='inicio'){ iniMontar(); iniGuiaReligar(); renderTrilha(); } else iniBotoes.forEach(iniSoltar); });
-renderTrilha();
+function iniAbrir(){ iniOdeNotas = null; iniTeclados.forEach(k=>k.monta()); iniTeclados.forEach(k=>k.rotula(false)); iniMorro(); }
+ganchosAba.push((nova, antes)=>{
+  if(nova==='inicio'){ iniAbrir(); if(!state.layout.right.some(b=>b.id===iniGuia.alvo)) iniGuiaComeca(); iniLuzComeca(); iniOnde.cena = null; renderTrilha(); iniChamaGaucho(); }
+  else if(antes==='inicio'){ iniSoltarTudo(); iniParaOde(); iniEcoParar(); clearTimeout(iniTVoz); clearTimeout(iniLuz.t); gauchoCala(); }
+});
+iniEstrelas(); iniLarg = innerWidth; iniGuiaComeca(); iniLuzComeca(); iniEcoParar(); renderTrilha(); iniAtualiza();

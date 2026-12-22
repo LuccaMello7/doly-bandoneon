@@ -1141,178 +1141,12 @@ html:not(.sem-mov) [data-revela="cascata"]:not(.visto)>*{opacity:0}
 .btn-fantasma{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:48px;padding:12px 24px;border:0;border-radius:12px;background:transparent;color:var(--osso);box-shadow:inset 0 0 0 1px var(--borda-2);font:450 15px/1.2 Onest,system-ui,sans-serif;cursor:pointer;text-decoration:none;transition:box-shadow .2s}
 .btn-fantasma:hover{box-shadow:inset 0 0 0 1px rgba(229,231,235,.45)}
 
-.ini-palco{position:relative;isolation:isolate;clip-path:inset(0 -100vw);padding:32px 0 88px}
-.ini-c{width:100%}
-.ini-aurora{position:absolute;z-index:-1;inset:18% -20% 0;pointer-events:none;
-  background:radial-gradient(26% 30% at 50% 64%,rgba(255,158,250,.34),transparent 70%),radial-gradient(34% 42% at 36% 60%,rgba(107,19,245,.5),transparent 72%),radial-gradient(30% 36% at 66% 66%,rgba(255,86,50,.3),transparent 72%);filter:blur(28px);opacity:.9}
-.ini-topo{text-align:center;max-width:880px;margin:0 auto}
-.ini-tit{margin:0;font-size:clamp(2.6rem,5vw,4.4rem);font-weight:650;line-height:1.04;letter-spacing:-.035em;color:var(--osso);text-wrap:balance}
-.ini-tit span{display:block;color:var(--lavanda)}
-.ini-sub{margin:16px auto 0;max-width:36rem;color:var(--cinza-2);font-size:clamp(1.05rem,1.5vw,1.2rem);line-height:1.55}
-.ini-acoes{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:32px}
-
 /* o instrumento */
-.ini-inst{container-type:inline-size;margin-top:56px}
-.ini-inst-grade{display:grid;grid-template-columns:auto auto auto;justify-content:center;align-items:center;gap:clamp(12px,2cqi,32px)}
-.ini-mao{position:relative;font-size:clamp(30px,4.15cqi,52px);padding:.36em;border-radius:.42em;background:linear-gradient(180deg,#1a1512,#120e0c);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07),0 30px 60px -28px rgba(0,0,0,.8)}
-.ini-area{position:relative;width:8.25em;height:4.29em}
-.ini-mao.esq .ini-area{width:7.76em}
-.ini-mao-rot{position:absolute;left:0;right:0;top:-1.9rem;text-align:center;}
-.ini-k{position:absolute;left:calc(var(--x)*1em);top:calc(var(--y)*var(--estica,1)*1em);font:inherit;width:.82em;height:.82em;border-radius:50%;border:0;padding:0;cursor:pointer;touch-action:none;
-  background:radial-gradient(circle at 34% 28%,#fffdf7 0,#ece5d6 52%,#bdb3a1 100%);box-shadow:0 .05em 0 rgba(0,0,0,.55),inset 0 -.04em .06em rgba(0,0,0,.18);
-  transition:transform .12s var(--ease-saida),background .14s,box-shadow .12s}
-.ini-k span{display:block;font-size:.205em;font-weight:600;letter-spacing:-.02em;color:#3a3326;transition:opacity .14s,transform .14s;pointer-events:none}
-.ini-k span.sai{opacity:0;transform:translateY(-.4em)}
-@media (hover:hover){.ini-k:hover{background:radial-gradient(circle at 34% 28%,#fff 0,#f3edde 52%,#c7bdab 100%)}}
-.ini-k.on,.ini-k.demo{transform:translateY(.04em);box-shadow:0 .01em 0 rgba(0,0,0,.55),inset 0 .04em .08em rgba(0,0,0,.3)}
-.ini-inst[data-fole="open"] .ini-k.on,.ini-inst[data-fole="open"] .ini-k.demo{background:radial-gradient(circle at 34% 28%,#d7e8ff 0,var(--open) 70%)}
-.ini-inst[data-fole="close"] .ini-k.on,.ini-inst[data-fole="close"] .ini-k.demo{background:radial-gradient(circle at 34% 28%,#ffe2cf 0,var(--close) 70%)}
-.ini-k.on span,.ini-k.demo span{color:#0b1a2e}.ini-inst[data-fole="close"] .ini-k.on span,.ini-inst[data-fole="close"] .ini-k.demo span{color:#3b1500}
-.ini-k:focus-visible{outline:2px solid var(--lavanda);outline-offset:2px}
-.ini-fole{display:flex;flex-direction:column;align-items:center;gap:12px;width:156px}
-.ini-pregas{--pmin:clamp(30px,3.4cqi,46px);--pmax:clamp(64px,7cqi,96px);width:calc(var(--pmin) + (var(--pmax) - var(--pmin)) * var(--ar,.5));height:clamp(96px,10cqi,124px);border-radius:6px;transition:width .12s linear;
-  background:repeating-linear-gradient(90deg,#3a2236 0 8px,#22141f 8px 11px,#4b2c45 11px 13px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
-.ini-chave{display:flex;flex-direction:column;gap:4px;align-self:stretch;padding:4px;border-radius:14px;background:var(--ameixa-2);box-shadow:inset 0 0 0 1px var(--borda)}
-.ini-chave button{display:flex;align-items:center;gap:8px;min-height:40px;padding:8px 12px;border:0;border-radius:10px;background:transparent;color:var(--cinza-2);font:500 13px Onest,system-ui,sans-serif;cursor:pointer;white-space:nowrap}
-.ini-chave button i{width:8px;height:8px;border-radius:50%;background:currentColor}
-.ini-chave button[aria-pressed="true"].abre{background:var(--open);color:#06213f}
-.ini-chave button[aria-pressed="true"].fecha{background:var(--close);color:#3b1500}
-@media (hover:hover){.ini-chave button:not([aria-pressed="true"]):hover{color:var(--osso)}}
-.ini-tecla{font-size:12px;color:var(--cinza)}
-.ini-tecla kbd{font:500 11px Onest,sans-serif;color:var(--cinza);padding:2px 8px;border-radius:6px;box-shadow:inset 0 0 0 1px var(--borda-2)}
-.ini-visor{align-self:stretch;display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 12px;border-radius:14px;background:rgba(45,39,52,.72);box-shadow:inset 0 0 0 1px var(--borda)}
-.ini-nota{font-size:30px;font-weight:600;letter-spacing:-.03em;line-height:1;text-align:center;color:var(--osso);font-variant-numeric:tabular-nums}
-.ini-nota.vazio{font-size:13px;font-weight:450;color:var(--cinza);letter-spacing:0;line-height:1.3}
-.ini-visor dl{display:grid;grid-template-columns:auto auto;gap:2px 12px;margin:0;font-size:12.5px}
-.ini-visor dt{color:var(--cinza)}.ini-visor dd{margin:0;font-weight:500}
-.ini-visor .abre-t{color:var(--open)}.ini-visor .fecha-t{color:var(--close)}
 
 /* quem volta */
-.ini-volta .ini-tit span{display:inline}
-.ini-volta-grade{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;margin-top:40px}
-.ini-painel{background:var(--ameixa-2);border-radius:20px;box-shadow:inset 0 0 0 1px var(--borda)}
-.ini-cont{padding:32px;display:flex;flex-direction:column;gap:8px}
-.ini-cont h2{margin:0;font-size:30px;font-weight:550;letter-spacing:-.03em;line-height:1.15;color:var(--osso)}
-.ini-cont p{margin:0;color:var(--cinza-2)}
-.ini-trilho-linha{display:flex;align-items:center;gap:16px;margin:16px 0 8px}
-.ini-trilho-linha small{flex:none;font-size:13px;color:var(--cinza)}
-.ini-trilho{flex:1;display:flex;gap:4px}
-.ini-trilho i{flex:1;height:6px;border-radius:4px;background:var(--ameixa-3)}
-.ini-trilho i.f{background:var(--lavanda)}.ini-trilho i.a{background:var(--osso)}
-.ini-cont .btn-vai{align-self:flex-start;margin-top:12px}
-.ini-seq{padding:32px 32px}
-.ini-seq .streak{display:flex;align-items:center;gap:12px;padding:0;background:none;font-size:26px;font-weight:600;letter-spacing:-.03em;color:var(--osso);white-space:normal}
-.ini-seq .streak svg[aria-hidden]{width:26px;height:26px;color:var(--close);fill:rgba(240,138,75,.25)}
-.ini-seq .streak.vazio{font-size:17px;font-weight:450;letter-spacing:0}
-.ini-seq .streak.vazio .muted{color:var(--cinza-2)}
-.ini-semana{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-top:24px;text-align:center;font-size:12px;color:var(--cinza);text-transform:uppercase}
-.ini-semana i{display:block;width:26px;height:26px;margin:8px auto 0;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--ferro)}
-.ini-semana .on i{background:var(--lavanda);box-shadow:none}
-.ini-semana .hoje i{box-shadow:inset 0 0 0 1.5px var(--osso)}
-.ini-semana .on.hoje i{box-shadow:none}
 
 /* seções da apresentação */
-.ini-s{padding:112px 0 0}
-.ini-s h2{margin:0;font-size:clamp(2rem,4vw,3.25rem);font-weight:550;line-height:1.06;letter-spacing:-.03em;color:var(--osso);text-wrap:balance}
-.ini-s-cab{max-width:46rem;margin-bottom:48px}
-.ini-s-cab p{margin:16px 0 0;color:var(--cinza-2);font-size:18px;line-height:1.55;max-width:38rem}
-.ini-s h3{margin:0;font-size:24px;font-weight:550;letter-spacing:-.02em;line-height:1.2;color:var(--osso)}
-.ini-caminho{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
-.ini-parte{padding:32px 32px 40px}
-.ini-parte+.ini-parte{box-shadow:inset 1px 0 0 var(--borda)}
-.ini-parte h3{font-size:20px}
-.ini-qtd{display:block;margin-top:4px;font-size:13px;color:var(--cinza)}
-.ini-etapas{position:relative;list-style:none;margin:24px 0 0;padding:0;display:grid;gap:16px}
-.ini-etapas::before{content:"";position:absolute;left:5px;top:8px;bottom:8px;width:1px;background:var(--ferro)}
-.ini-etapas li{position:relative;padding-left:24px;font-size:16px;line-height:1.35;color:var(--cinza-2)}
-.ini-etapas li::before{content:"";position:absolute;left:0;top:5px;width:11px;height:11px;border-radius:50%;background:var(--ameixa-2);box-shadow:inset 0 0 0 1.5px var(--ferro)}
-.ini-etapas li.feita{color:var(--cinza)}
-.ini-etapas li.feita::before{background:var(--lavanda);box-shadow:none}
-.ini-etapas li.meta:not(.feita):not(.atual)::before{background:var(--osso);box-shadow:none}
-.ini-etapas li.atual{color:var(--osso);font-weight:550}
-.ini-etapas li.atual::before{background:var(--osso);box-shadow:none;outline:1.5px solid var(--lavanda);outline-offset:3px}
-.ini-caminho-pe{display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-top:24px;color:var(--cinza-2);font-size:15px}
-.ini-duas{display:grid;gap:16px}
-@media (min-width:900px){.ini-duas .ini-feito{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);column-gap:48px;align-content:center}.ini-duas .ini-demo{grid-column:2;grid-row:1/3;margin:0}.ini-duas h3{align-self:end}}
-.ini-feito{padding:32px;display:flex;flex-direction:column;gap:12px;color:inherit;text-decoration:none;transition:box-shadow .25s}
-@media (hover:hover){a.ini-feito:hover{box-shadow:inset 0 0 0 1px rgba(185,151,255,.5)}}
-.ini-feito p{margin:0;color:var(--cinza-2);font-size:16px;line-height:1.55;max-width:32rem}
-.ini-demo{margin-top:auto;padding-top:24px}
-.ini-ap{display:grid;grid-template-columns:1fr 1fr;box-shadow:inset 0 1px 0 var(--borda),inset 0 -1px 0 var(--borda)}
-.ini-ap>div{padding:16px 4px}
-.ini-ap>div+div{box-shadow:inset 1px 0 0 var(--borda);padding-left:24px}
-.ini-ap small{display:block;font-size:13px;color:var(--cinza)}
-.ini-ap b{display:block;margin-top:2px;font-size:40px;font-weight:600;letter-spacing:-.03em;line-height:1.05;color:var(--osso)}
-.ini-ap .prox b{color:var(--lavanda)}
-.ini-pil{display:inline-flex;margin-top:12px;padding:4px 12px;border-radius:999px;font-size:12px;font-weight:500}
-.ini-pil.abre{background:rgba(79,156,240,.18);color:#8fc2ff}.ini-pil.fecha{background:rgba(240,138,75,.16);color:#ffb487}
-.ini-barra{margin-top:16px;height:6px;border-radius:9px;background:var(--ameixa-3);overflow:hidden}
-.ini-barra i{display:block;height:100%;width:38%;background:var(--lavanda);border-radius:9px;transition:width .6s var(--ease-saida)}
-.ini-barra-t{display:flex;justify-content:space-between;gap:12px;margin-top:8px;font-size:13px;color:var(--cinza)}
-.ini-rep{display:flex;align-items:center;gap:16px}
-.ini-rep img{width:52px;height:52px;border-radius:50%;object-fit:cover;border:2px solid var(--lavanda)}
-.ini-rep b{display:block;font-weight:550;color:var(--osso)}.ini-rep small{color:var(--cinza);font-size:13px}
-.ini-fases{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
-.ini-fases span{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;font-size:14px;font-weight:600;background:var(--ameixa-3);color:var(--cinza)}
-.ini-fases .f{background:rgba(185,151,255,.16);color:#d9c9ff}
-.ini-fases .a{background:var(--osso);color:var(--ameixa)}
-.ini-fases .t{border-radius:11px}
-.ini-fases svg[aria-hidden]{width:15px;height:15px}
-.ini-suavez{margin-top:16px;display:flex;align-items:center;justify-content:space-between;padding:16px 16px;border-radius:14px;background:var(--lavanda);color:var(--ameixa);font-weight:600}
-.ini-suavez small{font-weight:500;opacity:.75}
-.ini-pauta-painel{margin-top:16px;display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.6fr);gap:32px;align-items:center;padding:32px}
-svg.ini-pauta[aria-hidden]{width:100%;height:auto;display:block;stroke:none}
-.ini-pauta .l{stroke:rgba(241,240,236,.32);stroke-width:1.2}
-.ini-pauta .n{fill:var(--osso)}.ini-pauta .h{stroke:var(--osso);stroke-width:1.4}
-.ini-pauta .cur{fill:var(--verde-vai)}.ini-pauta .curh{stroke:var(--verde-vai);stroke-width:1.4}
-.ini-pauta .clave{fill:var(--cinza-2);font:400 58px "Segoe UI Symbol","Noto Music",serif}
-.ini-mais{margin-top:16px;display:grid;grid-template-columns:1fr 1fr;box-shadow:inset 0 1px 0 var(--borda),inset 0 -1px 0 var(--borda)}
-.ini-mais>a{display:flex;gap:16px;padding:32px 4px;color:inherit;text-decoration:none}
-.ini-mais>a+a{box-shadow:inset 1px 0 0 var(--borda);padding-left:32px}
-.ini-mais .ic{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--ameixa-2);box-shadow:inset 0 0 0 1px var(--borda);color:var(--lavanda)}
-.ini-mais .ic svg[aria-hidden]{width:18px;height:18px}
-.ini-mais h3{font-size:20px}
-.ini-mais p{margin:8px 0 0;color:var(--cinza-2);font-size:16px;line-height:1.5}
-@media (hover:hover){.ini-mais>a:hover h3{color:var(--lavanda)}}
-.ini-livre{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:64px;align-items:end}
-.ini-fatos{list-style:none;margin:0;padding:0;box-shadow:inset 0 1px 0 var(--borda)}
-.ini-fatos li{display:flex;gap:16px;align-items:baseline;padding:16px 0;box-shadow:inset 0 -1px 0 var(--borda);font-size:16px;color:var(--osso)}
-.ini-fatos li svg[aria-hidden]{width:18px;height:18px;flex:none;color:var(--lavanda);transform:translateY(3px)}
-.ini-fatos li span{color:var(--cinza)}
-.ini-doly{display:grid;grid-template-columns:300px minmax(0,1fr);gap:64px;align-items:center}
-.ini-doly-foto{width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;border-radius:20px;box-shadow:0 40px 70px -30px rgba(0,0,0,.9),inset 0 0 0 1px var(--borda)}
-.ini-doly p{margin:16px 0 0;color:var(--cinza-2);font-size:17px;line-height:1.6;max-width:36rem}
-.ini-elo{display:inline-flex;align-items:center;gap:8px;margin-top:24px;font-weight:500;color:var(--osso);text-decoration:none;border-bottom:1px solid var(--borda-2);padding-bottom:4px;transition:border-color .2s,color .2s}
-.ini-elo svg[aria-hidden]{width:16px;height:16px}
-@media (hover:hover){.ini-elo:hover{border-color:var(--lavanda);color:var(--lavanda)}}
-.ini-videos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:56px}
-.ini-video{display:block;color:inherit;text-decoration:none}
-.ini-video .tela{position:relative;aspect-ratio:16/10;border-radius:14px;overflow:hidden;box-shadow:inset 0 0 0 1px var(--borda)}
-.ini-video img{width:100%;height:100%;object-fit:cover;transition:transform .5s var(--ease-saida)}
-@media (hover:hover){.ini-video:hover img{transform:scale(1.03)}}
-.ini-video .play{position:absolute;left:14px;bottom:14px;display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:rgba(28,22,36,.82);color:var(--osso)}
-.ini-video .play svg[aria-hidden]{width:16px;height:16px;fill:currentColor;stroke:none;transform:translateX(1px)}
-.ini-video b{display:block;margin-top:12px;font-weight:550;color:var(--osso)}
-.ini-video small{color:var(--cinza);font-size:13.5px}
-.ini-faq{max-width:52rem;box-shadow:inset 0 1px 0 var(--borda)}
-.ini-faq details{box-shadow:inset 0 -1px 0 var(--borda)}
-.ini-faq summary{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:24px 2px;font-size:17px;font-weight:500;color:var(--osso);cursor:pointer;list-style:none}
-.ini-faq summary::-webkit-details-marker{display:none}
-.ini-faq summary svg[aria-hidden]{width:18px;height:18px;flex:none;color:var(--cinza);transition:transform .3s var(--ease-saida)}
-.ini-faq details[open] summary svg[aria-hidden]{transform:rotate(45deg);color:var(--lavanda)}
-@media (hover:hover){.ini-faq summary:hover{color:var(--lavanda)}}
-.ini-faq details p{margin:0;padding:0 2px 24px;color:var(--cinza-2);font-size:16px;line-height:1.6;max-width:44rem}
-.ini-faq-mais{margin-top:32px}
-.ini-fecho{text-align:center;padding:112px 0 112px;margin-top:112px;border-top:1px solid rgba(229,231,235,.08)}
-.ini-fecho h2{margin:0 auto;max-width:15ch;font-size:clamp(2.4rem,5vw,4.2rem);font-weight:550;line-height:1.06;letter-spacing:-.03em;color:var(--osso);text-wrap:balance}
-.ini-fecho p{margin:16px 0 0;color:var(--cinza-2)}
-.ini-fecho .btn-vai{margin-top:32px}
-.ini-hoje{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px}
-.ini-hoje .ini-painel{padding:32px;display:flex;flex-direction:column;gap:8px}
-.ini-hoje p{margin:0;color:var(--cinza-2);font-size:15px}
-.ini-ir{margin-top:auto;padding:12px 0 0;display:inline-flex;align-items:center;gap:8px;align-self:flex-start;border:0;background:none;color:var(--osso);font:500 15px Onest,system-ui,sans-serif;cursor:pointer;text-decoration:none}
-.ini-ir svg[aria-hidden]{width:16px;height:16px;transition:transform .25s var(--ease-saida)}
-@media (hover:hover){.ini-ir:hover{color:var(--lavanda)}.ini-ir:hover svg[aria-hidden]{transform:translateX(4px)}}
+
 .ini-rodape{display:block;margin-top:72px;padding-top:48px;border-top:1px solid rgba(229,231,235,.08);color:var(--cinza-2);font-size:14px}
 #v-inicio.volta .ini-rodape{margin-top:56px}
 .ini-pe{display:grid;grid-template-columns:minmax(0,1.4fr) repeat(3,minmax(0,1fr));gap:40px}
@@ -1344,59 +1178,14 @@ svg.ini-pauta[aria-hidden]{width:100%;height:auto;display:block;stroke:none}
 .ini-sobre .sobre{margin-top:16px;font-size:1rem;color:var(--text)}
 
 /* uma só entrada, no topo; o conteúdo já nasce visível */
-html:not(.sem-mov) #v-inicio.active .ini-topo>*{animation:iniEntra .9s var(--ease-saida) backwards}
-html:not(.sem-mov) #v-inicio.active .ini-topo>*:nth-child(2){animation-delay:.08s}
-html:not(.sem-mov) #v-inicio.active .ini-topo>*:nth-child(3){animation-delay:.16s}
-html:not(.sem-mov) #v-inicio.active .ini-inst{animation:iniEntraInst 1.1s .2s var(--ease-saida) backwards}
+
 @keyframes iniEntra{from{opacity:0;transform:translateY(14px);filter:blur(6px)}}
 @keyframes iniEntraInst{from{opacity:0;transform:translateY(24px) scale(.985)}}
-.sem-mov .ini-k span,.sem-mov .ini-pregas{transition:none}
 
-@media (min-width:1000px) and (max-height:880px){
-  .ini-palco{padding:16px 0 56px}
-  .ini-tit{font-size:clamp(2.4rem,min(5vw,7.4vh),4.4rem)}
-  .ini-sub{margin-top:12px}
-  .ini-acoes{margin-top:24px}
-  .ini-inst{margin-top:40px}
-  .ini-fole{gap:8px}
-  .ini-pregas{height:clamp(48px,8vh,96px)}
-}
 @media (max-width:999px){
-  .ini-palco{padding:16px 0 64px}
-  .ini-inst{margin-top:40px}
-  .ini-inst-grade{grid-template-columns:minmax(0,1fr);justify-items:center;gap:40px}
-  .ini-mao{font-size:min(10.2cqi,52px)}
-  .ini-k span{font-size:.25em}
-  .ini-mao.dir{order:-1}.ini-mao.esq{order:1}
-  .ini-fole{width:100%;display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:stretch;margin-top:-16px}
-  .ini-pregas,.ini-tecla{display:none}
-  .ini-chave{align-self:center}
-  .ini-visor{flex-direction:row;justify-content:space-around;padding:12px 16px}
-  .ini-nota{font-size:28px}
-  .ini-volta-grade,.ini-duas,.ini-pauta-painel,.ini-livre,.ini-doly,.ini-hoje{grid-template-columns:minmax(0,1fr)}
-  .ini-s{padding-top:80px}
-  .ini-s-cab{margin-bottom:32px}
-  .ini-caminho{grid-template-columns:minmax(0,1fr)}
-  .ini-parte+.ini-parte{box-shadow:inset 0 1px 0 var(--borda)}
-  .ini-pauta-painel{gap:24px;padding:24px}
-  .ini-feito,.ini-cont{padding:24px}
-  .ini-mais{grid-template-columns:minmax(0,1fr)}
-  .ini-mais>a+a{box-shadow:inset 0 1px 0 var(--borda);padding-left:4px}
-  .ini-livre,.ini-doly{gap:32px}
-  .ini-doly-foto{max-width:260px}
-  .ini-videos{grid-template-columns:minmax(0,1fr);gap:24px;margin-top:40px}
-  .ini-fecho{padding:88px 0;margin-top:88px}
+
   .ini-pe{grid-template-columns:1fr 1fr;gap:32px}
   .ini-pe>div:first-child{grid-column:1/-1}
-}
-@media (max-width:599px){
-  .ini-palco{padding-top:12px}
-  .ini-tit{font-size:2.25rem}
-  .ini-sub{margin-top:12px;font-size:1rem}
-  .ini-acoes{margin-top:24px;gap:8px}
-  .ini-acoes .btn-vai{flex:1 1 100%}
-  .ini-acoes .btn-fantasma{min-height:40px;padding:8px 16px}
-
 }
 
 /* Partitura das Melodias: uma bolinha pula de nota em nota e a nota tocada dá um pulinho */
@@ -2065,37 +1854,17 @@ main.prof-pagina{max-width:880px}
 }
 
 /* ===== Início: minuto guiado (o bisonoro em três passos) ===== */
-.ini-guia{position:relative;display:flex;align-items:center;gap:16px;flex-wrap:wrap;max-width:720px;margin:24px auto 0;padding:16px 24px;border-radius:16px;background:rgba(45,39,52,.82);box-shadow:inset 0 0 0 1px rgba(185,151,255,.35);animation:entra .4s var(--ease-saida) backwards}
-.ini-guia[hidden]{display:none}
-.ini-guia-pontos{display:flex;gap:8px;margin:0;padding:0;list-style:none;flex:none}
-.ini-guia-pontos li{width:8px;height:8px;border-radius:50%;background:var(--ameixa-3);box-shadow:inset 0 0 0 1px var(--borda-2);transition:background .3s,width .3s}
-.ini-guia-pontos li.atual{width:22px;border-radius:99px;background:var(--lavanda);box-shadow:none}
-.ini-guia-pontos li.feito{background:rgba(185,151,255,.5);box-shadow:none}
-.ini-guia-txt{flex:1 1 280px;margin:0;color:var(--cinza-2);font-size:15.5px;line-height:1.5}
-.ini-guia-txt b{color:var(--osso);font-weight:600}
-.ini-guia-acoes{display:flex;gap:12px;flex-wrap:wrap}
-.ini-guia-acoes:empty{display:none}
-.ini-guia-pular{border:0;background:none;color:var(--cinza);font:500 13px Onest,system-ui,sans-serif;cursor:pointer;text-decoration:underline;text-underline-offset:3px;padding:4px}
-.ini-guia-pular:hover{color:var(--osso)}
-.ini-guia-pular[hidden]{display:none}
+
 /* o botão que o guia pede: contorno lavanda pulsando, como a pista do teclado */
-.ini-k.guia{box-shadow:0 0 0 .09em var(--lavanda),0 0 .5em rgba(185,151,255,.6);animation:guiaPulso 1.4s ease-in-out infinite}
+
 @keyframes guiaPulso{50%{box-shadow:0 0 0 .14em var(--lavanda),0 0 .9em rgba(185,151,255,.75)}}
-.sem-mov .ini-k.guia{animation:none}
-@media (prefers-reduced-motion:reduce){.ini-k.guia{animation:none}}
+
 /* no passo do fole, o lado que falta tocar chama com o mesmo contorno */
-.ini-chave button.guia{box-shadow:0 0 0 2px var(--lavanda);color:var(--osso)}
+
 /* guiando: o guia toma o lugar dos botões da apresentação, logo acima do instrumento */
-.guiando .ini-acoes,.guiando .ini-convite{display:none}
-.guiando .ini-chave{scroll-margin-bottom:96px}.ini-guia{scroll-margin-top:80px}
-.guiando .ini-guia+.ini-inst{margin-top:24px}
-@media (max-width:599px){.ini-guia{margin:16px 12px 0;padding:16px 16px}.ini-guia-acoes{width:100%}.ini-guia-acoes>*{flex:1}}
 
 /* ===== Praticar 5 minutos (js/sessao.js): o cartão do Início, a janela entre as partes e a barra durante a prática ===== */
-.ini-sess{padding:32px;display:flex;flex-direction:column;gap:24px}
-.ini-sess-topo h2{margin:0;font-size:30px;font-weight:550;letter-spacing:-.03em;line-height:1.15;color:var(--osso)}
-.ini-sess-topo p{margin:8px 0 0;color:var(--cinza-2);line-height:1.5}
-.ini-sess .btn-vai{align-self:flex-start;margin-top:auto}
+
 .sess-partes{list-style:none;margin:0;padding:0;display:grid;gap:12px;text-align:left}
 .sess-partes li{display:flex;align-items:center;gap:12px;min-width:0}
 .sess-n{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--ameixa-3);box-shadow:inset 0 0 0 1px var(--borda);color:var(--cinza-2);font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
@@ -2105,14 +1874,7 @@ main.prof-pagina{max-width:880px}
 .sess-txt{min-width:0}
 .sess-txt b{display:block;font-weight:550;color:var(--osso);line-height:1.3}
 .sess-txt small{display:block;margin-top:2px;font-size:13px;color:var(--cinza-2);line-height:1.35}
-.ini-volta-grade{grid-auto-flow:dense}
-.ini-volta-grade>.ini-cont{grid-column:1/-1}
-@media (min-width:1000px){
-  .ini-volta-grade>.ini-cont{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) auto;align-items:center;gap:4px 40px;padding:24px 32px}
-  .ini-volta-grade>.ini-cont h2{font-size:20px}
-  .ini-volta-grade>.ini-cont p{grid-row:2}
-  .ini-volta-grade>.ini-cont>:is(.ini-trilho-linha,.btn-vai){grid-row:1/3;margin:0;align-self:center}
-}
+
 /* um verde só: com a sessão por fazer, Continuar fica discreto; feita a sessão, os dois trocam */
 .volta:not(.sess-feita) #inContBtn,.volta.sess-feita #sessBtn{background:transparent;color:var(--osso);box-shadow:inset 0 0 0 1px var(--borda-2)}
 @media (hover:hover){.volta:not(.sess-feita) #inContBtn:hover,.volta.sess-feita #sessBtn:hover{background:rgba(255,255,255,.06)}}
@@ -2137,7 +1899,6 @@ main.prof-pagina{max-width:880px}
 .priv-links{list-style:none;display:flex;flex-wrap:wrap;gap:8px 24px;margin:16px 0 0;padding:0}
 .priv-links a{color:var(--cinza-2);text-underline-offset:3px}
 .priv-links a:hover{color:var(--osso)}
-.ini-tit .ini-ola{font-weight:inherit;color:inherit}
 
 /* ===== Movimento que responde ao toque ===== */
 /* anel que sai do botão tocado, na cor do fole */
@@ -2146,29 +1907,14 @@ main.prof-pagina{max-width:880px}
 .kbd[data-fole="close"] .anel-toque,.ini-inst[data-fole="close"] .anel-toque{border-color:var(--close)}
 @keyframes anelToque{from{opacity:.8;transform:scale(1)}to{opacity:0;transform:scale(1.9)}}
 /* a nota nova sobe no visor do Início */
-.ini-nota.muda{animation:notaSobe .34s cubic-bezier(.16,1,.3,1)}
+
 @keyframes notaSobe{from{opacity:.25;transform:translateY(7px)}}
 /* a aurora acende com o volume do que está tocando (--som, 0 a 1, posto por auroraViva) */
-.ini-palco .ini-aurora{scale:calc(1 + var(--som,0) * .07);filter:blur(28px) brightness(calc(1 + var(--som,0) * .55));transition:scale .12s linear}
-.sem-mov .anel-toque{display:none}.sem-mov .ini-nota.muda{animation:none}
-@media (prefers-reduced-motion:reduce){.anel-toque{display:none}.ini-nota.muda{animation:none}}
+
+.sem-mov .anel-toque{display:none}
+@media (prefers-reduced-motion:reduce){.anel-toque{display:none}}
 
 /* ===== Início: partitura viva e o trecho de tango ===== */
-.ini-pauta{max-width:620px;margin:24px auto 0;padding:16px 16px 12px;border-radius:16px;background:rgba(45,39,52,.72);box-shadow:inset 0 0 0 1px var(--borda)}
-.ini-pauta-topo{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.ini-pauta-rot{font-size:13px;font-weight:500;color:var(--cinza)}
-.ini-trecho-btn{min-height:40px;padding:8px 16px;font-size:14px}
-.ini-pautas{display:flex;flex-direction:column;margin-top:4px}
-.ini-pautas svg.pauta{display:block;width:100%;height:auto;max-height:128px;background:none;margin:-12px 0}
-.ini-pautas .pl{stroke:rgba(241,240,236,.32)}
-.ini-pautas .pc{fill:rgba(241,240,236,.72)}
-.ini-pautas .cab{fill:var(--osso)}
-.ini-pautas .nota{opacity:.55}
-.ini-pautas .nota.ultima{opacity:1}
-.ini-pautas .nota.ultima .cab{fill:var(--lavanda)}
-.ini-pautas .nota.ultima .pc{fill:var(--lavanda)}
-.ini-pauta-dica{margin:4px 0 0;font-size:13px;color:var(--cinza);text-align:center}
-@media (max-width:599px){.ini-pauta{margin:16px 12px 0;padding:12px 12px 12px}.ini-pautas svg.pauta{max-height:none}}
 
 /* ===== Conquistas: mapa de botões ===== */
 .pf-mapa{padding:32px}
@@ -2571,56 +2317,15 @@ body:is([data-area="tocar"],[data-area="treinar"],[data-area="professores"]){
 body.cta-a-vista:has(#v-inicio.active) .topo-cta{opacity:0;visibility:hidden}
 #v-inicio .instalar{margin:56px 0 0}
 /* o console: borda sutil, fundo translúcido e um fio de luz em cima */
-.ini-inst{position:relative;padding:64px 32px 32px;border-radius:28px;border:1px solid rgba(255,255,255,.07);
-  background:linear-gradient(90deg,transparent,rgba(255,255,255,.16),transparent) center top/calc(100% - 64px) 1px no-repeat,linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.012) 40%)}
-.ini-console-rot{position:absolute;top:16px;left:32px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;}
-.ini-convite{position:absolute;top:16px;right:32px;display:flex;align-items:center;flex-wrap:wrap;margin:0;transition:opacity .4s,visibility .4s}
-.ini-convite i{width:8px;height:8px;border-radius:50%;background:var(--lavanda);margin-right:8px;animation:ecoRespira 1.6s ease-in-out infinite}
-.ini-convite.some{opacity:0;visibility:hidden}
-.sem-mov .ini-convite i{animation:none}
-@media (max-width:999px){.ini-inst{padding:88px 12px 16px;border-radius:24px}.ini-console-rot{display:none}.ini-convite{left:12px;right:12px;justify-content:center;text-align:center}}
+
 /* tarefas de hoje: 5 blocos, na altura da barra da Academia */
-.ini-segs{display:grid;grid-template-columns:repeat(var(--n,5),minmax(0,1fr));gap:4px;margin-top:16px}
-.ini-segs i{height:6px;border-radius:8px;background:var(--ameixa-3)}
-.ini-segs i.f{background:var(--lavanda)}
+
 /* ferramentas livres: título de seção e cartões baixos, com o ícone ao lado */
-#v-inicio h3.ini-secao-tit{margin:56px 0 16px;font-size:13px;line-height:1.4;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--cinza)}
-.ini-modos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
-@media (max-width:900px){.ini-modos{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-width:600px){.ini-modos{grid-template-columns:minmax(0,1fr);gap:8px}}
-.ini-modos a{display:grid;grid-template-columns:44px minmax(0,1fr);grid-template-rows:auto auto;column-gap:16px;row-gap:2px;align-items:center;padding:16px 24px;border-radius:20px;color:inherit;text-decoration:none;background-color:var(--ameixa-2);
-  background-image:linear-gradient(90deg,transparent,rgba(255,255,255,.16),transparent),linear-gradient(180deg,rgba(255,255,255,.035),transparent 46%);
-  background-size:calc(100% - 32px) 1px,100% 100%;background-position:center top,0 0;background-repeat:no-repeat;
-  box-shadow:inset 0 0 0 1px var(--borda);transition:transform .25s var(--ease-saida),box-shadow .25s}
-.ini-modos .ic{grid-row:1/3;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:rgba(185,151,255,.14);color:var(--lavanda)}
-.ini-modos .ic svg[aria-hidden]{width:24px;height:24px}
-.ini-modos b{align-self:end;font-weight:600;font-size:16px;color:var(--osso)}
-.ini-modos a>span:last-child{align-self:start;color:var(--cinza-2);font-size:13px;line-height:1.45}
-@media (hover:hover){.ini-modos a:hover{transform:translateY(-3px);box-shadow:inset 0 0 0 1px var(--borda-2),0 14px 30px -14px rgba(0,0,0,.7)}.ini-modos a:hover .ic{background:var(--lavanda);color:var(--ameixa)}}
-@media (max-width:600px){.ini-modos a{padding:12px 16px}}
+
 /* o Doly em capa de disco: a foto ocupa a lateral inteira, sem margem */
-.ini-doly-faixa{display:grid;grid-template-columns:220px minmax(0,1fr);align-items:stretch;overflow:hidden;margin-top:56px;border-radius:24px;color:inherit;text-decoration:none;
-  background:radial-gradient(120% 140% at 0% 0%,rgba(255,180,135,.10),transparent 55%),var(--ameixa-2);box-shadow:inset 0 0 0 1px var(--borda)}
-.ini-doly-faixa img{display:block;width:100%;height:100%;min-height:264px;object-fit:cover;object-position:50% 20%}
-.ini-doly-faixa>div{padding:32px 40px;min-width:0}
-.ini-doly-olho{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#f3d3a2}
-.ini-doly-faixa h3{margin:8px 0 0;font-size:clamp(1.3rem,2.4vw,1.75rem);font-weight:600;letter-spacing:-.02em;line-height:1.2;text-wrap:balance;color:var(--osso)}
-.ini-doly-faixa p{margin:12px 0 0;color:var(--cinza-2);max-width:40rem;line-height:1.55}
-.ini-doly-faixa .ini-elo{margin-top:16px}
-@media (hover:hover){.ini-doly-faixa:hover .ini-elo svg[aria-hidden]{transform:translateX(4px)}}
-@media (max-width:600px){.ini-doly-faixa{grid-template-columns:112px minmax(0,1fr)}.ini-doly-faixa img{min-height:0}.ini-doly-faixa>div{padding:16px}.ini-doly-faixa p{font-size:14px}}
 
 /* Início de quem volta: os dois cartões do topo com a mesma altura; o da sequência fecha com o recorde e a semana.
    Rótulos do palco no tom claro de texto, para ler com o instrumento no colo. */
-.ini-volta-grade{align-items:stretch}
-.ini-seq{display:flex;flex-direction:column}
-.ini-seq-pe{margin-top:auto;padding-top:24px;display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.ini-seq-pe>div{padding-top:16px;box-shadow:inset 0 1px 0 var(--borda)}
-.ini-seq-pe small{display:block;font-size:13px;color:var(--cinza-2)}
-.ini-seq-pe b{display:block;margin-top:2px;font-size:20px;font-weight:600;letter-spacing:-.02em;color:var(--osso);font-variant-numeric:tabular-nums}
-.ini-console-rot{font-size:13px;color:var(--cinza-2)}
-.ini-convite{font-size:14px;color:var(--cinza-2)}
-.ini-mao-rot{font-size:14px;color:var(--cinza-2)}
 
 /* ================== Academia: a mesma superfície das outras áreas (2026-11) ==================
    Luz violeta no alto, fio de luz nos blocos, números com largura fixa, o teclado brilhando na cor do fole
@@ -2777,48 +2482,15 @@ body[data-aba="academia"]{background:radial-gradient(1100px 520px at 50% -160px,
   /* Academia: o exercício numa linha, o instrutor e o teclado; o aviso fica no pé da tela */
 
   /* Início: o instrumento de ponta a ponta e a apresentação pela metade (o resto continua no computador e nas páginas) */
-  .ini-palco{padding-bottom:24px}
-  .ini-aurora{inset:18% 0 0}
-  .ini-inst{margin-top:32px;padding:72px 4px 16px}
-  .ini-convite .so-teclado{display:none}
-  .ini-inst-grade{gap:40px}
-  .ini-mao{--estica:1.42;font-size:11.4cqi;padding:.2em;border-radius:18px;touch-action:none}
-  .ini-area{height:5.8em}.ini-mao.esq .ini-area{height:5.4em}
-  .ini-k span{font-size:.26em}
-  .ini-fole{padding:0 8px;gap:8px}
-  .ini-visor{padding:8px;gap:8px;min-width:0}.ini-nota{font-size:24px}.ini-visor dl{gap:2px 8px}
-  .ini-chave button{min-height:48px}
-  .ini-pauta,.ini-guia{margin-left:8px!important;margin-right:8px!important}
-  .ini-s{padding-top:48px}
-  .ini-s-cab{margin-bottom:16px}
-  .ini-s h2,.ini-fecho h2{font-size:1.6rem}
-  .ini-parte{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:12px 16px}
-  .ini-parte h3{font-size:16px}
-  .ini-parte .ini-etapas,.ini-caminho-pe{display:none}
-  .ini-feito{padding:16px}
-  .ini-mais>a{padding:16px 4px}
-  #v-inicio>.ini-s>.ini-pauta-painel,.ini-livre,.ini-videos,.ini-feito[data-go="eco"] .ini-demo{display:none}
+
   /* rodapé: as abas do app já estão na barra de baixo */
   .ini-pe>div:not(.ini-pe-marca):has(li:first-child [data-go]) li:has(>[data-go]),.ini-pe>div:not(.ini-pe-marca):not(:has(li>a:not([data-go]))){display:none}
-  .ini-doly{grid-template-columns:104px minmax(0,1fr);gap:16px;align-items:start}
-  .ini-doly h2{font-size:1.25rem}.ini-doly p{margin:8px 0;font-size:14px;line-height:1.5}
-  .ini-fecho{padding:32px 0;margin-top:32px}.ini-fecho .btn-vai{margin-top:16px}
-  .ini-elo{display:inline-flex;align-items:center;min-height:48px}
+
   .ini-rodape{margin-top:32px}
   /* primeira visita: o título, o guia, a mão direita e o fole na mesma tela; a frase de apresentação volta depois do guia */
-  .guiando .ini-sub{display:none}
-  .guiando .ini-tit{font-size:1.75rem}
-  .guiando .ini-guia+.ini-inst{margin-top:16px;padding-top:40px}
-  .guiando .ini-guia{margin:16px 0 0;padding:8px 16px 16px;gap:0;justify-content:space-between}
-  .guiando .ini-guia-pontos{min-height:48px;align-items:center}
-  .guiando .ini-guia-pular{min-height:48px;padding:0 0 0 16px;font-size:14px}
-  .guiando .ini-guia-txt{order:1;flex:1 1 100%}
-  .guiando .ini-guia-acoes{order:2;gap:8px;margin-top:16px}.guiando .ini-guia-acoes:empty{display:none}
-  .guiando .ini-guia-acoes>*{flex:1 1 100%;justify-content:center}
+
   /* quem volta: a sessão, a etapa em curso (baixa) e a sequência */
-  .ini-sess{padding:24px;gap:16px}.ini-sess-topo h2{font-size:26px}.ini-sess .btn-vai{align-self:stretch;justify-content:center}
-  .ini-volta-grade>.ini-cont{order:1;padding:16px 24px}.ini-volta-grade>.ini-seq{order:2;padding:24px}
-  .ini-cont h2{font-size:20px}.ini-cont p{display:none}
+
   /* a sessão: a barra no lugar do menu de baixo */
   .sess-barra{left:12px;right:12px;bottom:12px;transform:none;width:auto;max-width:none;padding:4px 4px 4px 16px;gap:12px}
   body.em-sessao :is(#nav,header){display:none}
@@ -2991,12 +2663,6 @@ body[data-aba="academia"]{background:radial-gradient(1100px 520px at 50% -160px,
 .ind-ref svg[aria-hidden]{width:18px;height:18px}
 .ind-it .ind-num{width:24px;height:24px;margin:0 -2px}
 /* a porta no Início */
-.ind-porta{display:grid;grid-template-columns:minmax(0,1fr) 304px;gap:32px;align-items:center;margin-top:16px;padding:32px;color:inherit;text-decoration:none}
-.ind-porta h3{margin:0 0 8px;font-weight:550;font-size:24px;line-height:1.2;letter-spacing:-.02em;color:var(--osso)}
-.ind-porta p{margin:0 0 16px;max-width:36rem;color:var(--cinza-2);line-height:1.55}
-@media (hover:hover){.ind-porta:hover{box-shadow:inset 0 0 0 1px rgba(185,151,255,.5)}}
-.ind-porta-fole{display:flex;height:128px;padding:0 16px;background:linear-gradient(90deg,#0c0906 16px,transparent 16px calc(100% - 16px),#0c0906 calc(100% - 16px));border-radius:8px}
-.ind-porta-fole i{flex:1;background:linear-gradient(0deg,rgba(185,151,255,.6),rgba(185,151,255,.3)) bottom/100% calc(var(--p,0)*100%) no-repeat,linear-gradient(90deg,#170d15,#54324d 50%,#170d15);clip-path:polygon(0 5px,50% 0,100% 5px,100% calc(100% - 5px),50% 100%,0 calc(100% - 5px))}
 
 @media (max-width:1199px){
   .ind-topo{display:block}.ind-topo p{margin-top:8px}
@@ -3036,8 +2702,7 @@ body[data-aba="academia"]{background:radial-gradient(1100px 520px at 50% -160px,
   .ind-grupo>p{padding:4px 8px}
   .ind-it{min-height:48px;font-size:16px}
   .ind-chave button,.ind-seg button,.ind-prova .btn-play{min-height:48px}
-  .ind-porta{grid-template-columns:minmax(0,1fr);gap:24px;padding:24px}
-  .ind-porta-fole{height:96px}
+
 }
 @media (min-width:640px) and (max-width:1199px){.ind-dentro{grid-template-columns:minmax(320px,2fr) minmax(0,3fr)}.ind-lista{padding-top:8px}.ind-lado{padding-bottom:16px}}
 /* tela baixa (notebook): o botão de ir vem antes da prova, para não ficar fora da tela */

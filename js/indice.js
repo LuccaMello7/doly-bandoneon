@@ -322,7 +322,7 @@ function indEntrar(){
 }
 // as provas são refeitas quando muda o idioma: os teclados antigos saem da lista
 function indLimparTeclados(){ for(let k=allKeyboards.length-1;k>=0;k--) if(allKeyboards[k].el.closest('#indPregas')) allKeyboards.splice(k, 1); }
-ganchosAba.push((v, antes)=>{ if(v==='indice') indEntrar(); else if(antes==='indice') indParar(); if(v==='inicio') renderPortaIndice(); });
+ganchosAba.push((v, antes)=>{ if(v==='indice') indEntrar(); else if(antes==='indice') indParar(); });
 $('#indPregas').addEventListener('click', e=>{ const b = e.target.closest('[data-estudo]'); if(b) indAbrirEstudo(b.dataset.estudo); });
 $('#indPregas').addEventListener('keydown', e=>{ // setas andam de prega em prega
   if(!e.target.classList.contains('ind-b')) return; const d = {ArrowRight:1, ArrowDown:1, ArrowLeft:-1, ArrowUp:-1}[e.key]; if(!d) return;
@@ -339,6 +339,3 @@ $('#indLimpa').onclick = ()=>{ $('#indBusca').value = ''; ind.busca = ''; $('#in
 function indBotaoSom(){ $('#indSom').setAttribute('aria-pressed', ind.som); $('#indSom').setAttribute('aria-label', ind.som ? 'Som ao abrir as pregas: ligado' : 'Som ao abrir as pregas: desligado'); $('#indSomTxt').textContent = ind.som ? 'Som ao abrir' : 'Sem som ao abrir'; }
 $('#indSom').onclick = ()=>{ ind.som = !ind.som; store.set('indSom', ind.som); indBotaoSom(); };
 indBotaoSom();
-// A porta no Início: um fole pequeno com a luz de cada assunto
-function renderPortaIndice(){ $$('.ind-porta-fole').forEach(f=>{ f.innerHTML = INDICE.map(a=>{ const c = indConta(a); return `<i style="--p:${c.n/c.de}"></i>`; }).join(''); }); }
-renderPortaIndice();

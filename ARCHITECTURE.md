@@ -66,6 +66,9 @@ turmas usam o banco.
   - `eco.js` + `gaucho.js` + `css/eco.css`: o RepeTCHÊ. `ecoFase()` diz em que momento o jogo está (sala, contagem, ouvir, vez, entre, fim)
     e o resto da tela segue; `criarGaucho(canvas)` desenha o personagem e só trabalha enquanto ele está à vista. A revisão das fases é
     `progress.ecoRev['música:fase'] = dia*10 + degrau`, como a das aulas.
+  - `inicio.js` + `css/inicio.css`: o Início, "Um dia no pampa". `INI_CENAS` diz a hora, o lugar do gaúcho e a fala de cada cena (`data-cena`);
+    `iniAtualiza()` roda no máximo uma vez por quadro, na rolagem, e só escreve variáveis na paisagem, no chão e nele, nunca na página toda.
+    `iniTeclado()` é um teclado leve de uma mão, fora de `allKeyboards`: `iniKb` entrega ao teclado do computador o da cena que está na tela.
   - `cenas.js`: `criarPalco()`, a tela cheia das aulas (texto, caminho, lista, leitura), e `CN_PECAS`, o que se mexe em cada cena.
   - `cenas-mais.js`: o que as aulas têm por cima do palco: revisão espaçada, microfone, glossário, voz, trechos de música e pontes. Os
     dados (comentário de cada erro, palavras, trechos) ficam em `aulas-dados.js`. A revisão é `progress.revisao[id] = dia*10 + degrau`, um número

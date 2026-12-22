@@ -19,9 +19,8 @@ PRE = ("localStorage.clear();localStorage['bandoneon.perfilAluno']=JSON.stringif
        "localStorage['bandoneon.guiaInicio']='true';")
 ROLAR = "const el=document.querySelector('{}');if(el)scrollTo(0,el.getBoundingClientRect().top+scrollY-{});"
 TELAS = {
-    # Início: o instrumento com um botão aceso e a partitura viva com as primeiras notas de El Choclo
-    'inicio': ('', "iniGuiaFim();const it=iniBotoes.find(x=>x.mao==='right'&&x.b.open===79)||iniBotoes[40];it.el.classList.add('on');iniVisor(it);"
-                   "[79,76,73,79,78,74,71,78].forEach(m=>iniPautaNota(m));" + ROLAR.format('#iniInst', 64)),
+    # Início: a primeira cena do pampa, com o gaúcho e o botão aceso
+    'inicio': ('', "iniGuiaComeca();"),
     'teclado': ('#teclado', "setTimeout(()=>{const k=[...document.querySelectorAll('#kbRight .key')];[12,19].forEach(i=>k[i]&&k[i].classList.add('down'));"
                             + ROLAR.format('#kbLeft', 120) + "},300)"),
     # Academia: três notas já tocadas na primeira frase, a próxima acesa e o bandoneon no meio do caminho

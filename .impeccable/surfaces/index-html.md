@@ -7,6 +7,8 @@ related_targets: []
 
 # Início (index.html, #v-inicio)
 
+> Substituída em 2026-12-22 por "Um dia no pampa", aprovada pelo dono a partir da maquete. A direção em vigor está em DESIGN.md, "Início: um dia no pampa". O que segue é o registro da versão de 2026-11-10.
+
 ## Scope and mode
 
 Tela Início do app. Modo **Persuade** para a primeira visita (a pessoa decide começar); o estado de quem volta é **Operate** (retomar o estudo). Primeira superfície do novo mundo visual, que depois vai para o app inteiro, uma área por vez.

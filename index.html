@@ -58,6 +58,7 @@
 <link rel="stylesheet" href="css/app.css">
 <link rel="stylesheet" href="css/tocar.css">
 <link rel="stylesheet" href="css/eco.css">
+<link rel="stylesheet" href="css/inicio.css">
 <!-- contagem de visitas: GoatCounter, sem cookies e sem dados pessoais (painel: bandoly.goatcounter.com) -->
 <script data-goatcounter="https://bandoly.goatcounter.com/count" async src="js/goatcounter.js"></script>
 </head>
@@ -155,195 +156,113 @@
 </div>
 <!-- INÍCIO -->
 <section id="v-inicio" class="active">
-  <!-- O Início é o próprio instrumento (js/inicio.js). Quem já praticou vê a próxima etapa (classe "volta"). -->
-  <div class="ini-palco">
-    <div class="ini-aurora" aria-hidden="true"></div>
-    <div class="ini-c">
-      <div class="ini-topo ini-so-novo">
-        <h1 class="ini-tit">Aprenda bandoneon. <span>Um botão de cada vez.</span></h1>
-        <p class="ini-sub">O teclado de um bandoneon de verdade, com o som gravado de um instrumento de 1930. Gratuito, sem cadastro, no navegador.</p>
-        <div class="ini-acoes">
-          <button type="button" class="btn-vai" id="heroCta"><span id="heroCtaTxt">Começar pela primeira lição</span><svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
-          <a class="btn-fantasma" href="#iniCaminho" id="iniVerCaminho">Ver o caminho</a>
-        </div>
-      </div>
-      <div class="ini-volta ini-so-volta">
-        <h2 class="ini-tit"><b class="ini-ola" id="iniOla">Buenas!</b> <span>O bandoneon te espera.</span></h2>
-        <div class="ini-volta-grade">
-          <!-- Praticar 5 minutos (js/sessao.js): três partes montadas pelo app -->
-          <div class="ini-painel ini-sess" id="iniSess">
-            <div class="ini-sess-topo"><h2 id="sessTit">Praticar 5 minutos</h2><p id="sessSub"></p></div>
-            <ol class="sess-partes" id="sessPartes"></ol>
-            <button type="button" class="btn-vai" id="sessBtn" data-sessao><span id="sessBtnTxt">Começar</span><svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
-          </div>
-          <div class="ini-painel ini-cont">
-            <h2 id="inContTit"></h2>
-            <p id="inContSub"></p>
-            <div class="ini-trilho-linha"><div class="ini-trilho" id="iniTrilho" aria-hidden="true"></div><small id="iniEtapaTxt"></small></div>
-            <button type="button" class="btn-vai" id="inContBtn"><span id="inContBtnTxt">Continuar</span><svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
-          </div>
-          <div class="ini-painel ini-seq">
-            <span id="streak" class="streak"></span>
-            <div class="ini-semana" id="iniSemana" aria-hidden="true" translate="no"></div>
-            <div class="ini-seq-pe"><div><small>Recorde</small><b id="iniRecorde"></b></div><div><small>Esta semana</small><b id="iniSemanaN"></b></div></div>
-          </div>
-        </div>
-      </div>
-      <div class="ini-guia ini-so-novo" id="iniGuia" role="status" aria-live="polite" hidden>
-        <ol class="ini-guia-pontos" aria-hidden="true"><li></li><li></li><li></li></ol>
-        <p class="ini-guia-txt" id="iniGuiaTxt"></p>
-        <div class="ini-guia-acoes" id="iniGuiaAcoes"></div>
-        <button type="button" class="ini-guia-pular" id="iniGuiaPular">Pular</button>
-      </div>
-      <div class="ini-inst" id="iniInst" data-fole="open">
-        <span class="ini-console-rot" aria-hidden="true">Bandoneon</span>
-        <p class="ini-convite" id="iniConvite"><i aria-hidden="true"></i><span>Toque nos botões</span><span class="so-teclado">&nbsp;ou use o teclado do computador</span></p>
-        <div class="ini-inst-grade">
-          <div class="ini-mao esq"><span class="ini-mao-rot">Mão esquerda · graves</span><div class="ini-area" id="iniMaoEsq" role="group" aria-label="Mão esquerda"></div></div>
-          <div class="ini-fole">
-            <div class="ini-pregas" aria-hidden="true"></div>
-            <div class="ini-chave" role="group" aria-label="Direção do fole">
-              <button type="button" class="abre" aria-pressed="true" data-fole="open"><i></i>Abrindo</button>
-              <button type="button" class="fecha" aria-pressed="false" data-fole="close"><i></i>Fechando</button>
-            </div>
-            <span class="ini-tecla"><kbd>Espaço</kbd> troca</span>
-            <div class="ini-visor" aria-live="polite">
-              <div class="ini-nota vazio" id="iniNota">Toque um botão</div>
-              <dl><dt>Abrindo</dt><dd class="abre-t" id="iniAbre">–</dd><dt>Fechando</dt><dd class="fecha-t" id="iniFecha">–</dd></dl>
-            </div>
-          </div>
-          <div class="ini-mao dir"><span class="ini-mao-rot">Mão direita · agudos</span><div class="ini-area" id="iniMaoDir" role="group" aria-label="Mão direita"></div></div>
-        </div>
-        <div class="ini-pauta" id="iniPautaBox">
-          <div class="ini-pauta-topo"><span class="ini-pauta-rot">Partitura</span>
-            <button type="button" class="btn sec btn-play ini-trecho-btn" id="iniTrechoBtn">Ouvir um trecho de tango</button></div>
-          <div class="ini-pautas" id="iniPauta" role="img" aria-label="As notas que você tocou, na partitura"></div>
-          <p class="ini-pauta-dica" id="iniPautaDica">As notas que você tocar aparecem aqui, na clave de sol (agudos) ou na de fá (graves).</p>
-        </div>
+  <!-- "Um dia no pampa" (js/inicio.js e css/inicio.css): uma paisagem só, presa na tela; a rolagem muda a hora, e o gaúcho anda de cena
+       em cena. Quem chega vê as cenas .ini-so-novo; quem já praticou (classe "volta") vê as .ini-so-volta. O caminho serve aos dois. -->
+  <div class="pp-mundo" id="iniMundo" aria-hidden="true">
+    <div class="pp-ceu"></div><canvas id="iniEstrelas"></canvas><i class="pp-sol"></i>
+    <svg class="pp-serra um" viewBox="0 0 1600 420" preserveAspectRatio="none"><path d="M0 150C220 60 420 90 640 140s420 20 620-40 260-10 340 20v300H0z"/></svg>
+    <svg class="pp-serra dois" viewBox="0 0 1600 420" preserveAspectRatio="none"><path d="M0 190c180-70 340-20 560 20s420-60 640-70 300 30 400 50v230H0z"/></svg>
+    <svg class="pp-galpao" viewBox="0 0 520 700" preserveAspectRatio="xMinYMin slice"><path fill="#24151a" d="M0 0h520L0 178z"/><path fill="#3b2020" d="M0 0h470L0 150z"/><g stroke="#24151a" stroke-width="5"><path d="M60 0 0 24M150 0 0 58M240 0 0 92M330 0 0 122"/></g><path fill="#1f1318" d="M22 100h26v600H22z"/><path fill="#1f1318" d="m48 214 96-98 10 10L48 236z"/></svg>
+  </div>
+  <div class="pp-gau" id="iniGau"><canvas id="iniGauCv" width="680" height="780" aria-hidden="true"></canvas><button type="button" id="iniGauBt" aria-label="Falar com o gaúcho"></button><p class="pp-balao" id="iniBalao" translate="no"></p></div>
+  <svg class="pp-chao" id="iniChao" viewBox="0 0 1600 200" preserveAspectRatio="none" aria-hidden="true"><path d="M0 70c260-60 520-40 800-10s560-50 800-20v160H0z"/></svg>
+  <p class="so-leitor" id="iniAviso" role="status" translate="no"></p>
+
+  <div class="pp-cenas">
+    <div class="pp-cena pp-ola ini-so-novo" data-cena="ola">
+      <div class="pp-col">
+        <h1 class="pp-h1">Aprenda bandoneon. <span>Um botão de cada vez.</span></h1>
+        <p class="pp-lide">O som é de um instrumento de 1930. O teclado é este aqui. Gratuito, no navegador, sem cadastro.</p>
+        <div class="pp-vaga"></div>
+        <div class="pp-kbx"><div class="pp-kb-topo"><ol class="pp-passos" id="iniPassos"><li>Toque</li><li>Feche o fole</li><li>Quatro notas</li></ol><button type="button" class="pp-fole" id="iniFole"></button></div><div class="pp-kb" id="iniKbOla" role="group" aria-label="Mão direita"></div></div>
+        <div class="pp-acoes"><button type="button" class="btn-vai" id="heroCta"><span id="heroCtaTxt">Começar pela primeira lição</span><svg aria-hidden="true"><use href="#i-arrow"/></svg></button><a class="btn-fantasma" href="#iniCaminho" id="iniVerCaminho">Ver o caminho</a></div>
       </div>
     </div>
+
+    <!-- quem volta: Praticar 5 minutos (js/sessao.js) e a semana, uma lâmpada por dia -->
+    <div class="pp-cena pp-hoje ini-so-volta" data-cena="hoje">
+      <div class="pp-varal" id="iniSemana" aria-hidden="true" translate="no"></div>
+      <div class="pp-col" id="iniSess">
+        <h2 class="pp-h1" id="iniOla"></h2>
+        <p class="pp-lide" id="sessSub" hidden></p>
+        <div class="pp-vaga"></div>
+        <ol class="sess-partes" id="sessPartes"></ol>
+        <div class="pp-acoes"><button type="button" class="btn-vai" id="sessBtn" data-sessao><span id="sessBtnTxt">Começar</span><svg aria-hidden="true"><use href="#i-arrow"/></svg></button><div class="pp-dias"><span id="streak" class="streak"></span><small id="iniRecorde"></small></div></div>
+      </div>
+    </div>
+
+    <div class="pp-cena pp-caminho" id="iniCaminho" data-cena="caminho">
+      <div class="pp-larga">
+        <h2 class="pp-h2" id="iniCamTit"></h2>
+        <p class="pp-lide" id="iniCamSub"></p>
+        <div class="pp-estrada" id="iniEstrada"><svg aria-hidden="true"><path fill="none" stroke="#1d1218" stroke-width="3"/></svg><div class="pp-paradas" id="iniParadas"></div></div>
+        <div class="pp-parada" id="iniParada" aria-live="polite"><div><b id="iniParadaTit"></b><span id="iniParadaTxt"></span></div><button type="button" class="pp-osso" id="iniParadaBt"></button></div>
+      </div><div class="pp-vaga"></div>
+    </div>
+
+    <div class="pp-cena pp-tocar ini-so-novo" data-cena="tocar">
+      <div class="pp-direita">
+        <h2 class="pp-h2">A música vira coxilha.</h2>
+        <p class="pp-lide">Subiu o morro, subiu a nota. Barra comprida, nota comprida. Azul abre o fole, laranja fecha.</p>
+        <div class="pp-acoes"><button type="button" class="pp-osso" id="iniOuvir">Ouvir a Ode à Alegria</button><span class="pp-agora" id="iniAgora" translate="no"></span></div>
+      </div><div class="pp-vaga"></div>
+      <div class="pp-morro"><svg id="iniMorro" role="group" aria-label="Ode à Alegria, nota por nota"></svg></div>
+      <p class="pp-links"><a href="#teclado" data-go="teclado">Tocar livre</a><a href="#melodias" data-go="melodias">Melodias</a><a href="#acordes" data-go="acordes">Acordes</a><a href="#microfone" data-go="microfone">Afinador</a></p>
+    </div>
+
+    <div class="pp-cena pp-eco ini-so-novo" data-cena="eco">
+      <div class="pp-varal" id="iniVaral" aria-hidden="true"></div>
+      <div class="pp-col">
+        <h2 class="pp-h2">O gaúcho toca, você repete.</h2>
+        <p class="pp-lide">A cada rodada entra mais uma nota. Quando você vê, já sabe de cor.</p>
+        <div class="pp-vaga"></div>
+        <div class="pp-kbx"><div class="pp-kb-topo"><span id="iniEcoTxt" translate="no"></span><span class="pp-fole"></span></div><div class="pp-kb" id="iniKbEco" role="group" aria-label="Mão direita"></div></div>
+        <div class="pp-acoes"><button type="button" class="pp-osso" id="iniEcoVai">Toca aí, tchê</button><button type="button" class="btn-fantasma" id="iniEcoJogar">Entrar no RepeTCHÊ</button></div>
+      </div>
+    </div>
+
+    <div class="pp-cena pp-escuro ini-so-novo" data-cena="escuro">
+      <div class="pp-col esq">
+        <h2 class="pp-h2">A luz enfraquece. Você já sabe.</h2>
+        <p class="pp-lide">Na Academia, o botão certo acende. A cada acerto ele acende menos e, no fim, você toca no escuro.</p>
+        <div class="pp-kbx"><div class="pp-kb-topo"><ol class="pp-passos" id="iniLuzes"><li>Com luz</li><li>Meia-luz</li><li>No escuro</li></ol><span class="pp-fole"></span></div><div class="pp-kb" id="iniKbLuz" role="group" aria-label="Mão esquerda"></div></div>
+        <div class="pp-acoes"><p class="pp-recado" id="iniLuzTxt" translate="no"></p><a class="btn-fantasma" href="#academia" data-go="academia">Abrir a Academia</a></div>
+      </div><div class="pp-vaga"></div>
+    </div>
+
+    <div class="pp-cena pp-doly ini-so-novo" data-cena="doly">
+      <div class="pp-retrato"><img src="imagens/doly/estudio-retrato.jpg" alt="Doly Costa tocando bandoneon, com fones de ouvido, numa gravação" width="520" height="650" loading="lazy">
+        <div><h2 class="pp-h2">Doly Costa tem 97 anos. E ainda toca.</h2><p class="pp-lide">Bandoneonista de Caçapava do Sul, tocou nas orquestras de tango das rádios de Porto Alegre e fundou Os Posteiros. O BanDoly leva o nome dele.</p><a class="btn-fantasma doly-link" href="doly-costa/" data-local>Conhecer a história</a></div></div><div class="pp-vaga"></div>
+    </div>
+
+    <div class="pp-cena pp-fim ini-so-novo" data-cena="fim">
+      <div class="pp-col esq">
+        <h2 class="pp-h2">Amanheceu. O primeiro botão está a um toque.</h2>
+        <div class="pp-acoes"><button type="button" class="btn-vai" id="iniFechoCta">Começar pela primeira lição<svg aria-hidden="true"><use href="#i-arrow"/></svg></button></div>
+        <div class="pp-perg">
+          <details><summary>Preciso ter um bandoneon?</summary><p>Não. Dá para aprender o mapa dos botões, a leitura e os ritmos só com o teclado da tela. Se você tiver um, o app escuta pelo microfone e confere as notas.</p></details>
+          <details><summary>O BanDoly é gratuito?</summary><p>Sim. O BanDoly é gratuito e não precisa de cadastro. O seu progresso fica salvo no próprio navegador, e você pode exportar um backup em Ajustes.</p></details>
+          <details><summary>Qual bandoneon o app usa?</summary><p>O Rheinische 142, o padrão do tango: 38 botões na mão direita e 33 na esquerda, transcritos dos diagramas de Omar Caccia e Matías Gobbo. Se o seu tiver diferenças, ajuste os botões em Livre → Mapa de botões.</p></details>
+          <details><summary>Funciona no celular?</summary><p>Sim, no navegador do celular e do computador. Instalado na tela inicial, funciona até sem internet.</p></details>
+          <details><summary>Substitui um professor?</summary><p>Não. O app ajuda entre as aulas, mas só um professor corrige a postura, o fole e o dedilhado.</p></details>
+          <a href="perguntas-frequentes/" data-local>Ver todas as perguntas</a>
+        </div>
+      </div><div class="pp-vaga"></div>
+    </div>
+
+    <nav class="pp-portas ini-so-volta" data-cena="portas" aria-label="As áreas do BanDoly">
+      <a href="indice/" data-local data-go="indice" class="pp-p1"><svg viewBox="0 0 200 200" aria-hidden="true"><path d="M-20 60Q100 110 220 50" fill="none" stroke="#1d1218" stroke-width="3"/><g class="pp-acesas"><ellipse cx="50" cy="104" rx="12" ry="15"/><ellipse cx="100" cy="112" rx="12" ry="15"/></g><ellipse cx="150" cy="102" rx="12" ry="15" fill="#5a3b52"/></svg><b>Aprender</b><span>Índice, lições, teoria e Academia</span></a>
+      <a href="#teclado" data-go="teclado" class="pp-p2"><svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M0 200V130Q40 90 80 120T150 80T200 110V200Z" fill="#7a3f45"/><g><circle cx="28" cy="106" r="9" fill="#58a6ff"/><circle cx="82" cy="110" r="9" fill="#58a6ff"/><circle cx="146" cy="72" r="9" fill="#ff9a4d"/></g></svg><b>Tocar</b><span>Livre, melodias, acordes e afinador</span></a>
+      <a href="#eco" data-go="eco" class="pp-p3"><img src="imagens/repetche/gaucho.webp" alt="" width="680" height="780" loading="lazy"><b>Treinar</b><span>RepeTCHÊ, desafios, ouvido e ritmo</span></a>
+      <a href="doly-costa/" data-local class="pp-p4 doly-link"><img src="imagens/doly/juventude.jpg" alt="Doly Costa jovem tocando bandoneon diante de um microfone" width="670" height="1057" loading="lazy"><b translate="no">Doly Costa</b><span>97 anos, e ainda toca</span></a>
+    </nav>
   </div>
+
+  <div class="pp-base">
   <div class="card instalar" id="instalarCard" hidden>
     <img src="icones/icone-192.png" alt="" width="52" height="52">
     <div class="instalar-txt"><b>Instale o BanDoly no celular</b><span class="muted" id="instalarTxt">Abre direto da tela inicial, mais rápido e até sem internet.</span><span class="muted" id="instalarIos" hidden>No iPhone: toque em Compartilhar e depois em “Adicionar à Tela de Início”.</span></div>
     <div class="instalar-acoes"><button type="button" class="btn" id="instalarSim"><svg aria-hidden="true"><use href="#i-download"/></svg>Instalar</button><button type="button" class="btn ghost" id="instalarNao">Agora não</button></div>
-  </div>
-
-  <!-- RepeTCHÊ em destaque: a música do dia, com o gaúcho (js/inicio.js; o visual está em css/eco.css) -->
-  <div class="ini-s ini-vitrine-s"><button type="button" class="ec-vitrine" id="iniEcoJogar">
-    <svg class="ec-terra" viewBox="0 0 1600 420" preserveAspectRatio="none" aria-hidden="true"><path fill="#8f5a4e" d="M0 120C220 40 420 70 640 120s420 20 620-30 260-10 340 20v310H0z"/><path fill="#5f3f45" d="M0 190c180-60 340-20 560 10s420-50 640-60 300 30 400 50v230H0z"/><path fill="#3a2833" d="M0 270c260-50 520-30 800-10s560-40 800-20v180H0z"/></svg>
-    <span class="ec-vit-gau"><canvas id="iniEcoCv" width="680" height="780" aria-hidden="true"></canvas></span>
-    <span class="ec-vit-txt"><strong>O gaúcho toca, você repete.</strong><span class="ec-vit-hoje"><span>Hoje no galpão:</span> <b id="inEcoDia"></b><span id="iniEcoFase"></span></span><span class="ec-luzes" id="iniEcoFases" aria-hidden="true"></span><span class="ec-vit-bt">Entrar no <span translate="no">RepeTCHÊ</span> <svg aria-hidden="true"><use href="#i-arrow"/></svg></span></span>
-  </button></div>
-
-  <!-- quem chega: o caminho, o app em ação, o Doly e as perguntas -->
-  <div class="ini-s ini-so-novo" id="iniCaminho">
-    <div class="ini-s-cab"><h2>Do primeiro botão ao primeiro tango.</h2><p id="iniCaminhoSub"></p></div>
-    <div class="ini-painel ini-caminho" id="iniCaminhoLista"></div>
-    <div class="ini-caminho-pe"><span>O caminho se ajusta às três perguntas da primeira visita: se você já toca, se tem o instrumento e o que quer tocar.</span><button type="button" class="btn-vai" id="iniCaminhoCta">Começar a etapa 1 <svg aria-hidden="true"><use href="#i-arrow"/></svg></button></div>
-    <a class="ini-painel ind-porta" href="indice/" data-local data-go="indice">
-      <div class="ind-porta-txt"><h3>Tudo o que dá para estudar, num fole só.</h3><p>O índice junta as lições, os exercícios e as músicas por assunto, e mostra o caminho até a música que você quer tocar.</p><span class="ini-ir">Abrir o índice <svg aria-hidden="true"><use href="#i-arrow"/></svg></span></div>
-      <div class="ind-porta-fole" aria-hidden="true"></div>
-    </a>
-  </div>
-  <div class="ini-s ini-so-novo">
-    <div class="ini-s-cab"><h2>O app mostra a próxima nota antes de você errar.</h2></div>
-    <div class="ini-duas">
-      <a class="ini-painel ini-feito" href="#" data-go="academia">
-        <h3>Academia</h3>
-        <p>Exercícios em 6 níveis, do primeiro botão às duas mãos. O botão certo acende, a luz enfraquece a cada acerto e, no fim, você toca no escuro.</p>
-        <div class="ini-demo" aria-hidden="true">
-          <div class="ini-ap"><div><small>Agora</small><b>Sol4</b><span class="ini-pil abre">Abrindo</span></div><div class="prox"><small>Próximo</small><b>Lá4</b><span class="ini-pil fecha">Fechando</span></div></div>
-          <div class="ini-barra"><i></i></div>
-          <div class="ini-barra-t"><span>Escala de Dó maior · nota 6 de 16</span><span>Sem erros</span></div>
-        </div>
-      </a>
-    </div>
-    <a class="ini-painel ini-pauta-painel" href="#" data-go="melodias" style="color:inherit;text-decoration:none">
-      <div><h3>Melodias com partitura</h3><p style="margin:12px 0 0;color:var(--cinza-2);line-height:1.55">Escalas em todos os tons e músicas em domínio público. Enquanto toca, a nota da vez aparece em verde, com o nome, e a direção do fole vem sugerida.</p></div>
-      <svg class="ini-pauta" viewBox="0 0 640 150" aria-hidden="true">
-        <line class="l" x1="0" x2="640" y1="50" y2="50"/><line class="l" x1="0" x2="640" y1="62" y2="62"/><line class="l" x1="0" x2="640" y1="74" y2="74"/><line class="l" x1="0" x2="640" y1="86" y2="86"/><line class="l" x1="0" x2="640" y1="98" y2="98"/><line class="l" x1="236" x2="236" y1="50" y2="98"/><line class="l" x1="440" x2="440" y1="50" y2="98"/><line class="l" x1="636" x2="636" y1="50" y2="98"/>
-        <text class="clave" x="2" y="104">&#x1D11E;</text>
-        <ellipse class="n" cx="74" cy="104" rx="7" ry="5.2" transform="rotate(-20 74 104)"/><line class="h" x1="80.5" x2="80.5" y1="104" y2="70"/>
-        <ellipse class="n" cx="116" cy="74" rx="7" ry="5.2" transform="rotate(-20 116 74)"/><line class="h" x1="122.5" x2="122.5" y1="74" y2="40"/>
-        <ellipse class="n" cx="158" cy="86" rx="7" ry="5.2" transform="rotate(-20 158 86)"/><line class="h" x1="164.5" x2="164.5" y1="86" y2="52"/>
-        <ellipse class="n" cx="200" cy="92" rx="7" ry="5.2" transform="rotate(-20 200 92)"/><line class="h" x1="206.5" x2="206.5" y1="92" y2="58"/>
-        <ellipse class="cur" cx="270" cy="104" rx="7" ry="5.2" transform="rotate(-20 270 104)"/><line class="curh" x1="276.5" x2="276.5" y1="104" y2="70"/>
-        <rect x="250" y="14" width="40" height="22" rx="11" fill="#00f575"/><text x="270" y="29.5" text-anchor="middle" font-family="Onest,sans-serif" font-size="12" font-weight="700" fill="#000" translate="no">Ré4</text>
-        <ellipse class="n" cx="312" cy="98" rx="7" ry="5.2" transform="rotate(-20 312 98)"/><line class="h" x1="318.5" x2="318.5" y1="98" y2="64"/>
-        <ellipse class="n" cx="354" cy="86" rx="7" ry="5.2" transform="rotate(-20 354 86)"/><line class="h" x1="360.5" x2="360.5" y1="86" y2="52"/>
-        <ellipse class="n" cx="396" cy="74" rx="7" ry="5.2" transform="rotate(-20 396 74)"/><line class="h" x1="402.5" x2="402.5" y1="74" y2="40"/>
-        <ellipse class="n" cx="476" cy="68" rx="7" ry="5.2" transform="rotate(-20 476 68)"/><line class="h" x1="469.5" x2="469.5" y1="68" y2="102"/>
-        <ellipse class="n" cx="518" cy="80" rx="7" ry="5.2" transform="rotate(-20 518 80)"/><line class="h" x1="524.5" x2="524.5" y1="80" y2="46"/>
-        <ellipse cx="580" cy="86" rx="7" ry="5.2" transform="rotate(-20 580 86)" fill="none" stroke="#f1f0ec" stroke-width="1.6"/><line class="h" x1="586.5" x2="586.5" y1="86" y2="52"/>
-      </svg>
-    </a>
-    <div class="ini-mais">
-      <a href="#" data-go="microfone"><span class="ic"><svg aria-hidden="true"><use href="#i-mic"/></svg></span><div><h3>Tem um bandoneon?</h3><p>Toque no seu instrumento: o app escuta pelo microfone e confere cada nota.</p></div></a>
-      <a href="#" data-go="professor"><span class="ic"><svg aria-hidden="true"><use href="#i-share"/></svg></span><div><h3>Para professores</h3><p>Mande uma tarefa por link, pelo WhatsApp, e receba o relatório do aluno. Sem cadastro dos dois lados.</p></div></a>
-    </div>
-  </div>
-  <div class="ini-s ini-so-novo ini-livre">
-    <h2>Abre no navegador. Sem conta, sem <span style="white-space:nowrap">e‑mail</span>, sem pagar.</h2>
-    <ul class="ini-fatos">
-      <li><svg aria-hidden="true"><use href="#i-check"/></svg><div>No celular e no computador <span>· até sem internet, depois de instalado</span></div></li>
-      <li><svg aria-hidden="true"><use href="#i-check"/></svg><div>Seu progresso fica neste aparelho <span>· com backup em Ajustes</span></div></li>
-      <li><svg aria-hidden="true"><use href="#i-check"/></svg><div>Em português, espanhol e inglês</div></li>
-    </ul>
-  </div>
-  <div class="ini-s ini-so-novo">
-    <div class="ini-doly">
-      <img class="ini-doly-foto" src="imagens/doly/estudio-retrato.jpg" alt="Doly Costa tocando bandoneon, com fones de ouvido, numa gravação" width="520" height="650" loading="lazy">
-      <div>
-        <h2>Doly Costa tem 97 anos. E ainda toca.</h2>
-        <p>Bandoneonista de Caçapava do Sul, tocou nas orquestras de tango das rádios de Porto Alegre e fundou Os Posteiros. O BanDoly leva o nome dele.</p>
-        <a class="ini-elo doly-link" href="doly-costa/" data-local>Conhecer a história <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
-      </div>
-    </div>
-    <div class="ini-videos">
-      <a class="ini-video" href="doly-costa/#videos" data-local><div class="tela"><img src="imagens/doly/videos/pvjzxZ0KdsY.jpg" alt="" width="640" height="360" loading="lazy"><span class="play"><svg aria-hidden="true"><use href="#i-play"/></svg></span></div><b translate="no">Adiós Nonino</b><small>Aos 96 anos, em casa, com os amigos</small></a>
-      <a class="ini-video" href="doly-costa/#videos" data-local><div class="tela"><img src="imagens/doly/videos/CxJt4BrC0qE.jpg" alt="" width="480" height="360" loading="lazy"><span class="play"><svg aria-hidden="true"><use href="#i-play"/></svg></span></div><b translate="no">Quejas de Bandoneón</b><small>Solista da Orquestra Sinfônica de Porto Alegre, 2010</small></a>
-      <a class="ini-video" href="doly-costa/#videos" data-local><div class="tela"><img src="imagens/doly/videos/RkhUPdT80Sc.jpg" alt="" width="640" height="360" loading="lazy"><span class="play"><svg aria-hidden="true"><use href="#i-play"/></svg></span></div><b translate="no">Tangos Ontem, Hoje e Sempre</b><small>Com a Orquestra Unisinos, 2011</small></a>
-    </div>
-  </div>
-  <div class="ini-s ini-so-novo">
-    <div class="ini-s-cab"><h2>Perguntas</h2></div>
-    <div class="ini-faq">
-      <details open><summary>Preciso ter um bandoneon? <svg aria-hidden="true"><use href="#i-plus"/></svg></summary><p>Não. Dá para aprender o mapa dos botões, a leitura e os ritmos só com o teclado da tela. Se você tiver um, o app escuta pelo microfone e confere as notas.</p></details>
-      <details><summary>O BanDoly é gratuito? <svg aria-hidden="true"><use href="#i-plus"/></svg></summary><p>Sim. O BanDoly é gratuito e não precisa de cadastro. O seu progresso fica salvo no próprio navegador, e você pode exportar um backup em Ajustes.</p></details>
-      <details><summary>Qual bandoneon o app usa? <svg aria-hidden="true"><use href="#i-plus"/></svg></summary><p>O Rheinische 142, o padrão do tango: 38 botões na mão direita e 33 na esquerda, transcritos dos diagramas de Omar Caccia e Matías Gobbo. Se o seu tiver diferenças, ajuste os botões em Livre → Mapa de botões.</p></details>
-      <details><summary>Funciona no celular? <svg aria-hidden="true"><use href="#i-plus"/></svg></summary><p>Sim, no navegador do celular e do computador. Instalado na tela inicial, funciona até sem internet.</p></details>
-      <details><summary>Substitui um professor? <svg aria-hidden="true"><use href="#i-plus"/></svg></summary><p>Não. O app ajuda entre as aulas, mas só um professor corrige a postura, o fole e o dedilhado.</p></details>
-    </div>
-    <a class="ini-elo ini-faq-mais" href="perguntas-frequentes/" data-local>Ver todas as perguntas <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
-  </div>
-  <div class="ini-fecho ini-so-novo">
-    <h2>O primeiro botão está a um toque.</h2>
-    <p>Gratuito e sem cadastro.</p>
-    <button type="button" class="btn-vai" id="iniFechoCta">Começar a primeira lição <svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
-  </div>
-  <!-- quem volta: praticar hoje -->
-  <div class="ini-s ini-so-volta" style="padding-top:8px">
-    <div class="ini-s-cab" style="margin-bottom:32px"><h2>Praticar hoje</h2></div>
-    <div class="ini-hoje">
-      <div class="ini-painel"><h3>Academia</h3><p id="iniAcadNivel"></p><div class="ini-barra"><i id="inAcadBarra"></i></div><div class="ini-barra-t"><span id="inAcadTxt"></span></div><a class="ini-ir" href="#" data-go="academia">Abrir <svg aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
-      <div class="ini-painel"><h3 id="iniRotinaTit"></h3><p id="iniRotinaTxt"></p><div class="ini-segs" id="iniRotinaSegs" aria-hidden="true"></div><a class="ini-ir" href="#" data-go="estudo">Abrir a rotina <svg aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
-    </div>
-    <a class="ini-painel ind-porta" href="indice/" data-local data-go="indice">
-      <div class="ind-porta-txt"><h3>Tudo o que dá para estudar, num fole só.</h3><p>O índice junta as lições, os exercícios e as músicas por assunto, e mostra o caminho até a música que você quer tocar.</p><span class="ini-ir">Abrir o índice <svg aria-hidden="true"><use href="#i-arrow"/></svg></span></div>
-      <div class="ind-porta-fole" aria-hidden="true"></div>
-    </a>
-    <h3 class="ini-secao-tit">Explorar ferramentas</h3>
-    <nav class="ini-modos" aria-label="Explorar ferramentas">
-      <a href="#" data-go="teclado"><span class="ic"><svg aria-hidden="true"><use href="#i-keys"/></svg></span><b>Teclado livre</b><span>Os 71 botões, com o som real</span></a>
-      <a href="#" data-go="melodias"><span class="ic"><svg aria-hidden="true"><use href="#i-music"/></svg></span><b>Melodias</b><span>Músicas e escalas guiadas, com partitura</span></a>
-      <a href="#" data-go="acordes"><span class="ic"><svg aria-hidden="true"><use href="#i-chord"/></svg></span><b>Acordes</b><span>Onde ficam os botões de cada acorde</span></a>
-      <a href="#" data-go="ritmo"><span class="ic"><svg aria-hidden="true"><use href="#i-metro"/></svg></span><b>Ritmo</b><span>Marcato, síncopa e 3-3-2</span></a>
-    </nav>
-    <a class="ini-doly-faixa" href="doly-costa/" data-local>
-      <img src="imagens/doly/juventude.jpg" alt="Doly Costa jovem tocando bandoneon diante de um microfone" width="670" height="1057" loading="lazy">
-      <div><span class="ini-doly-olho">Quem é Doly Costa?</span><h3>O bandoneonista de Caçapava do Sul que dá nome ao BanDoly.</h3><p>Tocou nas orquestras de tango das rádios de Porto Alegre e fundou Os Posteiros. Aos 97 anos, ainda toca.</p><span class="ini-elo">Conhecer a história <svg aria-hidden="true"><use href="#i-arrow"/></svg></span></div>
-    </a>
   </div>
   <!-- rodapé: marca, links, o aviso do professor e os idiomas; o texto de apresentação fica em "Sobre o BanDoly" (fechado; o Google continua lendo) -->
   <footer class="ini-rodape">
@@ -377,6 +296,7 @@
     </div>
     </details>
   </footer>
+  </div>
 </section>
 
 <!-- MEU ESTUDO: o caminho, o "continue de onde parou", os recordes e a rotina (js/trilha.js e js/rotina.js) -->

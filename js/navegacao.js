@@ -37,7 +37,7 @@ function go(v){
   if(v!=='academia' && (acad.rodando || acad.demo)) acadParar();
   if(v==='academia') acadMostrar(); // os teclados só têm largura quando a aba está visível
   ganchosAba.forEach(f=>f(v, anterior));
-  if(v!==anterior){ cascata($('#v-'+v)); deslizarAba($('#v-'+v), anterior, v); }
+  if(v!==anterior && v!=='inicio'){ cascata($('#v-'+v)); deslizarAba($('#v-'+v), anterior, v); }
   window.scrollTo(0,0);
   if(conquistas) requestAnimationFrame(()=>$('#conquistas').scrollIntoView({block:'start', behavior: movReduzido() ? 'auto' : 'smooth'}));
 }

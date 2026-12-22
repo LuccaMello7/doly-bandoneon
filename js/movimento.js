@@ -113,22 +113,3 @@ function deslizarAba(sec, anterior, nova){
   if(i<0 || j<0) return;
   sec.animate([{transform:`translateX(${i>j ? 28 : -28}px)`}, {transform:'none'}], {duration:380, easing:'cubic-bezier(.16,1,.3,1)'});
 }
-// Luz que reage ao som: lê o volume do que está tocando e põe em --som (0 a 1) no elemento; para sozinha no silêncio
-let somAnalisador = null, somRaf = 0, somNivel = 0, somAlvo = null, somQuieto = 0;
-function auroraViva(alvo){
-  if(movReduzido() || !AC || !master) return;
-  somAlvo = alvo || somAlvo; if(!somAlvo || somRaf) return;
-  if(!somAnalisador){ somAnalisador = AC.createAnalyser(); somAnalisador.fftSize = 512; master.connect(somAnalisador); }
-  const buf = new Uint8Array(somAnalisador.fftSize); somQuieto = 0;
-  const passo = ()=>{
-    somAnalisador.getByteTimeDomainData(buf);
-    let soma = 0; for(const v of buf){ const x = (v - 128) / 128; soma += x*x; }
-    const rms = Math.sqrt(soma / buf.length), alvoN = Math.min(1, rms * 6);
-    somNivel += (alvoN - somNivel) * (alvoN > somNivel ? .35 : .08); // sobe rápido, desce devagar
-    somAlvo.style.setProperty('--som', somNivel.toFixed(3));
-    somQuieto = somNivel < .01 ? somQuieto + 1 : 0;
-    if(somQuieto > 30){ somAlvo.style.setProperty('--som', '0'); somRaf = 0; return; }
-    somRaf = requestAnimationFrame(passo);
-  };
-  somRaf = requestAnimationFrame(passo);
-}
