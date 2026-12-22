@@ -317,9 +317,12 @@ async function percorrerApp(){
     qn.rodada = QN_RODADAS; qnPergunta(); await esperar(); $('#qnMudar').click(); qnSair(); Object.assign(qn, {ativo:false, alvo:null}); qnRenderOpcoes(); qnRenderDicas();
     if(antes==='null') delete state.progress.qualnota; else state.progress.qualnota = JSON.parse(antes); }
   // Eco: a faixa, o placar e a tela do fim passam pela tradução
-  { const antes = state.progress.eco[eco.id]; go('eco'); ecoComecar(); await esperar(); ecoLimpar(); ecoRodada(); await esperar(); ecoLimpar();
-    ecoOuvir(); await esperar(); ecoLimpar(); ecoSuaVez(); await esperar(); ecoRodadaFeita(); await esperar(); ecoLimpar(); ecoFim(); await esperar();
-    if(antes) state.progress.eco[eco.id] = antes; else delete state.progress.eco[eco.id]; ecoParar(); }
+  { const prog = JSON.stringify(state.progress), cfg = {...ecoCfg}; go('eco'); $('#ecoJeito').click(); await esperar(); ecoCfg.tocar = 'instrumento'; ecoSala(); await esperar(); ecoCfg.tocar = 'tela'; $('#ecoJeito').click();
+    ecoAjusta('errar', 'cuias'); ecoComecar(); await esperar(); ecoLimpar(); ecoRodada(); await esperar(); ecoSuaVez(); await esperar(); ecoPedirAjuda(); await esperar();
+    { const n = eco.seq[eco.pos], b = state.layout[eco.hand].find(x=>x[n.dir]!==n.midi); ecoPress(b, b[n.dir], ecoKb()); await esperar(); }
+    ecoSuaVez(); ecoRodadaFeita(); await esperar(); ecoFim(false); await esperar(); ecoFim(); await esperar(); ecoParar(); await esperar();
+    eco.modo = 'livre'; ecoSala(); await esperar(); ecoLivre(); ecoLimpar(); eco.sabe = 4; ecoFim(false); await esperar(); ecoParar(); eco.modo = 'musica';
+    Object.assign(ecoCfg, cfg); store.set('ecoErrar', cfg.errar); state.progress = JSON.parse(prog); saveProgress(); ecoSala(); }
   abrirControles(); await esperar(); ligarPc(true); await esperar(); ligarPc(false); $('#ctlDialog').close();
   abrirSugestao(); await esperar(); $('#sugDialog').close(); compartilhar(t('Relatório do BanDoly'), 'x'); await esperar(); $('#partilha').close();
   store.set('tarefa', {ex:'n3-escada', modo:'praticar', vel:70, prof:'', msg:''}); renderTarefa(); await esperar(); store.set('tarefa', null); renderTarefa();
@@ -1053,54 +1056,85 @@ teste('dicas de tecla: aparecem só com teclado', () => {
   igual(comTeclado(), false);
   document.documentElement.classList.toggle('tem-teclado', tem); go('inicio');
 });
-teste('Eco: a música cresce de 2 em 2, o acerto pontua, o erro mostra o botão e o fim dá estrelas', () => {
-  const antes = state.progress.eco.estrelinha;
-  go('eco'); eco.id = 'estrelinha'; $('#ecoPasso').value = '2'; $('#ecoAjuda').value = 'ver';
-  ecoComecar(); ecoLimpar();
-  ok(!$('#ecoJogo').hidden && $('#ecoEscolha').hidden, 'a escolha dá lugar ao jogo');
+// Joga sem esperar o relógio: uma rodada pronta para a pessoa responder, e a resposta certa
+const ecoVezDe = ()=>{ ecoLimpar(); ecoRodada(); ecoSuaVez(); };
+const ecoAcertaTudo = ()=>{ const k = ecoKb(); while(eco.fase==='vez'){ const n = eco.seq[eco.pos]; ecoPress(n.btn, n.midi, k); } ecoLimpar(); };
+const ecoErrado = ()=>{ const n = eco.seq[eco.pos]; return state.layout[eco.hand].find(b=>b[n.dir]!==n.midi); };
+// guarda e devolve o que os testes do RepeTCHÊ mexem
+function ecoGuarda(){ const prog = JSON.stringify(state.progress), cfg = {...ecoCfg}, id = eco.id, mus = store.get('ecoMusica', null);
+  return ()=>{ ecoParar(); Object.keys(cfg).forEach(k=>{ ecoCfg[k] = cfg[k]; store.set(ECO_CHAVES[k], cfg[k]); }); eco.id = id; eco.modo = cfg.modo; store.set('ecoMusica', mus); state.progress = JSON.parse(prog); saveProgress(); go('inicio'); }; }
+teste('RepeTCHÊ: entra uma nota por rodada, o acerto pontua, no Treino o erro mostra o botão e o fim dá estrelas', () => {
+  const volta = ecoGuarda(); delete state.progress.eco.estrelinha; Object.assign(ecoCfg, {passo:1, ajuda:'ver', errar:'treino'});
+  go('eco'); eco.id = 'estrelinha'; ecoComecar(); ecoLimpar();
+  ok(!$('#ecoCaixa').hidden && $('#ecoSala').hidden && document.body.classList.contains('ec-jogo'), 'a sala dá lugar ao teclado');
   igual(ecoMusica('estrelinha').seq.length, 42); igual(ecoFases('estrelinha').length, 5, 'fases de 8 notas; o resto pequeno entra na última');
-  igual(eco.seq.length, 8); igual(eco.fimT, 8); igual(eco.rodadas, 4);
-  igual($$('#ecoNotas .eco-nota').length, 0, 'antes da 1ª rodada, nenhum cartão');
-  ecoRodada(); ecoLimpar(); igual(eco.alvo, 2);
-  igual($$('#ecoNotas .eco-nota').length, 2, 'um cartão por nota da rodada');
-  ecoSuaVez(); const k = ecoKb(), n0 = eco.seq[0], n1 = eco.seq[1];
+  igual(eco.seq.length, 8); igual(eco.fimT, 8); igual(eco.rodadas, 7, 'começa com 2 notas e cresce de 1 em 1');
+  igual($$('#ecoVaral .ec-lamp').length, 8, 'uma lâmpada por nota'); ok($('#ecoCuias').hidden, 'no Treino, sem cuias');
+  ecoVezDe(); igual(eco.alvo, 2); const k = ecoKb(), n0 = eco.seq[0], n1 = eco.seq[1], lamp = i=>$(`#ecoVaral [data-i="${i}"]`);
+  ok(lamp(0).classList.contains('alvo') && !lamp(0).classList.contains('nome'), 'a lâmpada da vez espera, sem dizer o nome');
   ecoPress(n0.btn, n0.midi, k); igual(eco.pos, 1); igual(eco.pontos, 10);
-  const errado = state.layout[eco.hand].find(b=>b[eco.dir]!==n1.midi);
-  ecoPress(errado, errado[eco.dir], k);
-  igual(eco.pos, 1); igual(eco.erros, 1); igual(eco.combo, 0);
-  ok($('#ecoFeed').classList.contains('bad'), 'o erro avisa');
-  const cs = $$('#ecoNotas .eco-nota');
-  ok(cs[0].classList.contains('ok') && cs[0].querySelector('b').textContent === noteName(n0.midi), 'acertou: o cartão mostra o nome');
-  ok(cs[1].classList.contains('erro') && cs[1].querySelector('b').textContent === noteName(n1.midi), 'errou: o cartão mostra a nota que era');
-  ok($('#ecoFeed').textContent.includes(noteName(errado[eco.dir])), 'o aviso diz a nota que você tocou');
-  ok(cs[1].classList.contains(n1.dir), 'o traço do cartão é a direção do fole');
-  ok($('#ecoPalco').contains($('#ecoFaixa')) && $('#ecoPalco').contains($('#ecoNotas')), 'aviso e cartões dentro do palco');
-  ecoPress(n1.btn, n1.midi, k); ecoLimpar();
-  igual(eco.fase, 'entre'); igual(eco.pontos, 20);
-  ecoRodada(); ecoLimpar(); igual(eco.alvo, 4); igual(eco.pos, 0);
-  ecoSuaVez(); eco.seq.slice(0,4).forEach(n=>ecoPress(n.btn, n.midi, k)); ecoLimpar();
-  ok(eco.pontos > 20 + 40, 'rodada perfeita ganha bônus');
-  eco.erros = 0; ecoFim();
-  ok(!$('#ecoFimCard').hidden, 'tela do fim'); igual(state.progress.eco.estrelinha.fases[eco.faseN].estrelas, 3);
-  igual($$('#ecoFimEstrelas svg.on').length, 3);
-  if(antes) state.progress.eco.estrelinha = antes; else delete state.progress.eco.estrelinha;
-  saveProgress(); ecoParar(); go('inicio');
+  ok(lamp(0).classList.contains('on') && lamp(0).classList.contains(n0.dir) && lamp(0).classList.contains('nome'), 'acertou: acende na cor do fole, com o nome');
+  const errado = ecoErrado(); ecoPress(errado, errado[n1.dir], k);
+  igual([eco.pos, eco.erros, eco.combo, eco.fase], [1, 1, 0, 'vez'], 'errou: continua na mesma nota');
+  ok(lamp(1).classList.contains('queima') && k.el.querySelectorAll('.key.hint').length===1, 'a lâmpada queima e o botão certo brilha');
+  ok($('#ecoBalao').textContent.includes(ecoNome(errado[n1.dir])), 'ele diz a nota que você tocou');
+  ecoPress(n1.btn, n1.midi, k); ecoLimpar(); igual(eco.fase, 'entre'); igual(eco.pontos, 20);
+  ecoVezDe(); igual(eco.alvo, 3); igual(eco.pos, 0); ecoAcertaTudo(); ok(eco.pontos > 20 + 30, 'rodada perfeita ganha bônus');
+  eco.erros = 0; ecoFim(); ok(!$('#ecoFimCard').hidden, 'tela do fim'); igual(state.progress.eco.estrelinha.fases[eco.faseN].estrelas, 3); igual($$('#ecoFimEstrelas svg.on').length, 3);
+  ok(state.progress.ecoLuz[dayKey()] && $$('#ecoSemana .ec-lamp').length===7 && $('#ecoSemana .hoje').classList.contains('on'), 'a lâmpada de hoje acende no varal da semana');
+  volta();
+});
+teste('RepeTCHÊ: com três cuias, o erro gasta uma e ele toca de novo; sem cuias, "Quase!" e nada fica salvo', () => {
+  const volta = ecoGuarda(); delete state.progress.eco.ode; Object.assign(ecoCfg, {passo:1, ajuda:'ver', errar:'cuias'});
+  go('eco'); eco.id = 'ode'; ecoComecar(0); ok(!$('#ecoCuias').hidden, 'as cuias aparecem'); let fim = 0; const g = ()=>fim++; ganchosFim.push(g);
+  for(const resta of [2, 1, 0]){
+    if(eco.fase!=='vez'){ ecoLimpar(); if(!eco.alvo) ecoRodada(); ecoSuaVez(); }
+    const b = ecoErrado(); ecoPress(b, b[eco.seq[0].dir], ecoKb()); igual(eco.cuias, resta); igual(eco.fase, 'entre', 'espera ele tocar de novo'); igual($$('#ecoCuias .foi').length, 3-resta);
+  }
+  ecoLimpar(); ecoFim(false); ok($('#ecoFimEstrelas').hidden && $('#ecoProxima').hidden && $('#ecoDeNovo').classList.contains('btn-vai'), 'sem estrelas, e o verde é jogar de novo');
+  ok(!state.progress.eco.ode, 'nada salvo'); igual(fim, 0, 'a sessão de 5 minutos não conta como feita'); ganchosFim.splice(ganchosFim.indexOf(g), 1);
+  // sem escolha guardada, quem começa treina e quem já toca joga com cuias
+  const perfil = store.get('perfilAluno', null); ecoCfg.errar = null; state.progress.eco = {};
+  store.set('perfilAluno', {exp:'nunca', inst:'nao', obj:'tango'}); igual(ecoErrar(), 'treino'); store.set('perfilAluno', {exp:'bandoneon', inst:'sim', obj:'tango'}); igual(ecoErrar(), 'cuias');
+  store.set('perfilAluno', perfil); volta();
+});
+teste('RepeTCHÊ: "Até clarear" cresce sem fim, vira o fole a cada 8 notas, amanhece e guarda o recorde', () => {
+  const volta = ecoGuarda(); delete state.progress.ecoRec; go('eco'); $('#ecoSala [data-aj="modo"][data-v="livre"]').click(); ok($('#ecoVai') && !$('#ecoTrilha'), 'a sala do modo sem fim');
+  $('#ecoVai').click(); ecoLimpar(); igual(eco.modo, 'livre'); ok(eco.valendo, 'sempre com três cuias');
+  for(let n=1; n<=17; n++){ ecoVezDe(); igual(eco.alvo, n); ecoAcertaTudo(); }
+  ok(eco.seq.every((n, i)=>n.dir===(Math.floor(i/8)%2 ? 'close' : 'open') && n.btn[n.dir]===n.midi), 'o fole vira a cada 8, com botões que existem');
+  ok(+$('#ecoPalco').style.getPropertyValue('--dia')>0, 'amanhece'); igual(state.progress.ecoRec, 17);
+  ecoVezDe(); ecoFim(false); ok(/17/.test($('#ecoFimTit').textContent), '17 notas de memória'); ecoParar(); ok(/17/.test($('#ecoSala').textContent), 'o recorde aparece na sala'); delete state.progress.ecoRec; ecoSala(); ok(!/Recorde/.test($('#ecoSala').textContent), 'quem nunca jogou não vê "Recorde: 0"');
+  volta();
+});
+teste('RepeTCHÊ: fases feitas voltam depois de 1, 3 e 7 dias, no máximo três por vez', () => {
+  const volta = ecoGuarda(), hoje = diaN(); state.progress.ecoRev = {}; state.progress.eco = {ode:{fases:{0:{pts:1, estrelas:3}}}};
+  igual(ecoDevidas().map(d=>d.id+d.i), ['ode0'], 'fase de antes disso existir volta logo');
+  igual(ecoRevAnota('ode', 0, 3), 0); igual(ecoDevidas().length, 0, 'feita hoje: só amanhã'); igual(ecoRevAnota('ode', 0, 3), null, 'jogar de novo hoje não adianta o calendário');
+  const R = state.progress.ecoRev;
+  for(const [degrau, dias] of [[0, 1], [1, 3], [2, 7]]){ R['ode:0'] = (hoje-dias+1)*10 + degrau; igual(ecoDevidas().length, 0); R['ode:0'] = (hoje-dias)*10 + degrau; igual(ecoDevidas().length, 1, `volta depois de ${dias}`); igual(ecoRevAnota('ode', 0, 3), degrau+1); }
+  igual(ecoDevidas().length, 0, 'voltou as três vezes: já é sua'); R['ode:0'] = (hoje-3)*10 + 1; igual(ecoRevAnota('ode', 0, 1), 0, 'muitos erros: volta amanhã');
+  state.progress.eco = {estrelinha:{fases:{0:{pts:1,estrelas:3},1:{pts:1,estrelas:3},2:{pts:1,estrelas:3},3:{pts:1,estrelas:3}}}, sumiu:{fases:{0:{pts:1,estrelas:3}}}}; igual(ecoDevidas().length, 3, 'três por vez, sem músicas apagadas');
+  go('eco'); igual($$('#ecoVolta button').length, 3); $$('#ecoVolta button')[1].click(); igual([eco.id, eco.sel, eco.fase], ['estrelinha', 1, ''], 'tocar numa leva a fase para o palco');
+  volta();
 });
 teste('RepeTCHÊ em fases: completar uma libera a seguinte, e todas liberam a música inteira', () => {
-  const antes = state.progress.eco.ode, id0 = eco.id; delete state.progress.eco.ode;
-  go('eco'); eco.id = 'ode'; const n = ecoFases('ode').length; ok(n > 1, 'a música tem mais de uma fase');
+  const volta = ecoGuarda(); delete state.progress.eco.ode; Object.assign(ecoCfg, {passo:1, errar:'treino', modo:'musica'}); eco.modo = 'musica';
+  go('eco'); ecoEscolher('ode'); const n = ecoFases('ode').length; ok(n > 1, 'a música tem mais de uma fase');
   igual(ecoProximaFase('ode'), 0); ok(ecoLiberada('ode', 0) && !ecoLiberada('ode', 1) && !ecoTudoLiberado('ode'), 'só a fase 1 começa liberada');
-  ecoComecar(); ecoLimpar(); igual(eco.faseN, 0);
-  ok($$('#ecoMapa .eco-fase').length === n+1 && $('#ecoMapa [data-fase="1"]').disabled && $('#ecoMapa [data-fase="tudo"]').disabled, 'mapa: fases e a música inteira, trancadas');
-  eco.erros = 0; ecoFim();
+  ok($$('#ecoTrilha .ec-fase').length === n+1 && $('#ecoTrilha [data-fase="1"]').disabled && $('#ecoTrilha [data-fase="tudo"]').disabled, 'na sala: as fases e a música inteira, trancadas');
+  $('#ecoVai').click(); ecoLimpar(); igual(eco.faseN, 0); eco.erros = 0; ecoFim();
   ok(ecoLiberada('ode', 1), 'fase 2 liberada'); ok(/2/.test($('#ecoFimLib').textContent) && !$('#ecoFimLib').hidden, 'a tela do fim avisa');
-  igual(ecoSegue(), 'fase'); $('#ecoProxima').click(); ecoLimpar(); igual(eco.faseN, 1, '"Próxima fase" começa a seguinte');
+  igual($$('#v-eco .btn-vai').filter(b=>b.offsetParent).length, 1, 'um verde só');
+  igual(ecoSegue(), 'fase'); $('#ecoProxima').click(); ecoLimpar(); igual(eco.faseN, 1, '"Ir para a fase 2" começa a seguinte');
   igual(eco.seq[0].midi, ecoMusica('ode').seq[8].midi, 'a fase 2 começa na 9ª nota');
   for(let i=1; i<n; i++){ ecoComecar(i); ecoLimpar(); eco.erros = 0; ecoFim(); }
   ok(ecoTodasFeitas('ode') && ecoTudoLiberado('ode'), 'todas feitas: música inteira liberada'); igual(ecoProximaFase('ode'), 'tudo');
-  igual(ecoSegue(), 'tudo'); ecoComecar('tudo'); ecoLimpar(); igual(eco.seq.length, ecoMusica('ode').seq.length);
+  igual(ecoSegue(), 'tudo'); ecoComecar('tudo'); ecoLimpar(); const total = ecoMusica('ode').seq.length; igual(eco.seq.length, total);
+  let r = 0; while(eco.fase!=='fim' && r<60){ ecoVezDe(); ok(eco.alvo-eco.ini<=11, 'trechos curtos'); ecoAcertaTudo(); r++; if(eco.alvo>=total) break; }
+  igual(eco.alvo, total, 'chega ao fim da música'); igual(r, eco.rodadas, 'no número de rodadas previsto');
   eco.erros = 5; ecoFim(); igual(state.progress.eco.ode.estrelas, 1, 'a música inteira tem a sua própria nota');
-  ecoParar(); if(antes) state.progress.eco.ode = antes; else delete state.progress.eco.ode; eco.id = id0; go('inicio');
+  volta();
 });
 teste('Melodias: a bolinha da partitura pousa em cima da nota atual', () => {
   go('melodias'); const ligado = $('#melStaffOn').checked; $('#melStaffOn').checked = true; drawMelStaff();
@@ -1114,90 +1148,62 @@ teste('Melodias: a bolinha da partitura pousa em cima da nota atual', () => {
 teste('Eco: todas as músicas têm notas com botão e fole', () => {
   for(const x of ECO_MUSICAS){ const {seq} = ecoMusica(x.id); ok(seq.length>=8 && seq.every(n=>n.btn && n.dir), x.id); }
 });
-teste('RepeTCHÊ: o gaúcho aparece e fala, e a voz pode ser desligada', () => {
-  const antes = $('#ecoVozOn').checked;
-  $('#ecoVozOn').checked = true; ecoGaucho();
-  ok($('#ecoGaucho').classList.contains('aparece'), 'o gaúcho sobe');
-  ok(ecoVid.src.endsWith('imagens/repetche/gaucho-muy-bueno.mp4'), 'o vídeo do gaúcho');
-  ok(!ecoVid.muted, 'com a voz');
-  $('#ecoVozOn').checked = false; ecoTocarVideo(ecoVid); ok(ecoVid.muted, 'voz desligada: vídeo sem som');
-  ecoVid.pause();
-  $('#ecoVozOn').checked = antes; $('#ecoGaucho').classList.remove('aparece');
+teste('RepeTCHÊ: o gaúcho se mexe com o fole, fala e festeja, e responde ao toque', async () => {
+  const volta = ecoGuarda(); go('eco'); ok(await carregarGaucho(), 'os quadros chegaram'); igual(Object.keys(gauQuadros.q).length, 107);
+  const g = ecoGau, anda = (seg, parado)=>{ for(let i=0; i<seg*50; i++) g.passo(.02, parado); }, v0 = g.visto; g.visto = false; g.jeito('ouve'); anda(1);
+  const p0 = g.p; g.sopra('close', .4); anda(.5); ok(g.p<p0, 'fechando, o fole fecha'); const p1 = g.p; g.sopra('open', .4); anda(.5); ok(g.p>p1, 'abrindo, o fole abre');
+  for(let i=0; i<30; i++){ g.sopra('open', .3); anda(.3); } ok(g.p<=GAU_ABERTO+5, 'nunca passa do fim do fole');
+  g.jeito('triste'); anda(1); ok(g.p>=163 && g.p<=166, 'o "opa"'); ecoMuyBueno(); igual([g.est, $('#ecoBalao').textContent], ['fala', 'Muy bueno!']); anda(.1); ok(g.p<100, 'a boca se mexe');
+  g.jeito('festa'); anda(1); ok(g.p>=197 && g.p<=211, 'o sorriso'); g.sauda(); if(!movReduzido()){ anda(1.2); ok(g.p>220, 'tira o chapéu'); }
+  g.jeito('festa'); g.passo(.02, true); igual(g.p, 206, 'sem animação, um quadro por jeito');
+  clearTimeout(ecoTFala); g.visto = v0; $('#ecoGau').click(); ok($('#ecoBalao').textContent.length>3, 'tocar nele responde'); volta();
 });
-teste('RepeTCHÊ: tocar numa música já começa o jogo', () => {
-  go('eco'); renderEcoMusicas(); const id0 = eco.id;
-  $('#ecoMusicas [data-id="ode"]').click(); ecoLimpar();
-  igual(eco.id, 'ode'); ok(!$('#ecoJogo').hidden && $('#ecoEscolha').hidden, 'o jogo abriu');
-  ok(!$('#ecoStart'), 'sem botão Começar separado');
-  ecoParar(); eco.id = id0; store.set('ecoMusica', id0); go('inicio');
+teste('RepeTCHÊ: escolher uma música leva ela para o palco, e Começar começa', () => {
+  const volta = ecoGuarda(); go('eco'); $('#ecoMusicas [data-id="ode"]').click();
+  igual([eco.id, eco.fase], ['ode', '']); ok($('#ecoSala h3').textContent===ecoNomeMus('ode') && $('#ecoMusicas [data-id="ode"]').getAttribute('aria-pressed')==='true', 'pronta no palco e marcada na estante');
+  $('#ecoVai').click(); ecoLimpar(); igual(eco.fase, 'contagem'); $('#ecoSair').click(); igual(eco.fase, ''); ok(!$('#ecoSala').hidden && !document.body.classList.contains('ec-jogo'), 'o X volta para a sala');
+  $('#ecoVai').click(); go('desafios'); ok(!eco.fase && !document.body.classList.contains('ec-on') && !document.body.classList.contains('ec-jogo'), 'sair da aba para o jogo'); volta();
 });
-teste('RepeTCHÊ: tela de escolher (filtros, cartão inteiro, música do dia pelo nível, selos e ajustes)', () => {
-  const filtro0 = ecoFiltro, dia0 = store.get('ecoDoDia', null), perfil0 = store.get('perfilAluno', null), id0 = eco.id;
-  go('eco'); ecoFiltro = 'todas'; renderEcoMusicas();
-  igual($$('#ecoMusicas .eco-carta').length, ECO_MUSICAS.length, 'todas as músicas');
-  $('#ecoFiltros [data-filtro="left"]').click();
-  ok($$('#ecoMusicas .eco-carta').length>0 && $$('#ecoMusicas .eco-carta').every(c=>c.querySelector('.eco-mao-letra').dataset.mao==='left'), 'filtro: só a mão esquerda');
-  $('#ecoFiltros [data-filtro="esc"]').click();
-  ok($$('#ecoMusicas .eco-carta').every(c=>ECO_MUSICAS.find(x=>x.id===c.dataset.carta).cat==='esc'), 'filtro: escalas e exercícios');
-  $('#ecoFiltros [data-filtro="todas"]').click();
-  igual(ecoTitulo('Mão esquerda: escala de Dó maior'), 'Escala de Dó maior', 'o cartão não repete a mão no título');
+teste('RepeTCHÊ: a estante (filtros, música do dia pelo nível, selos, prévia) e os ajustes de "Do seu jeito"', () => {
+  const volta = ecoGuarda(), filtro0 = ecoFiltro, dia0 = store.get('ecoDoDia', null), perfil0 = store.get('perfilAluno', null);
+  go('eco'); ecoFiltro = 'todas'; ecoAbaixo(); igual($$('#ecoMusicas .ec-carta').length, ECO_MUSICAS.length, 'todas as músicas');
+  $('#ecoFiltros [data-filtro="left"]').click(); ok($$('#ecoMusicas .ec-carta').length>0 && $$('#ecoMusicas .ec-carta').every(c=>ecoMusica(c.dataset.carta).mao==='left'), 'filtro: só a mão esquerda');
+  $('#ecoFiltros [data-filtro="esc"]').click(); ok($$('#ecoMusicas .ec-carta').every(c=>ECO_MUSICAS.find(x=>x.id===c.dataset.carta).cat==='esc'), 'filtro: escalas e exercícios');
+  $('#ecoFiltros [data-filtro="todas"]').click(); igual(ecoTitulo('Mão esquerda: escala de Dó maior'), 'Escala de Dó maior', 'o cartão não repete a mão no título');
   ok(!$('#ecoMusicas').textContent.includes('Mão esquerda:'), 'nenhum título com "Mão esquerda:"');
   // música do dia: do nível do aluno, e não muda no mesmo dia
   store.set('ecoDoDia', null); store.set('perfilAluno', {exp:'nunca', inst:'nao', obj:'tango'});
   const dia = ecoDoDia(); igual(ECO_MUSICAS.find(x=>x.id===dia).dif, ecoNivelAluno(), 'do nível do aluno'); igual(ecoDoDia(), dia, 'a mesma o dia todo');
-  store.set('ecoDoDia', null); store.set('perfilAluno', {exp:'bandoneon', inst:'sim', obj:'tango'});
-  ok(ecoNivelAluno()>=2, 'quem já toca começa no intermediário');
-  store.set('ecoDoDia', null); renderEcoMusicas(); const doDia = ecoDoDia();
-  ok($(`#ecoMusicas [data-carta="${doDia}"] .eco-selo.dodia`), 'o cartão da música do dia tem o selo');
+  store.set('ecoDoDia', null); store.set('perfilAluno', {exp:'bandoneon', inst:'sim', obj:'tango'}); ok(ecoNivelAluno()>=2, 'quem já toca começa no intermediário');
+  store.set('ecoDoDia', null); ecoAbaixo(); ok($(`#ecoMusicas [data-carta="${ecoDoDia()}"] .ec-selo.dodia`), 'o cartão da música do dia tem o selo');
   ok(!ecoNova({id:'x', nova:'2020-01-01'}) && ecoNova({id:'x', nova:dayKey()}), '"Nova": só nos primeiros 30 dias');
-  // tocar em qualquer parte do cartão começa
-  $('#ecoMusicas [data-carta="ode"] .eco-carta-tit').click(); ecoLimpar();
-  igual(eco.id, 'ode'); ok(!$('#ecoJogo').hidden, 'o cartão inteiro começa o jogo'); ecoParar();
-  // ouvir o começo não começa o jogo e para ao tocar de novo
-  const ouvir = $('#ecoMusicas [data-carta="esc-do"] .eco-ouvir'); ouvir.click();
-  ok(ouvir.closest('.eco-carta').classList.contains('toca') && $('#ecoJogo').hidden, 'pré-escuta sem abrir o jogo');
-  ouvir.click(); ok(!ouvir.closest('.eco-carta').classList.contains('toca'), 'tocar de novo para');
-  // como tocar: o teste do microfone só aparece no "No meu bandoneon"
-  const modo0 = ecoTocarModo();
-  $('#ecoTocar [data-tocar="instrumento"]').click(); ok(!$('#ecoMic').hidden, 'painel do microfone');
-  $('#ecoTocar [data-tocar="tela"]').click(); ok($('#ecoMic').hidden); ecoModoTocar(modo0);
-  // ajustes recolhidos: o resumo acompanha
-  const passo0 = $('#ecoPasso').value; $('#ecoPasso').value = '3'; $('#ecoPasso').dispatchEvent(new Event('change'));
-  ok($('#ecoPilulas').textContent.includes('3 notas por rodada'), 'o resumo mostra o ajuste');
-  $('#ecoPasso').value = passo0; $('#ecoPasso').dispatchEvent(new Event('change'));
-  ecoFiltro = filtro0; store.set('ecoFiltro', filtro0); store.set('ecoDoDia', dia0); store.set('perfilAluno', perfil0); eco.id = id0; store.set('ecoMusica', id0); go('inicio');
+  // ouvir o começo não começa o jogo, não troca a música e para ao tocar de novo
+  const id = eco.id, ouvir = $('#ecoMusicas [data-carta="esc-do"] .ec-ouve'); ouvir.click(); ok(ouvir.closest('.ec-carta').classList.contains('toca') && !eco.fase && eco.id===id, 'prévia sem abrir o jogo');
+  ouvir.click(); ok(!ouvir.closest('.ec-carta').classList.contains('toca'), 'tocar de novo para');
+  // ajustes: recolhidos, guardados no aparelho; o teste do microfone só aparece no "No meu bandoneon"
+  eco.aberto = false; ecoSala(); ok($('#ecoAjustes').hidden); $('#ecoJeito').click(); ok(!$('#ecoAjustes').hidden);
+  igual($$('#ecoAjustes .ec-op').length, 6); const poe = (k, v)=>{ $(`#ecoSala [data-aj="${k}"][data-v="${v}"]`).click(); igual($(`#ecoSala [data-aj="${k}"][aria-pressed="true"]`).dataset.v, v); };
+  poe('passo', '3'); igual([ecoCfg.passo, store.get('ecoPasso', 0)], [3, 3]); ecoComecar(0); ecoVezDe(); igual(eco.alvo, 3, 'três notas por rodada'); ecoParar();
+  poe('tocar', 'instrumento'); ok(!$('#ecoMic').hidden, 'painel do microfone'); poe('tocar', 'tela'); ok($('#ecoMic').hidden);
+  poe('errar', 'cuias'); poe('vel', '0.75'); igual(ecoCfg.vel, .75); poe('voz', 'false'); igual(ecoCfg.voz, false); $('#ecoJeito').click();
+  ecoFiltro = filtro0; store.set('ecoFiltro', filtro0); store.set('ecoDoDia', dia0); store.set('perfilAluno', perfil0); volta();
 });
-teste('RepeTCHÊ: em "Ver e ouvir", cada nota acende o botão e aparece na faixa enquanto toca', async () => {
-  const aj = $('#ecoAjuda').value; $('#ecoAjuda').value = 'ver';
-  go('eco'); renderEcoMusicas(); const id0 = eco.id;
-  $('#ecoMusicas [data-id="esc-do"]').click(); ecoLimpar(); eco.alvo = eco.k; ecoOuvir();
-  await new Promise(r=>setTimeout(r, 450)); // a primeira nota entra em 350 ms
-  const n = eco.seq[eco.ini], k = $$(eco.hand==='left' ? '#ecoKbL .key' : '#ecoKbR .key')[state.layout[eco.hand].findIndex(b=>b.id===n.btn.id)];
-  ok(k.classList.contains('down'), 'o botão da nota acende');
-  igual($('#ecoFaixaSub').textContent, noteName(n.midi), 'o nome da nota aparece embaixo de "Ouça…"');
-  ok(typeof ecoEnquadrar==='function', 'o jogo enquadra a faixa e o teclado na tela');
-  ecoParar(); $('#ecoAjuda').value = aj; eco.id = id0; store.set('ecoMusica', id0); go('inicio');
-});
-teste('RepeTCHÊ: os três modos de Ajuda são diferentes, e o palco mostra a mão e o fole', async () => {
-  const aj = $('#ecoAjuda').value, id0 = eco.id;
-  go('eco'); renderEcoMusicas();
+
+teste('RepeTCHÊ: as três ajudas são diferentes, e os nomes das notas ficam sempre nos botões', async () => {
+  const volta = ecoGuarda(), nomes0 = state.showLabels; Object.assign(ecoCfg, {passo:2, vel:1}); setMostrarNomes(false); go('eco'); eco.id = 'esc-do';
   const estado = async modo=>{
-    $('#ecoAjuda').value = modo; $('#ecoAjuda').dispatchEvent(new Event('change'));
-    $('#ecoMusicas [data-id="esc-do"]').click(); ecoLimpar(); eco.alvo = eco.k; ecoOuvir(); await new Promise(r=>setTimeout(r, 450));
-    const n = eco.seq[eco.ini], k = $$('#ecoKbR .key')[state.layout.right.findIndex(b=>b.id===n.btn.id)];
-    const r = {acende:k.classList.contains('down'), nome:$('#ecoFaixaSub').textContent, fole:$('#ecoPalco').dataset.fole, selo:$('#ecoDir').textContent,
-               nomesVisiveis:getComputedStyle(k).color!=='rgba(0, 0, 0, 0)', mao:$('#ecoMao').textContent, modo:$('#ecoModo .on') && $('#ecoModo .on').dataset.ajuda};
-    ecoSuaVez(); r.foleNaVez = $('#ecoPalco').dataset.fole; ecoParar(); return r;
+    ecoCfg.ajuda = modo; ecoComecar(0); ecoLimpar(); ecoRodada(); eco.fase = 'ouvir'; await new Promise(r=>setTimeout(r, 480)); // a primeira nota entra em 380 ms
+    const n = eco.seq[0], k = $$('#ecoKbR .key')[state.layout.right.findIndex(b=>b.id===n.btn.id)], l = $('#ecoVaral [data-i="0"]');
+    const r = {acende:k.classList.contains('down'), nome:l.classList.contains('nome'), luz:l.classList.contains('on'), fole:l.classList.contains(n.dir), longe:$$('#ecoKbR .key.longe').length>0, noBotao:k.textContent};
+    ecoSuaVez(); r.vez = $('#ecoDir').textContent; ecoParar(); return r;
   };
   const ver = await estado('ver'), fole = await estado('fole'), ouvido = await estado('ouvido');
-  ok(ver.acende && ver.nome && ver.fole!=='oculto', 'Ver e ouvir: botão aceso, nome da nota e fole');
-  ok(!fole.acende && !fole.nome && ['open','close'].includes(fole.fole) && fole.selo===dirLabel(fole.fole) && fole.nomesVisiveis, 'Só o fole: nada acende, o fole aparece');
-  ok(!ouvido.acende && !ouvido.nome && ouvido.fole==='oculto' && ouvido.selo===t('Fole escondido') && !ouvido.nomesVisiveis, 'Só ouvindo: nenhuma pista enquanto toca');
-  ok(['open','close'].includes(ouvido.foleNaVez), 'Só ouvindo: na vez do aluno o fole volta');
-  igual([ver.modo, fole.modo, ouvido.modo], ['ver','fole','ouvido'], 'o seletor no jogo acompanha a Ajuda');
-  igual(ver.mao, t('Mão direita'), 'o palco diz a mão');
-  $('#ecoMusicas [data-id="esq-do"]').click(); ecoLimpar(); igual($('#ecoMao').textContent, t('Mão esquerda')); ecoParar();
-  $('#ecoAjuda').value = aj; $('#ecoAjuda').dispatchEvent(new Event('change')); eco.id = id0; store.set('ecoMusica', id0); go('inicio');
+  ok(ver.acende && ver.nome && ver.luz && ver.fole && ver.longe, 'Com luzes: o botão, o nome na lâmpada e o fole');
+  ok(!fole.acende && !fole.nome && fole.luz && fole.fole, 'Só o fole: a lâmpada na cor do fole, sem botão nem nome');
+  ok(!ouvido.acende && !ouvido.nome && ouvido.luz && !ouvido.fole && !ouvido.longe, 'De ouvido: nenhuma pista enquanto toca');
+  ok([ver, fole, ouvido].every(r=>r.noBotao), 'nomes nos botões, mesmo desligados em Ajustes'); ok(ouvido.vez===dirLabel(eco.dir) || ouvido.vez.length>3, 'na vez da pessoa, o fole aparece');
+  eco.id = 'esq-do'; ecoComecar(0); ecoLimpar(); ok(!$('#ecoKbL').hidden && $('#ecoKbR').hidden, 'música da mão esquerda: o teclado da esquerda');
+  setMostrarNomes(nomes0); volta();
 });
 teste('Academia: a nota da vez fica em destaque, com o fole e a dica; no escuro, sem dica de posição', () => {
   go('academia'); carregarExercicio('n3-legato'); acadIniciar();
@@ -1392,8 +1398,6 @@ teste('Menus nos outros desafios, no quiz, no RepeTCHÊ, no Bandoneon real, no R
   ok($('#qnMenu').hidden && !$('#qnResumo').hidden && $$('#qnResumoChips .menu-chip').length===2, 'quiz: o menu vira o resumo');
   $('#qnParar').click(); ok(!qn.ativo && !$('#qnMenu').hidden && $('#qnResumo').hidden, '"Parar" encerra o quiz');
   // RepeTCHÊ, Bandoneon real, Ritmo e Ajustes: escolhas curtas em botões; ligar/desligar em interruptores
-  go('eco'); igual($$('.eco-opcoes .menu-seg button').length, 3 + 3 + 2); ok($('.eco-opcoes .menu-switch #ecoVozOn'));
-  ok(/mais 2 notas/.test($('#ecoPassoAjuda').textContent) || /mais \d notas/.test($('#ecoPassoAjuda').textContent), 'Notas novas por rodada: explicado embaixo');
   go('microfone'); ok(!$('.mc-menu .menu-seg'), 'o Afinador não tem escolha de fole');
   go('ritmo'); igual($$('.rt-padroes .menu-seg button').length, Object.keys(PATTERNS).length); ok($('.rt-andamento .menu-switch #rClick'));
   { const p = $('.rt-padroes .menu-seg button:last-child'); p.click(); igual($('#rPattern').value, p.dataset.v, 'escolher o padrão pelo botão'); $('.rt-padroes .menu-seg button').click(); }
@@ -1586,7 +1590,7 @@ teste('Praticar 5 minutos: três partes seguidas, dá para sair e continuar, e o
   igual($('#sessBtnTxt').textContent, 'Continuar na parte 2'); $('#sessBtn').click();
   ok(acad.rodando && !SESSAO_PULA.includes(acad.ex.id) && acad.ex.id!==ACAD_SESSAO.id, 'parte 2: um exercício do nível');
   acertarTudo(); await espera(()=>$('#sessDlg').open); $('#sessSeguir').click();
-  ok(currentView==='eco' && eco.id===sessaoHoje().plano[2].id && !$('#ecoJogo').hidden, 'parte 3: a música do dia');
+  ok(currentView==='eco' && eco.id===sessaoHoje().plano[2].id && !$('#ecoCaixa').hidden, 'parte 3: a música do dia');
   ecoFim(); ok(await espera(()=>$('#sessDlg').open), 'fim da sessão'); ok(sessaoFeita() && state.progress.days[dayKey()].sessao, 'o dia fica marcado');
   $('#sessSeguir').click(); ok(currentView==='inicio' && $('#v-inicio').classList.contains('sess-feita') && !document.body.classList.contains('em-sessao'));
   igual(acad.modo, modo0, 'a Academia volta ao modo que a pessoa usava');
@@ -1660,22 +1664,18 @@ teste('Academia em tela cheia: botões maiores, sai ao trocar de aba', () => {
   ok(!$('#v-academia').classList.contains('ac-cheia') && acOpts.size === undefined, 'saiu e voltou ao tamanho automático');
 });
 teste('RepeTCHÊ: suas músicas, música do dia e nota ouvida pelo microfone', () => {
-  const salvas = store.get('melodies', []), dias = {...state.progress.ecoDias}, prog = state.progress.eco[ecoDoDia()];
-  store.set('melodies', salvas.concat([{id:'u-teste-eco', text:'título: Minha do teste\nmão: direita\nbpm: 80\nDó4 Ré4 Mi4 Fá4 | Sol4 Lá4 Si4 Dó5'}]));
-  go('eco');
-  ok($('#ecoSuas [data-id="u-teste-eco"]'), 'a melodia do aluno aparece em Suas músicas');
+  const volta = ecoGuarda(), salvas = store.get('melodies', []); Object.assign(ecoCfg, {passo:2, errar:'cuias'});
+  store.set('melodies', salvas.concat([{id:'u-teste-eco', text:'título: Minha <b>do teste</b>\nmão: direita\nbpm: 80\nDó4 Ré4 Mi4 Fá4 | Sol4 Lá4 Si4 Dó5'}]));
+  go('eco'); ok($('#ecoSuas [data-id="u-teste-eco"]') && !$('#ecoSuas b b'), 'a melodia do aluno aparece em Minhas músicas, com o título como texto');
   ok(ECO_MUSICAS.some(x=>x.id===ecoDoDia()) && ecoDoDia()===ecoDoDia(), 'música do dia é uma das prontas e não muda no mesmo dia');
-  ok($('#ecoDia [data-id]'), 'cartão da música do dia');
-  // microfone: na sua vez, a nota certa (ou a oitava de cima) conta como acerto
-  eco.id = 'u-teste-eco'; ecoComecar(); ecoLimpar(); ecoRodada(); ecoLimpar(); ecoSuaVez();
+  // microfone: na sua vez, a nota certa (ou a oitava de cima) conta como acerto; a errada não gasta cuia
+  eco.id = 'u-teste-eco'; ecoComecar(); ecoVezDe();
   ecoMicNota(eco.seq[0].midi + 12); igual(eco.pos, 1, 'oitava de cima vale');
-  ecoMicNota(eco.seq[1].midi + 1); igual(eco.erros, 1, 'nota errada conta erro');
-  ecoParar();
+  ecoMicNota(eco.seq[1].midi + 1); igual([eco.erros, eco.cuias, eco.fase], [1, 3, 'vez'], 'nota errada conta erro, sem gastar cuia'); ecoParar();
   // fazer a música do dia marca o dia
   eco.id = ecoDoDia(); ecoComecar(); ecoLimpar(); delete state.progress.ecoDias[dayKey()]; ecoFim();
   ok(state.progress.ecoDias[dayKey()] && ecoSequenciaDias() >= 1 && !$('#ecoDiaFeita').hidden, 'dia marcado e aviso no fim');
-  state.progress.ecoDias = dias; if(prog) state.progress.eco[ecoDoDia()] = prog; else delete state.progress.eco[ecoDoDia()];
-  store.set('melodies', salvas); saveProgress(); ecoParar(); go('inicio');
+  store.set('melodies', salvas); volta();
 });
 teste('Caminho: quem nunca abriu a Teoria (progresso sem "teoria") não quebra as etapas', () => {
   const antes = state.progress.teoria; delete state.progress.teoria;
@@ -1727,29 +1727,17 @@ teste('Conta: Entrar no topo, aceite dos 18 anos, passo do e-mail e a conta cone
   contarUso('teste'); // sem o GoatCounter carregado, não faz nada e não quebra
   contaUsuario = null; renderConta(); go('inicio');
 });
-teste('RepeTCHÊ: Pedir ajuda pisca o próximo botão, custa 50 pontos e não quebra a sequência', () => {
-  go('eco'); eco.id = 'estrelinha'; $('#ecoPasso').value = '4'; $('#ecoAjuda').value = 'ver';
-  ecoComecar(); ecoLimpar(); ecoRodada(); ecoLimpar();
-  ok($('#ecoPedirAjuda').disabled, 'fora da vez, sem ajuda');
+teste('RepeTCHÊ: "Me mostra o botão" pisca o próximo, custa 50 pontos, não gasta cuia e não quebra a sequência', () => {
+  const volta = ecoGuarda(); Object.assign(ecoCfg, {passo:4, ajuda:'ver', errar:'cuias'}); go('eco'); eco.id = 'estrelinha';
+  ecoComecar(0); ecoLimpar(); ecoRodada(); ecoLimpar(); ok($('#ecoPedirAjuda').disabled, 'fora da vez, sem ajuda');
   ecoSuaVez(); ok(!$('#ecoPedirAjuda').disabled, 'na vez, o botão vale');
-  const k = ecoKb(), [n0, n1, n2] = eco.seq;
-  ecoPress(n0.btn, n0.midi, k); ecoPress(n1.btn, n1.midi, k);
-  igual(eco.pontos, 20); igual(eco.combo, 2);
-  $('#ecoPedirAjuda').click();
-  igual(eco.pontos, 0, 'custa até 50, sem ficar negativo');
-  igual(k.el.querySelectorAll('.key.ajuda').length, 1, 'um botão pisca');
-  ok($('#ecoPedirAjuda').disabled, 'uma ajuda por nota');
-  eco.pontos = 200; $('#ecoPedirAjuda').click(); igual(eco.pontos, 200, 'clicar de novo na mesma nota não cobra');
-  ecoPress(n2.btn, n2.midi, k);
-  igual(eco.combo, 3, 'a sequência continua'); igual(eco.erros, 0, 'ajuda não é erro');
-  ok(!k.el.querySelector('.key.ajuda'), 'tocou: para de piscar');
-  igual($$('#ecoNotas .eco-nota')[2].querySelector('small').textContent, 'com ajuda');
-  ok(!$('#ecoPedirAjuda').disabled, 'próxima nota: pode pedir de novo');
-  $('#ecoPedirAjuda').click(); igual(eco.pontos, 210 - 50);
-  const n3 = eco.seq[3]; ecoPress(n3.btn, n3.midi, k); ecoLimpar();
-  igual(eco.fase, 'entre'); ok($('#ecoFaixaTxt').textContent !== 'Perfeito!', 'rodada com ajuda não é "Perfeito!"');
-  ok($('#ecoPedirAjuda').disabled, 'entre rodadas, sem ajuda');
-  ecoParar(); go('inicio');
+  const k = ecoKb(), [n0, n1, n2] = eco.seq; ecoPress(n0.btn, n0.midi, k); ecoPress(n1.btn, n1.midi, k); igual(eco.pontos, 20); igual(eco.combo, 2);
+  $('#ecoPedirAjuda').click(); igual(eco.pontos, 0, 'custa até 50, sem ficar negativo'); igual(k.el.querySelectorAll('.key.ajuda').length, 1, 'um botão pisca'); ok($('#ecoPedirAjuda').disabled, 'uma ajuda por nota');
+  eco.pontos = 200; ecoPedirAjuda(); igual(eco.pontos, 200, 'pedir de novo na mesma nota não cobra');
+  ecoPress(n2.btn, n2.midi, k); igual([eco.combo, eco.erros, eco.cuias], [3, 0, 3], 'a sequência continua, sem erro e sem gastar cuia');
+  ok(!k.el.querySelector('.key.ajuda'), 'tocou: para de piscar'); ok(!$('#ecoPedirAjuda').disabled, 'próxima nota: pode pedir de novo');
+  $('#ecoPedirAjuda').click(); igual(eco.pontos, 210 - 50); const n3 = eco.seq[3]; ecoPress(n3.btn, n3.midi, k); ecoLimpar();
+  igual(eco.fase, 'entre'); igual(eco.pontos, 160 + 10, 'rodada com ajuda não ganha o bônus de perfeita'); ok($('#ecoPedirAjuda').disabled, 'entre rodadas, sem ajuda'); volta();
 });
 // uma passada inteira pela frase, tudo certo
 function acadPassada(){ let n = acad.frases[acad.fr].ate - acad.frases[acad.fr].de; while(n--) { const g = acad.g; while(acad.rodando && acad.g===g && acad.pend.size) acadTocarCerto(); } }

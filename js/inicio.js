@@ -248,13 +248,11 @@ function renderInicio(es, n, atual){
   $('#inAcadBarra').style.width = (exs.length ? 100*fe/exs.length : 0) + '%';
   $('#inAcadTxt').textContent = t('{} de {} exercícios concluídos', fe, exs.length);
   $('#iniAcadNivel').textContent = t('Nível {}: siga a luz do botão certo.', nv.nivel);
-  // RepeTCHÊ do dia: a música, a fase a fazer e o mapa de fases
-  const id = ecoDoDia(), mm = ecoMusica(id), fs = ecoFases(id), prox = ecoProximaFase(id);
-  $('#inEcoDia').textContent = mm.m.title;
-  $('#iniEcoFase').textContent = prox==='tudo' ? 'Desafio final: a música inteira' : t('Fase {} de {}', prox+1, fs.length);
-  $('#iniEcoFases').innerHTML = fs.length<2 ? '' : fs.map((_,i)=>{ const f = ecoFaseFeita(id,i), lib = ecoLiberada(id,i);
-    return `<span class="${f ? 'f' : i===prox ? 'a' : ''}">${lib ? i+1 : '<svg aria-hidden="true"><use href="#i-lock"/></svg>'}</span>`; }).join('')
-    + `<span class="t ${prox==='tudo' ? 'a' : ''}"><svg aria-hidden="true"><use href="#i-trophy"/></svg></span>`;
+  // RepeTCHÊ em destaque: a música do dia, a fase a fazer e uma lâmpada por fase
+  const id = ecoDoDia(), fs = ecoFases(id), prox = ecoProximaFase(id);
+  $('#inEcoDia').textContent = ecoTitulo(ecoMusica(id).m.title);
+  $('#iniEcoFase').textContent = prox==='tudo' ? 'A música inteira' : fs.length<2 ? '' : t('Fase {} de {}', prox+1, fs.length);
+  $('#iniEcoFases').innerHTML = fs.map((_,i)=>`<i class="${ecoFaseFeita(id,i) ? 'on' : ''}"></i>`).join('');
   if(typeof renderSessao==='function') renderSessao(); // Praticar 5 minutos (js/sessao.js)
   // Rotina de hoje
   const feitas = state.progress.days[dayKey()] || {}, falta = ROUTINE.find(r=>!feitas[r.k]);
@@ -277,7 +275,11 @@ if('IntersectionObserver' in window){
 }
 $('#iniFechoCta').onclick = ()=>$('#heroCta').click();
 $('#iniCaminhoCta').onclick = ()=>$('#heroCta').click();
-$('#iniEcoJogar').onclick = ()=>{ eco.id = ecoDoDia(); store.set('ecoMusica', eco.id); go('eco'); ecoComecar(); };
+$('#iniEcoJogar').onclick = ()=>{ go('eco'); ecoEscolher(ecoDoDia()); ecoDiz(t('Buenas! Te aprochega.')); };
+// O gaúcho da vitrine: a foto no começo; quando a vitrine aparece na tela (e a rede não é lenta), ele se mexe
+{ const g = criarGaucho($('#iniEcoCv')), rede = navigator.connection || {}, leve = rede.saveData || /2g|3g/.test(rede.effectiveType || '');
+  if('IntersectionObserver' in window) new IntersectionObserver((es, io)=>{ if(!es.some(e=>e.isIntersecting) || leve || movReduzido()) return; io.disconnect(); carregarGaucho().then(ok=>{ if(ok) setTimeout(()=>g.sauda(), 500); }); }, {threshold:.5}).observe($('#iniEcoJogar'));
+  $('#iniEcoJogar').addEventListener('pointerenter', ()=>{ if(gauQuadros && g.est!=='sauda') g.sauda(); }); }
 $('#iniVerCaminho').onclick = e=>{ e.preventDefault(); $('#iniCaminho').scrollIntoView({behavior: movReduzido() ? 'auto' : 'smooth'}); };
 // o mapa dos botões pode mudar em Livre → Mapa de botões
 ganchosAba.push(nova=>{ if(nova==='inicio'){ iniMontar(); iniGuiaReligar(); renderTrilha(); } else iniBotoes.forEach(iniSoltar); });

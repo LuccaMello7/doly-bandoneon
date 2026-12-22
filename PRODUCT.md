@@ -72,7 +72,8 @@ Quatro argumentos que o BanDoly sustenta e que devem aparecer sempre:
 - **Treinar:**
   - desafios: encontre a nota e leitura na pauta;
   - ouvido: Qual é a nota? e Ache pelo som;
-  - RepeTCHÊ: o bandoneon toca, a pessoa repete, com fases de 8 notas e "Pedir ajuda";
+  - RepeTCHÊ: o gaúcho toca, a pessoa repete, com uma nota nova por rodada, fases de 8 notas, treino ou três cuias, o modo sem fim
+    "Até clarear" e a volta das fases depois de 1, 3 e 7 dias;
   - ritmo.
 - **Professores:** mandar tarefa, relatórios recebidos e turmas (com conta).
 - **Você:** conta opcional (e-mail ou Google) e Ajustes.
@@ -157,7 +158,7 @@ O que o BanDoly não faz, de propósito:
   - linha do tempo da carreira.
 - **Som:** SoundFont *Bandoneon V2.5*, de Jörg Bleymehl, gravado num bandoneon ELA de 1930, de uso livre (`sons/`).
 - **Mapa dos botões:** transcrito dos diagramas de Omar Caccia e Matías Gobbo.
-- **Mascote:** avatar e vídeos do gauchinho (`imagens/repetche/`).
+- **Mascote:** quadros recortados e fotos do gauchinho (`imagens/repetche/`; os vídeos antigos só servem aos Reels).
 - **Conteúdo do app:**
   - 11 lições;
   - as páginas de teoria;

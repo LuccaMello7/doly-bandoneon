@@ -58,6 +58,7 @@
 <link rel="preload" href="../fontes/onest-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../css/app.css">
 <link rel="stylesheet" href="../css/tocar.css">
+<link rel="stylesheet" href="../css/eco.css">
 <!-- contagem de visitas: GoatCounter, sem cookies e sem dados pessoais (painel: bandoly.goatcounter.com) -->
 <script data-goatcounter="https://bandoly.goatcounter.com/count" async src="../js/goatcounter.js"></script>
 </head>
@@ -143,9 +144,9 @@
   <button type="button" role="tab" data-area="tocar" data-v="melodias"><svg aria-hidden="true"><use href="#i-music"/></svg>Melodies</button>
   <button type="button" role="tab" data-area="tocar" data-v="acordes"><svg aria-hidden="true"><use href="#i-chord"/></svg>Chords</button>
   <button type="button" role="tab" data-area="tocar" data-v="microfone"><svg aria-hidden="true"><use href="#i-mic"/></svg>Tuner</button>
+  <button type="button" role="tab" data-area="treinar" data-v="eco"><img src="../imagens/repetche/rosto.webp" alt="" width="28" height="28"><span translate="no">RepeTCHÊ</span></button>
   <button type="button" role="tab" data-area="treinar" data-v="desafios"><svg aria-hidden="true"><use href="#i-target"/></svg>Challenges</button>
   <button type="button" role="tab" data-area="treinar" data-v="qualnota"><svg aria-hidden="true"><use href="#i-ear"/></svg>Ear</button>
-  <button type="button" role="tab" data-area="treinar" data-v="eco"><svg aria-hidden="true"><use href="#i-eco"/></svg><span translate="no">RepeTCHÊ</span></button>
   <button type="button" role="tab" data-area="treinar" data-v="ritmo"><svg aria-hidden="true"><use href="#i-metro"/></svg>Rhythm</button>
   <button type="button" role="tab" data-area="perfil" data-v="conta" id="contaAba"><svg aria-hidden="true"><use href="#i-user"/></svg>Account</button>
   <button type="button" role="tab" data-area="perfil" data-v="ajustes"><svg aria-hidden="true"><use href="#i-gear"/></svg>Settings</button>
@@ -229,6 +230,13 @@
     <div class="instalar-acoes"><button type="button" class="btn" id="instalarSim"><svg aria-hidden="true"><use href="#i-download"/></svg>Install</button><button type="button" class="btn ghost" id="instalarNao">Not now</button></div>
   </div>
 
+  <!-- RepeTCHÊ em destaque: a música do dia, com o gaúcho (js/inicio.js; o visual está em css/eco.css) -->
+  <div class="ini-s ini-vitrine-s"><button type="button" class="ec-vitrine" id="iniEcoJogar">
+    <svg class="ec-terra" viewBox="0 0 1600 420" preserveAspectRatio="none" aria-hidden="true"><path fill="#8f5a4e" d="M0 120C220 40 420 70 640 120s420 20 620-30 260-10 340 20v310H0z"/><path fill="#5f3f45" d="M0 190c180-60 340-20 560 10s420-50 640-60 300 30 400 50v230H0z"/><path fill="#3a2833" d="M0 270c260-50 520-30 800-10s560-40 800-20v180H0z"/></svg>
+    <span class="ec-vit-gau"><canvas id="iniEcoCv" width="680" height="780" aria-hidden="true"></canvas></span>
+    <span class="ec-vit-txt"><strong>The gaucho plays, you repeat.</strong><span class="ec-vit-hoje"><span>Today in the barn:</span> <b id="inEcoDia"></b><span id="iniEcoFase"></span></span><span class="ec-luzes" id="iniEcoFases" aria-hidden="true"></span><span class="ec-vit-bt">Go to <span translate="no">RepeTCHÊ</span> <svg aria-hidden="true"><use href="#i-arrow"/></svg></span></span>
+  </button></div>
+
   <!-- quem chega: o caminho, o app em ação, o Doly e as perguntas -->
   <div class="ini-s ini-so-novo" id="iniCaminho">
     <div class="ini-s-cab"><h2>From the first button to your first tango.</h2><p id="iniCaminhoSub"></p></div>
@@ -249,15 +257,6 @@
           <div class="ini-ap"><div><small>Now</small><b>Sol4</b><span class="ini-pil abre">Opening</span></div><div class="prox"><small>Next</small><b>Lá4</b><span class="ini-pil fecha">Closing</span></div></div>
           <div class="ini-barra"><i></i></div>
           <div class="ini-barra-t"><span>C major scale · note 6 of 16</span><span>No mistakes</span></div>
-        </div>
-      </a>
-      <a class="ini-painel ini-feito" href="#" data-go="eco">
-        <h3><span translate="no">RepeTCHÊ</span></h3>
-        <p>The bandoneon plays, you repeat. Each tune comes in short 8-note stages, and the little gaúcho cheers every hit.</p>
-        <div class="ini-demo" aria-hidden="true">
-          <div class="ini-rep"><img src="../imagens/repetche/avatar.jpg" alt="" width="52" height="52" loading="lazy"><div><b translate="no">La Cumparsita</b><small>Stage 3 of 7</small></div></div>
-          <div class="ini-fases"><span class="f">1</span><span class="f">2</span><span class="a">3</span><span><svg aria-hidden="true"><use href="#i-lock"/></svg></span><span><svg aria-hidden="true"><use href="#i-lock"/></svg></span><span><svg aria-hidden="true"><use href="#i-lock"/></svg></span><span><svg aria-hidden="true"><use href="#i-lock"/></svg></span><span class="t"><svg aria-hidden="true"><use href="#i-trophy"/></svg></span></div>
-          <div class="ini-suavez">Your turn! <small>4 notes</small></div>
         </div>
       </a>
     </div>
@@ -328,11 +327,6 @@
   <div class="ini-s ini-so-volta" style="padding-top:8px">
     <div class="ini-s-cab" style="margin-bottom:32px"><h2>Practise today</h2></div>
     <div class="ini-hoje">
-      <div class="ini-painel">
-        <div class="ini-rep"><img src="../imagens/repetche/avatar.jpg" alt="" width="52" height="52" loading="lazy"><div><b><span translate="no">RepeTCHÊ</span> of the day</b><small><span id="inEcoDia"></span> · <span id="iniEcoFase"></span></small></div></div>
-        <div class="ini-fases" id="iniEcoFases" aria-hidden="true"></div>
-        <button type="button" class="ini-ir" id="iniEcoJogar">Play <svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
-      </div>
       <div class="ini-painel"><h3>Academy</h3><p id="iniAcadNivel"></p><div class="ini-barra"><i id="inAcadBarra"></i></div><div class="ini-barra-t"><span id="inAcadTxt"></span></div><a class="ini-ir" href="#" data-go="academia">Open <svg aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
       <div class="ini-painel"><h3 id="iniRotinaTit"></h3><p id="iniRotinaTxt"></p><div class="ini-segs" id="iniRotinaSegs" aria-hidden="true"></div><a class="ini-ir" href="#" data-go="estudo">Open the routine <svg aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
     </div>
@@ -998,97 +992,54 @@
   </div>
 </section>
 
-<!-- RepeTCHÊ: o bandoneon toca, você repete (js/eco.js). O gaúcho é imagens/repetche/ -->
-<section id="v-eco" class="eco">
-  <div class="pg-topo"><span class="pg-ic t-eco pg-av"><img class="gaucho-av" src="../imagens/repetche/avatar.jpg" alt="" width="80" height="80"></span><div><h2 class="pg-tit"><span translate="no">RepeTCHÊ</span></h2><p class="muted">The bandoneon plays, you repeat. Each round the tune grows, until you play it all by ear.</p></div></div>
-  <div class="eco-escolha" id="ecoEscolha">
-    <div class="eco-dia" id="ecoDia" aria-label="Tune of the day"></div>
-    <div class="eco-bloco" aria-labelledby="ecoTocarTit">
-      <h3 class="eco-secao-tit" id="ecoTocarTit">How you will play</h3>
-      <div class="eco-tocar" id="ecoTocar" role="radiogroup" aria-labelledby="ecoTocarTit">
-        <button class="eco-tocar-op" type="button" role="radio" aria-checked="true" data-tocar="tela"><span class="eco-tocar-ic"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="2"/><circle cx="8" cy="11" r="1.2"/><circle cx="12" cy="11" r="1.2"/><circle cx="16" cy="11" r="1.2"/><path d="M9 20h6"/></svg></span><span class="eco-tocar-txt"><b>On screen</b><span>You play the buttons here in the app, with the mouse, the keyboard or your finger.</span></span><span class="eco-tocar-ok" aria-hidden="true"><svg aria-hidden="true"><use href="#i-check"/></svg></span></button>
-        <button class="eco-tocar-op" type="button" role="radio" aria-checked="false" data-tocar="instrumento"><span class="eco-tocar-ic"><svg aria-hidden="true"><use href="#i-mic"/></svg></span><span class="eco-tocar-txt"><b>On my bandoneon</b><span>The microphone listens to the instrument: the note you play counts as the button. Your hands stay free.</span><span class="eco-selo-inst">For those who have the instrument</span><span class="eco-mini"><span class="eco-mvu" id="ecoMvu" aria-hidden="true"></span><span class="eco-mini-txt" id="ecoMiniTxt">Microphone off: test it below</span></span></span><span class="eco-tocar-ok" aria-hidden="true"><svg aria-hidden="true"><use href="#i-check"/></svg></span></button>
-      </div>
-      <p class="eco-modo-nota" id="ecoModoNota">Your choice is kept for the next games.</p>
-      <div class="eco-mic" id="ecoMic" hidden>
-        <span class="eco-mic-status" id="ecoMicStatus"><i></i><span>Microphone off</span></span>
-        <div class="eco-mic-meio"><div class="eco-vu" id="ecoVu" aria-hidden="true"></div><span class="eco-mic-dica" id="ecoMicDica" aria-live="polite">Turn the microphone on and play a note on the bandoneon to test it before playing.</span></div>
-        <div class="eco-mic-nota" aria-live="polite"><b id="ecoMicNota" translate="no">–</b><small id="ecoMicCents">note heard</small></div>
-        <div class="eco-mic-acoes"><button type="button" class="btn" id="ecoMicLigar"><svg aria-hidden="true"><use href="#i-mic"/></svg><span>Turn on and test</span></button><button type="button" class="btn sec" id="ecoMicCal" disabled>Calibrate the silence</button><label class="eco-mic-entrada" id="ecoMicEntradaRot" hidden><span>Input</span><select id="ecoMicEntrada"><option value="">The device's default microphone</option></select></label></div>
+<!-- RepeTCHÊ: o gaúcho toca, você repete (js/eco.js, js/gaucho.js, css/eco.css). Os quadros dele estão em imagens/repetche/ -->
+<section id="v-eco">
+  <div class="ec-palco" id="ecoPalco" data-e="sala" data-fole="open" role="group" aria-label="RepeTCHÊ">
+    <div class="ec-ceu" aria-hidden="true"><i class="tarde"></i><i class="noite"></i><canvas id="ecoEstrelas"></canvas><i class="manha"></i></div>
+    <svg class="ec-terra" viewBox="0 0 1600 420" preserveAspectRatio="none" aria-hidden="true"><path fill="#8f5a4e" d="M0 120C220 40 420 70 640 120s420 20 620-30 260-10 340 20v310H0z"/><path fill="#5f3f45" d="M0 190c180-60 340-20 560 10s420-50 640-60 300 30 400 50v230H0z"/><path fill="#3a2833" d="M0 270c260-50 520-30 800-10s560-40 800-20v180H0z"/></svg>
+    <svg class="ec-galpao" viewBox="0 0 520 700" preserveAspectRatio="xMinYMin slice" aria-hidden="true"><path fill="#24151a" d="M0 0h520L0 178z"/><path fill="#3b2020" d="M0 0h470L0 150z"/><g stroke="#24151a" stroke-width="5"><path d="M60 0 0 24M150 0 0 58M240 0 0 92M330 0 0 122"/></g><path fill="#1f1318" d="M22 100h26v600H22z"/><path fill="#1f1318" d="m48 214 96-98 10 10L48 236z"/><g fill="#2a1a20"><path d="M0 560h520v12H0zM0 604h520v12H0z"/><path d="M190 540h14v160h-14zM350 540h14v160h-14zM500 540h14v160h-14z"/></g></svg>
+    <div class="ec-sombra"></div><div class="ec-luz"></div>
+    <div class="ec-varal" id="ecoVaral" aria-hidden="true" translate="no"></div>
+    <div class="ec-placar" id="ecoPlacar" hidden>
+      <button type="button" class="ec-bt ec-sair" id="ecoSair" aria-label="Leave the game"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
+      <div class="ec-onde" translate="no"><b id="ecoMusicaTit"></b><small><span id="ecoFaseTit"></span><span id="ecoConta"></span></small></div>
+      <div class="ec-pontuacao">
+        <div class="ec-cuias" id="ecoCuias" role="img" translate="no"><svg viewBox="0 0 26 34" aria-hidden="true"><path d="M16 11 23 2h2.500" fill="none" stroke="#d8d4dc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 11c0 4-3 6-3 11 0 6 4.500 10 10 10s10-4 10-10c0-5-3-7-3-11z" fill="#8a4a2a"/><path d="M5 11c0 4-3 6-3 11 0 3 1.200 5.600 3 7.400C5 24 8 20 8 11z" fill="#b3683d"/><rect x="4" y="8" width="16" height="4.500" rx="2" fill="#e6e1e8"/><ellipse cx="12" cy="8.500" rx="6.500" ry="1.800" fill="#6f7d45"/></svg><svg viewBox="0 0 26 34" aria-hidden="true"><path d="M16 11 23 2h2.500" fill="none" stroke="#d8d4dc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 11c0 4-3 6-3 11 0 6 4.500 10 10 10s10-4 10-10c0-5-3-7-3-11z" fill="#8a4a2a"/><path d="M5 11c0 4-3 6-3 11 0 3 1.200 5.600 3 7.400C5 24 8 20 8 11z" fill="#b3683d"/><rect x="4" y="8" width="16" height="4.500" rx="2" fill="#e6e1e8"/><ellipse cx="12" cy="8.500" rx="6.500" ry="1.800" fill="#6f7d45"/></svg><svg viewBox="0 0 26 34" aria-hidden="true"><path d="M16 11 23 2h2.500" fill="none" stroke="#d8d4dc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 11c0 4-3 6-3 11 0 6 4.500 10 10 10s10-4 10-10c0-5-3-7-3-11z" fill="#8a4a2a"/><path d="M5 11c0 4-3 6-3 11 0 3 1.200 5.600 3 7.400C5 24 8 20 8 11z" fill="#b3683d"/><rect x="4" y="8" width="16" height="4.500" rx="2" fill="#e6e1e8"/><ellipse cx="12" cy="8.500" rx="6.500" ry="1.800" fill="#6f7d45"/></svg></div>
+        <div class="ec-mult" id="ecoMult" translate="no" hidden>×1</div>
+        <div class="ec-pts"><b id="ecoPontos">0</b><small>points</small></div>
       </div>
     </div>
-    <details class="eco-ajustes" id="ecoAjustes">
-      <summary><b>Practice settings</b><span class="eco-pilulas" id="ecoPilulas"></span><span class="eco-alterar"><span class="a">Change</span><span class="f">Close</span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span></summary>
-      <div class="menu eco-opcoes">
-      <div class="menu-grupo"><span class="menu-rot">Help</span><select id="ecoAjuda"><option value="ver">See and hear (the button lights up and the note name appears)</option><option value="fole">Bellows only (shows only whether the bellows open or close)</option><option value="ouvido">By ear only (no clues while it plays)</option></select></div>
-      <div class="menu-grupos">
-        <div class="menu-grupo"><span class="menu-rot">New notes per round</span><select id="ecoPasso"><option value="2">2 notes (gentler)</option><option value="3">3 notes</option><option value="4">4 notes (faster)</option></select><p class="menu-ajuda" id="ecoPassoAjuda"></p></div>
-        <div class="menu-grupo"><span class="menu-rot">Speed</span><select id="ecoVel"><option value="0.75">Slow</option><option value="1" selected>Normal</option></select></div>
+    <button type="button" class="ec-gau" id="ecoGau" aria-label="Talk to the gaucho"><canvas id="ecoGauCv" width="680" height="780"></canvas></button>
+    <div class="ec-lado">
+      <div class="ec-balao" id="ecoBalao" role="status" translate="no"></div>
+      <div class="ec-painel ec-sala" id="ecoSala" translate="no"></div>
+      <div class="ec-caixa" id="ecoCaixa" tabindex="-1" role="group" aria-label="Bandoneon keyboard" hidden><span class="ec-fole" id="ecoDir" translate="no"></span><div id="ecoKbL" hidden></div><div id="ecoKbR"></div></div>
+      <div class="ec-painel ec-fim" id="ecoFimCard" tabindex="-1" role="group" aria-labelledby="ecoFimTit" hidden>
+        <h2 id="ecoFimTit" translate="no"></h2>
+        <div class="ec-est" id="ecoFimEstrelas" role="img" translate="no"></div>
+        <p id="ecoFimInfo" translate="no"></p>
+        <p class="ec-boa" id="ecoFimLib" translate="no" hidden></p><p class="ec-boa" id="ecoDiaFeita" translate="no" hidden></p><p class="ec-boa" id="ecoRecorde" hidden>New record!</p>
+        <dl><div><dt>Points</dt><dd id="ecoFimPts">0</dd></div><div><dt>Longest run</dt><dd id="ecoFimSeq">0</dd></div><div><dt>Mistakes</dt><dd id="ecoFimErros">0</dd></div></dl>
+        <div class="ec-acao"><button type="button" class="btn-vai" id="ecoProxima"><span id="ecoProximaTxt" translate="no"></span><svg aria-hidden="true"><use href="#i-arrow"/></svg></button><button type="button" class="ec-bt" id="ecoDeNovo" translate="no"></button><button type="button" class="ec-bt" id="ecoOutra">Another song</button></div>
       </div>
-        <label class="menu-switch"><input type="checkbox" id="ecoVozOn" checked><span class="menu-trilho" aria-hidden="true"></span><span class="menu-switch-txt"><b>Gaucho voice</b><small>He celebrates when you get it right.</small></span></label>
-      </div>
-    </details>
-    <div class="eco-repert" aria-labelledby="ecoEscolhaTit">
-      <div class="eco-mus-cab"><div><h3 class="eco-escolha-tit" id="ecoEscolhaTit">Choose the tune</h3><p class="muted">Each tune is split into short stages of 8 notes. Finish one to unlock the next.</p></div>
-        <p class="eco-legenda" aria-label="How to earn the stars"><span><b aria-hidden="true">★★★</b> no mistakes</span><span><b aria-hidden="true">★★</b> up to 3 mistakes</span><span><b aria-hidden="true">★</b> reached the end</span></p></div>
-      <div class="eco-filtros" id="ecoFiltros" role="group" aria-label="Filter tunes"></div>
-      <div class="eco-musicas" id="ecoMusicas" aria-label="Tune"></div>
-    </div>
-    <div class="eco-repert" aria-labelledby="ecoSuasTit">
-      <h3 class="eco-secao-tit" id="ecoSuasTit">My music</h3>
-      <div class="eco-vazio" id="ecoSuasVazio"><p><b>None yet.</b> The pieces you write or import in Melodies appear here, with the same stages.</p><button type="button" class="btn sec" data-go="melodias"><svg aria-hidden="true"><use href="#i-plus"/></svg>Create or import</button></div>
-      <div class="eco-musicas" id="ecoSuas" aria-label="My music"></div>
+      <div class="ec-manda" id="ecoManda" hidden><button type="button" class="ec-bt" id="ecoRepetir"><svg aria-hidden="true"><use href="#i-volume"/></svg>Hear it again</button><button type="button" class="ec-bt" id="ecoPedirAjuda"><span>Show me the button</span><small>minus 50 points</small></button></div>
     </div>
   </div>
-
-  <div class="card eco-jogo" id="ecoJogo" hidden>
-    <div class="eco-topo">
-      <div class="eco-tit"><b class="eco-musica-tit" id="ecoMusicaTit"></b><span class="eco-fase-tit" id="ecoFaseTit" hidden></span></div>
-      <div class="eco-hud">
-        <div class="eco-hud-item"><span>Round</span><b><span id="ecoRodada">0</span><small>/<span id="ecoRodadas">0</span></small></b></div>
-        <div class="eco-hud-item"><span>Points</span><b id="ecoPontos">0</b></div>
-        <div class="eco-hud-item eco-combo" id="ecoCombo" data-mult="1"><span>Streak</span><b><svg aria-hidden="true"><use href="#i-flame"/></svg><span id="ecoSeq">0</span><small class="eco-mult" id="ecoComboN">×1</small></b></div>
-      </div>
+  <div class="ec-baixo" id="ecoEscolha">
+    <div class="ec-mic" id="ecoMic" hidden>
+      <span class="ec-mic-status" id="ecoMicStatus"><i></i><span>Microphone off</span></span>
+      <div class="ec-mic-meio"><div class="ec-vu" id="ecoVu" aria-hidden="true"></div><span id="ecoMicDica" aria-live="polite">Turn the microphone on and play a note on the bandoneon to test it before playing.</span></div>
+      <div class="ec-mic-nota" aria-live="polite"><b id="ecoMicNota" translate="no">–</b><small id="ecoMicCents">note heard</small></div>
+      <div class="ec-mic-acoes"><button type="button" class="ec-bt" id="ecoMicLigar"><svg aria-hidden="true"><use href="#i-mic"/></svg><span>Turn on and test</span></button><button type="button" class="ec-bt" id="ecoMicCal" disabled>Calibrate the silence</button><label id="ecoMicEntradaRot" hidden><span>Input</span><select id="ecoMicEntrada"><option value="">The device's default microphone</option></select></label></div>
     </div>
-    <div class="eco-mapa" id="ecoMapa" aria-label="Stages" hidden></div>
-    <!-- o palco mostra sempre a mão e o fole; o quanto aparece enquanto o bandoneon toca depende da Ajuda (js/eco.js) -->
-    <div class="eco-palco palco-console" id="ecoPalco" data-fole="open">
-      <div class="eco-palco-cab">
-        <span class="eco-mao" id="ecoMao">Right hand</span>
-        <span class="eco-fole" id="ecoFole"><svg class="eco-sanfona" viewBox="0 0 54 30" aria-hidden="true"><rect x="0" y="3" width="5" height="24" rx="2"/><rect x="49" y="3" width="5" height="24" rx="2"/><g class="pregas"><path d="M9 4 L13 26 L17 4 L21 26 L25 4 L29 26 L33 4 L37 26 L41 4 L45 26"/></g></svg><span id="ecoDir" class="dirpill open">Opening</span></span>
-        <div class="eco-modo" id="ecoModo" role="radiogroup" aria-label="Help"><button type="button" role="radio" data-ajuda="ver">See and hear</button><button type="button" role="radio" data-ajuda="fole">Bellows only</button><button type="button" role="radio" data-ajuda="ouvido">By ear only</button></div>
-      </div>
-      <div class="eco-faixa" id="ecoFaixa" aria-live="polite"><span class="eco-ondas" aria-hidden="true"><i></i><i></i><i></i></span><b id="ecoFaixaTxt"></b><small id="ecoFaixaSub"></small></div>
-      <div class="eco-kb" id="ecoKbL" hidden></div>
-      <div class="eco-kb" id="ecoKbR"></div>
-      <!-- as notas da rodada, uma por cartão (js/eco.js, ecoTrilha) -->
-      <div class="eco-notas" id="ecoNotas" aria-hidden="true"></div>
-      <div class="feedback" id="ecoFeed" aria-live="polite"></div>
+    <div class="ec-dois">
+      <div><h3>This week's lights</h3><p class="ec-nota" id="ecoSemanaTxt" translate="no"></p><div class="ec-semana" id="ecoSemana" translate="no"></div></div>
+      <div><h3>To revisit today</h3><p class="ec-nota">Finished stages come back after 1, 3 and 7 days, before you forget them.</p><div class="ec-volta" id="ecoVolta" translate="no"></div><p class="ec-vazio" id="ecoVoltaVazio">Nothing for today. The stage you finish now comes back tomorrow.</p></div>
     </div>
-    <div class="row eco-controles">
-      <button class="btn sec" id="ecoRepetir" disabled><svg aria-hidden="true"><use href="#i-volume"/></svg>Hear it again</button>
-      <button class="btn sec eco-ajuda-bt" id="ecoPedirAjuda" disabled title="Shows the next button. Costs 50 points and does not break your streak."><svg aria-hidden="true"><use href="#i-question"/></svg>Get help<span class="eco-custo" aria-label="costs 50 points">−50</span></button>
-      <button class="btn ghost" id="ecoParar">Stop</button>
-    </div>
-    <div class="gaucho" id="ecoGaucho" aria-hidden="true"><span class="gaucho-balao" translate="no">Muy bueno!</span><video class="gaucho-img" id="ecoGauchoVid" playsinline preload="none"></video></div>
-  </div>
-
-  <div class="card eco-fim" id="ecoFimCard" hidden>
-    <div class="gaucho gaucho-fim" aria-hidden="true"><span class="gaucho-balao" translate="no">Muy bueno!</span><video class="gaucho-img" id="ecoFimVid" playsinline preload="none"></video></div>
-    <h2 id="ecoFimTit">Tune complete!</h2>
-    <p class="muted" id="ecoFimMusica"></p>
-    <div class="eco-estrelas" id="ecoFimEstrelas" role="img"></div>
-    <div class="eco-fim-pts"><b id="ecoFimPts">0</b><span>points</span></div>
-    <p class="eco-dia-feita" id="ecoDiaFeita" hidden></p>
-    <p class="eco-dia-feita eco-lib" id="ecoFimLib" hidden></p>
-    <div class="eco-mapa" id="ecoFimMapa" aria-label="Stages" hidden></div>
-    <p class="eco-recorde" id="ecoRecorde" hidden><svg aria-hidden="true"><use href="#i-trophy"/></svg>New record!</p>
-    <p class="muted" id="ecoFimInfo"></p>
-    <div class="row eco-fim-acoes">
-      <button class="btn btn-grande" id="ecoDeNovo"><svg aria-hidden="true"><use href="#i-play"/></svg>Play again</button>
-      <button class="btn sec" id="ecoProxima"><span id="ecoProximaTxt">Next tune</span> <svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
-      <button class="btn ghost" id="ecoOutra">Choose another</button>
-    </div>
+    <div><h3 id="ecoEscolhaTit">Choose the tune</h3><p class="ec-nota">Each lamp is a short stage of 8 notes. Finish one to unlock the next.</p>
+      <div class="ec-filtros" id="ecoFiltros" role="group" aria-label="Filtrar músicas" translate="no"></div><div class="ec-estante" id="ecoMusicas" role="group" aria-labelledby="ecoEscolhaTit" translate="no"></div></div>
+    <div><h3 id="ecoSuasTit">My music</h3><div class="ec-vazio" id="ecoSuasVazio"><p>The pieces you write or import in Melodies appear here, with the same stages.</p><button type="button" class="ec-bt" data-go="melodias"><svg aria-hidden="true"><use href="#i-plus"/></svg>Create or import</button></div>
+      <div class="ec-estante" id="ecoSuas" role="group" aria-labelledby="ecoSuasTit" translate="no"></div></div>
   </div>
 </section>
 
@@ -1608,6 +1559,7 @@
 <script src="../js/licoes.js" defer></script>
 <script src="../js/ajustes.js" defer></script>
 <script src="../js/ouvido.js" defer></script>
+<script src="../js/gaucho.js" defer></script>
 <script src="../js/eco.js" defer></script>
 <script src="../js/qualnota.js" defer></script>
 <script src="../js/cascata.js" defer></script>

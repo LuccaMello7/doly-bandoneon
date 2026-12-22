@@ -1056,66 +1056,37 @@ html:not(.sem-mov) [data-revela="cascata"]:not(.visto)>*{opacity:0}
 /* O movimento conta o jogo: as notas novas entram pulando na trilha, a faixa muda a cada fase,
    os pontos sobem do botão, a sequência esquenta e o fim mostra as estrelas uma a uma.
    Tudo com "backwards" ou estado final igual ao normal: sem movimento, a tela fica certa. */
-.t-eco{background:linear-gradient(140deg,#1fb5c9,#137a9a)}
-.pg-ic.t-eco svg{animation:ecoIcone 2.4s ease-in-out infinite}
+
 @keyframes ecoIcone{0%,100%{transform:none}50%{transform:scale(1.1)}}
 
 /* escolher a música */
 @keyframes ecoCarta{from{opacity:0;transform:translateY(14px) scale(.96)}}
 
-.eco-mini-estrelas svg,.eco-estrelas svg{fill:#ffffff1a;stroke:#ffffff33;stroke-width:1.2}
-
-.eco-mini-estrelas svg.on,.eco-estrelas svg.on{fill:var(--gold);stroke:var(--gold2)}
-
 /* o jogo */
-.eco-jogo{position:relative;overflow:hidden;animation:ecoEntra .5s cubic-bezier(.2,.8,.2,1) backwards}
-@keyframes ecoEntra{from{opacity:0;transform:translateY(18px) scale(.98)}}
-.eco-topo{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 16px;margin-bottom:12px}
-.eco-musica-tit{font-size:1.15rem;}
-.eco-hud{display:flex;gap:8px;flex-wrap:wrap}
-.eco-hud-item{display:flex;flex-direction:column;align-items:center;min-width:84px;border-radius:14px;padding:8px 12px}
 
-.eco-hud-item>b{font-size:1.35rem;line-height:1.2;font-variant-numeric:tabular-nums;display:flex;align-items:center;gap:4px}
-.eco-hud-item small{font-size:.8rem;color:var(--muted)}
+@keyframes ecoEntra{from{opacity:0;transform:translateY(18px) scale(.98)}}
+
 #ecoPontos.sobe{animation:ecoSobePts .35s cubic-bezier(.16,1,.3,1)}
 @keyframes ecoSobePts{40%{transform:scale(1.25);color:var(--gold2)}}
-.eco-combo svg{width:20px;height:20px;fill:none;stroke:var(--muted);transition:stroke .3s}
-.eco-hud-item small.eco-mult{display:none;margin-left:2px;padding:0 8px;border-radius:999px;background:#f08a4b;color:#1b1404;font-size:.78rem;font-weight:650}
-.eco-combo.quente small.eco-mult{display:inline-block;animation:ecoFaixaEntra .4s cubic-bezier(.16,1,.3,1) backwards}
-.eco-combo[data-mult="3"] small.eco-mult,.eco-combo[data-mult="4"] small.eco-mult{background:#ffd36e}
-
-.eco-combo.quente svg{stroke:#ffb15c;fill:#f08a4b55;animation:ecoChama .7s ease-in-out infinite alternate}
-.eco-combo[data-mult="3"] svg,.eco-combo[data-mult="4"] svg{stroke:#ffd36e;fill:#f0a04b88}
 
 @keyframes ecoChama{to{transform:scale(1.15) rotate(-6deg)}}
-.eco-combo.estoura{animation:ecoEstoura .6s cubic-bezier(.16,1,.3,1)}
+
 @keyframes ecoEstoura{30%{transform:scale(1.25) rotate(-3deg)}}
 
 /* faixa da fase: Rodada / Ouça… / Sua vez! / Perfeito! */
-.eco-faixa{position:relative;display:flex;justify-content:center;flex-wrap:wrap;text-align:center;transition:background .3s}
-.eco-faixa b{line-height:1.1}
 
-.eco-faixa small:empty{display:none}
-.eco-faixa.conta b{font-size:2.4rem;animation:ecoConta .5s cubic-bezier(.2,.8,.2,1) backwards}
 @keyframes ecoConta{from{opacity:0;transform:scale(2.2)}}
-.eco-faixa.rodada b,.eco-faixa.bem b{animation:ecoFaixaEntra .5s cubic-bezier(.16,1,.3,1) backwards}
-.eco-faixa.rodada small{animation:ecoFaixaEntra .5s .15s cubic-bezier(.16,1,.3,1) backwards}
+
 @keyframes ecoFaixaEntra{from{opacity:0;transform:translateY(10px) scale(.8)}}
 
 @keyframes ecoBrilho{to{background-position:-200% 0}}
-.eco-ondas{display:none;align-items:center;gap:4px;height:24px}
-.eco-faixa.ouvir .eco-ondas{display:inline-flex}
-.eco-ondas i{width:4px;height:100%;border-radius:2px;background:#5fd6e6;animation:ecoBarras .8s ease-in-out infinite alternate}
-.eco-ondas i:nth-child(2){animation-delay:.2s}.eco-ondas i:nth-child(3){animation-delay:.4s}
+
 @keyframes ecoBarras{from{transform:scaleY(.3)}to{transform:scaleY(1)}}
 
-.eco-faixa.vez b{animation:ecoVez .55s cubic-bezier(.16,1,.3,1) backwards}
 @keyframes ecoVez{from{transform:scale(.4);opacity:0}}
 
-.eco-faixa.perfeito b{animation:ecoPerfeito .7s cubic-bezier(.16,1,.3,1) backwards}
 @keyframes ecoPerfeito{from{transform:scale(.3) rotate(-8deg);opacity:0}60%{transform:scale(1.15) rotate(2deg)}}
-.eco-faisca{position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px;border-radius:50%;background:#fff6c8;box-shadow:0 0 8px var(--gold2);pointer-events:none;
-  animation:ecoFaisca .85s cubic-bezier(.2,.8,.2,1) forwards}
+
 @keyframes ecoFaisca{from{transform:rotate(var(--a)) translateX(0) scale(1);opacity:1}to{transform:rotate(var(--a)) translateX(var(--r)) scale(.2);opacity:0}}
 
 /* trilha: um ponto por nota da música */
@@ -1129,106 +1100,10 @@ html:not(.sem-mov) [data-revela="cascata"]:not(.visto)>*{opacity:0}
 @keyframes ecoOk{40%{transform:scale(1.7);box-shadow:0 0 14px var(--green)}}
 
 /* palco: pílula do fole e o teclado da mão da música */
-.eco-palco{display:flex;flex-direction:column;align-items:center;gap:12px}
-.eco-palco .dirpill{transition:background .25s}
+
 /* Cabeçalho do palco: a mão, o fole (sanfona + selo) e a Ajuda, que muda no meio do jogo */
-.eco-palco-cab{display:flex;align-items:center;justify-content:center;gap:8px 16px;flex-wrap:wrap;width:100%}
-.eco-mao{display:inline-flex;align-items:center;gap:8px;}
-.eco-mao::before{content:"D";display:grid;place-items:center;width:24px;height:24px;border-radius:8px;background:var(--panel2);color:var(--gold2);font-size:.78rem;font-weight:700}
-.eco-mao[data-mao="left"]::before{content:"E"}
-html[lang|="es"] .eco-mao::before{content:"D"}html[lang|="es"] .eco-mao[data-mao="left"]::before{content:"I"}
-html[lang|="en"] .eco-mao::before{content:"R"}html[lang|="en"] .eco-mao[data-mao="left"]::before{content:"L"}
-.eco-fole{display:inline-flex;align-items:center;gap:8px}
-.eco-sanfona{width:46px;height:26px;display:block}
-.eco-sanfona rect{fill:var(--ferro)}
-.eco-sanfona path{fill:none;stroke:var(--muted);stroke-width:2;stroke-linejoin:round;transition:stroke .3s}
-.eco-sanfona .pregas{transform-origin:27px 15px;transform-box:view-box;transition:transform .45s var(--ease-saida)}
-.eco-palco[data-fole="open"] .eco-sanfona .pregas{transform:scaleX(1.18)}
-.eco-palco[data-fole="close"] .eco-sanfona .pregas{transform:scaleX(.72)}
-.eco-palco[data-fole="open"] .eco-sanfona path{stroke:var(--open)}
-.eco-palco[data-fole="close"] .eco-sanfona path{stroke:var(--close)}
-.eco-fole.pulsa .eco-sanfona{animation:ecoFolePulsa .35s var(--ease-saida)}
-@keyframes ecoFolePulsa{40%{transform:scale(1.12)}}
+
 .dirpill.oculto{background:var(--panel2);color:var(--muted)}
-/* o teclado brilha na cor do fole; com o fole escondido, sem brilho e sem os nomes (eles mudam com a direção) */
-.eco-palco .kbd{transition:box-shadow .4s}
-.eco-palco[data-fole="open"] .kbd{box-shadow:inset 0 0 0 1px rgba(79,156,240,.4),0 0 40px -12px rgba(79,156,240,.6)}
-.eco-palco[data-fole="close"] .kbd{box-shadow:inset 0 0 0 1px rgba(240,138,75,.4),0 0 40px -12px rgba(240,138,75,.6)}
-.eco-palco[data-fole="oculto"] .key{color:transparent}
-.eco-modo{display:inline-flex;gap:4px;padding:4px;border-radius:12px;background:var(--panel2)}
-.eco-modo button{border:0;background:transparent;color:var(--cinza-2);font:600 .8rem Onest,sans-serif;padding:4px 8px;border-radius:8px;cursor:pointer;transition:background .2s,color .2s}
-
-@media (hover:hover){.eco-modo button:not(.on):hover{color:var(--text)}}
-.sem-mov .eco-fole.pulsa .eco-sanfona{animation:none}
-.eco-kb[hidden]{display:none}
-.eco-flutua{position:absolute;z-index:5;transform:translate(-50%,-50%);font-weight:650;font-size:1rem;color:#fff;text-shadow:0 2px 6px #000c;pointer-events:none;animation:ecoFlutua .9s cubic-bezier(.2,.8,.2,1) forwards}
-.eco-flutua.combo{color:#ffd36e;font-size:1.15rem}
-.eco-flutua.erro{color:var(--red2)}
-@keyframes ecoFlutua{from{opacity:0;transform:translate(-50%,-30%) scale(.6)}20%{opacity:1;transform:translate(-50%,-80%) scale(1.15)}to{opacity:0;transform:translate(-50%,-220%) scale(1)}}
-.eco-controles{justify-content:center;margin-top:12px}
-/* Janela baixa (tela dividida, notebook pequeno): o jogo encolhe para a faixa e o teclado caberem juntos.
-   O mapa das fases sai do jogo (continua na tela do fim) e o resto aperta os espaços. */
-@media (max-height:760px){
-  .eco-jogo .eco-mapa{display:none}
-  .eco-topo{margin-bottom:8px}
-  .eco-hud-item{padding:4px 12px}
-  .eco-hud-item>b{font-size:1.1rem}
-
-  .eco-palco{gap:8px}
-  .eco-controles{margin-top:8px}
-}
-#ecoFeed{text-align:center;min-height:1.5em}
-
-/* fim: estrelas uma a uma, pontos contando, recorde brilhando */
-.eco-fim{text-align:center;animation:ecoEntra .5s cubic-bezier(.2,.8,.2,1) backwards}
-.eco-fim .filete{width:120px;height:40px;stroke:var(--gold);fill:none;stroke-width:2}
-.eco-fim h2{margin:4px 0 2px;color:var(--gold2)}
-.eco-estrelas{display:flex;justify-content:center;gap:12px;margin:16px 0 8px}
-.eco-estrelas svg{width:58px;height:58px;animation:ecoEstrela .6s cubic-bezier(.16,1,.3,1) backwards}
-.eco-estrelas svg:nth-child(1){animation-delay:.25s}.eco-estrelas svg:nth-child(2){animation-delay:.5s;width:72px;height:72px}.eco-estrelas svg:nth-child(3){animation-delay:.75s}
-.eco-estrelas svg.on{filter:drop-shadow(0 0 12px #b997ff88)}
-@keyframes ecoEstrela{from{opacity:0;transform:scale(0) rotate(-90deg)}}
-.eco-fim-pts b{display:block;font-size:2.6rem;line-height:1.1;font-variant-numeric:tabular-nums}
-.eco-fim-pts span{color:var(--muted);font-weight:600}
-.eco-recorde{display:inline-flex;align-items:center;gap:8px;margin:12px 0 0;padding:8px 16px;border-radius:999px;font-weight:650;color:#1b1404;
-  background:linear-gradient(110deg,var(--gold) 40%,#fff3c9 50%,var(--gold) 60%);background-size:250% 100%;animation:ecoRecorde 2.2s linear infinite, ecoFaixaEntra .5s 1.2s backwards}
-.eco-recorde[hidden]{display:none}
-.eco-recorde svg{width:18px;height:18px}
-@keyframes ecoRecorde{from{background-position:100% 0}to{background-position:-150% 0}}
-.eco-fim-acoes{justify-content:center;margin-top:16px}
-@media (max-width:700px){
-  .eco-hud{width:100%}.eco-hud-item{flex:1;min-width:0}
-
-}
-/* RepeTCHÊ: o gaúcho animado (vídeos em imagens/repetche/: o curto diz "Muy bueno!", o do fim vai do começo até a fala) */
-.pg-av{overflow:hidden;padding:0}
-.gaucho-av{width:100%;height:100%;object-fit:cover;display:block}
-.pg-av{border-radius:50%;border:3px solid var(--gold)}
-.pg-ic.t-eco.pg-av img{animation:none}
-.gaucho{position:absolute;right:14px;bottom:0;z-index:6;display:flex;align-items:flex-start;gap:8px;pointer-events:none;transform:translateY(115%)}
-.gaucho-img{display:block;width:150px;aspect-ratio:400/424;object-fit:cover;border-radius:18px 18px 0 0;background:#3a2414;
-  border:3px solid var(--gold);border-bottom:0;box-shadow:0 -6px 24px #0009}
-.gaucho-balao{position:relative;margin-top:16px;background:#fff;color:#1b1404;font-weight:650;font-size:1.15rem;padding:8px 16px;border-radius:18px 18px 4px 18px;
-  box-shadow:0 8px 20px #0007;white-space:nowrap;opacity:0;transform:scale(.4);transform-origin:100% 100%}
-.gaucho-balao::after{content:"";position:absolute;right:-7px;bottom:6px;border:8px solid transparent;border-left-color:#fff;border-right:0}
-.gaucho.aparece{animation:gauchoSobe 1.8s cubic-bezier(.16,1,.3,1) both}
-.gaucho.aparece .gaucho-balao{animation:gauchoBalao 1.8s cubic-bezier(.16,1,.3,1) both}
-@keyframes gauchoSobe{0%{transform:translateY(115%)}20%,82%{transform:translateY(0)}100%{transform:translateY(115%)}}
-@keyframes gauchoBalao{0%,16%{opacity:0;transform:scale(.4) rotate(-8deg)}28%,76%{opacity:1;transform:none}90%,100%{opacity:0;transform:scale(.85)}}
-/* tela do fim: o vídeo do começo até ele dizer "Muy bueno!" */
-.gaucho-fim{position:relative;right:auto;bottom:auto;transform:none;justify-content:center;align-items:center;margin:0 auto 8px}
-.gaucho-fim .gaucho-img{width:220px;border-radius:20px;border-bottom:3px solid var(--gold);box-shadow:0 10px 26px #0008}
-.gaucho-fim.danca .gaucho-img{animation:ecoEntra .5s cubic-bezier(.2,.8,.2,1) backwards}
-.gaucho-fim .gaucho-balao{opacity:1;transform:none;margin-top:0}
-.gaucho-fim.danca .gaucho-balao{animation:gauchoBalaoFim .55s 2.4s cubic-bezier(.16,1,.3,1) backwards} /* o balão aparece quando ele fala */
-@keyframes gauchoBalaoFim{from{opacity:0;transform:scale(.3) rotate(-10deg)}}
-@media (max-width:700px){.gaucho-img{width:112px}.gaucho-balao{font-size:1rem}.gaucho-fim .gaucho-img{width:170px}}
-/* sem movimento: ele aparece parado com o balão e some depois */
-.sem-mov .gaucho.aparece{transform:none}
-.sem-mov .gaucho.aparece .gaucho-balao{opacity:1;transform:none}
-/* sem movimento: tudo parado, a informação continua igual */
-.sem-mov .eco *,.sem-mov .eco-faixa{animation:none!important}
-
 /* Instrutor da Academia: "Agora" grande, "Próximo" num cartão tracejado, dicas discretas */
 
 /* celular e tablet: o instrutor vira uma barra fixa logo acima do teclado, com Agora e Próximo lado a lado */
@@ -1252,9 +1127,6 @@ html[lang|="en"] .eco-mao::before{content:"R"}html[lang|="en"] .eco-mao[data-mao
 /* com o fole automático o instrutor já mostra a direção: a linha do fole sai e o teclado ganha espaço */
 
 /* celular deitado (pouca altura): o instrutor vira uma coluna à esquerda e o teclado fica ao lado */
-
-.eco-dia-feita{display:inline-block;margin:12px 0 0;padding:8px 16px;border-radius:999px;background:rgba(185,151,255,.13);color:var(--green);font-weight:600}
-.eco-dia-feita[hidden]{display:none}
 
 /* ===== Tela Início: o próprio instrumento (mundo do Doppler; .impeccable/surfaces/index-html.md) =====
    Quem chega vê o título, o bandoneon inteiro para tocar e a apresentação; quem volta (#v-inicio.volta) vê a
@@ -1360,7 +1232,8 @@ html[lang|="en"] .eco-mao::before{content:"R"}html[lang|="en"] .eco-mao[data-mao
 .ini-etapas li.atual{color:var(--osso);font-weight:550}
 .ini-etapas li.atual::before{background:var(--osso);box-shadow:none;outline:1.5px solid var(--lavanda);outline-offset:3px}
 .ini-caminho-pe{display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-top:24px;color:var(--cinza-2);font-size:15px}
-.ini-duas{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px}
+.ini-duas{display:grid;gap:16px}
+@media (min-width:900px){.ini-duas .ini-feito{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);column-gap:48px;align-content:center}.ini-duas .ini-demo{grid-column:2;grid-row:1/3;margin:0}.ini-duas h3{align-self:end}}
 .ini-feito{padding:32px;display:flex;flex-direction:column;gap:12px;color:inherit;text-decoration:none;transition:box-shadow .25s}
 @media (hover:hover){a.ini-feito:hover{box-shadow:inset 0 0 0 1px rgba(185,151,255,.5)}}
 .ini-feito p{margin:0;color:var(--cinza-2);font-size:16px;line-height:1.55;max-width:32rem}
@@ -1434,7 +1307,7 @@ svg.ini-pauta[aria-hidden]{width:100%;height:auto;display:block;stroke:none}
 .ini-fecho h2{margin:0 auto;max-width:15ch;font-size:clamp(2.4rem,5vw,4.2rem);font-weight:550;line-height:1.06;letter-spacing:-.03em;color:var(--osso);text-wrap:balance}
 .ini-fecho p{margin:16px 0 0;color:var(--cinza-2)}
 .ini-fecho .btn-vai{margin-top:32px}
-.ini-hoje{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr);gap:16px}
+.ini-hoje{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px}
 .ini-hoje .ini-painel{padding:32px;display:flex;flex-direction:column;gap:8px}
 .ini-hoje p{margin:0;color:var(--cinza-2);font-size:15px}
 .ini-ir{margin-top:auto;padding:12px 0 0;display:inline-flex;align-items:center;gap:8px;align-self:flex-start;border:0;background:none;color:var(--osso);font:500 15px Onest,system-ui,sans-serif;cursor:pointer;text-decoration:none}
@@ -1538,26 +1411,8 @@ html:not(.sem-mov) #v-inicio.active .ini-inst{animation:iniEntraInst 1.1s .2s va
 .sem-mov .staffwrap g.cur{animation:none}
 
 /* RepeTCHÊ em fases: mapa de fases (jogo e tela do fim) e segmentos no cartão da música */
-.eco-tit{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
-.eco-fase-tit{font-size:.8rem;font-weight:650;color:#1b1404;background:var(--gold);border-radius:999px;padding:2px 12px}
-.eco-mapa{display:flex;align-items:flex-start;gap:8px;overflow-x:auto;padding:4px 2px 8px;margin-bottom:12px;scrollbar-width:thin}
-.eco-mapa[hidden]{display:none}
-.eco-fase{flex:none;display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:0;padding:0;color:var(--text);font:inherit;cursor:pointer}
-.eco-fase b{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:650;background:var(--panel2);border:2px solid var(--line);transition:transform .18s,border-color .18s,background .18s}
-.eco-fase b svg[aria-hidden]{width:17px;height:17px}
-.eco-fase.feita b{background:#b997ff26;border-color:var(--gold);color:var(--gold2)}
-.eco-fase.atual b{background:var(--gold);border-color:var(--gold2);color:#1b1404;box-shadow:0 0 0 4px #b997ff33}
-.eco-fase.final b{border-radius:12px}
-.eco-fase:disabled{cursor:default;opacity:.45}
-@media (hover:hover){.eco-fase:not(:disabled):hover b{transform:translateY(-3px) scale(1.06)}}
-.eco-fase-est{display:flex;gap:1px}
-.eco-fase-est svg{width:10px;height:10px;fill:#ffffff1a;stroke:none}
-.eco-fase-est svg.on{fill:var(--gold)}
-.eco-fase.atual b{animation:ecoFaseAtual 1.6s ease-in-out infinite}
+
 @keyframes ecoFaseAtual{50%{box-shadow:0 0 0 8px #b997ff00}}
-.sem-mov .eco-fase.atual b{animation:none}
-#ecoFimMapa{justify-content:center;margin:16px 0 0;flex-wrap:wrap;overflow:visible}
-.eco-lib{background:#b997ff26;color:var(--gold2)}
 
 /* ===== Mundo Doppler: as peças comuns do app (botões, painéis, abas, cabeçalho das telas, teclado, fole, avisos) =====
    Botão claro (osso) para a ação da ferramenta, fantasma para o resto, verde (.btn-grande, .btn-vai) só para começar. */
@@ -1593,7 +1448,7 @@ body:not(:has(#v-inicio.active)) .topo-cta{display:none}
 .pg-topo p{margin-top:8px;color:var(--cinza-2)}
 .pg-ic{width:48px;height:48px;border-radius:14px;background:var(--ameixa-2)!important;color:var(--lavanda);box-shadow:inset 0 0 0 1px var(--borda)}
 .pg-ic svg[aria-hidden]{width:24px;height:24px;animation:none!important}
-.pg-ic.pg-av{background:none!important;box-shadow:none;border:2px solid var(--lavanda);border-radius:50%}
+
 /* aviso flutuante */
 .toast{background:rgba(45,39,52,.97);border:0;box-shadow:inset 0 0 0 1px var(--borda-2),0 24px 48px -20px rgba(0,0,0,.8);border-radius:16px}
 .toast-ic{background:rgba(185,151,255,.16);color:var(--lavanda)}
@@ -1687,14 +1542,6 @@ button.dirpill:focus-visible{outline:2px solid var(--lavanda)}
 
 /* ===== Treinar no mundo do Doppler ===== */
 /* RepeTCHÊ: lista de músicas, música do dia, placar, faixa e trilha */
-
-.eco-musica-tit{color:var(--osso);font-weight:600}
-.eco-hud-item{background:var(--ameixa-3)}
-.eco-hud-item>span{font-size:12px;font-weight:500;letter-spacing:0;text-transform:none;color:var(--cinza)}
-.eco-combo.quente{background:rgba(240,138,75,.14);box-shadow:none}
-.eco-combo[data-mult="4"]{box-shadow:none}
-
-.eco-faixa.conta b{color:var(--lavanda)}
 
 /* Ritmo: o tempo forte em lavanda cheia, o fraco em lavanda clara (azul é só do fole) e o botão de bater */
 .step.hit1{background:rgba(185,151,255,.22);color:var(--osso)}
@@ -2622,7 +2469,7 @@ main.prof-pagina{max-width:880px}
 #chEar .ouvido #eReplay{margin-top:8px}
 #chStaff>.menu{max-width:620px}
 .qn-escolha .menu-resumo{margin:0}
-.eco-opcoes{display:grid;gap:16px;margin-bottom:16px}
+
 .rt-padroes{margin:16px 0 4px}
 .rt-andamento .menu-switch{margin-top:16px;width:100%}
 .ac-mais-painel .menu-switches{grid-template-columns:1fr;gap:8px}
@@ -2671,150 +2518,32 @@ main.prof-pagina{max-width:880px}
 /* ================== RepeTCHÊ: a tela de escolher ==================
    Uma coluna de decisão (música do dia → como tocar → ajustes recolhidos) e, embaixo, as músicas com filtros.
    Lavanda = escolhido/certo, verde só no Jogar (ir), laranja quente só na sequência de dias. */
-.eco-escolha{display:flex;flex-direction:column;gap:24px}
-.eco-secao-tit{margin:0 0 12px;font-size:.78rem;font-weight:650;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+
 /* música do dia: o atalho de um toque, com a marca d'água do fole */
-.eco-dia{position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 24px;align-items:center;padding:24px 24px;border-radius:22px;
-  background:radial-gradient(120% 140% at 0% 0%,rgba(185,151,255,.18),transparent 55%),var(--ameixa-2);box-shadow:inset 0 0 0 1px rgba(185,151,255,.28);animation:ecoCarta .5s var(--ease-saida) backwards}
-@media (max-width:640px){.eco-dia{grid-template-columns:minmax(0,1fr);padding:16px}}
-.eco-dia>*{position:relative;z-index:1}
-.eco-dia svg.eco-marca-fole{position:absolute;z-index:0;right:-30px;top:50%;width:400px;height:180px;transform:translateY(-50%);opacity:.05;pointer-events:none;stroke:var(--osso);stroke-width:3;fill:none}
-.eco-marca-fole rect{fill:var(--osso);stroke:none}
-.eco-dia-txt{display:flex;flex-direction:column;align-items:flex-start;min-width:0}
-.eco-dia-olho{display:flex;flex-wrap:wrap;gap:0 8px;font-size:.78rem;font-weight:650;letter-spacing:.08em;text-transform:uppercase;color:var(--gold2)}
-.eco-dia-olho span+span::before{content:"·";margin-right:8px}
-.eco-dia-tit{margin:8px 0 8px;font-size:clamp(1.55rem,3.6vw,2rem);font-weight:700;letter-spacing:-.02em;line-height:1.15;text-wrap:balance}
-.eco-dia-meta{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;color:var(--cinza-2);font-size:.92rem;font-variant-numeric:tabular-nums}
-.eco-dia-meta>span+span::before{content:"·";margin-right:12px;color:var(--muted)}
-.eco-dia .eco-nivel .p i{background:rgba(255,255,255,.14)}
-.eco-dia-prog{display:flex;align-items:center;gap:12px;margin-top:12px;width:100%;max-width:420px;color:var(--muted);font-size:.88rem;font-variant-numeric:tabular-nums}
-.eco-dia-prog .eco-barrinha{flex:1}
-.eco-dia-nota{margin-top:8px;color:var(--muted);font-size:.86rem}
-.eco-dia.feita .eco-dia-nota{color:var(--gold2)}
-.eco-dia-acoes{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.eco-fogo{display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border-radius:999px;background:#ffffff10;color:var(--muted);font-weight:650;font-size:.9rem;font-variant-numeric:tabular-nums}
-.eco-fogo svg[aria-hidden]{width:18px;height:18px}
-.eco-fogo.on{background:rgba(240,138,75,.14);color:#ffb487}
-.eco-fogo.on svg[aria-hidden]{fill:rgba(240,138,75,.35)}
-.eco-dia .btn-grande{padding:16px 24px;font-size:1.02rem;font-weight:650;box-shadow:0 10px 28px -10px rgba(0,245,117,.6)}
-.eco-dia .btn-grande svg[aria-hidden]{fill:currentColor;stroke:none;width:18px;height:18px}
+
 /* o gaúcho do topo brilha enquanto a sequência de dias está viva */
-#v-eco .pg-av.brilha{border-color:#ffb487;box-shadow:0 0 0 3px rgba(255,180,135,.25),0 0 26px rgba(255,180,135,.45);animation:ecoFesta 1.2s var(--ease-saida) .4s backwards}
+
 @keyframes ecoFesta{30%{transform:rotate(-6deg) scale(1.08)}60%{transform:rotate(4deg) scale(1.04)}}
 /* nível: três barrinhas (sem cor própria: azul, laranja, vermelho e verde já têm sentido no app) */
-.eco-nivel{display:inline-flex;align-items:center;gap:8px;font-size:.84rem;font-weight:650;color:var(--osso)}
-.eco-nivel .p{display:inline-flex;gap:4px}
-.eco-nivel .p i{width:7px;height:16px;border-radius:2px;}
-.eco-nivel[data-n="1"] .p i:nth-child(-n+1),.eco-nivel[data-n="2"] .p i:nth-child(-n+2),.eco-nivel[data-n="3"] .p i{background:var(--lavanda)}
-/* como você vai tocar */
-.eco-tocar{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-@media (max-width:600px){.eco-tocar{grid-template-columns:1fr}}
-.eco-tocar-op{position:relative;display:flex;gap:16px;align-items:flex-start;text-align:left;border:0;border-radius:18px;padding:16px 40px 16px 16px;background:var(--ameixa-2);color:var(--osso);font:inherit;cursor:pointer;
-  box-shadow:inset 0 0 0 1px var(--borda);transition:box-shadow .25s,background .25s}
-@media (hover:hover){.eco-tocar-op[aria-checked="false"]:hover{box-shadow:inset 0 0 0 1px var(--borda-2)}}
-.eco-tocar-ic{flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--ameixa-3);color:var(--cinza-2)}
-.eco-tocar-ic svg[aria-hidden]{width:24px;height:24px;stroke-width:1.8}
-.eco-tocar-txt{display:flex;flex-direction:column;align-items:flex-start;min-width:0;color:var(--cinza-2);font-size:.92rem}
-.eco-tocar-txt>b{color:var(--osso);font-size:1.02rem;margin-bottom:2px}
-.eco-selo-inst{margin-top:8px;padding:2px 12px;border-radius:999px;font-size:.78rem;font-weight:650;background:rgba(185,151,255,.14);color:var(--gold2)}
-.eco-tocar-op[aria-checked="true"]{background:linear-gradient(135deg,rgba(185,151,255,.16),rgba(185,151,255,.04)),var(--ameixa-2);box-shadow:inset 0 0 0 2px var(--lavanda)}
-.eco-tocar-op[aria-checked="true"] .eco-tocar-ic{background:var(--lavanda);color:var(--ameixa)}
-.eco-tocar-ok{position:absolute;top:12px;right:12px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--lavanda);color:var(--ameixa);opacity:0;transform:scale(.6);transition:opacity .2s,transform .3s var(--ease-saida)}
-.eco-tocar-ok svg[aria-hidden]{width:13px;height:13px;stroke-width:3}
-.eco-tocar-op[aria-checked="true"] .eco-tocar-ok{opacity:1;transform:none}
-.eco-tocar-op.vivo .eco-tocar-ic{animation:ecoOnda 1.4s ease-out infinite}
-@keyframes ecoOnda{0%{box-shadow:0 0 0 0 rgba(185,151,255,.55)}100%{box-shadow:0 0 0 12px rgba(185,151,255,0)}}
-.eco-mini{display:none;align-items:center;gap:8px;margin-top:12px;font-size:.84rem}
-.eco-tocar-op[aria-checked="true"] .eco-mini{display:flex}
-.eco-mvu{display:inline-grid;grid-template-columns:repeat(10,6px);gap:2px;height:12px;flex:none}
-.eco-mvu i,.eco-vu i{border-radius:2px;background:var(--ameixa-3);transition:background .08s}
-.eco-mvu i.on,.eco-vu i.on{background:var(--lavanda)}.eco-vu i.on.alto{background:var(--close)}
-.eco-mini-txt{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}
-.eco-mini-txt b{color:var(--osso)}
-.eco-mini-txt .ok{padding:2px 8px;border-radius:999px;background:rgba(185,151,255,.18);color:var(--gold2);font-weight:650}
-.eco-modo-nota{margin:12px 0 0;color:var(--muted);font-size:.88rem}
-/* teste do microfone: volume, nota ouvida, calibrar e a entrada de áudio */
-.eco-mic{position:relative;margin-top:12px;border-radius:18px;padding:16px;background:var(--ameixa-2);box-shadow:inset 0 0 0 1px rgba(185,151,255,.35);display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px 16px;align-items:center;animation:ecoAbre .35s var(--ease-saida) backwards}
-@keyframes ecoAbre{from{opacity:0;transform:translateY(-6px)}}
-@media (max-width:640px){.eco-mic{grid-template-columns:minmax(0,1fr)}}
-.eco-mic-status{display:inline-flex;align-items:center;gap:8px;font-weight:650}
-.eco-mic-status i{width:10px;height:10px;border-radius:50%;background:var(--muted)}
-.eco-mic.ativo .eco-mic-status i{background:var(--lavanda);box-shadow:0 0 0 4px rgba(185,151,255,.2);animation:ecoRespira 1.6s ease-in-out infinite}
-@keyframes ecoRespira{50%{opacity:.5}}
-.eco-mic-meio{display:grid;gap:8px;min-width:0}
-.eco-vu{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:4px;height:16px}
-.eco-mic-dica{color:var(--cinza-2);font-size:.88rem}
-.eco-mic-nota{display:flex;flex-direction:column;align-items:center;min-width:96px;padding:8px 12px;border-radius:14px;background:var(--ameixa-3)}
-.eco-mic-nota b{font-size:1.5rem;line-height:1.1;font-variant-numeric:tabular-nums}
-.eco-mic-nota small{color:var(--muted);font-size:.78rem;font-variant-numeric:tabular-nums}
-.eco-mic-acoes{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.eco-mic-entrada{display:flex;align-items:center;gap:8px;font-size:.88rem;color:var(--cinza-2)}
-.eco-mic-entrada select{max-width:260px;background:var(--ameixa-3);color:var(--osso);border:0;border-radius:10px;padding:8px 12px;font:inherit;box-shadow:inset 0 0 0 1px var(--borda-2)}
-/* ajustes do treino: recolhidos, com o resumo em pílulas */
-.eco-ajustes{position:relative;border-radius:18px;background:var(--ameixa-2);box-shadow:inset 0 0 0 1px var(--borda)}
-.eco-ajustes>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:16px 16px;border-radius:18px}
-.eco-ajustes>summary::-webkit-details-marker{display:none}
-.eco-pilulas{display:flex;flex-wrap:wrap;flex:1;color:var(--cinza-2);font-size:.9rem}
-.eco-pilula{transition:color .3s}
-.eco-pilula+.eco-pilula::before{content:"·";margin:0 8px;color:var(--muted)}
-.eco-pilula.muda{color:var(--gold2)}
-@media (max-width:640px){.eco-pilulas{order:3;flex-basis:100%}}
-.eco-alterar{display:inline-flex;align-items:center;gap:8px;margin-left:auto;color:var(--gold2);font-weight:600;font-size:.9rem}
-.eco-alterar svg[aria-hidden]{transition:transform .3s var(--ease-saida)}
-.eco-ajustes[open] .eco-alterar svg{transform:rotate(180deg)}
-.eco-ajustes[open] .eco-alterar .a,.eco-ajustes:not([open]) .eco-alterar .f{display:none}
-.eco-ajustes .eco-opcoes{padding:4px 16px 16px;margin:0}
-/* as músicas: legenda das estrelas, filtros e cartões com duas ações (Praticar e ouvir o começo) */
-.eco-mus-cab{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.eco-mus-cab h3{margin:0 0 2px;font-size:1.3rem;letter-spacing:-.01em}
-.eco-mus-cab p{margin:0;font-size:.9rem}
-.eco-legenda{display:flex;gap:8px 16px;flex-wrap:wrap;margin:0;color:var(--muted);font-size:.84rem}
-.eco-legenda b{color:var(--lavanda);font-weight:600;letter-spacing:1px}
-.eco-filtros{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 16px}
-.eco-filtro{display:inline-flex;gap:8px;align-items:center;border:0;border-radius:999px;padding:8px 16px;background:var(--ameixa-2);color:var(--cinza-2);font:600 .92rem Onest,system-ui,sans-serif;cursor:pointer;
-  box-shadow:inset 0 0 0 1px var(--borda);transition:background .2s,color .2s}
-.eco-filtro i{font-style:normal;font-size:.8rem;color:var(--muted);font-variant-numeric:tabular-nums}
 
-@media (hover:hover){.eco-filtro[aria-pressed="false"]:hover{color:var(--osso)}}
-.eco-musicas{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
-@media (max-width:540px){.eco-musicas{grid-template-columns:minmax(0,1fr)}}
-.eco-carta{position:relative;display:flex;flex-direction:column;gap:12px;border-radius:18px;padding:16px;background:var(--ameixa-2);cursor:pointer;-webkit-user-select:none;user-select:none;
-  box-shadow:inset 0 0 0 1px var(--borda);transition:transform .25s var(--ease-saida),box-shadow .25s;animation:ecoCarta .45s var(--ease-saida) backwards;animation-delay:calc(var(--i,0)*35ms)}
+/* como você vai tocar */
+
+@keyframes ecoOnda{0%{box-shadow:0 0 0 0 rgba(185,151,255,.55)}100%{box-shadow:0 0 0 12px rgba(185,151,255,0)}}
+
+/* teste do microfone: volume, nota ouvida, calibrar e a entrada de áudio */
+
+@keyframes ecoAbre{from{opacity:0;transform:translateY(-6px)}}
+
+@keyframes ecoRespira{50%{opacity:.5}}
+
+/* ajustes do treino: recolhidos, com o resumo em pílulas */
+
+/* as músicas: legenda das estrelas, filtros e cartões com duas ações (Praticar e ouvir o começo) */
+
 @keyframes ecoCarta{from{opacity:0;transform:translateY(14px) scale(.96)}}
-@media (hover:hover){.eco-carta:hover{transform:translateY(-3px);box-shadow:inset 0 0 0 1px var(--borda-2),0 14px 30px -14px rgba(0,0,0,.7)}
-  .eco-carta:hover .eco-praticar{background:var(--lavanda);color:var(--ameixa)}}
-.eco-carta-topo{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:24px}
-.eco-selo{font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border-radius:999px;white-space:nowrap}
-.eco-selo.nova{color:var(--gold2);box-shadow:inset 0 0 0 1px rgba(185,151,255,.45)}
-.eco-selo.dodia{background:rgba(255,180,135,.14);color:#ffb487}
-.eco-sua{font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ameixa);background:var(--lavanda);border-radius:999px;padding:2px 8px}
-.eco-carta-tit{font-size:1.05rem;font-weight:650;line-height:1.25;text-wrap:balance}
-.eco-mao-letra{display:inline-flex;align-items:center;gap:8px;margin-top:-4px;color:var(--cinza-2);font-size:.88rem}
-.eco-mao-letra::before{content:"D";display:grid;place-items:center;width:20px;height:20px;border-radius:6px;background:var(--ameixa-3);color:var(--gold2);font-size:.72rem;font-weight:700}
-.eco-mao-letra[data-mao="left"]::before{content:"E"}
-html[lang|="es"] .eco-mao-letra[data-mao="left"]::before{content:"I"}
-html[lang|="en"] .eco-mao-letra::before{content:"R"}html[lang|="en"] .eco-mao-letra[data-mao="left"]::before{content:"L"}
-.eco-carta-base{margin-top:auto;display:flex;flex-direction:column;gap:12px;padding-top:4px}
-.eco-prog{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px 12px;font-size:.84rem;color:var(--muted);font-variant-numeric:tabular-nums}
-.eco-prog .eco-barrinha{grid-column:1/-1}
-.eco-barrinha{display:block;height:6px;border-radius:6px;background:var(--ameixa-3);overflow:hidden}
-.eco-barrinha i{display:block;height:100%;border-radius:6px;background:var(--lavanda);transition:width .8s var(--ease-saida)}
-.eco-est{color:var(--lavanda);letter-spacing:1px}.eco-est span{color:var(--ameixa-3)}
-.eco-carta-acoes{display:flex;gap:8px;align-items:center}
-.eco-praticar{flex:1;min-width:0;display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;cursor:pointer;padding:12px 12px;border-radius:12px;background:var(--ameixa-3);color:var(--osso);
-  font:650 .92rem Onest,system-ui,sans-serif;white-space:nowrap;transition:background .2s,color .2s}
-.eco-praticar span{overflow:hidden;text-overflow:ellipsis}
-.eco-praticar svg[aria-hidden]{width:14px;height:14px;fill:currentColor;stroke:none}
-.eco-carta.feita .eco-praticar{background:transparent;box-shadow:inset 0 0 0 1px var(--borda-2)}
-.eco-ouvir{flex:none;width:40px;height:40px;display:grid;place-items:center;border:0;cursor:pointer;padding:0;border-radius:12px;background:transparent;color:var(--cinza-2);box-shadow:inset 0 0 0 1px var(--borda);transition:color .2s,box-shadow .2s}
-.eco-ouvir svg[aria-hidden]{width:18px;height:18px}
-@media (hover:hover){.eco-ouvir:hover{color:var(--osso);box-shadow:inset 0 0 0 1px var(--borda-2)}}
-.eco-carta.toca{box-shadow:inset 0 0 0 1px var(--lavanda)}
-.eco-carta.toca .eco-ouvir{color:var(--gold2);box-shadow:inset 0 0 0 1px var(--lavanda)}
-.eco-carta.toca .eco-barrinha{background:rgba(185,151,255,.3);animation:ecoPulsa .5s ease-in-out infinite alternate}
+
 @keyframes ecoPulsa{to{filter:brightness(1.8)}}
-.eco-vazio{display:flex;align-items:center;gap:12px 16px;flex-wrap:wrap;border-radius:18px;padding:16px;border:1px dashed var(--borda-2);color:var(--cinza-2);font-size:.92rem}
-.eco-vazio p{flex:1 1 280px;margin:0}.eco-vazio b{color:var(--osso)}
+
 #ecoSuas:empty{display:none}
 
 /* ================== Tocar, Treinar e Professores: superfície com luz ==================
@@ -2824,21 +2553,15 @@ html[lang|="en"] .eco-mao-letra::before{content:"R"}html[lang|="en"] .eco-mao-le
 body:is([data-area="tocar"],[data-area="treinar"],[data-area="professores"]){
   background:radial-gradient(1100px 520px at 50% -160px,rgba(108,67,216,.30),transparent 70%) no-repeat,var(--bg)}
 :where(#v-teclado,#v-melodias,#v-acordes,#v-microfone,#v-desafios,#v-qualnota,#v-eco,#v-ritmo,#v-professor,#v-relatorios,#v-turmas){font-variant-numeric:tabular-nums}
-:where(#v-teclado,#v-melodias,#v-acordes,#v-microfone,#v-desafios,#v-qualnota,#v-eco,#v-ritmo,#v-professor,#v-relatorios,#v-turmas) .card,
-.eco-tocar-op,.eco-ajustes,.eco-carta,.eco-mic{
+:where(#v-teclado,#v-melodias,#v-acordes,#v-microfone,#v-desafios,#v-qualnota,#v-eco,#v-ritmo,#v-professor,#v-relatorios,#v-turmas) .card{
   background-image:linear-gradient(90deg,transparent,rgba(255,255,255,.16),transparent),linear-gradient(180deg,rgba(255,255,255,.035),transparent 46%);
   background-size:calc(100% - 32px) 1px,100% 100%;background-position:center top,0 0;background-repeat:no-repeat}
-.eco-tocar-op[aria-checked="true"]{background-image:linear-gradient(90deg,transparent,rgba(255,255,255,.2),transparent),linear-gradient(135deg,rgba(185,151,255,.16),rgba(185,151,255,.04))}
-.eco-dia{background-image:linear-gradient(90deg,transparent,rgba(255,255,255,.2),transparent),radial-gradient(120% 140% at 0% 0%,rgba(185,151,255,.18),transparent 55%);
-  background-size:calc(100% - 32px) 1px,100% 100%;background-position:center top,0 0;background-repeat:no-repeat}
+
 /* microfone ouvindo (Afinador): uma onda sai do botão */
 #mcOn.vivo{animation:micOnda 1.4s ease-out infinite}
 @keyframes micOnda{0%{box-shadow:inset 0 0 0 1px var(--borda-2),0 0 0 0 rgba(185,151,255,.5)}100%{box-shadow:inset 0 0 0 1px var(--borda-2),0 0 0 12px rgba(185,151,255,0)}}
 .sem-mov #mcOn.vivo{animation:none}
-@media (prefers-reduced-motion:reduce){#mcOn.vivo,.eco-tocar-op.vivo .eco-tocar-ic,.eco-carta.toca .eco-barrinha{animation:none}}
-.eco-nivel .p i{background:rgba(255,255,255,.12)}
-.eco-dia .eco-barrinha{background:rgba(255,255,255,.12)}
-@media (max-width:640px){.eco-dia svg.eco-marca-fole{width:300px;height:136px;top:auto;bottom:-24px;right:-40px;transform:none;opacity:.04}.eco-mini{flex-wrap:wrap}}
+@media (prefers-reduced-motion:reduce){#mcOn.vivo{animation:none}}
 
 /* ================== Início de quem volta (2026-11) ==================
    O botão verde do topo some enquanto o Começar/Continuar da tela está à vista (eram dois iguais). O instrumento e a
@@ -2914,69 +2637,29 @@ body[data-aba="academia"]{background:radial-gradient(1100px 520px at 50% -160px,
 
 /* ================== Melodias e RepeTCHÊ no mesmo palco (2026-11) ==================
    A moldura do console do Início: borda sutil, fundo translúcido, um fio de luz em cima e o rótulo no canto. */
-.palco-console{position:relative;box-sizing:border-box;width:100%;border-radius:28px;border:1px solid rgba(255,255,255,.07);
-  background:linear-gradient(90deg,transparent,rgba(255,255,255,.16),transparent) center top/calc(100% - 64px) 1px no-repeat,linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.012) 40%)}
 
 /* Melodias: as chaves atrás de "Ajustes"; partitura, faixa de notas e teclado no console */
 #melMenu .menu-acoes{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
 
 /* RepeTCHÊ: mão, fole e Ajuda no alto; o aviso da vez; o teclado; as notas da rodada */
 #ecoPalco{margin-top:16px;padding:24px 32px 32px;gap:16px}
-#ecoPalco .eco-palco-cab{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px}
-#ecoPalco .eco-palco-cab>.eco-mao{justify-self:start}
-#ecoPalco .eco-palco-cab>.eco-modo{justify-self:end}
-.eco-mao{font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--cinza-2)}
-.eco-mao::before{letter-spacing:0}
-#ecoPalco .eco-fole{gap:12px}
-#ecoPalco .eco-fole .dirpill{font-size:16px;padding:8px 16px}
+
 /* o aviso da vez: texto grande, sem faixa colorida (lilás é "escolhido/certo", e a faixa gritava mais que o teclado) */
-.eco-faixa{background:none;min-height:40px;padding:0;margin:0;border-radius:0;gap:4px 12px;align-items:baseline;color:var(--osso)}
-.eco-faixa b{font-size:26px;font-weight:650;letter-spacing:-.02em}
-.eco-faixa small{width:auto;font-size:15px;font-weight:500;color:var(--cinza-2)}
-.eco-faixa.ouvir{background:none;animation:none;align-items:center}
-.eco-faixa.vez{background:none;color:var(--osso)}
-.eco-faixa.vez small{color:var(--cinza-2)}
-.eco-faixa.vez b::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--lavanda);margin-right:12px;vertical-align:middle;box-shadow:0 0 0 6px rgba(185,151,255,.18)}
-.eco-faixa.perfeito{background:none;color:var(--lavanda-2,#cdb6ff)}
-.eco-faixa.perfeito small{color:var(--cinza-2)}
-.eco-faixa.rodada small{color:var(--cinza-2)}
+
 /* as notas da rodada */
-.eco-notas{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;width:100%}
-.eco-notas:empty{display:none}
-.eco-nota{position:relative;flex:0 1 64px;min-width:56px;padding:12px 8px 12px;border-radius:12px;text-align:center;background:var(--ameixa);box-shadow:inset 0 0 0 1px var(--borda);
-  font:600 15px Onest,system-ui,sans-serif;color:var(--cinza);opacity:.75;transition:background .25s,box-shadow .25s,opacity .25s}
-.eco-nota b{display:block;font-weight:600}
-.eco-nota small{display:block;margin-top:2px;font-size:11px;font-weight:500;color:var(--cinza)}
-.eco-nota::after{content:"";position:absolute;left:12px;right:12px;bottom:5px;height:3px;border-radius:2px;background:var(--cor,transparent)}
-.eco-nota.open{--cor:var(--open)}.eco-nota.close{--cor:var(--close)}
-.eco-notas[data-ajuda="ouvido"] .eco-nota::after{display:none}
-.eco-nota.novo{animation:ecoPop .5s cubic-bezier(.16,1,.3,1) backwards;animation-delay:var(--d,0ms)}
-.eco-nota.soa{animation:ecoNotaSoa .4s ease-out}
+
 @keyframes ecoNotaSoa{40%{transform:translateY(-4px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.5)}}
-.eco-nota.atual{opacity:1;box-shadow:inset 0 0 0 2px var(--lavanda)}
-.eco-nota.ok{opacity:1;background:rgba(185,151,255,.16);box-shadow:inset 0 0 0 1px rgba(185,151,255,.45);color:var(--osso);animation:ecoNotaOk .4s cubic-bezier(.16,1,.3,1)}
+
 @keyframes ecoNotaOk{40%{transform:scale(1.08)}}
-.eco-nota.ok small{color:var(--lavanda)}
-.eco-nota.erro{opacity:1;background:rgba(255,107,107,.12);box-shadow:inset 0 0 0 2px #ff6b6b;color:var(--osso)}
-.eco-nota.erro small{color:#ff9a9a}
-.eco-notas.treme{animation:errado .36s ease}
-.sem-mov .eco-nota{animation:none!important}
-#ecoPalco #ecoFeed{margin:0;font-size:15px;font-weight:500;text-align:center}
-#ecoPalco #ecoFeed.bad{color:#ff9a9a}
+
 @media (max-height:760px){#ecoPalco{gap:8px;padding-top:12px;padding-bottom:16px}}
 @media (max-width:899px){
   #ecoPalco{padding:16px 12px 24px;border-radius:24px}
-  #ecoPalco .eco-palco-cab{grid-template-columns:1fr auto;row-gap:12px}
-  #ecoPalco .eco-palco-cab>.eco-modo{grid-column:1/-1;justify-self:center}
-  .eco-faixa b{font-size:22px}
-  .eco-notas{gap:8px}
-  .eco-nota{flex:1 1 40px;min-width:40px;max-width:64px;padding:8px 2px 12px;font-size:13px}
-  .eco-nota small{font-size:10px}
+
 }
 
 /* RepeTCHÊ: Pedir ajuda. O botão da próxima nota pisca forte (lilás) até o aluno tocar; o custo fica ao lado do nome. */
-.eco-custo{margin-left:8px;padding:1px 8px;border-radius:999px;font-size:.78rem;font-weight:650;background:rgba(255,107,107,.14);color:#ff9a9a}
-.eco-ajuda-bt:disabled .eco-custo{background:transparent}
+
 .key.ajuda{z-index:3;outline:4px solid var(--lavanda);outline-offset:3px;box-shadow:0 0 0 0 rgba(185,151,255,0);animation:ecoAjudaPisca .45s ease-in-out infinite alternate}
 @keyframes ecoAjudaPisca{
   from{outline-color:var(--lavanda);box-shadow:0 0 6px 2px rgba(185,151,255,.35);filter:brightness(1)}
@@ -2984,9 +2667,6 @@ body[data-aba="academia"]{background:radial-gradient(1100px 520px at 50% -160px,
 /* sem animação: brilho forte parado */
 .sem-mov .key.ajuda{animation:none;box-shadow:0 0 26px 10px rgba(185,151,255,.85)}
 @media (prefers-reduced-motion:reduce){.key.ajuda{animation:none;box-shadow:0 0 26px 10px rgba(185,151,255,.85)}}
-.eco-nota.ok.ajudada{background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(185,151,255,.35)}
-.eco-nota.ok.ajudada small{color:var(--cinza-2)}
-#ecoPalco #ecoFeed.ajuda{color:var(--lavanda)}
 
 /* ================== Academia: do currículo ao palco em menos passos (2026-11) ==================
    Aviso numa linha, níveis em pílulas, cartões iguais, o palco com os controles dentro e o instrutor "Prepare-se". */
@@ -3012,8 +2692,8 @@ body[data-aba="academia"]{background:radial-gradient(1100px 520px at 50% -160px,
    Contorno lilás sobre um véu lilás, em qualquer controle: abas da área, botões lado a lado, modos e filtros.
    Azul e laranja continuam só no fole; verde, só no botão de começar. */
 .subnav button.active,.segmento .btn.on,.btn.sec.on,.menu-seg>button.on,.rep-trechos button.on,.fd-seg input:checked+span,.ac-modos button.on,.pr-modos button.on,.pr-ex.on,
-.faq-cats button.on,.eco-modo button.on,.eco-filtro[aria-pressed="true"]{background:rgba(185,151,255,.16);color:var(--osso);box-shadow:inset 0 0 0 1px rgba(185,151,255,.6)}
-.eco-filtro[aria-pressed="true"] i{color:var(--cinza-2)}
+.faq-cats button.on{background:rgba(185,151,255,.16);color:var(--osso);box-shadow:inset 0 0 0 1px rgba(185,151,255,.6)}
+
 /* Meu estudo: um verde só. Com "Continue de onde parou" na tela, o Começar da etapa fica discreto */
 .inicio-grade:has(#continuar:not([hidden])) .etapa .btn-vai{background:transparent;color:var(--osso);box-shadow:inset 0 0 0 1px var(--borda-2)}
 /* etapas que ainda não abriram: apagadas pela cor do número, não pela transparência do texto */
@@ -3162,7 +2842,7 @@ body[data-aba="academia"]{background:radial-gradient(1100px 520px at 50% -160px,
   .pr-linha li{flex-direction:row;align-items:center;gap:12px}.pr-linha-ic{width:40px;height:40px;margin:0;flex:none}
   /* RepeTCHÊ: jogando, o cabeçalho sai */
   #v-eco:has(#ecoJogo:not([hidden]))>.pg-topo{display:none}
-  .eco-modo button{min-height:40px}
+
   .etapa .btn-vai{grid-column:2;justify-self:start}
   /* praticando: só a prática na tela; a barra com "Parar" acompanha a rolagem */
   .menu-resumo,.fd-resumo{flex-direction:row;align-items:center;padding:4px 4px 4px 12px;position:sticky;top:8px;z-index:14}

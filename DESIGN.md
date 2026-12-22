@@ -287,18 +287,17 @@ Diretos e calmos: uma cor chapada, sem gradiente, sem brilho.
 - **Perguntas frequentes** (`.faq-item`) e as perguntas nas páginas abertas das lições (`.q`): linhas separadas por divisória de 1px, sem caixa dentro do painel; a pergunta aberta fica em lavanda.
 
 ### O palco (console) — desde 2026-11-18
-O lugar onde se toca, em qualquer tela de prática (Início, Melodias, RepeTCHÊ, Academia), é um console só, com tudo o que a pessoa precisa para tocar dentro dele, e o resto fora:
+O lugar onde se toca, em qualquer tela de prática (Início, Melodias, Academia), é um console só, com tudo o que a pessoa precisa para tocar dentro dele, e o resto fora:
 - **Moldura:** cantos de 28px (24px no celular), borda de 1px a 7% de branco, fundo translúcido (4% → 1,2% de branco) e um fio de luz de 1px no alto (`.palco-console` em `css/app.css`). Rótulo opcional no canto ("BANDONEON", 13px, 600, caixa alta, .08em).
 - **Ordem dentro:** o que é (título do exercício ou da música) com o Começar ao lado → os controles (modo, velocidade, engrenagem de mais opções) → o fole → o teclado → a faixa de notas e o aviso de acerto/erro.
 - **A Academia tem a própria sala** (abaixo), sem moldura: lá a nota da vez vem primeiro e os controles ficam no pé.
-- **Tocar tem o próprio palco** ("Tocar no pampa", abaixo), sem moldura e na largura toda.
+- **Tocar tem o próprio palco** ("Tocar no pampa", abaixo), sem moldura e na largura toda. **O RepeTCHÊ também** ("RepeTCHÊ no galpão").
 - **Nada de barra de controle em cartão separado acima do palco**, e nada fixo (sticky) que possa passar por baixo do menu do topo (64px): o que for sticky usa `top` ≥ 72px.
 - **Ajustes recolhidos:** chaves de apoio (fole automático, microfone, partitura, nomes…) ficam atrás de um botão "Ajustes" ou da engrenagem, e o botão mostra ao lado o que está ligado.
 
 ### Peças do palco
 - **Fole segmentado** (`.ac-fole-seg`, a chave do Início): "Abrindo | Fechando", o ativo em azul ou laranja com texto escuro, Espaço ao lado. Nunca quatro botões soltos na mesma linha.
 - **Chave em pílula** (`.ac-chave`): trilho de 30×18 que acende em lavanda, rótulo ao lado; para ligar/desligar coisas do palco.
-- **Cartões de nota** (RepeTCHÊ): um por nota da rodada; "?" antes de acertar, o nome e "✓ certa" no acerto, vermelho com "era esta" no erro, traço embaixo na cor do fole (some em "Só ouvindo").
 - **Pré-visualização por botão**: prévias (de música, de som) abrem num botão de tocar, nunca tocando sozinhas.
 - **Avisos discretos**: o aviso "não substitui um professor" é uma linha com (i), não uma faixa com triângulo de alerta.
 
@@ -432,6 +431,21 @@ As quatro abas de Tocar (Livre, Melodias, Acordes, Afinador) são um palco só, 
 - **O fole nunca corta uma nota.** Com "Fole vira sozinho", ele só vira quando a pessoa solta a última nota, e a tela diz que no bandoneon de verdade não é assim.
 - **O resto fica abaixo da dobra** (`.tc-mais`): partitura inteira, "Deixar mais fácil", lista de formas. As opções raras ficam na engrenagem de cada aba.
 - **No celular** aparece uma mão por vez, a velocidade é uma lista e "Ouvir" é só o ícone.
+
+## RepeTCHÊ no galpão (desde 2026-12-22)
+
+O gaúcho toca, a pessoa repete, e a cada rodada entra mais uma nota (`js/eco.js`, `js/gaucho.js`, `css/eco.css`). É a seção mais lúdica do site e a única com personagem.
+- **O gaúcho é o maior elemento da tela** e age o tempo todo: o fole dele abre e fecha com as notas (o mesmo lado que a pessoa vai usar), ele fala, estranha o erro, sorri, tira o chapéu e responde ao toque. Um jeito por acontecimento; nunca um laço sem motivo.
+- **O corte dele é limpo:** os quadros saem sempre do vídeo original em alta, com transparência. Nunca ampliar os quadros nem usar os vídeos pequenos antigos.
+- **O balão** traz uma frase curta por vez, no "tu" gaúcho em português e no voseo em espanhol. O que é instrução continua escrito também fora dele.
+- **O varal é a memória:** uma lâmpada por nota, na ordem. Acesa na cor do fole (azul abrindo, laranja fechando), com o nome depois do acerto; a da vez tem anel em osso; a errada queima em vermelho.
+- **A noite cai** conforme a pessoa avança. Em "Até clarear" (notas sorteadas, sem fim), o dia nasce para quem aguenta. O céu conta o progresso, nunca a direção do fole.
+- **Errar ensina.** No Treino (padrão de quem começa), o botão certo brilha e a pessoa segue. Com três cuias, o erro gasta uma e ele toca de novo. Pelo microfone, errar nunca gasta cuia.
+- **Os nomes das notas ficam sempre nos botões,** nas três ajudas (Com luzes, Só o fole, De ouvido).
+- **Um verde só:** Começar na sala; no fim, a próxima fase ou, se faltou cuia, Jogar de novo.
+- **Para relembrar:** fase feita volta depois de 1, 3 e 7 dias, três por vez no máximo. Nada do que foi feito se perde.
+- **No Início** ele tem uma vitrine na largura toda. O botão dela é em osso: o verde continua sendo o de praticar.
+- **Sem movimento,** ele fica num quadro parado por jeito, e o jogo é o mesmo.
 
 ### Telas longas no celular
 - Lições e Teoria não rolam: uma cena por vez. Com a letra bem maior ou o laboratório da Teoria, a cena rola por dentro e o fim dela esmaece.

@@ -1,15 +1,18 @@
 // Service worker: guarda o app no aparelho para funcionar offline.
 // Estratégia "rede primeiro": online sempre pega a versão mais nova; offline usa o cache.
 // Ao adicionar um arquivo novo ao index.html, inclua-o em ARQUIVOS (os testes conferem).
-const CACHE = 'bandoly-v102'; // mudar o nome apaga o cache antigo na ativação
+const CACHE = 'bandoly-v103'; // mudar o nome apaga o cache antigo na ativação
 // O som gravado (3,3 MB) tem um cache só dele, que não é refeito a cada versão do app. Ele não entra na instalação:
 // é guardado quando a pessoa toca pela primeira vez. Se o arquivo do som mudar, suba o número.
 const CACHE_SONS = 'bandoly-sons-1', SONS = 'sons/bandoneon.js';
+// Os quadros do gaúcho do RepeTCHÊ (2 a 4 MB) seguem a mesma regra: guardados quando ele aparece pela primeira vez.
+const CACHE_GAUCHO = 'bandoly-gaucho-1', GAUCHO = ['imagens/repetche/gaucho-g.js', 'imagens/repetche/gaucho-p.js'];
 const ARQUIVOS = [
   "./",
   "css/app.css",
   "css/cenas.css",
   "css/tocar.css",
+  "css/eco.css",
   "fontes/onest-latin.woff2",
   "fontes/onest-latin-ext.woff2",
   "favicon.ico",
@@ -57,11 +60,11 @@ const ARQUIVOS = [
   "js/movimento.js",
   "js/menus.js",
   "js/ouvido.js",
+  "js/gaucho.js",
   "js/eco.js",
   "js/qualnota.js",
-  "imagens/repetche/avatar.jpg",
-  "imagens/repetche/gaucho-muy-bueno.jpg",
-  "imagens/repetche/gaucho-fim.jpg",
+  "imagens/repetche/gaucho.webp",
+  "imagens/repetche/rosto.webp",
   "js/cascata.js",
   "js/trilha.js",
   "js/conta.js",
@@ -133,7 +136,8 @@ const POR_IDIOMA = {
     "en/escalas/",
   ],
 };
-const ehSom = url => new URL(url).pathname.endsWith('/' + SONS);
+// o cache próprio de um arquivo pesado, ou nada
+const cachePesado = url => { const p = new URL(url).pathname; return p.endsWith('/' + SONS) ? CACHE_SONS : GAUCHO.some(g => p.endsWith('/' + g)) ? CACHE_GAUCHO : null; };
 
 // Os idiomas das páginas do BanDoly abertas agora (é uma delas que está instalando o service worker)
 async function idiomasAbertos(){
@@ -156,14 +160,14 @@ self.addEventListener('activate', e => {
     const sons = await caches.open(CACHE_SONS), url = new URL(SONS, self.location).href;
     if(!await sons.match(url)){ const antigo = await caches.match(url); if(antigo) await sons.put(url, antigo); }
     const nomes = await caches.keys();
-    await Promise.all(nomes.filter(k => k !== CACHE && k !== CACHE_SONS).map(k => caches.delete(k)));
+    await Promise.all(nomes.filter(k => k !== CACHE && k !== CACHE_SONS && k !== CACHE_GAUCHO).map(k => caches.delete(k)));
     await self.clients.claim();
   })());
 });
 self.addEventListener('fetch', e => {
   if(e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
   if(e.request.headers.has('range')) return; // vídeo e áudio pedem pedaços: o navegador cuida sozinho
-  if(ehSom(e.request.url)){ e.respondWith(responderSom(e.request)); return; }
+  const pesado = cachePesado(e.request.url); if(pesado){ e.respondWith(responderPesado(e.request, pesado)); return; }
   e.respondWith(
     fetch(e.request).then(r => {
       if(r.ok && r.status !== 206){ const copia = r.clone(); e.waitUntil(caches.open(CACHE).then(c => c.put(e.request, copia))); }
@@ -171,9 +175,9 @@ self.addEventListener('fetch', e => {
     }).catch(() => caches.match(e.request, {ignoreSearch: true}))
   );
 });
-// O som não muda: guardado uma vez, vem sempre do aparelho
-async function responderSom(pedido){
-  const c = await caches.open(CACHE_SONS), guardado = await c.match(pedido, {ignoreSearch: true});
+// O som e o gaúcho não mudam: guardados uma vez, vêm sempre do aparelho
+async function responderPesado(pedido, cache){
+  const c = await caches.open(cache), guardado = await c.match(pedido, {ignoreSearch: true});
   if(guardado) return guardado;
   const r = await fetch(pedido);
   if(r.ok && r.status !== 206) await c.put(pedido, r.clone());

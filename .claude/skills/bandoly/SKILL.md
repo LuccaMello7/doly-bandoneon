@@ -63,7 +63,7 @@ Seja honesto sobre o que não foi testado (celular real, MIDI real, microfone re
   - **tocar:** teclado, melodias (com as Escalas guiadas), acordes (exploração e treino), microfone (aba **Afinador**);
   - **treinar:** desafios (Encontre a nota, Leitura na pauta, Pauta no bandoneon e um atalho "Acordes" que começa o treino em
     Tocar → Acordes), qualnota (aba **Ouvido**: modos "Qual é a nota?" e "Ache pelo som", `ouvidoModo('nome'|'som')`; o Ache
-    pelo som é o js/ouvido.js), eco (RepeTCHÊ: o bandoneon toca, você repete; js/eco.js e o gaúcho em imagens/repetche/), ritmo;
+    pelo som é o js/ouvido.js), eco (RepeTCHÊ, a primeira aba: o gaúcho toca, você repete), ritmo;
   - **professores:** professor (Mandar tarefa), relatorios, turmas (`TURMAS_LIGADAS`; ligada desde 2026-11-10);
   - **perfil** (a área da conta): conta, ajustes. Não tem botão no menu: abre pelo "Entrar" / círculo com a inicial no
     topo (`#contaTopo`, com menu `#contaMenu`). `go('perfil')` ainda funciona: leva às Conquistas no Meu estudo.
@@ -128,12 +128,16 @@ Teclado novo no celular: `esticar` diz quanto as fileiras se afastam (`medidaTec
   nota sai. Acerto com dica conta em Acertos, mas o recorde (`melhor`) é de acertos sem dica.
 - Atalhos: 1–4 respondem, Espaço/R repete, D dica, Enter próxima.
 
-### RepeTCHÊ em fases (eco.js)
+### RepeTCHÊ no galpão (eco.js, gaucho.js, css/eco.css; regras visuais em DESIGN.md)
 - Cada música é dividida em fases de 8 notas (`ECO_FASE`, `ecoFases(id)`); um jogo é uma fase. Completar uma libera a
-  seguinte, e todas liberam o desafio final, a música inteira (`ecoComecar('tudo')`). `ecoComecar(n)` joga a fase n;
-  sem argumento, a próxima a fazer (`ecoProximaFase`).
-- Progresso: `progress.eco[id] = {pts, estrelas, fases:{0:{pts,estrelas}}}`; `pts`/`estrelas` são da música inteira.
-- `ecoMapa()` desenha o mapa de fases (`.eco-mapa`) no jogo e na tela do fim. A música do dia vale com uma fase.
+  seguinte, e todas liberam a música inteira (`ecoComecar('tudo')`). `ecoComecar(n)` joga a fase n; sem argumento, a
+  próxima a fazer (`ecoProximaFase`). `ecoLivre()` é o "Até clarear" (recorde em `progress.ecoRec`).
+- Começa com 2 notas e entra 1 por rodada (`ecoCfg.passo`: 1, 2, 3 ou 4). `ecoErrar()`: treino ou três cuias; sem escolha, pelo nível.
+- Progresso: `progress.eco[id] = {pts, estrelas, fases:{0:{pts,estrelas}}}`; `pts`/`estrelas` são da música inteira. Revisão em
+  `progress.ecoRev['id:fase'] = dia*10 + degrau` (1, 3 e 7 dias) e os dias acesos em `progress.ecoLuz`.
+- O gaúcho: `criarGaucho(canvas)` com `jeito()`, `sauda()` e `sopra(lado, segundos)`. Os quadros vêm em dois pacotes (computador e celular),
+  baixados quando ele aparece; se forem refeitos, suba `CACHE_GAUCHO` no sw.js.
+- A música do dia vale com uma fase.
 - Partitura das Melodias: `staffCursor(g)` move a bolinha `#staffBola`, que pula em arco de nota em nota.
 
 ### Tela Início (js/inicio.js)

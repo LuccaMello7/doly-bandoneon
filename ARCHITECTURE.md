@@ -29,7 +29,7 @@ turmas usam o banco.
   `defer`. Eles dividem o mesmo escopo global e rodam nesta ordem:
 
 <!--scripts-->
-`moldura, goatcounter, base, i18n-textos, i18n, licoes-traducao, audio, teclado, movimento, navegacao, menus, fole, desafios, ritmo, atalhos, controles, melodias, musicxml, escalas, microfone, acordes, bandoneon, academia, partituras, rotina, licoes, ajustes, ouvido, eco, qualnota, cascata, trilha, inicio, sessao, indice, professor, relatorio, teoria, contato, conta, turmas, repertorio, tocar, init`
+`moldura, goatcounter, base, i18n-textos, i18n, licoes-traducao, audio, teclado, movimento, navegacao, menus, fole, desafios, ritmo, atalhos, controles, melodias, musicxml, escalas, microfone, acordes, bandoneon, academia, partituras, rotina, licoes, ajustes, ouvido, gaucho, eco, qualnota, cascata, trilha, inicio, sessao, indice, professor, relatorio, teoria, contato, conta, turmas, repertorio, tocar, init`
 <!--/scripts-->
 
   Código que roda no carregamento só usa o que veio antes; dentro de funções, tudo já existe. `init.js` é o último.
@@ -39,14 +39,16 @@ turmas usam o banco.
   das abas abre, com o roteiro de cada uma: `licoes-cenas` e `cenas-terra` (o mapa) para as Lições; `teoria-cenas`,
   `teoria-kit`, `teoria-textos`, `teoria-frases`, `teoria-topicos` e `css/teoria.css` para a Teoria. As listas ficam no topo de
   `teoria.js` (`CENAS_ARQUIVOS`, `LICOES_ARQUIVOS`, `TEORIA_ARQUIVOS`). Os sons gravados (`sons/bandoneon.js`) vêm no primeiro gesto
-  (`carregarSons`). A biblioteca do Supabase (`js/vendor/supabase.js`) só para quem usa a conta.
+  (`carregarSons`). Os quadros do gaúcho
+  (`imagens/repetche/gaucho-g.js` no computador, `gaucho-p.js` no celular) só quando ele aparece (`carregarGaucho`); antes disso, uma foto.
+  A biblioteca do Supabase (`js/vendor/supabase.js`) só para quem usa a conta.
 - **Áreas e abas** (`AREAS` em `navegacao.js`; `go(aba)` troca, `ganchosAba` avisa quem precisa saber):
 
 <!--areas-->
 - inicio: inicio
 - aprender: indice, estudo, academia, licoes, teoria
 - tocar: teclado, melodias, acordes, microfone
-- treinar: desafios, qualnota, eco, ritmo
+- treinar: eco, desafios, qualnota, ritmo
 - professores: professor, relatorios, turmas
 - perfil: conta, ajustes
 <!--/areas-->
@@ -60,6 +62,9 @@ turmas usam o banco.
     "Deixar mais fácil", que refaz a música a partir do texto (`repMonta`) sem mudar a que está guardada.
   - `tocar.js` + `css/tocar.css`: o palco "Tocar no pampa" das abas Livre, Melodias, Acordes e Afinador. O céu e a faixa são um só e
     mudam de aba (`tcAtualiza`); os motores avisam o que aconteceu (`tcNota`, `tcMel`, `tcAc`, `tcAfina`) e continuam nos seus arquivos.
+  - `eco.js` + `gaucho.js` + `css/eco.css`: o RepeTCHÊ. `ecoFase()` diz em que momento o jogo está (sala, contagem, ouvir, vez, entre, fim)
+    e o resto da tela segue; `criarGaucho(canvas)` desenha o personagem e só trabalha enquanto ele está à vista. A revisão das fases é
+    `progress.ecoRev['música:fase'] = dia*10 + degrau`, como a das aulas.
   - `cenas.js`: `criarPalco()`, a tela cheia das aulas (texto, caminho, lista, leitura), e `CN_PECAS`, o que se mexe em cada cena.
   - `cenas-mais.js`: o que as aulas têm por cima do palco: revisão espaçada, microfone, glossário, voz, trechos de música e pontes. Os
     dados (comentário de cada erro, palavras, trechos) ficam em `aulas-dados.js`. A revisão é `progress.revisao[id] = dia*10 + degrau`, um número
@@ -81,7 +86,7 @@ Regras que valem para qualquer mudança. Quebrar uma delas é um defeito, mesmo 
 2. **Sem build.** O que está no repositório é o que vai para o site. Nada de bundler, nada de dependência de npm em produção.
 3. **Todo arquivo servido está em `ARQUIVOS` no `sw.js`** (ou em `TRADUCAO`/`POR_IDIOMA`, se for só de es/en), e qualquer
    mudança sobe o `CACHE` (`bandoly-vNN`). O som tem cache próprio (`CACHE_SONS`), guardado no primeiro toque; só muda de
-   número se o arquivo do som mudar.
+   número se o arquivo do som mudar. Os quadros do gaúcho seguem a mesma regra (`CACHE_GAUCHO`).
 4. **`es/`, `en/` e as páginas de lições e teoria são geradas:** nunca à mão.
 5. **O app é escrito em português;** a tradução vem de `i18n-textos.js` (e `t()` no código), com 0 textos sem tradução.
 6. **Só a chave publicável do Supabase vai para o site.** A chave secreta nunca entra no site nem no repositório.
