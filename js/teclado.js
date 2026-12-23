@@ -65,8 +65,8 @@ function palcoAltura(){ // o que sobra para o teclado, tirando o céu e a faixa
 function opcoesPalco(o, cheia=()=>false, alturaCheia=()=>undefined){
   const g = f=>({configurable:true, enumerable:true, get:f});
   return Object.defineProperties(o, {
-    caixa: g(()=>cheia() ? undefined : ()=>palcoLargo() ? Math.floor(areaTeclado()*(palcoBaixo() ? .315 : .355)) : Math.min(640, areaTeclado() - 20)),
-    esticar: g(()=>cheia() ? undefined : palcoLargo() ? 1.35 : 1.3),
+    caixa: g(()=>cheia() ? undefined : ()=>palcoLargo() ? Math.floor(areaTeclado()*((o.parte && o.parte()) || (palcoBaixo() ? .315 : .355))) : Math.min(640, areaTeclado() - 20)),
+    esticar: g(()=>cheia() ? undefined : palcoLargo() ? (o.parte && o.parte() ? 1.75 : 1.35) : 1.3),
     alturaMax: g(()=>cheia() ? alturaCheia() : palcoAltura()),
   });
 }
@@ -162,6 +162,7 @@ function createKeyboard(el, hand, opts={}){
       if((cls==='ok' || cls==='bad') && typeof vibrar==='function') vibrar(cls==='ok'?'ok':'erro');
       n.d.classList.remove(cls); void n.d.offsetWidth; n.d.classList.add(cls); // remove e põe de novo: reinicia a animação
       if(ms) setTimeout(()=>n.d.classList.remove(cls),ms); },
+    apaga(usados){ Object.keys(nodes).forEach(id=>nodes[id].d.classList.toggle('apagada', !!usados && !usados.has(id))); }, // escurece os botões que a música não usa (null = nenhum)
     unmark(id,cls){ const n=nodes[id]; if(n) n.d.classList.remove(cls); },
     tint(id,color){ const n=nodes[id]; if(!n) return; n.d.style.background=color; n.d.style.color=color?'#fff':''; },
     clearMarks(){ Object.values(nodes).forEach(({d})=>d.classList.remove('ok','bad','hint','depois','chord','raiz','guia','zona','ajuda','mc-abre','mc-fecha','mc-ambas')); },

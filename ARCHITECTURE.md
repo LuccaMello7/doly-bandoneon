@@ -31,7 +31,7 @@ turmas usam o banco.
   Eles dividem o mesmo escopo global e rodam nesta ordem:
 
 <!--scripts-->
-`moldura, partida, goatcounter, base, i18n-textos, i18n, licoes-traducao, audio, teclado, movimento, navegacao, menus, fole, desafios, ritmo, atalhos, controles, melodias, musicxml, escalas, microfone, acordes, bandoneon, academia, partituras, rotina, licoes, ajustes, ouvido, gaucho, eco, qualnota, cascata, trilha, inicio, entrada, sessao, indice, professor, relatorio, teoria, contato, conta, turmas, repertorio, tocar, mapas, init`
+`moldura, partida, goatcounter, base, i18n-textos, i18n, licoes-traducao, audio, teclado, movimento, navegacao, menus, fole, desafios, ritmo, atalhos, controles, melodias, musicxml, escalas, microfone, acordes, bandoneon, academia, partituras, rotina, licoes, ajustes, ouvido, gaucho, eco, qualnota, cascata, trilha, inicio, entrada, sessao, indice, professor, relatorio, teoria, contato, conta, turmas, repertorio, teclas, tocar, mapas, init`
 <!--/scripts-->
 
   Código que roda no carregamento só usa o que veio antes; dentro de funções, tudo já existe. `init.js` é o último.
@@ -67,6 +67,9 @@ turmas usam o banco.
     "Deixar mais fácil", que refaz a música a partir do texto (`repMonta`) sem mudar a que está guardada.
   - `tocar.js` + `css/tocar.css`: o palco "Tocar no pampa" das abas Livre, Melodias, Acordes e Afinador. O céu e a faixa são um só e
     mudam de aba (`tcAtualiza`); os motores avisam o que aconteceu (`tcNota`, `tcMel`, `tcAc`, `tcAfina`) e continuam nos seus arquivos.
+  - `teclas.js` + `css/teclas.css`: o Livre para quem usa o teclado do computador (classe `tp-on` no `body`). Desenha o teclado no meio do palco e
+    faz tocar uma música com as letras. O estado é `tp`; o som e os botões continuam em `fole.js` e `controles.js`, que perguntam o mapa a
+    `tpMapaAgora()`. Em tela estreita, na tela cheia ou com o teclado do computador desligado, `tpLigado()` é falso e o Livre é o de `tocar.js`.
   - `css/listas.css`: o desenho comum de Ajustes, Meu estudo, Mandar tarefa, Relatórios e Turmas (`.tela-lista`: `.tl-lado` parado à esquerda, `.tl-grupo` e `.tl-lin` à direita).
   - `css/salas.css`: o desenho comum de Desafios, Ouvido e Ritmo (`.sala`: em cima, meio, faixa). O tamanho do teclado vem de `opcoesSala` (`teclado.js`).
   - `mapas.js` + `css/mapas.css`: a sala dos três mapas (notas, acordes, escalas). O estado é `mp` e `mpPinta()` redesenha tudo a partir dele.

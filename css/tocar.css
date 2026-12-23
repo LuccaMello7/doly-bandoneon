@@ -20,8 +20,8 @@
 #tcTela .longe{fill:#1c2a52;opacity:.75;transition:fill .7s}
 #tcTela .longe.mar{opacity:.55}
 #tcTela .perto{fill:#17203f;transition:fill .7s}
-.tc-ceu[data-fole=close] .longe{fill:#5a2536}
-.tc-ceu[data-fole=close] .perto{fill:#33182b}
+.tc-ceu[data-fole=close] #tcTela .longe{fill:#5a2536}
+.tc-ceu[data-fole=close] #tcTela .perto{fill:#33182b}
 #tcTela .horizonte{stroke:#fff;stroke-width:2;opacity:.85}
 #tcTela .chao{fill:var(--chao)}
 #tcTela .pt{fill:#fff;opacity:.55}

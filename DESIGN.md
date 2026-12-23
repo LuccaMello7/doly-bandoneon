@@ -453,6 +453,17 @@ As quatro abas de Tocar (Livre, Melodias, Acordes, Afinador) são um palco só, 
 - **O resto fica abaixo da dobra** (`.tc-mais`): partitura inteira, "Deixar mais fácil", lista de formas. As opções raras ficam na engrenagem de cada aba.
 - **No celular** aparece uma mão por vez, a velocidade é uma lista e "Ouvir" é só o ícone.
 
+### Livre com o teclado do computador (desde 2026-12-23)
+
+Só para quem tem um teclado de computador e tela larga (`js/teclas.js`, `css/teclas.css`). No celular nada muda.
+- **A letra em cima, a nota verdadeira embaixo,** no céu, na tecla desenhada e no botão. A letra é a muleta; a nota é o que se aprende.
+- **A tecla e o botão acendem juntos,** ligados por um fio pontilhado que passa por trás dos dois.
+- **Nenhuma letra cobre o nome da nota.** Se os botões ficam pequenos, a letra sai dos dois lados e fica só no teclado desenhado.
+- **Numa música, só as teclas dela ficam claras.** A da vez é branca com anel lilás; as outras escurecem, com o nome à vista.
+- **Errar não para nem castiga:** a tela diz que nota saiu e qual tecla procurar, e espera.
+- **A barra de espaço é o fole** e está no desenho no lugar em que fica no teclado.
+- **No fim, o próximo passo é "Agora sem as letras":** a mesma música, só com os nomes das notas.
+
 ## Mapas (desde 2026-12-23)
 
 Uma sala para os três mapas: mão esquerda | meio | mão direita, com um piano embaixo (`js/mapas.js`, `css/mapas.css`). É uma área do menu, e não uma aba, porque é para onde se volta a toda hora.

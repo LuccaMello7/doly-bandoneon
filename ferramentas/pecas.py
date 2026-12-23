@@ -17,7 +17,7 @@ from collections import Counter
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
-ARQUIVOS = [RAIZ / 'css' / f'{n}.css' for n in ('app', 'tocar', 'mapas', 'salas', 'listas', 'eco', 'cenas', 'teoria')]
+ARQUIVOS = [RAIZ / 'css' / f'{n}.css' for n in ('app', 'tocar', 'teclas', 'mapas', 'salas', 'listas', 'eco', 'cenas', 'teoria')]
 LETRAS, CANTOS = (13, 15, 17, 20, 28, 36, 48, 64), (8, 12, 20)
 VALOR = r'(\d*\.?\d+)(px|rem)'
 LETRA = re.compile(r'(?<![\w-])(font-size:\s*)' + VALOR + r'(?=\s*[;}!])|(?<![\w-])(font:[^;{}(]*?\s)' + VALOR + r'(?=[/\s])')

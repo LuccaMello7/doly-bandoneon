@@ -1,7 +1,7 @@
 /* ================== Teclado do computador ================== */
 // Espaço: troca o fole (Teclado, Melodias, Acordes e Academia) ou marca o tempo (Ritmo). A/F: seguram a válvula de ar.
 document.addEventListener('keydown',e=>{
-  if(['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName)) return;
+  if(['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName) || document.querySelector('dialog[open]')) return; // numa janela, Espaço aperta o botão dela
   if(e.code==='Space'){
     if(currentView==='teclado'){ e.preventDefault(); if(!e.repeat) setDir(state.dir==='open'?'close':'open'); }
     else if(currentView==='ritmo'){ e.preventDefault(); if(!e.repeat) tap(); }

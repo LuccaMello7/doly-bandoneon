@@ -212,6 +212,16 @@ Desafios, Ouvido e Ritmo: `.sala` não tem caixa (`display:contents`); `.sala-ca
 - **Acordes:** `ch.vs/ch.sels` por mão; sequência i, iv, V7, i (`chSequencia`); treino de 5 acordes (`chordPress(b, mão)`, 2, 1 ou 0 pontos cada).
 - **Medida dos teclados:** `opcoesPalco()` (teclado.js). O `translate="no"` do palco pede `t()` em tudo.
 
+### Livre com o teclado do computador (js/teclas.js, css/teclas.css)
+- Vale quando `tpLigado()` (teclado do computador ligado, `palcoLargo()` e fora da tela cheia). Carrega antes de `tocar.js`. Estado: `tp`
+  (`mao`, `letras`, `mus`, `i`, `pend`). É `function` para os testes poderem trocar: use `comTeclas(async()=>{…})` em `tests/testes.js`.
+- **Mapas:** `tpMapaAgora()` é o que vale agora. Uma mão usa o teclado inteiro (`TP_UMA`, fileira do bandoneon = fileira do teclado); as duas
+  usam `pc.mapa`; numa música, `tpMapaDa` respeita o mapa editado pela pessoa se ele basta. Não use `pc.mapa` direto no Livre.
+- **Músicas:** as mesmas de `BUILTIN_MELODIES` e as da pessoa, com o dedilhado de sempre (`repMonta`). Mais de 3 notas juntas ficam de fora:
+  muitos teclados não reconhecem tantas teclas de uma vez.
+- Quem toca ligado aperta a próxima tecla antes de soltar a anterior: `tpAntes()` vira o fole na hora, senão a nota certa sairia errada.
+- O palco tem `translate="no"`: todo texto daqui passa por `t()`.
+
 ### Repertório (js/repertorio.js)
 - Melodias tem três telas (`repTela('estante'|'importar'|'estudo')`). `loadMelody`, `loadScale`, `#scaleOpen` e `openEditor` vão para o estudo;
   tocar na aba estando nela volta à estante. `[data-rep]`, `[data-mel]` e `[data-estudo]` são os botões delas.

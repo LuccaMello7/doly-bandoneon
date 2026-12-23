@@ -50,6 +50,7 @@ NAO_E_TEXTO.append(re.compile(r'^(scale|rotate)\(|^\{\}px \{\}px$|^dirpill '))
 NAO_E_TEXTO.append(re.compile(r'^on alto$|^button, a, input|^\(pointer: '))  # classe do medidor e seletor de cliques do RepeTCHÊ  # transformações e classes do Encontre a nota (zoom, selo do fole)
 NAO_E_TEXTO.append(re.compile(r'^ResizeObserver$|^btn tc-toca|^M-6 |^L\{\} \{\}'))  # desenhos e classes de tocar.js
 NAO_E_TEXTO.append(re.compile(r'^ac-lamp |^btn(-vai)?( sec)?( btn-play)?$'))  # classes montadas na Academia
+NAO_E_TEXTO.append(re.compile(r'^((Key[A-Z]|Digit\d|Minus|Equal|Comma|Bracket(Left|Right))( |$))+$'))  # fileiras de teclas de teclas.js
 NAO_E_TEXTO.append(re.compile(r'^--cor:|^width:\{\}px;|scaleX\('))  # posições montadas em entrada.js e partida.js
 # Formas "cruas" de frases que o dicionário cobre com outra chave (montadas em partes no código)
 COBERTOS = {'Opção {}: {}{}{}', 'Prepare-se…', 'Não entendi:', 'Direção: Abrindo (trocar)',

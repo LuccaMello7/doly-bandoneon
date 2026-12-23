@@ -11,13 +11,13 @@ const comTeclado = ()=>document.documentElement.classList.contains('tem-teclado'
 const canSound=()=>!bel.blocked;
 let tkCheia=false, tkAltura; // só o instrumento, na tela inteira (mais abaixo)
 const tkOpts=opcoesPalco({ editable:true, canSound, onPress:(b,m,dir)=>{
-  tcNota(b,m,dir); // o céu desenha (js/tocar.js)
+  tpAcende(b.id, true); tcNota(b,m,dir); // a tecla desenhada (js/teclas.js) e o céu (js/tocar.js)
   if(typeof marcar==='function') marcar('teclado');
   const other = dir==='open'?'close':'open';
   $('#keyInfo').innerHTML = `<b>${noteName(m)}</b> (${dirLabel(dir).toLowerCase()}) · o mesmo botão ${dir==='open'?'fechando':'abrindo'} dá <b>${noteName(b[other])}</b>`;
 }, onRelease:b=>{
-  tcSolta(b);
-  if(bel.livre && !bel.valve && !(tkL.held.size+tkR.held.size) && (state.dir==='open' ? bel.level>=0.97 : bel.level<=0.03)) setDir(state.dir==='open'?'close':'open');
+  tpAcende(b.id, false); tcSolta(b);
+  if(bel.livre && !tpMus() && !bel.valve && !(tkL.held.size+tkR.held.size) && (state.dir==='open' ? bel.level>=0.97 : bel.level<=0.03)) setDir(state.dir==='open'?'close':'open');
 }}, ()=>tkCheia, ()=>tkAltura);
 const tkL = kb($('#kbLeft'),'left',tkOpts), tkR = kb($('#kbRight'),'right',tkOpts);
 function setDir(d){
@@ -95,7 +95,7 @@ function entrarCheia(){
   tkBarra.hidden=false; tkCard.classList.add('cheia'); document.documentElement.classList.add('tk-cheia-on');
   const fs=tkCard.requestFullscreen||tkCard.webkitRequestFullscreen;
   if(fs){ try{ const p=fs.call(tkCard); if(p && p.then) p.then(()=>deitarTela(true)).catch(()=>{}); }catch(e){} }
-  ajustarCheia(); $('#tkCheiaSair').focus();
+  tpAtualiza(); ajustarCheia(); $('#tkCheiaSair').focus();
 }
 function sairCheia(){
   if(!tkCheia) return; tkCheia=false;
@@ -106,7 +106,7 @@ function sairCheia(){
     const ex=document.exitFullscreen||document.webkitExitFullscreen;
     try{ const p=ex.call(document); if(p && p.catch) p.catch(()=>{}); }catch(e){}
   }
-  delete tkOpts.size; delete tkOpts.diaFator; tkAltura=undefined; tkL.build(); tkR.build();
+  delete tkOpts.size; delete tkOpts.diaFator; tkAltura=undefined; tkL.build(); tkR.build(); tpAtualiza(); if(tc.aba==='teclado') tcLivre();
 }
 $$('[data-tk-cheia]').forEach(b=>b.addEventListener('click', entrarCheia));
 $('#tkCheiaSair').onclick=sairCheia;

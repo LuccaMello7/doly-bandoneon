@@ -41,16 +41,19 @@ function rotuloTecla(cod){
   if(/^Numpad\d$/.test(cod)) return 'Num' + cod.slice(6);
   return ROTULO_PC[cod] || cod;
 }
-const teclaDoBotao = (mao, id) => Object.keys(pc.mapa).find(c=>pc.mapa[c].mao===mao && pc.mapa[c].id===id);
-const salvarMapaPc = () => { store.set('mapaPc', pc.mapa); marcarTodas(); renderMapaPc(); };
+const teclaDoBotao = (mao, id, mapa=pc.mapa) => Object.keys(mapa).find(c=>mapa[c].mao===mao && mapa[c].id===id);
+const salvarMapaPc = () => { store.set('mapaPc', pc.mapa); tpMudouMapa(); marcarTodas(); renderMapaPc(); };
 // teclado visível de uma mão na aba aberta (Teclado, Melodias, Academia, Desafios, Acordes…)
 const tecladoVisivel = mao => (currentView==='inicio' && typeof entrada!=='undefined' ? entrada.teclado(mao) : null) || allKeyboards.find(k=>k.hand===mao && k.el && k.el.offsetParent!==null); // no Início, os botões do filme (js/entrada.js)
 
 // a letra da tecla em cada botão (só com o teclado do computador ligado)
+// (js/teclas.js carrega depois: no Livre, o mapa pode ser o de uma mão ou o de uma música, e as letras podem estar escondidas)
 function marcarTeclas(k){
-  for(const b of state.layout[k.hand]){ const c = pc.ligado ? teclaDoBotao(k.hand, b.id) : null; k.tecla(b.id, c ? rotuloTecla(c) : null); }
+  const livre = typeof tpMapaAgora==='function' && (k.el.id==='kbLeft' || k.el.id==='kbRight'), mapa = livre ? tpMapaAgora() : pc.mapa, some = livre && tpNaTela() && (!tp.letras || tpApertado()); // em botão pequeno a letra cobriria o nome: ela fica só na tecla
+  for(const b of state.layout[k.hand]){ const c = pc.ligado && !some ? teclaDoBotao(k.hand, b.id, mapa) : null; k.tecla(b.id, c ? rotuloTecla(c) : null); }
+  if(livre && tc.aba==='teclado') tpVeste(k);
 }
-function marcarTodas(){ allKeyboards.forEach(marcarTeclas); }
+function marcarTodas(){ allKeyboards.forEach(marcarTeclas); if(typeof tpAtualiza==='function'){ tpAtualiza(); if(tc.aba==='teclado') tcLivre(); } }
 
 function soltarTudo(){
   for(const c of Object.keys(pc.seguradas)){ const {k,id} = pc.seguradas[c]; k.soltar(id); }
@@ -65,9 +68,10 @@ document.addEventListener('keydown', e=>{
   if(currentView==='teclado' && (e.code==='ArrowUp' || e.code==='ArrowDown')){ e.preventDefault(); setPressao(pressaoFole + (e.code==='ArrowUp'?0.1:-0.1)); return; }
   if(currentView==='teclado' && (e.code==='ArrowLeft' || e.code==='ArrowRight')){ e.preventDefault(); if(!e.repeat) valve(e.code==='ArrowLeft'?'open':'close'); return; }
   if(!pc.ligado) return;
-  const m = pc.mapa[e.code]; if(!m) return;
+  const m = (currentView==='teclado' ? tpMapaAgora() : pc.mapa)[e.code]; if(!m) return;
   e.preventDefault(); if(e.repeat || pc.seguradas[e.code]) return;
   const k = tecladoVisivel(m.mao); if(!k) return;
+  if(currentView==='teclado') tpAntes();
   k.tocar(m.id); pc.seguradas[e.code] = {k, id:m.id};
 });
 document.addEventListener('keyup', e=>{
@@ -102,9 +106,9 @@ function atribuirTecla(e){
 }
 function comecarAtribuir(){
   $('#ctlDialog').close(); pc.atribuindo = true; pc.alvo = null; if(!pc.ligado) ligarPc(true);
-  go('teclado'); $('#pcAtribuir').hidden = false; $('#pcAtribuirMsg').textContent = 'Toque um botão do bandoneon na tela e depois aperte a tecla do computador que vai tocá-lo.';
+  go('teclado'); tpEscolhe(null); $('#pcAtribuir').hidden = false; $('#pcAtribuirMsg').textContent = 'Toque um botão do bandoneon na tela e depois aperte a tecla do computador que vai tocá-lo.';
 }
-function pararAtribuir(){ pc.atribuindo = false; pc.alvo = null; $('#pcAtribuir').hidden = true; allKeyboards.forEach(x=>x.clearMarks()); }
+function pararAtribuir(){ pc.atribuindo = false; pc.alvo = null; $('#pcAtribuir').hidden = true; allKeyboards.forEach(x=>x.clearMarks()); tpAtualiza(); }
 $('#pcAtribuirFim').onclick = pararAtribuir;
 
 function ligarPc(sim){
@@ -214,7 +218,7 @@ function abrirControles(){ pc.verDir = null; renderMapaPc(); renderMidi(); mostr
 document.addEventListener('click', e=>{ if(e.target.closest('[data-controles]')){ e.preventDefault(); abrirControles(); } });
 // na primeira visita à aba Teclado, um aviso mostra que as teclas já tocam os botões
 ganchosAba.push(v=>{
-  if(v!=='teclado' || store.get('pcDica', false) || !pc.ligado) return;
+  if(v!=='teclado' || store.get('pcDica', false) || !pc.ligado || tpLigado()) return; // com o teclado desenhado, a tela já diz
   store.set('pcDica', true);
   setTimeout(()=>avisar(`<span class="toast-ic"><svg aria-hidden="true"><use href="#i-keys"/></svg></span><span><b>${t('As teclas do computador tocam os botões')}</b><br><span class="muted">${t('A letra de cada tecla aparece no botão. Você pode mudar o mapa.')}</span></span><button type="button" class="btn sec" data-controles>${t('Ver as teclas')}</button>`, 8000), 500);
 });

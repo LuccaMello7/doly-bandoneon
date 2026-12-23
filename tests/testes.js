@@ -360,6 +360,7 @@ async function percorrerApp(){
   go('acordes'); showChord(); $('#chTrain').click(); await esperar(); { chordPress(state.layout.left.find(b=>!notasDoAcorde(...ch.lista[0]).some(n=>n.pc===b[ch.dir]%12)), 'left'); } await esperar(); chSair(); $('#tcToca').click(); await esperar(); chSeqPara(); await esperar();
   // o palco: Livre com e sem notas, Melodias tocando e repetindo, a página de Suipacha e o Afinador
   go('teclado'); await esperar(); tkR.tocar(state.layout.right[3].id); await esperar(); tkR.soltar(state.layout.right[3].id); await esperar(); $('#tcLimpa').click(); await esperar(); tc.hist = null;
+  await comTeclas(async () => { tpEscolhe(null); await esperar(); bate('KeyL'); await esperar(); bate('KeyL', 'keyup'); await esperar(); $('#tpMusicas').click(); await esperar(); $('#tpLista').close(); tpEscolhe(tpMontada('ode')); await esperar(); bate('KeyZ'); await esperar(); bate('KeyZ', 'keyup'); $('#tpLetras').click(); await esperar(); tpEscolhe(tpMontada('ode-duas')); await esperar(); tp.i = tp.mus.passos.length-1; tpVolta(tp.i); teclasDaVez().forEach(c=>{ bate(c); bate(c, 'keyup'); }); await esperar(); }); go('teclado');
   rep.tela = 'estudo'; go('melodias'); loadMelody('suipacha'); $('#tcAj').click(); await esperar(); $('#tcAj').click(); repPoeTrecho(0); await esperar(); repPoeTrecho(-1); $('#tcTom').click(); await esperar(); $('#tcTom').click(); $('#tcPag').click(); await esperar(); $('#tcPaginaX').click();
   go('microfone'); for(const c of [0, 15, -15, 40, -40]){ mcUltima = null; mcMostrar(69, c, .1); await esperar(); }
   go('ritmo'); renderSteps();
@@ -870,6 +871,69 @@ teste('teclado do computador: editar o mapa troca a tecla de um botão', () => {
   document.dispatchEvent(new KeyboardEvent('keydown', {code:'KeyJ', bubbles:true}));
   igual(pc.mapa.KeyJ, {mao:'left', id:b.id});
   pararAtribuir(); pc.mapa = JSON.parse(mapaAntes); salvarMapaPc(); ligarPc(antes); go('inicio');
+});
+/* ---------- Livre com o teclado do computador (js/teclas.js) ---------- */
+// os testes rodam em janela estreita: aqui o teclado desenhado vale mesmo assim, e as escolhas da pessoa voltam no fim
+async function comTeclas(faz){
+  const lig = tpLigado, pcAntes = pc.ligado, mapa = pc.mapa, mao = tp.mao, livre = bel.livre, dias = JSON.stringify(state.progress.days), hist = tc.hist, nivel = bel.level;
+  pc.mapa = mapaPcPadrao(); tpMudouMapa(); tp.mao = 'duas'; tpLigado = ()=>pc.ligado && !tkCheia; ligarPc(true); setFoleLivre(true); go('teclado'); await esperar();
+  const st = document.createElement('style'); st.textContent = '.tp-on #tkInstrumento>.side{display:block!important}'; document.head.appendChild(st); // na tela estreita só uma mão aparece; no computador, as duas
+  try{ await faz(); } finally { st.remove(); tpEscolhe(null); tpLigado = lig; pc.mapa = mapa; tpMudouMapa(); tp.mao = mao; setFoleLivre(livre); state.progress.days = JSON.parse(dias); saveProgress(); ligarPc(pcAntes); tc.hist = hist; bel.level = nivel; go('inicio'); }
+}
+const bate = (code, tipo='keydown')=>document.dispatchEvent(new KeyboardEvent(tipo, {code, bubbles:true, cancelable:true}));
+const teclasDaVez = ()=>{ const p = tp.mus.passos[tp.i]; return tp.pend.map(k=>tpTecla(p.ns[k].b.id)); };
+teste('Teclas: uma mão no teclado inteiro cobre todos os botões, cada fileira na sua', () => {
+  for(const mao of ['left', 'right']){
+    const m = tpUma(mao), cods = Object.keys(m); igual(new Set(cods.map(c=>m[c].id)).size, state.layout[mao].length, 'todos os botões da ' + mao);
+    for(const [, teclas] of TP_UMA[mao]){ const xs = teclas.split(' ').map(c=>state.layout[mao].find(b=>b.id===m[c].id).x); ok(xs.every((x, i)=>!i || x>xs[i-1]), teclas + ': da esquerda para a direita, como no bandoneon'); }
+  }
+  const antes = state.layout.right; state.layout.right = antes.map((b, i)=>({...b, id:'outro'+i})); igual(Object.keys(tpUma('right')).length, antes.length, 'mapa importado também cabe'); state.layout.right = antes;
+});
+teste('Teclas: todas as músicas prontas cabem no teclado e tocam até o fim só com as teclas', () => comTeclas(async () => {
+  const desenha = tcLivre; tcLivre = ()=>{}; // são quase 500 notas: o desenho é conferido nos outros testes
+  try{ for(const x of BUILTIN_MELODIES){
+    const m = tpMontada(x.id); ok(m, x.id + ' cabe'); tpEscolhe(m); let n = 0;
+    while(!tp.fim && n++<300){ const cs = teclasDaVez(); ok(cs.every(Boolean), x.id + ': toda nota tem tecla'); cs.forEach(c=>bate(c)); cs.forEach(c=>bate(c, 'keyup')); }
+    ok(tp.fim, x.id + ' chega ao fim'); igual(tp.certo, m.passos.length, x.id);
+  } } finally { tcLivre = desenha; }
+  ok(!$('#tpFim').hidden && $('#tpFimTxt').textContent.includes('inteira'), 'o fim aparece');
+}));
+teste('Teclas: no Livre, a tecla acende o botão, a tecla desenhada e o fio, e a nota vai para o céu', () => comTeclas(async () => {
+  tpEscolhe(null); setDir('open'); ok($('#tpCeu') && !$('#tpCeu').hidden && $$('#tpAnda .tp-nota').length>5, 'antes de tocar, a fileira do meio ensina a ler'); ok($$('#tcFx [data-tp-mus]').length===4, 'a faixa oferece músicas');
+  igual($$('#tpTeclas .tp-t[data-id]').length, Object.keys(pc.mapa).length, 'uma tecla desenhada para cada tecla do mapa');
+  const id = pc.mapa.KeyL.id, b = tpBotao(id); bate('KeyL'); ok(tkR.held.has(id) && tpEl(id).classList.contains('down') && $('#tpFio path.open'), 'aceso dos dois lados, com o fio');
+  igual($('#tpAnda .vez .tp-cap').textContent, 'L'); igual($('#tpAnda .vez b').textContent, tcNome(b.open), 'a nota verdadeira embaixo'); igual(tpEl(id).querySelector('small').textContent, noteName(b.open));
+  bate('KeyL', 'keyup'); ok(!tkR.held.size && !tpEl(id).classList.contains('down') && !$('#tpFio path'), 'soltou, apagou'); ok(!$('#tcGuarda').disabled, 'o que se toca pode ser guardado');
+  setDir('close'); igual(tpEl(id).querySelector('small').textContent, noteName(b.close), 'o fole muda as notas do teclado desenhado');
+  $('#tpMaos [data-m="right"]').click(); igual($('#tkInstrumento').dataset.tp, 'right'); igual(Object.keys(tpMapaAgora()).length, state.layout.right.length, 'só a direita: o teclado inteiro');
+  $('#tpLetras').click(); ok(!$('#tpTeclas .tp-t[data-id] b') && !$('#kbRight .key[data-tecla]'), 'sem letras ficam só as notas'); $('#tpLetras').click();
+}));
+teste('Teclas: numa música, errar explica, o fole vira na hora certa e quem toca ligado não leva erro', () => comTeclas(async () => {
+  tpEscolhe(tpMontada('estrelinha')); const M = tp.mus, certa = teclasDaVez()[0]; ok(tpEl(M.passos[0].ns[0].b.id).classList.contains('guia'), 'a tecla da vez brilha');
+  const outra = Object.keys(M.mapa).find(c=>tpBotao(M.mapa[c].id)[state.dir]!==M.passos[0].ns[0].m); bate(outra); bate(outra, 'keyup'); igual(tp.i, 0, 'errou: espera'); ok(tp.msg.includes(tpLetra(M.passos[0].ns[0].b.id)), tp.msg);
+  bate(certa); bate(certa, 'keyup'); igual([tp.i, tp.certo], [1, 0], 'acertou depois de errar: segue, mas não conta de primeira');
+  // ligado: a próxima desce antes de a anterior subir, também quando o fole vira
+  let ant = null, n = 0; tpComeca(); while(!tp.fim && n++<200){ const c = teclasDaVez()[0]; if(c===ant){ bate(ant, 'keyup'); ant = null; } bate(c); if(ant) bate(ant, 'keyup'); ant = c; } if(ant) bate(ant, 'keyup'); igual(tp.certo, M.passos.length, 'tudo certo tocando ligado');
+  // com o fole na mão, é a pessoa que vira
+  setFoleLivre(false); tpComeca(); const vira = M.passos.findIndex(p=>p.dir!==M.passos[0].dir); for(let i=0; i<vira; i++){ const c = teclasDaVez()[0]; bate(c); bate(c, 'keyup'); }
+  igual([tp.i, state.dir], [vira, M.passos[0].dir], 'o fole não vira sozinho'); ok($('#dirPill').classList.contains('guia') && /Espaço/.test(tp.msg), 'e a barra de espaço chama'); bate('Space'); igual(state.dir, M.passos[vira].dir); ok(!$('#dirPill').classList.contains('guia'));
+}));
+teste('Teclas: Ouvir acende as teclas e volta ao ponto; sair da aba cala; o mapa da pessoa é respeitado', () => comTeclas(async () => {
+  const soa = tcSoa, sons = []; tcSoa = m=>sons.push(m); try{
+    tpEscolhe(tpMontada('ode')); ok($('#tcToca').classList.contains('vai'), 'Ouvir é o verde'); tcPoeVel(2); $('#tcToca').click(); ok(tp.toca && sons.length===1 && $('#tpTeclas .down'), 'soou e acendeu'); await new Promise(r=>setTimeout(r, 800)); ok(sons.length>=3, 'segue sozinha'); igual(sons.slice(0, 3), tp.mus.passos.slice(0, 3).map(p=>p.ns[0].m));
+    $('#tcToca').click(); ok(!tp.toca && !$('#tpTeclas .down'), 'parou e apagou'); $('#tcToca').click(); go('mapas'); ok(!tp.toca && !document.body.classList.contains('tp-on'), 'sair da aba para'); go('teclado'); igual(tp.mus.id, 'ode', 'a música continua escolhida'); tcPoeVel(1);
+  } finally { tcSoa = soa; }
+  const ids = [...new Set(tpMontada('ode').passos.map(p=>p.ns[0].b.id))], meu = {}; ids.forEach((id, i)=>{ meu[TP_FILEIRAS[2][i]] = {mao:'right', id}; }); pc.mapa = meu; tpMudouMapa(); igual(tpMontada('ode').mapa, meu, 'mapa editado que basta: vale o da pessoa');
+  comecarAtribuir(); ok(!tp.mus && $('#tkInstrumento').dataset.tp==='duas', 'editar o mapa sai da música'); pararAtribuir();
+}));
+teste('Teclas: a lista tem as prontas, as da pessoa e deixa de fora acordes grandes', () => comTeclas(async () => {
+  const antes = store.get('melodies', []); store.set('melodies', [{id:'u1', text:'título: Minha <b>\nmão: direita\nbpm: 60\nDó4:4 Ré4:4'}, {id:'u2', text:'título: Cheia\nmão: direita\nbpm: 60\nDó4+Mi4+Sol4+Si4:4'}]);
+  try{ $('#tpMusicas').click(); ok($('#tpLista').open); igual($$('#tpListaBox [data-tp-mus]').length, BUILTIN_MELODIES.length+2, 'livre, prontas e uma das minhas'); ok($('#tpListaBox p'), 'avisa que a outra ficou em Melodias'); ok($('#tpListaBox [data-tp-mus="u1"] b').textContent==='Minha <b>', 'o nome é texto, não HTML');
+    const d = state.dir; bate('Space'); igual(state.dir, d, 'com a lista aberta, Espaço não vira o fole'); $('#tpListaBox [data-tp-mus="u1"]').click(); igual([tp.mus.id, tp.mus.passos.length], ['u1', 2]); $('#tpMusicas').click(); $('#tpListaBox [data-tp-mus=""]').click(); ok(!tp.mus && !$('#tpLista').open, 'tocar livre');
+  } finally { if($('#tpLista').open) $('#tpLista').close(); store.set('melodies', antes); }
+}));
+teste('Teclas: sem teclado ligado ou em tela estreita, o Livre é o de antes', () => {
+  go('teclado'); const antes = pc.ligado; ligarPc(false); ok(!document.body.classList.contains('tp-on') && $('#tpMeio').hidden && $('#tpMusicas').hidden && $('#tpCeu').hidden && !$('#tkInstrumento').dataset.tp, 'nada do teclado desenhado'); ok(!$('#tcToca').hidden && $('#tcTela .est'), 'as estrelas estão lá'); ligarPc(antes); go('inicio');
 });
 teste('MIDI: a nota acha o botão na direção atual e a pressão muda o volume', () => {
   go('teclado'); setDir('open'); const b = state.layout.right.find(x=>x.open===69);

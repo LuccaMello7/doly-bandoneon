@@ -57,6 +57,7 @@
 <link rel="preload" href="fontes/onest-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/app.css">
 <link rel="stylesheet" href="css/tocar.css">
+<link rel="stylesheet" href="css/teclas.css">
 <link rel="stylesheet" href="css/mapas.css">
 <link rel="stylesheet" href="css/salas.css">
 <link rel="stylesheet" href="css/listas.css">
@@ -396,10 +397,11 @@
 <section id="v-teclado" aria-label="Teclado">
   <!-- o palco do pampa (js/tocar.js): o céu e a faixa são um só para as quatro abas de Tocar e mudam de lugar com a aba aberta -->
   <div class="tc">
-    <div class="tc-cabe" data-tc-cabe><div class="tc-ceu" id="tcCeu" data-fole="open"><svg id="tcTela" translate="no"></svg>
+    <div class="tc-cabe" data-tc-cabe><div class="tc-ceu" id="tcCeu" data-fole="open"><svg id="tcTela" translate="no"></svg><div class="tp-ceu" id="tpCeu" translate="no" hidden><div class="tp-anda" id="tpAnda"></div></div>
       <div class="tc-barra"><div class="tc-topo"><div class="tc-modos" id="tcModos" role="group" aria-label="Modos de tocar"><button type="button" data-go="teclado"><svg aria-hidden="true"><use href="#i-keys"/></svg><span>Livre</span></button><button type="button" data-go="melodias"><svg aria-hidden="true"><use href="#i-music"/></svg><span>Melodias</span></button><button type="button" data-go="acordes"><svg aria-hidden="true"><use href="#i-chord"/></svg><span>Acordes</span></button><button type="button" data-go="microfone"><svg aria-hidden="true"><use href="#i-mic"/></svg><span>Afinador</span></button></div><button type="button" class="tc-red" id="tcAj" aria-label="Ajustes" title="Ajustes" aria-expanded="false"><svg aria-hidden="true"><use href="#i-gear"/></svg></button><button type="button" class="tc-red" id="tcCheia" aria-label="Tela cheia" title="Tela cheia"><svg aria-hidden="true"><use href="#i-expand"/></svg></button></div>
-        <div class="tc-quem"><h2 id="tcTit" translate="no"></h2><p id="tcSub" translate="no" aria-live="polite"></p><button type="button" id="tcPag" hidden><svg aria-hidden="true"><use href="#i-file"/></svg>Página de 1921</button></div></div></div>
-    <div class="tc-faixa" id="tcFaixa"><button type="button" class="btn tc-toca" id="tcToca" translate="no"></button><div class="tc-fx" id="tcFx" translate="no"></div><div class="tc-seg tc-vels" id="tcVels" role="group" aria-label="Velocidade" translate="no"></div><select class="tc-velsel" id="tcVelS" aria-label="Velocidade" translate="no"></select></div></div>
+        <div class="tc-quem"><h2 id="tcTit" translate="no"></h2><p id="tcSub" translate="no" aria-live="polite"></p><button type="button" id="tcPag" hidden><svg aria-hidden="true"><use href="#i-file"/></svg>Página de 1921</button></div></div>
+      <div class="tp-fim" id="tpFim" translate="no" hidden><p id="tpFimTxt" role="status"></p><button type="button" class="btn" id="tpFimLetras"></button><button type="button" class="btn sec" id="tpFimDeNovo">De novo</button></div></div>
+    <div class="tc-faixa" id="tcFaixa"><button type="button" class="btn sec tp-mus" id="tpMusicas" translate="no" hidden></button><button type="button" class="btn tc-toca" id="tcToca" translate="no"></button><div class="tc-fx" id="tcFx" translate="no"></div><div class="tc-seg tc-vels" id="tcVels" role="group" aria-label="Velocidade" translate="no"></div><select class="tc-velsel" id="tcVelS" aria-label="Velocidade" translate="no"></select></div></div>
     <div class="tc-ajustes" data-tc-ajustes hidden>
       <div class="menu-grupos">
         <div class="menu-grupo"><span class="menu-rot">Fole</span><div class="menu-botoes">
@@ -432,10 +434,12 @@
       <div class="tk-cheia-barra" id="tkCheiaBarra" hidden><button type="button" class="btn sec" id="tkCheiaSair"><svg aria-hidden="true"><use href="#i-x"/></svg>Sair</button></div>
       <div class="pc-atribuir" id="pcAtribuir" hidden><span id="pcAtribuirMsg" aria-live="polite"></span><button type="button" class="btn" id="pcAtribuirFim">Terminar</button></div>
       <div class="pc-atribuir" id="editHelp" style="display:none">Modo edição: clique em um botão e informe as notas abrindo e fechando (ex.: <code>Sol4</code>, <code>F#3</code>, <code>Bb5</code> ou número MIDI).</div>
+      <svg class="tp-fio" id="tpFio" aria-hidden="true"></svg>
       <div class="instrument tc-solo" id="tkInstrumento" data-ver="duas">
         <div class="side"><div class="label">Mão esquerda (graves)</div><div id="kbLeft"></div></div>
         <div class="tc-meio">
           <div class="tc-leitura" data-tc-leitura translate="no"><div><div class="tc-grande"></div><p></p></div><div class="tc-pauta" aria-hidden="true"></div></div>
+          <div id="tpMeio" translate="no" hidden><div class="tp-teclas" id="tpTeclas" role="group" aria-label="Teclado do computador"></div><p class="tp-extras" id="tpExtras" hidden></p></div>
           <p class="tc-info" id="keyInfo">Toque um botão. O mesmo botão dá outra nota quando o fole vira.</p>
           <div class="tc-linha"><span class="segmento mini" id="tkVer" role="group" aria-label="Mãos visíveis"><button class="btn sec on" data-ver="duas">Duas</button><button class="btn sec" data-ver="left">Esquerda</button><button class="btn sec" data-ver="right">Direita</button></span>
             <div class="bellows-wrap" id="foleBox">
@@ -445,6 +449,7 @@
             </div></div>
           <div class="tc-casas" id="tcCasas" translate="no"></div>
           <div class="tc-pressao grupo-pressao"><span>Pressão do fole</span><input type="range" class="pressao-in" min="0" max="100" aria-label="Pressão do fole"><span class="pressao-val">70%</span></div>
+          <div class="tp-pe" id="tpPe" hidden><div class="tc-seg" id="tpMaos" role="group" aria-label="Mãos que o teclado toca"><button type="button" data-m="duas">Duas</button><button type="button" data-m="left">Esquerda</button><button type="button" data-m="right">Direita</button></div><button type="button" class="tp-op" id="tpLetras">Letras</button><button type="button" class="tp-op" id="tpVira">Fole vira sozinho</button></div>
           <div class="tc-lado2"><button type="button" class="btn sec" id="tcGuarda">Guardar</button><button type="button" class="btn sec" id="tcLimpa">Limpar</button></div>
         </div>
         <div class="side"><div class="label">Mão direita (agudos)</div><div id="kbRight"></div></div>
@@ -453,6 +458,7 @@
   </div>
 </section>
 
+<dialog class="boas janela tp-lista" id="tpLista" aria-labelledby="tpListaT"><h2 id="tpListaT">Músicas para tocar com as teclas</h2><div id="tpListaBox" translate="no"></div><div class="row bv-acoes"><button type="button" class="btn" id="tpListaFechar">Fechar</button></div></dialog>
 <dialog class="tc-pagina" id="tcPagina" aria-labelledby="tcPaginaT"><header><h2 id="tcPaginaT">Suipacha, como saiu em 1921</h2><button type="button" class="tc-red" id="tcPaginaX" aria-label="Fechar"><svg aria-hidden="true"><use href="#i-x"/></svg></button></header><img src="imagens/partituras/suipacha.webp" width="1200" height="1267" loading="lazy" alt="Página impressa de Suipacha, tango de Eduardo Arolas, na revista O Malho"></dialog>
 
 <!-- ================= MAPAS ================= -->
@@ -1526,6 +1532,7 @@
 <script src="js/conta.js" type="text/depois"></script>
 <script src="js/turmas.js" type="text/depois"></script>
 <script src="js/repertorio.js" type="text/depois"></script>
+<script src="js/teclas.js" type="text/depois"></script>
 <script src="js/tocar.js" type="text/depois"></script>
 <script src="js/mapas.js" type="text/depois"></script>
 <script src="js/init.js" type="text/depois"></script>

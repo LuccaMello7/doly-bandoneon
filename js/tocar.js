@@ -3,7 +3,7 @@
 // (barra comprida é nota comprida) e, embaixo, os teclados com o meio de cada aba. O céu (#tcCeu) e a faixa (#tcFaixa)
 // são um só: tcAtualiza() os leva para o [data-tc-cabe] da aba aberta. Os motores continuam nos seus arquivos (fole.js,
 // melodias.js, repertorio.js, acordes.js, microfone.js) e avisam aqui o que aconteceu:
-//   Livre     tcNota, tcSolta, tcVirou       cada nota tocada vira uma estrela e fica gravada
+//   Livre     tcNota, tcSolta, tcVirou       cada nota tocada vira uma estrela e fica gravada (com o teclado do computador, js/teclas.js)
 //   Melodias  tcMel, tcMelAnda, tcMelPasso   a música é uma coxilha: o alto é agudo, o largo é longo
 //   Acordes   tcAc                           cada forma é uma constelação; no treino, as estrelas começam apagadas
 //   Afinador  tcAfina                        o sol fica acima do horizonte quando a nota está alta, abaixo quando está baixa
@@ -25,13 +25,13 @@ function tcAtiva(){
 const tcOcupado = ()=>['#scaleCard','#melEditor'].some(s=>$(s).style.display!=='none');
 function tcAtualiza(){
   const v = tcAtiva(); document.body.classList.toggle('tc-on', !!v); $('#tcEstudo').hidden = tcOcupado();
-  if(!v){ tc.aba = null; return; }
+  if(!v){ tc.aba = null; tpAtualiza(); return; }
   if(tc.aba!==v){
     tc.aba = v; tcAjustes(false); $(`#v-${v} [data-tc-cabe]`).append($('#tcCeu'), $('#tcFaixa'));
     $$('#tcModos [data-go]').forEach(b=>{ const on = b.dataset.go===v; if(on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
     $('#tcFaixa').hidden = v==='microfone'; $('#tcPag').hidden = true; $('#tcFx').innerHTML = ''; $('#tcFx').classList.toggle('vai', v==='melodias');
   }
-  tcMostraVel(); tcMede(); tcPinta();
+  tpAtualiza(); tcMostraVel(); tcMede(); tcPinta();
 }
 ganchosAba.push((nova, antes)=>{ if(antes==='teclado' && nova!=='teclado') tcParaRep(); tcAtualiza(); });
 { const olha = new MutationObserver(tcAtualiza); ['#scaleCard','#melEditor'].forEach(s=>olha.observe($(s), {attributes:true, attributeFilter:['style']})); }
@@ -136,14 +136,16 @@ function tcFaixaPinta(ns, ini, fim, o={}){
 }
 function tcBotao(ic, txt, cls=''){ const b = $('#tcToca'); b.className = 'btn tc-toca '+cls; b.innerHTML = tcIc(ic)+txt; b.setAttribute('aria-label', txt); b.disabled = false; return b; }
 $('#tcToca').onclick = ()=>{
-  if(tc.aba==='teclado') tcRepete();
+  if(tpMus()) tpOuve();
+  else if(tc.aba==='teclado') tcRepete();
   else if(tc.aba==='acordes'){ if(ch.training) chSair(); else chSequencia(); }
   else if(tc.aba==='melodias') tcMelToca('listen');
 };
 // O fole virou (setDir, setMelDir, chDirecao)
 function tcVirou(){
-  $('#tcCeu').dataset.fole = tcDirecao(); if(!tc.aba) return;
+  $('#tcCeu').dataset.fole = $('#tkInstrumento').dataset.foleDe = tcDirecao(); if(!tc.aba) return;
   if(tc.aba==='teclado' && tc.vivas.size){ const bs = [...tc.vivas.values()].map(h=>h.b); bs.forEach(tcSolta); bs.forEach(b=>tcNota(b, b[state.dir], state.dir)); } // a nota segurada muda
+  if(tc.aba==='teclado') tpVirou();
   if(tc.aba==='acordes' && ch.training) tcAc();
 }
 
@@ -157,6 +159,7 @@ function tcExemplo(){ // antes da primeira nota, o começo de La Cumparsita most
 }
 tc.hist = null;
 function tcNota(b, m, dir){
+  if(tpMus()){ tpToque(b, m); return; }
   tcParaRep(); const agora = performance.now()/1000; if(!tc.hist || !tc.hist.length || tc.hist[0].ex){ tc.hist = []; tc.zero = agora; }
   const hs = tc.hist; let v = agora-tc.zero;
   if(hs.length && !tc.vivas.size){ const buraco = v-tcFim(); if(buraco>1.2){ tc.zero += buraco-.6; v -= buraco-.6; } }
@@ -164,10 +167,10 @@ function tcNota(b, m, dir){
   const h = {t:v, d:0, m, dir, b, mao:tcMaoDe(b), viva:performance.now()}; hs.push(h); tc.vivas.set(b.id, h); tc.ult = h;
   if(tc.aba!=='teclado') return; tcLivre(); tcCresce();
 }
-function tcSolta(b){ const h = tc.vivas.get(b.id); if(!h) return; h.d = Math.max(.12, tcDur(h)); h.viva = 0; tc.vivas.delete(b.id); if(tc.aba==='teclado') tcLivre(); }
+function tcSolta(b){ if(tpMus()){ tpSoltou(); return; } const h = tc.vivas.get(b.id); if(!h) return; h.d = Math.max(.12, tcDur(h)); h.viva = 0; tc.vivas.delete(b.id); if(tc.aba==='teclado') tcLivre(); }
 function tcCresce(){ // enquanto a nota soa, a barra cresce
   if(tc.raf) return;
-  const f = ()=>{ if(!tc.vivas.size || tc.aba!=='teclado'){ tc.raf = 0; return; } tcLivreFaixa(); if(tc.ult && tc.ult.viva) tcEl('[data-tc-leitura] p').textContent = t('segurando {} s', tcNum(tcDur(tc.ult).toFixed(1))); tc.raf = requestAnimationFrame(f); };
+  const f = ()=>{ if(!tc.vivas.size || tc.aba!=='teclado'){ tc.raf = 0; return; } tcLivreFaixa(); if(tc.ult && tc.ult.viva && !tpNaTela()) tcEl('[data-tc-leitura] p').textContent = t('segurando {} s', tcNum(tcDur(tc.ult).toFixed(1))); tc.raf = requestAnimationFrame(f); };
   tc.raf = requestAnimationFrame(f);
 }
 function tcLivreFaixa(){
@@ -177,6 +180,7 @@ function tcLivreFaixa(){
   tcFaixaPinta(hs.map(h=>({t:h.t, d:tcDur(h), m:h.m, dir:h.dir, viva:h.viva})), a, b, {seg:true, vivo:true, mini:tcEstreito(), ag:R ? R.pos : null});
 }
 function tcLivre(){
+  if(tpNaTela()){ tpPinta(); return; }
   if(!tc.hist) tcExemplo();
   const {W, H, ult:u} = tc, ex = tc.hist.length && tc.hist[0].ex, m = u ? u.m : 69, juntas = [...tc.vivas.values()].map(h=>h.m).sort((a,b)=>a-b);
   tcQuem(u ? `${noteName(m)}, ${dirLabel(u.dir).toLowerCase()}` : t('Toque e o céu desenha'), ex ? t('Exemplo: o começo de La Cumparsita') : '');
@@ -209,7 +213,7 @@ function tcRepete(){
   const R = tc.toca = {pos:0, raf:0}, hs = [...tc.hist].sort((a,b)=>a.t-b.t), fim = tcFim(); let i = 0, antes = performance.now()+60; ac(); tcLivre();
   const f = ()=>{
     if(tc.toca!==R) return; const agora = performance.now(), v = tcVel(), dt = Math.max(0, Math.min(.25, (agora-antes)/1000)); if(agora>antes) antes = agora; R.pos += dt*v;
-    while(hs[i] && hs[i].t<=R.pos){ const h = hs[i++]; if(h.dir!==state.dir) setDir(h.dir); tcVer(h.mao); tcSoa(h.m, h.d/v, h.mao); (h.mao==='left' ? tkL : tkR).mark(h.b.id, 'down', h.d*900/v); if(!h.ex) tc.ult = h; }
+    while(hs[i] && hs[i].t<=R.pos){ const h = hs[i++]; if(h.dir!==state.dir) setDir(h.dir); tcVer(h.mao); tcSoa(h.m, h.d/v, h.mao); (h.mao==='left' ? tkL : tkR).mark(h.b.id, 'down', h.d*900/v); R.h = h; tpPisca(h.b.id, h.d*900/v); if(!h.ex) tc.ult = h; if(tpNaTela()) tpPinta(); }
     bel.level = tcLimita(bel.level + (state.dir==='open' ? .06 : -.06)*dt, 0, 1); tcLivreFaixa();
     if(R.pos>=fim+.15){ tcParaRep(); return; } R.raf = requestAnimationFrame(f);
   };
