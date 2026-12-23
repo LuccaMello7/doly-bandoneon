@@ -17,3 +17,4 @@ Modelo: copie [0000-modelo.md](0000-modelo.md) com o próximo número.
 | 5 | [Publicação no GitHub Pages](0005-github-pages.md) | Aceita |
 | 6 | [Conteúdo musical só com fonte e em domínio público](0006-conteudo-com-fonte.md) | Aceita |
 | 7 | [Tarefas e relatórios dentro do link](0007-dados-no-link.md) | Aceita |
+| 8 | [Gravações de áudio só no aparelho](0008-gravacoes-no-aparelho.md) | Aceita |

@@ -8,7 +8,7 @@
 // js/tocar.js chama tpPinta no lugar do desenho das estrelas; tcNota e tcSolta passam por tpToque e tpSoltou numa música.
 // O que é escrito aqui já sai no idioma da pessoa (t()); por isso os lugares têm translate="no".
 const TP_FILEIRAS = [0,1,2,3].map(i=>[...FILEIRAS_PC.left[i], ...FILEIRAS_PC.right[i]]), TP_RECUO = [0, .5, .75, 1.25];
-const TP_ESTREIA = ['estrelinha', 'ode', 'cumparsita', 'choclo-intro'], TP_MUSICAS = [...TP_ESTREIA, 'ode-duas', 'suipacha', 'tico-tico'];
+const TP_ESTREIA = ['estrelinha', 'ode', 'cumparsita', 'choclo-intro'], TP_MUSICAS = [...TP_ESTREIA, 'noite-feliz', 'minueto', 'greensleeves', 'prenda-minha', 'elise', 'ode-duas', 'suipacha', 'tico-tico'];
 const TP_NOTAS_JUNTAS = 3; // muitos teclados não reconhecem mais teclas do que isso de uma vez
 const tp = {mao:store.get('tpMao', 'duas'), letras:true, mus:null, i:0, pend:[], certo:0, errou:false, fim:false, vira:null, erros:{}, tr:null, parcial:false, tempo:null, toca:0, acesos:new Set(), msg:''};
 

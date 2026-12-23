@@ -156,6 +156,7 @@ const INSIGNIAS = [
   {id:'pulso',        ic:'metro',   t:'Pulso de tango',      d:'80% de precisão no Toque junto.', feito:()=>state.progress.rhythm>=80},
   {id:'acordista',    ic:'chord',   t:'Acordista',           d:'8 de 10 no treino de acordes.', feito:()=>state.progress.chords>=8},
   {id:'duas-maos',    ic:'music',   t:'Duas mãos, um fole',  d:'Terminou a Ode à Alegria a duas mãos.', feito:()=>melodiasFeitas()['ode-duas']!=null},
+  {id:'recital',      ic:'trophy',  t:'Primeiro recital',    d:'Tocou três músicas seguidas, do começo ao fim.', feito:()=>(state.progress.recitais||[]).length>0},
   {id:'semana',       ic:'flame',   t:'Uma semana seguida',  d:'7 dias seguidos de prática.', feito:()=>streak()>=7},
   {id:'licoes',       ic:'book',    t:'Todas as lições',     d:'Concluiu as 11 lições.', feito:()=>LESSONS.every((_,i)=>licaoFeita(i))},
   {id:'academia',     ic:'cap',     t:'Formado na Academia', d:'Concluiu um exercício em cada um dos 6 níveis.', feito:()=>[1,2,3,4,5,6].every(algumaAcad)},
@@ -252,17 +253,18 @@ function quebrar(c, txt, largura){
 function compartilharInsignia(id){
   const x = INSIGNIAS.find(i=>i.id===id); if(!x) return;
   const texto = t('Ganhei a conquista "{}" no BanDoly, o app gratuito para aprender bandoneon.', t(x.t));
-  desenharCartao(x).toBlob(async blob=>{
-    if(!blob) return;
-    const arq = new File([blob], `bandoly-${id}.png`, {type:'image/png'});
-    try{
-      if(navigator.canShare && navigator.canShare({files:[arq]})){ await navigator.share({files:[arq], text:texto+' https://bandoly.app/'}); return; }
-    }catch(e){ if(e && e.name==='AbortError') return; }
-    // sem compartilhamento de arquivos (computador): baixa a imagem
-    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = arq.name; a.click();
-    setTimeout(()=>URL.revokeObjectURL(a.href), 5000);
-    avisar(`<span>${t('Imagem salva. Agora é só postar!')}</span>`);
-  }, 'image/png');
+  compartilharImagem(desenharCartao(x), id, texto);
+}
+function compartilharImagem(tela, nome, texto){
+  tela.toBlob(async blob=>{ if(blob && await enviarArquivo(new File([blob], `bandoly-${nome}.png`, {type:'image/png'}), texto)==='baixou') avisar(`<span>${t('Imagem salva. Agora é só postar!')}</span>`); }, 'image/png');
+}
+// Abre o compartilhar do aparelho; onde ele não aceita arquivos (computador), baixa. Devolve 'enviou', 'desistiu' ou 'baixou'
+async function enviarArquivo(arq, texto){
+  try{
+    if(navigator.canShare && navigator.canShare({files:[arq]})){ await navigator.share({files:[arq], text:texto+' https://bandoly.app/'}); return 'enviou'; }
+  }catch(e){ if(e && e.name==='AbortError') return 'desistiu'; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(arq); a.download = arq.name; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 5000); return 'baixou';
 }
 
 /* ---------- Ao abrir as abas ---------- */

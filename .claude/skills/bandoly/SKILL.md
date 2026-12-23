@@ -225,6 +225,15 @@ Desafios, Ouvido e Ritmo: `.sala` não tem caixa (`display:contents`); `.sala-ca
 - O melhor resultado da música inteira vai para `progress.melodies[id]`, como em Melodias, e `ganchosFim` avisa com `{tipo:'melodia', id, pct, inteira}`.
 - O palco tem `translate="no"`: todo texto daqui passa por `t()`.
 
+### Gravar e recital (js/gravar.js, js/recital.js, css/gravar.css)
+- **Gravar:** `gv.rec` é a gravação em andamento, `gv.lista` as guardadas. Áudio no IndexedDB `bandoly-gravacoes` (`gvLe/gvGuarda/gvApaga/gvApagaTudo`,
+  todas `function` para os testes trocarem: o navegador dos testes não abre o IndexedDB). Limite de 5 minutos (`GV_MAX`). A gravação da tela
+  sai do `master`; a do microfone pede som sem filtros. Não entra no backup nem na conta; "Apagar tudo" também a apaga.
+- **Recital:** `rec.ids` diferente de null = há um recital no palco. Outra música (`recConfere`) ou sair da aba encerra. `recFim(score)` devolve true quando
+  ele cuida do que vem depois. Música nova na estante entra sozinha nas escolhas (`recTodas` lê os cartões).
+- **Música nova pronta:** só com fonte escrita na `descrição:` e conferida nota por nota contra ela. Prenda minha veio de uma página digitalizada
+  de Mário de Andrade (1928): as alturas são claras, mas algumas figuras foram deduzidas da soma do compasso. Falta a conferência de um músico.
+
 ### Repertório (js/repertorio.js)
 - Melodias tem três telas (`repTela('estante'|'importar'|'estudo')`). `loadMelody`, `loadScale`, `#scaleOpen` e `openEditor` vão para o estudo;
   tocar na aba estando nela volta à estante. `[data-rep]`, `[data-mel]` e `[data-estudo]` são os botões delas.

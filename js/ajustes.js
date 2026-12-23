@@ -72,9 +72,9 @@ $('#backupImport').onclick=()=>{
   };
   i.click();
 };
-$('#backupReset').onclick=()=>{
-  if(!confirm(t('Apagar todo o progresso, as melodias criadas e as alterações no mapa? Isso não pode ser desfeito (a menos que você tenha um backup).'))) return;
-  appKeys().forEach(k=>localStorage.removeItem(k)); location.reload();
+$('#backupReset').onclick=async()=>{
+  if(!confirm(t('Apagar todo o progresso, as melodias criadas, as gravações de áudio e as alterações no mapa? Isso não pode ser desfeito. As gravações não entram no backup.'))) return;
+  try{ await gvApagaTudo(); }catch(e){} appKeys().forEach(k=>localStorage.removeItem(k)); location.reload();
 };
 
 // Acessibilidade: mensagens de retorno são anunciadas por leitores de tela

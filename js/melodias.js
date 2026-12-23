@@ -44,6 +44,44 @@ bpm: 90
 descrição: Tema da 9ª Sinfonia, transposto para Dó maior.
 Mi4 Mi4 Fá4 Sol4 | Sol4 Fá4 Mi4 Ré4 | Dó4 Dó4 Ré4 Mi4 | Mi4:4. Ré4:8 Ré4:2 |
 Mi4 Mi4 Fá4 Sol4 | Sol4 Fá4 Mi4 Ré4 | Dó4 Dó4 Ré4 Mi4 | Ré4:4. Dó4:8 Dó4:2`},
+// As cinco seguintes foram transcritas nota por nota; as quatro primeiras, dos arquivos em domínio público do projeto Mutopia
+{id:'noite-feliz', text:`título: Noite feliz
+mão: direita
+bpm: 60
+descrição: Franz Gruber, 1818, em domínio público. Transposta de Si♭ para Dó maior. Transcrita da edição Mutopia 1295.
+Sol4:8. Lá4:16 Sol4:8 Mi4:4. | Sol4:8. Lá4:16 Sol4:8 Mi4:4. | Ré5:4 Ré5:8 Si4:4. | Dó5:4 Dó5:8 Sol4:4. |
+Lá4:4 Lá4:8 Dó5:8. Si4:16 Lá4:8 | Sol4:8. Lá4:16 Sol4:8 Mi4:4. | Lá4:4 Lá4:8 Dó5:8. Si4:16 Lá4:8 | Sol4:8. Lá4:16 Sol4:8 Mi4:4. |
+Ré5:4 Ré5:8 Fá5:8. Ré5:16 Si4:8 | Dó5:4. Mi5:4. | Dó5:8. Sol4:16 Mi4:8 Sol4:8. Fá4:16 Ré4:8 | Dó4:2.`},
+{id:'minueto', text:`título: Minueto em Sol
+mão: direita
+bpm: 100
+descrição: Do caderno de Anna Magdalena Bach, de 1725, atribuído a Christian Petzold. Em domínio público. Primeira parte, sem os ornamentos, transcrita da edição Mutopia 75.
+Ré5:4 Sol4:8 Lá4:8 Si4:8 Dó5:8 | Ré5:4 Sol4:4 Sol4:4 | Mi5:4 Dó5:8 Ré5:8 Mi5:8 Fá#5:8 | Sol5:4 Sol4:4 Sol4:4 |
+Dó5:4 Ré5:8 Dó5:8 Si4:8 Lá4:8 | Si4:4 Dó5:8 Si4:8 Lá4:8 Sol4:8 | Fá#4:4 Sol4:8 Lá4:8 Si4:8 Sol4:8 | Lá4:2. |
+Ré5:4 Sol4:8 Lá4:8 Si4:8 Dó5:8 | Ré5:4 Sol4:4 Sol4:4 | Mi5:4 Dó5:8 Ré5:8 Mi5:8 Fá#5:8 | Sol5:4 Sol4:4 Sol4:4 |
+Dó5:4 Ré5:8 Dó5:8 Si4:8 Lá4:8 | Si4:4 Dó5:8 Si4:8 Lá4:8 Sol4:8 | Lá4:4 Si4:8 Lá4:8 Sol4:8 Fá#4:8 | Sol4:2.`},
+{id:'greensleeves', text:`título: Greensleeves
+mão: direita
+bpm: 100
+descrição: Melodia tradicional inglesa, em domínio público. Transcrita da edição Mutopia 109.
+Lá4:4 | Dó5:2 Ré5:4 | Mi5:4. Fá5:8 Mi5:4 | Ré5:2 Si4:4 | Sol4:4. Lá4:8 Si4:4 | Dó5:2 Lá4:4 | Lá4:4. Sol#4:8 Lá4:4 | Si4:2 Sol#4:4 | Mi4:2 Lá4:4 |
+Dó5:2 Ré5:4 | Mi5:4. Fá5:8 Mi5:4 | Ré5:2 Si4:4 | Sol4:4. Lá4:8 Si4:4 | Dó5:4. Si4:8 Lá4:4 | Sol#4:4. Fá#4:8 Sol#4:4 | Lá4:2. | Lá4:2. |
+Sol5:2. | Sol5:4. Fá5:8 Mi5:4 | Ré5:2 Si4:4 | Sol4:4. Lá4:8 Si4:4 | Dó5:2 Lá4:4 | Lá4:4. Sol#4:8 Lá4:4 | Si4:2 Sol#4:4 | Mi4:2. |
+Sol5:2. | Sol5:4. Fá5:8 Mi5:4 | Ré5:2 Si4:4 | Sol4:4. Lá4:8 Si4:4 | Dó5:4. Si4:8 Lá4:4 | Sol#4:4. Fá#4:8 Sol#4:4 | Lá4:2. | Lá4:2.`},
+{id:'elise', text:`título: Para Elisa
+mão: direita
+bpm: 60
+descrição: Beethoven, 1810, em domínio público. O tema, só com a mão direita, transcrito da edição Mutopia 931.
+Mi5:16 Ré#5:16 | Mi5:16 Ré#5:16 Mi5:16 Si4:16 Ré5:16 Dó5:16 | Lá4:8 p:16 Dó4:16 Mi4:16 Lá4:16 | Si4:8 p:16 Mi4:16 Sol#4:16 Si4:16 | Dó5:8 p:16 Mi4:16 Mi5:16 Ré#5:16 |
+Mi5:16 Ré#5:16 Mi5:16 Si4:16 Ré5:16 Dó5:16 | Lá4:8 p:16 Dó4:16 Mi4:16 Lá4:16 | Si4:8 p:16 Mi4:16 Dó5:16 Si4:16 | Lá4:4`},
+{id:'prenda-minha', text:`título: Prenda minha
+mão: direita
+bpm: 48
+descrição: Moda tradicional do Rio Grande do Sul, em domínio público. A parte cantada, transposta de Si para Dó maior, transcrita do Ensaio sobre música brasileira, de Mário de Andrade, 1928.
+Dó5:16 Dó5:16 Dó5:8. Dó5:16 Si4:16 Lá4:16 | Sol4:8. Sol4:16 Fá4:16 Mi4:16 Ré4:8. Ré4:16 Mi4:16 Mi4:16 | Sol4:4~ Sol4:16 Dó5:16 Sol4:4~ Sol4:16 Fá4:16 | Mi4:4
+Dó5:16 Dó5:16 Dó5:8. Dó5:16 Si4:16 Lá4:16 | Sol4:8. Sol4:16 Fá4:16 Mi4:16 Ré4:8. Ré4:16 Mi4:16 Mi4:16 | Sol4:4~ Sol4:16 Dó5:16 Sol4:4~ Sol4:16 Fá4:16 | Mi4:4. p:4 Mi4:16 Fá4:16 |
+Sol4:4~ Sol4:16 Lá4:16 Lá4:4~ Lá4:16 Sol4:16 | Fá4:8. Fá4:16 Fá4:16 Mi4:16 Ré4:8. Ré4:16 Ré4:16 Mi4:16 | Fá4:4~ Fá4:16 Fá4:16 Sol4:4~ Sol4:16 Fá4:16 | Mi4:4. p:4 Mi4:16 Fá4:16 |
+Sol4:4~ Sol4:16 Lá4:16 Lá4:4~ Lá4:16 Sol4:16 | Fá4:8. Fá4:16 Fá4:16 Mi4:16 Ré4:8. Ré4:16 Ré4:16 Mi4:16 | Fá4:4~ Fá4:16 Fá4:16 Sol4:4~ Sol4:16 Fá4:16 | Mi4:2`},
 {id:'esq-do', text:`título: Mão esquerda: escala de Dó maior
 mão: esquerda
 bpm: 72
@@ -317,7 +355,7 @@ function renderMelList(){
 $('#melSelect').onchange = e=>{ if(!e.target.value.startsWith('esc:')) loadMelody(e.target.value); };
 
 function loadMelody(id){
-  stopMelody(); tcFimFora(); rep.pior = false;
+  stopMelody(); tcFimFora(); rep.pior = false; recConfere(id);
   const src = allMelodies().find(x=>x.id===id) || allMelodies()[0];
   mel.g = -1; mel.pos = 0; mel.cur = repPreparar(src, true);
   $('#scaleCard').style.display='none'; $('#melEditor').style.display='none';

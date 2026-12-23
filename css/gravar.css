@@ -1,0 +1,69 @@
+/* ================== Gravar e se ouvir, e o recital ==================
+   js/gravar.js (o botão e a fita no céu, a janela) e js/recital.js (os três lugares na estante, o cartão). Entra depois de css/teclas.css. */
+
+/* gravando: a fita fica embaixo dos modos. O ponto é lilás: vermelho é só erro */
+.gv-fita{position:absolute;z-index:7;left:24px;top:76px;display:flex;align-items:center;gap:12px;padding:4px 4px 4px 16px;border-radius:12px;background:rgba(13,10,24,.8);color:var(--osso);font-size:17px;font-weight:600;font-variant-numeric:tabular-nums}
+.gv-fita[hidden]{display:none}
+.gv-fita i{width:12px;height:12px;border-radius:50%;background:var(--lavanda);animation:gvPulsa 1.6s ease-in-out infinite}
+.gv-fita .btn{min-height:44px;padding:4px 16px;border-radius:8px;font-size:15px}
+@keyframes gvPulsa{50%{opacity:.35}}
+.sem-mov .gv-fita i{animation:none}
+.grava #gvAbre{background:rgba(185,151,255,.3)}
+
+/* a janela */
+.gv-dlg{max-width:560px}
+.boas.janela.gv-dlg h2{text-align:left}
+.gv-dlg>p{margin:0;color:var(--cinza-2);font-size:15px;line-height:1.5}
+.gv-dlg .tc-seg{margin:24px 0 8px}
+.gv-grava{width:100%;min-height:52px;margin:16px 0 8px;font-size:17px}
+#gvBox h3{margin:24px 0 0;font-size:15px;font-weight:550;color:var(--cinza-2)}
+#gvBox>p{margin:16px 0 0;color:var(--cinza-2);font-size:15px;line-height:1.5}
+#gvBox ul{list-style:none;margin:8px 0 0;padding:0}
+.gv-lin{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--borda)}
+.gv-lin:first-child{border-top:0}
+.gv-lin>span{padding-left:8px}
+.gv-lin b{display:block;font-size:17px;font-weight:600;color:var(--osso);overflow-wrap:anywhere}
+.gv-lin small{font-size:15px;color:var(--cinza-2);font-variant-numeric:tabular-nums}
+.gv-lin i{position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--lavanda);transform:scaleX(0);transform-origin:left}
+.gv-lin .tc-red{background:rgba(255,255,255,.08)}
+.gv-lin .tc-red:hover{background:rgba(255,255,255,.18)}
+.gv-lin :is([data-gv=envia],[data-gv=apaga]){background:none}
+.gv-lin:is(.toca,.nova) [data-gv=toca]{background:rgba(185,151,255,.3)}
+.gv-duas{display:grid;gap:2px;width:100%;margin-top:16px;padding:12px 16px;border:0;border-radius:12px;background:rgba(185,151,255,.16);box-shadow:inset 0 0 0 1px rgba(185,151,255,.6);color:var(--osso);font:inherit;text-align:left;cursor:pointer}
+.gv-duas:hover{background:rgba(185,151,255,.26)}
+.gv-duas b{font-size:17px;font-weight:600}
+.gv-duas small{font-size:15px;color:var(--cinza-2)}
+
+/* a estante em dois grupos, e o recital */
+.rep-galeria h3{margin:32px 0 0;font-size:20px;font-weight:600;letter-spacing:-.02em;color:var(--osso)}
+.rep-galeria h3+.rep-prontas{margin-top:16px}
+.rec-lugares{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:24px 0;padding:0}
+.rec-lugares li{position:relative;display:grid;align-content:start;justify-items:start;gap:16px;height:208px;padding:16px;border-radius:20px;overflow:hidden;background:linear-gradient(#241b38,#4d3f78 60%,#a68fdc);color:var(--osso)}
+.rec-lugares li>b{position:relative;z-index:1;font-size:36px;font-weight:680;line-height:1;letter-spacing:-.04em}
+.rec-lugares li>small{position:absolute;right:16px;top:16px;font-size:17px;font-variant-numeric:tabular-nums}
+.rec-lugares .vazio{background:none;box-shadow:inset 0 0 0 2px var(--borda-2);color:var(--cinza-2)}
+.rec-vista,.rec-vista svg{position:absolute;inset:0;width:100%;height:100%;stroke:none}
+.rec-vista path{fill:#150f1a}
+.rec-lugares select{position:relative;width:100%;min-height:48px}
+#recComeca{min-height:52px;font-size:17px}
+#recBloco~.rep-abre{margin-top:80px}
+#recImg{display:block;width:100%;height:auto;margin:16px 0;border-radius:12px}
+
+@media (max-width:999px){
+  .gv-fita{left:8px;top:72px}
+  .tc-ceu.grava .tc-quem{padding-left:168px}
+  .tc-ceu.grava #tcSub{display:none}
+  .tc-ceu.grava #tcPag{display:none}
+  .tc-ceu:has(#tcFim:not([hidden])) .tc-quem{visibility:hidden} /* o painel já diz o nome, e em tela estreita ele cobriria o título */
+}
+@media (max-width:380px){
+  .tc-topo{gap:4px}
+  .tc-topo .tc-red{width:44px}
+}
+@media (max-width:700px){
+  #recBloco~.rep-abre{margin-top:56px}
+  .rec-lugares{grid-template-columns:minmax(0,1fr);gap:8px}
+  .rec-lugares li{grid-template-columns:32px minmax(0,1fr);align-items:center;align-content:center;height:88px}
+  .rec-lugares li:not(.vazio){padding-right:72px}
+  .rec-lugares li>small{top:50%;translate:0 -50%}
+}

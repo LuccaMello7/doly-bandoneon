@@ -9,7 +9,7 @@ se a ordem dos scripts ou as áreas mudarem no código, atualize aqui.
 
 O BanDoly é um site estático que vira app (PWA). Não tem build nem servidor próprio: o navegador baixa
 `index.html`, `css/` e `js/` do GitHub Pages, e o service worker guarda tudo para funcionar sem internet.
-O progresso mora no aparelho (`localStorage`). A conta no Supabase é opcional e só guarda uma cópia.
+O progresso mora no aparelho (`localStorage`), e as gravações de áudio também (IndexedDB). A conta no Supabase é opcional e só guarda uma cópia.
 
 ```mermaid
 flowchart LR
@@ -31,7 +31,7 @@ turmas usam o banco.
   Eles dividem o mesmo escopo global e rodam nesta ordem:
 
 <!--scripts-->
-`moldura, partida, goatcounter, base, i18n-textos, i18n, licoes-traducao, audio, teclado, movimento, navegacao, menus, fole, desafios, ritmo, atalhos, controles, melodias, musicxml, escalas, microfone, acordes, bandoneon, academia, partituras, rotina, licoes, ajustes, ouvido, gaucho, eco, qualnota, cascata, trilha, inicio, entrada, sessao, indice, professor, relatorio, teoria, contato, conta, turmas, repertorio, teclas, tocar, mapas, init`
+`moldura, partida, goatcounter, base, i18n-textos, i18n, licoes-traducao, audio, teclado, movimento, navegacao, menus, fole, desafios, ritmo, atalhos, controles, melodias, musicxml, escalas, microfone, acordes, bandoneon, academia, partituras, rotina, licoes, ajustes, ouvido, gaucho, eco, qualnota, cascata, trilha, inicio, entrada, sessao, indice, professor, relatorio, teoria, contato, conta, turmas, repertorio, teclas, tocar, gravar, recital, mapas, init`
 <!--/scripts-->
 
   Código que roda no carregamento só usa o que veio antes; dentro de funções, tudo já existe. `init.js` é o último.
@@ -70,6 +70,10 @@ turmas usam o banco.
   - `teclas.js` + `css/teclas.css`: o Livre para quem usa o teclado do computador (classe `tp-on` no `body`). Desenha o teclado no meio do palco e
     faz tocar uma música com as letras. O estado é `tp`; o som e os botões continuam em `fole.js` e `controles.js`, que perguntam o mapa a
     `tpMapaAgora()`. Em tela estreita, na tela cheia ou com o teclado do computador desligado, `tpLigado()` é falso e o Livre é o de `tocar.js`.
+  - `gravar.js` + `css/gravar.css`: gravar e se ouvir, em Livre e em Melodias. O estado é `gv`; o áudio fica num banco à parte (IndexedDB
+    `bandoly-gravacoes`, decisão 0008), fora do `store`, do backup e da conta.
+  - `recital.js` (estilo também em `css/gravar.css`): três músicas com 80% ou mais tocadas seguidas no palco de Melodias. O estado é `rec`; `loadMelody` chama
+    `recConfere` e o fim da música chama `recFim`. Cada recital fica em `progress.recitais`.
   - `css/listas.css`: o desenho comum de Ajustes, Meu estudo, Mandar tarefa, Relatórios e Turmas (`.tela-lista`: `.tl-lado` parado à esquerda, `.tl-grupo` e `.tl-lin` à direita).
   - `css/salas.css`: o desenho comum de Desafios, Ouvido e Ritmo (`.sala`: em cima, meio, faixa). O tamanho do teclado vem de `opcoesSala` (`teclado.js`).
   - `mapas.js` + `css/mapas.css`: a sala dos três mapas (notas, acordes, escalas). O estado é `mp` e `mpPinta()` redesenha tudo a partir dele.
@@ -122,6 +126,7 @@ Regras que valem para qualquer mudança. Quebrar uma delas é um defeito, mesmo 
 | Onde | O quê | Quem vê |
 |------|-------|---------|
 | Aparelho (`localStorage`) | tudo: progresso, músicas, ajustes, relatórios recebidos | só o aparelho |
+| Aparelho (IndexedDB `bandoly-gravacoes`) | o áudio que a pessoa gravou | só o aparelho, até a pessoa enviar uma gravação |
 | Supabase `progresso` | uma cópia do que o app guarda, menos o que é do aparelho (`NAO_SINCRONIZA`) | só a própria pessoa |
 | Supabase `turmas`, `turma_alunos` | nome escolhido pelo aluno, dias de prática, resultado da tarefa | o professor da turma |
 | Links `#tarefa=`, `#relatorio=` | o que a pessoa decidiu mandar | quem recebe o link |

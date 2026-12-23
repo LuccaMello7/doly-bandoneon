@@ -337,6 +337,7 @@ O script abre o app no Edge ou Chrome em modo invisível e roda `tests/testes.js
 - **Fonte:** *Nunito*, de Vernon Adams e Jacques Le Bailly (SIL Open Font License), guardada em `fontes/` para funcionar sem internet.
 - **Fotos e documentos de Doly Costa:** acervo particular.
 - **Som:** SoundFont *Bandoneon V2.5*, de **Jörg Bleymehl** (2016), gravado num bandoneon ELA de 1930, com edição GM de Mike77154. O autor permite o uso livre, inclusive em projetos de software. As gravações estão afinadas em Lá ≈ 443 Hz.
+- **Músicas para começar:** *Noite feliz* ([Mutopia 1295](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1295)), *Minueto em Sol* ([Mutopia 75](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=75)), *Greensleeves* ([Mutopia 109](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=109)) e o tema de *Para Elisa* ([Mutopia 931](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=931)), edições em domínio público; *Prenda minha*, do *Ensaio sobre música brasileira*, de Mário de Andrade (1928), [digitalizado pela BBM/USP](https://digital.bbm.usp.br/handle/bbm/7652).
 - **Mapa de botões (Rheinische 142):** transcrito dos diagramas de **Omar Caccia** (mão direita abrindo, mão esquerda fechando) e **Matías Gobbo** (mão direita fechando, mão esquerda abrindo). Se o seu instrumento tiver alguma diferença, ajuste em *Teclado → Mapa de botões → Editar layout*.
 
 ## Licença

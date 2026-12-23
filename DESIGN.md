@@ -439,6 +439,7 @@ Na maquete, mostre pelo menos o estado principal, o "antes de começar" e o celu
 - **O relevo** (`tcRelevo`, `tcVista`) é o retrato de uma música: colina alta é nota aguda, colina larga é nota longa. Serve de capa do cartão e de caminho no palco.
 - **Pauta vazia** é a imagem de música protegida: nome, autor, o que estudar antes, e nenhuma nota.
 - **"Deixar mais fácil"** mostra o antes e o depois em números (13 → 10 botões). Fica ao lado do tocador; com duas mãos ou em tela pequena, embaixo, porque o teclado precisa da largura.
+- **A estante tem dois grupos:** "Para começar" (as mais fáceis primeiro) e "Tangos e choro". Grupo novo só quando houver músicas para enchê-lo.
 - **Ritmo se marca em lilás** (chacarera). Azul e laranja continuam só do fole.
 
 ## Tocar no pampa (desde 2026-12-22)
@@ -466,6 +467,25 @@ Só para quem tem um teclado de computador e tela larga (`js/teclas.js`, `css/te
 - **O caminho de uma música:** com letras → sem letras → o pedaço difícil → no tempo. O painel do fim (`tcFimMostra`, o mesmo em Melodias) diz como foi e mostra até três próximos passos; o primeiro é o recomendado.
 - **O pedaço difícil** são as 8 notas seguidas com mais erros (em Melodias, os 4 compassos). O resto da música escurece, e ele se repete até sair sem erro. A nota errada fica vermelha na faixa e no céu.
 - **No tempo:** quatro batidas e o céu corre; a nota chega ao lugar da vez na hora de tocar. Foi bem abaixo de 1×? O app sugere subir a velocidade. Foi mal? Sugere descer.
+
+### Gravar e se ouvir (desde 2026-12-23)
+
+`js/gravar.js`, `css/gravar.css`. O botão fica na barra do palco, só em Livre e em Melodias.
+- **O ponto de gravação é lilás,** não vermelho: vermelho continua só para erro. Ele pulsa devagar, ao lado do tempo e de "Parar".
+- **A janela pergunta uma coisa só:** o meu bandoneon ou o que toco na tela. Uma frase explica a opção escolhida.
+- **Nada julga a gravação.** Não há nota nem porcentagem: a pessoa se ouve. "Antes e agora" toca a mais antiga e, em seguida, a mais nova.
+- **"O som fica só neste aparelho"** está sempre escrito na janela. Só sai quando a pessoa toca em enviar.
+- **Parar é um X, apagar é uma lixeira.** Os dois ficam na mesma linha e nunca usam o mesmo desenho.
+
+### O recital (desde 2026-12-23)
+
+`js/recital.js`. Fica na estante, depois das músicas prontas.
+- **Três lugares:** o vazio só tem contorno; o cheio mostra o relevo da música, como a capa do cartão dela.
+- **Abre com três músicas em 80% ou mais.** Antes disso a tela diz quantas faltam, sem cadeado.
+- **No palco, entre uma e outra, há uma pausa:** o painel chama a próxima e a pessoa começa quando quiser. A comemoração fica para o fim.
+- **O cartão** (1080 × 1080) tem o relevo das três músicas, uma coxilha atrás da outra. Mostra os nomes e a data, nunca a porcentagem.
+- **"Subir no palco" é osso,** porque o verde da estante é o de importar.
+- **Em tela estreita o painel do palco esconde o título,** que diria a mesma coisa por trás dele.
 
 **Mapas ou Tocar › Acordes?** Em Mapas se consulta (as duas direções, a roda dos tons); em Acordes se toca e se treina. Cada um tem um botão que leva ao outro no mesmo acorde.
 

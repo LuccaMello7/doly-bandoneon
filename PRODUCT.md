@@ -65,8 +65,11 @@ Quatro argumentos que o BanDoly sustenta e que devem aparecer sempre:
 - **Tocar:**
   - um palco só, "Tocar no pampa": o céu muda com o fole e uma faixa mostra quanto dura cada nota, em cinco velocidades;
   - Livre: o que se toca vira estrela, dá para ouvir de novo e guardar como música;
+  - gravar e se ouvir, em Livre e em Melodias: o bandoneon da pessoa pelo microfone, ou o que ela toca na tela, com "Antes e agora"; o som fica só no aparelho;
+  - treinar só o trecho difícil e tocar no tempo;
   - Melodias e escalas guiadas, com partitura;
-  - Repertório (Melodias): músicas em domínio público prontas, um importador só (MusicXML ou MIDI) e "Deixar mais fácil" (mão, tom, trecho e velocidade);
+  - recital: três músicas com 80% ou mais, tocadas seguidas, com um cartão para compartilhar no fim;
+  - Repertório (Melodias): músicas em domínio público prontas, das primeiras (Noite feliz, Prenda minha) aos tangos, um importador só (MusicXML ou MIDI) e "Deixar mais fácil" (mão, tom, trecho e velocidade);
   - acordes: formas nas duas mãos, sequência de quatro acordes e treino de cinco;
   - Bandoneon real: afinador e calibragem.
 - **Mapas:** uma área própria, com três mapas numa sala só (notas, acordes, escalas), nas duas mãos, com um piano que mostra a mesma nota. Tudo toca; os acordes e as escalas repetem e vão de 0,5× a 2×, para a pessoa tocar junto. As páginas abertas de cada acorde e escala levam ao mapa certo.

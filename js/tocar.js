@@ -25,13 +25,13 @@ function tcAtiva(){
 const tcOcupado = ()=>['#scaleCard','#melEditor'].some(s=>$(s).style.display!=='none');
 function tcAtualiza(){
   const v = tcAtiva(); document.body.classList.toggle('tc-on', !!v); $('#tcEstudo').hidden = tcOcupado();
-  if(!v){ tc.aba = null; tpAtualiza(); return; }
+  if(!v){ tc.aba = null; tpAtualiza(); gvPinta(); return; }
   if(tc.aba!==v){
     tc.aba = v; tcFimFora(); tcAjustes(false); $(`#v-${v} [data-tc-cabe]`).append($('#tcCeu'), $('#tcFaixa'));
     $$('#tcModos [data-go]').forEach(b=>{ const on = b.dataset.go===v; if(on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
     $('#tcFaixa').hidden = v==='microfone'; $('#tcPag').hidden = true; $('#tcFx').innerHTML = ''; $('#tcFx').classList.toggle('vai', v==='melodias');
   }
-  tpAtualiza(); tcMostraVel(); tcMede(); tcPinta();
+  tpAtualiza(); tcMostraVel(); tcMede(); tcPinta(); gvPinta();
 }
 ganchosAba.push((nova, antes)=>{ if(antes==='teclado' && nova!=='teclado') tcParaRep(); tcAtualiza(); });
 { const olha = new MutationObserver(tcAtualiza); ['#scaleCard','#melEditor'].forEach(s=>olha.observe($(s), {attributes:true, attributeFilter:['style']})); }
@@ -309,7 +309,7 @@ const TC_AUTOR = {}; $$('.rep-galeria .rep-mus').forEach(b=>{ TC_AUTOR[b.dataset
 function tcMel(){ // redesenha tudo: música nova, trecho, tom, idioma
   if(tc.aba!=='melodias' || !mel.cur) return;
   const m = mel.cur, volta = repVolta(), c = rep.cache, n = c ? c.barras.length-1 : 0, de = rep.tr*REP_BARRAS+1;
-  tcQuem(m.guide ? m.title.replace(/^[^:]+: /, '') : t(m.title), volta ? t('Repetindo os compassos {} a {}', de, Math.min(n, de+REP_BARRAS-1)) : m.semis ? t(repTomTxt()) : TC_AUTOR[m.id] ? t(TC_AUTOR[m.id]) : '');
+  tcQuem(m.guide ? m.title.replace(/^[^:]+: /, '') : t(m.title), rec.ids ? recTxt() : volta ? t('Repetindo os compassos {} a {}', de, Math.min(n, de+REP_BARRAS-1)) : m.semis ? t(repTomTxt()) : TC_AUTOR[m.id] ? t(TC_AUTOR[m.id]) : '');
   $('#tcPag').hidden = m.id!=='suipacha';
   const ns = m.groups.filter(g=>g.dir).flatMap(g=>g.idxs.map(i=>m.notes[i]).filter(x=>x.btn).map(x=>({t:g.t, d:x.beats, m:x.midi, dir:g.dir})));
   if(ns.length) tcFaixaPinta(ns, 0, m.totalBeats, {mini:ns.length>24 || innerWidth<1000, barras:m.guide || n>80 ? [] : c.barras.slice(1, -1), ag:mel.pos, volta}); else $('#tcFx').innerHTML = '';
@@ -350,11 +350,11 @@ $('#tcFx').addEventListener('click', e=>{
 $('#tcEu').onclick = ()=>tcMelToca('wait');
 $('#tcTrecho').onclick = ()=>repPoeTrecho(rep.tr>=0 ? -1 : Math.floor(repCompassoDe(mel.pos)/REP_BARRAS));
 $('#tcTom').onclick = ()=>{ rep.tom = !rep.tom; repRefaz(); };
-function tcChegou(erros){ if(tc.aba!=='melodias') return; const n = mel.cur.groups.filter(g=>g.dir).length;
+function tcChegou(erros){ if(tc.aba!=='melodias' || rec.ids) return; const n = mel.cur.groups.filter(g=>g.dir).length;
   tcQuem(t('Você chegou!'), t('{} passos', n)+', '+(erros ? t(plural(erros, '{} engano', '{} enganos'), erros) : t('nenhum engano'))); tcCadentes(); }
 // Fim da música em Melodias. Os erros ficaram em mel.ruins {momento: quantos}: o trecho com mais erros vira treino
 function tcMelFim(score, modo){
-  if(tc.aba!=='melodias') return; const c = rep.cache, n = c ? c.barras.length-1 : 0, conta = {}, acoes = [];
+  if(tc.aba!=='melodias' || recFim(score)) return; const c = rep.cache, n = c ? c.barras.length-1 : 0, conta = {}, acoes = [];
   if(!mel.cur.guide && rep.tr<0 && n>REP_BARRAS) for(const g in mel.ruins){ const k = Math.floor(repCompassoDe(mel.cur.groups[g].t)/REP_BARRAS); conta[k] = (conta[k] || 0)+mel.ruins[g]; }
   const pior = Object.keys(conta).map(Number).sort((a,b)=>conta[b]-conta[a] || a-b)[0];
   if(pior!=null) acoes.push([t('Treinar os compassos {} a {}', pior*REP_BARRAS+1, Math.min(n, (pior+1)*REP_BARRAS)), ()=>{ repPoeTrecho(pior); rep.pior = true; melComecar('wait'); }]);

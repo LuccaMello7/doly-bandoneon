@@ -294,6 +294,10 @@ function textosEmPortugues(){
   return [...achados];
 }
 async function percorrerApp(){
+  // Gravar e o recital: a janela com gravações e a estante com e sem músicas prontas
+  { const l = gvLe, m = state.progress.melodies, g = {mus:'livre', nome:'Tocar livre', quando:Date.now(), dur:65, fonte:'mic', tipo:'audio/webm', som:new ArrayBuffer(4)}; gvLe = async()=>{ gv.lista = [{...g, id:3}, {...g, id:2, fonte:'tela'}, {...g, id:1, mus:'ode', nome:'Ode à Alegria (Beethoven)'}]; };
+    go('teclado'); await gvAbre(); await esperar(); $('#gvFonte [data-f="mic"]').click(); await esperar(); $('#gvFonte [data-f="tela"]').click(); await esperar(); $('#gvDlg').close(); gv.lista = []; gvLista(); await esperar(); gvLe = l;
+    go('melodias'); for(const p of [{}, {ode:90, elise:85}, {ode:90, elise:85, minueto:100}]){ state.progress.melodies = p; repTela('estante'); recEstante(); await esperar(); } recComeca(['ode', 'elise', 'minueto']); await esperar(); recSai(); tcFimFora(); state.progress.melodies = m; repTela('estante'); }
   // Índice: cada prega com a sua prova, um caminho, uma busca com e sem resultado
   { go('indice'); for(let i=0;i<INDICE.length;i++){ indAbrir(i); await esperar(); }
     indEscolher(IND_MUSICAS[2]); await esperar();
@@ -957,6 +961,48 @@ teste('Melodias: no fim, treinar os compassos com mais erros e depois a música 
     fimToca('compassos 5 a 8'); igual([rep.tr, mel.running, rep.pior], [1, true, true]); let n = 0; while(mel.running && n++<40) passa(); ok(!$('#tcFim').hidden && $('#tcFimTxt').textContent.includes('sem erros'), 'limpo'); fimToca('inteira'); igual([rep.tr, mel.running], [-1, true]); stopMelody();
     ok($('#tcFim').hidden); melComecar('wait'); while(mel.running) passa(); ok(!fimAcoes().some(x=>x.includes('compassos')) && fimAcoes()[0]==='Agora no tempo', 'sem erros, o próximo é no tempo'); go('acordes'); ok($('#tcFim').hidden, 'outra aba, sem painel');
   } finally { stopMelody(); tcFimFora(); state.progress.melodies = JSON.parse(antes); state.progress.days = JSON.parse(dias); saveProgress(); $('#melMode').value = modo; loadMelody('cumparsita'); repTela('estante'); go('inicio'); }
+});
+/* ---------- Gravar e se ouvir (js/gravar.js) ---------- */
+teste('Gravar: guarda no aparelho, mostra só o que é da música, compara antes e agora e apaga', async () => {
+  // o navegador dos testes não abre o banco: aqui ele é uma lista (o de verdade é conferido à parte)
+  const banco = new Map(), [le, guarda, apagaG] = [gvLe, gvGuarda, gvApaga]; let seq = 0; gvLe = async()=>gv.lista = [...banco.values()].sort((x,y)=>y.quando-x.quando); gvGuarda = async g=>{ banco.set(++seq, {...g, id:seq}); return seq; }; gvApaga = async id=>{ banco.delete(id); };
+  const sim = window.confirm, base = {fonte:'tela', tipo:'audio/webm', som:new ArrayBuffer(8)}, tocou = [], toca = gvToca; window.confirm = ()=>true; try{
+    go('melodias'); loadMelody('ode'); ok(!$('#gvAbre').hidden, 'o botão aparece em Melodias'); const mus = 'ode', nome = mel.cur.title;
+    const a = await gvGuarda({...base, mus, nome, quando:1000, dur:12}), b = await gvGuarda({...base, mus, nome, quando:Date.now(), dur:9}), c = await gvGuarda({...base, mus:'zz<b>', nome:'<b>x</b>', quando:5, dur:70});
+    await gvAbre(); ok($('#gvDlg').open && $('#gvBox [data-gv=duas]'), 'duas da mesma música: dá para comparar'); ok($('#gvBox h3') && !$('#gvBox b b') && $(`#gvBox [data-id="${c}"] small`).textContent.includes('1:10'), 'as outras ficam embaixo, sem HTML do nome');
+    gvToca = f=>tocou.push(f.map(g=>g.id)); $('#gvBox [data-gv=duas]').click(); igual(tocou[0], [a, b], 'a mais antiga primeiro'); gvToca = toca;
+    $(`#gvBox [data-id="${b}"] [data-gv=apaga]`).click(); for(let i=0; i<40 && $(`#gvBox [data-id="${b}"]`); i++) await new Promise(r=>setTimeout(r, 25)); ok(!$(`#gvBox [data-id="${b}"]`) && !$('#gvBox [data-gv=duas]'), 'apagou');
+    igual([...banco.keys()], [a, c]);
+  } finally { gvToca = toca; window.confirm = sim; $('#gvDlg').close(); gvLe = le; gvGuarda = guarda; gvApaga = apagaG; gv.lista = []; repTela('estante'); go('inicio'); }
+});
+teste('Gravar: só em Livre e Melodias, a fita conta o tempo e sair do palco termina', async () => {
+  const pr = MediaRecorder, ent = gvEntrada, g0 = gvGuarda, pf = store.get('gvFonte', null), feitas = []; let parou = 0; try{
+    class Falso{ constructor(){ this.state = 'inactive'; this.mimeType = 'audio/webm'; } start(){ this.state = 'recording'; } stop(){ parou++; this.state = 'inactive'; this.ondataavailable({data:new Blob(['abc'])}); this.onstop(); } static isTypeSupported(){ return true; } }
+    window.MediaRecorder = Falso; gvEntrada = async f=>({stream:f, solta:()=>{ parou += 10; }}); gvGuarda = async g=>{ feitas.push(g); return 99; };
+    for(const v of ['acordes', 'microfone', 'inicio']){ go(v); ok($('#gvAbre').hidden, v + ': sem gravar'); } go('teclado'); ok(!$('#gvAbre').hidden);
+    store.set('gvFonte', 'tela'); await gvComeca(); ok(gv.rec && !$('#gvFita').hidden && $('#tcCeu').classList.contains('grava'), 'gravando'); gv.rec.t0 -= 65000; gvPinta(); igual($('#gvTempo').textContent, '1:05');
+    go('mapas'); await esperar(); await esperar(); ok(!gv.rec && $('#gvFita').hidden, 'terminou'); igual([parou, feitas.length, feitas[0].mus, feitas[0].fonte], [11, 1, 'livre', 'tela']); ok(!$('#gvDlg').open, 'fora do palco a janela não abre');
+    go('teclado'); await gvComeca(); gv.rec.t0 -= (GV_MAX+1)*1000; gvPinta(); await esperar(); ok(!gv.rec, 'para sozinha no limite');
+  } finally { window.MediaRecorder = pr; gvEntrada = ent; gvGuarda = g0; store.set('gvFonte', pf); $('#gvDlg').close(); go('inicio'); }
+});
+
+/* ---------- Recital (js/recital.js) ---------- */
+teste('Recital: três músicas prontas, na ordem escolhida, viram um recital guardado com cartão', async () => {
+  const P = state.progress, antes = JSON.stringify([P.melodies, P.days, P.recitais || null, P.insignias]), esc = store.get('recital', []), passa = ()=>{ let n = 0; while(mel.running && n++<300) pendingNotes().forEach(x=>melPress(x.btn, x.midi, x.dir)); }; try{
+    P.melodies = {ode:90, 'esc-do':100, elise:79}; store.set('recital', []); go('melodias'); repTela('estante'); ok($('#recComeca').hidden && /Faltam 2/.test($('#recSub').textContent), 'escala e 79% não contam'); igual($$('#recLugares .vazio').length, 2);
+    P.melodies = {ode:90, elise:82, minueto:85, estrelinha:80}; recEstante(); ok(!$('#recComeca').hidden); igual(recEscolha(), ['ode', 'minueto', 'elise'], 'os melhores resultados primeiro');
+    { const s = $('#recLugares [data-lugar="0"]'); s.value = 'elise'; s.dispatchEvent(new Event('change', {bubbles:true})); } igual(recEscolha(), ['elise', 'minueto', 'ode'], 'trocar de lugar');
+    $('#recComeca').click(); igual([mel.cur.id, rec.i], ['elise', 0]); ok(/1 de 3/.test($('#tcSub').textContent), $('#tcSub').textContent);
+    for(const id of ['elise', 'minueto', 'ode']){ igual(mel.cur.id, id); fimToca('Tocar a música'); passa(); } ok(!rec.ids && /completo/.test($('#tcFimTxt').textContent), 'fim'); igual(P.recitais[P.recitais.length-1].ids, ['elise', 'minueto', 'ode']); igual(P.recitais[P.recitais.length-1].pct, [100, 100, 100]);
+    ok(INSIGNIAS.find(x=>x.id==='recital').feito()); fimToca('cartão'); ok($('#recDlg').open && $('#recImg').src.startsWith('data:image/png'), 'o cartão'); $('#recDlg').close();
+    const n = P.recitais.length; recComeca(['elise', 'minueto', 'ode']); loadMelody('cumparsita'); ok(!rec.ids, 'abrir outra música encerra'); recComeca(['elise', 'minueto', 'ode']); go('mapas'); ok(!rec.ids && P.recitais.length===n, 'sair não guarda');
+  } finally { $('#recDlg').close(); recSai(); if(mel.running) stopMelody(); tcFimFora(); const [m, d, r, i] = JSON.parse(antes); Object.assign(P, {melodies:m, days:d, insignias:i}); if(r) P.recitais = r; else delete P.recitais; saveProgress(); store.set('recital', esc); loadMelody('cumparsita'); repTela('estante'); go('inicio'); }
+});
+teste('Músicas novas: compassos inteiros, tudo na mão direita, com fonte escrita', () => {
+  for(const [id, comp, notas] of [['noite-feliz', 3, 46], ['minueto', 3, 64], ['greensleeves', 3, 72], ['elise', 1.5, 35], ['prenda-minha', 3, 76]]){
+    const texto = melodiaPronta(id), m = repMonta(texto), b = repCompassos(texto), ns = m.notes.filter(n=>!n.rest); ok(ns.every(n=>n.btn && n.hand==='right'), id + ': toda nota tem botão'); igual(ns.length, notas, id);
+    for(let i=1; i<b.length-2; i++) igual(b[i+1]-b[i], comp, id + ', compasso ' + i); ok(/domínio público/.test(m.desc) && /ranscrit/.test(m.desc), id + ': fonte'); ok($(`.rep-galeria [data-mel="${id}"]`) && TC_AUTOR[id] && TP_MUSICAS.includes(id), id + ' na estante e nas letras');
+  }
 });
 teste('Teclas: a lista tem as prontas, as da pessoa e deixa de fora acordes grandes', () => comTeclas(async () => {
   const antes = store.get('melodies', []); store.set('melodies', [{id:'u1', text:'título: Minha <b>\nmão: direita\nbpm: 60\nDó4:4 Ré4:4'}, {id:'u2', text:'título: Cheia\nmão: direita\nbpm: 60\nDó4+Mi4+Sol4+Si4:4'}]);

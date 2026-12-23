@@ -18,7 +18,7 @@ const REP_BARRAS = 4; // compassos em cada trecho
 function repTela(v){
   const mudou = rep.tela!==v;
   repParar();
-  if(v!=='estudo'){ if(mel.running) stopMelody(); $('#scaleCard').style.display = 'none'; $('#melEditor').style.display = 'none'; }
+  if(v!=='estudo'){ recSai(); if(mel.running) stopMelody(); $('#scaleCard').style.display = 'none'; $('#melEditor').style.display = 'none'; }
   rep.tela = v;
   $('#repEstante').hidden = v!=='estante'; $('#repImportar').hidden = v!=='importar'; $('#repEstudo').hidden = v!=='estudo';
   if(currentView!=='melodias') return;
@@ -30,7 +30,7 @@ function repTela(v){
 // Entrar em Melodias volta à tela em que a pessoa estava; tocar em Melodias de novo volta à estante
 ganchosAba.push((nova, anterior)=>{
   if(nova==='melodias') repTela(anterior==='melodias' ? 'estante' : rep.tela);
-  else if(anterior==='melodias'){ repParar(); rep.paraAcademia = false; }
+  else if(anterior==='melodias'){ recSai(); repParar(); rep.paraAcademia = false; }
 });
 $('#v-melodias').addEventListener('click', e=>{
   const b = e.target.closest('[data-rep],[data-mel],[data-estudo]'); if(!b) return;
@@ -219,7 +219,7 @@ $('#repExemplo').onclick = ()=>repRecebe(new File([repXml(melodiaPronta('ode-dua
 
 /* ---------- A estante ---------- */
 function repEstante(){
-  const suas = minhasMusicas(); $('#repSuas').hidden = !suas.length;
+  recEstante(); const suas = minhasMusicas(); $('#repSuas').hidden = !suas.length;
   $('#repSuasLista').innerHTML = suas.map(m=>`<button type="button" class="rep-mus" data-mel="${escHtml(m.id)}"><span class="rep-vista" aria-hidden="true">${tcVista(repMonta(m.texto, {max:120}))}</span><span class="rep-mus-txt"><b>${escHtml(m.titulo)}</b><small>${escHtml(m.desc)}</small></span></button>`).join('');
   $$('.rep-pe').forEach(b=>{ b.textContent = noteName(+b.dataset.n); });
   if(rep.pronta) return; rep.pronta = true; // o que só muda com o mapa dos botões (onLayoutChange)
