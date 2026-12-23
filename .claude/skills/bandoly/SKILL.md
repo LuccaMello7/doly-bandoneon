@@ -313,8 +313,7 @@ Teclado novo no celular: `esticar` diz quanto as fileiras se afastam (`medidaTec
 
 - `doly-costa/`: a história do Doly, contada pela rolagem.
 - **Logo:** opção B (madrepérola sobre ameixa). Os ícones, o favicon e as imagens de compartilhar saem de
-  `python ferramentas/gerar_logo.py`, a partir de `icones/originais/` (os arquivos azul e dourado de antes).
-  Na aba do navegador e no topo vai a marca simples, `icones/marca.svg` (`gerar_logo.py --marca` refaz o PNG e o favicon).
+  `python ferramentas/gerar_logo.py`, a partir de `icones/originais/` (os arquivos azul e dourado de antes). O logo não muda sem o dono pedir.
 - `professores/`: página aberta para professores (pt é a fonte; es/en gerados). `professores/panfleto.pdf` e
   `icones/qr-professores.svg` saem de `python ferramentas/gerar_panfleto.py`.
 - `perguntas-frequentes/`: busca e categorias pelo script da página; o FAQPage (JSON-LD) fica fixo no `<head>`, entre

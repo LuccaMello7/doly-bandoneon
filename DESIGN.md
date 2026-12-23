@@ -367,9 +367,9 @@ O teclado Rheinische 142 inteiro, tocável. Cada mão é uma placa quase preta (
 Tudo some com Animações reduzidas (`sem-mov`) ou com o "reduzir movimento" do sistema.
 
 ### Logo
-O bandoneonista desenhado do logo original, repintado na paleta do app (escolha do dono, 2026-11-10): o traço em madrepérola (`#cdbf9c`), os claros em osso e o fundo ameixa com uma luz violeta no alto. O ícone do app leva só o desenho; o nome BanDoly vem ao lado da marca (no topo) ou embaixo do ícone (no celular), em Onest, com "Doly" em lavanda nas peças de divulgação. Os arquivos saem de `ferramentas/gerar_logo.py`; a versão azul e dourada fica em `icones/originais/`. Dívida: falta a versão em vetor do desenho, feita por um designer.
+O bandoneonista desenhado do logo original, repintado na paleta do app (escolha do dono, 2026-11-10): o traço em madrepérola (`#cdbf9c`), os claros em osso e o fundo ameixa com uma luz violeta no alto. O ícone do app e o do topo levam só o desenho; o nome BanDoly vem ao lado (no topo) ou embaixo (no celular), em Onest, com "Doly" em lavanda nas peças de divulgação. Os arquivos saem de `ferramentas/gerar_logo.py`; a versão azul e dourada fica em `icones/originais/`. Dívida: falta a versão em vetor do desenho, feita por um designer.
 
-**Tamanho pequeno pede marca simples** (desde 2026-12-22). Até uns 48px o desenho vira uma mancha; na aba do navegador e no topo do site entra só um bandoneon aberto (`icones/marca.svg`, com `python ferramentas/gerar_logo.py --marca` para o PNG do topo e o favicon). O desenho continua no ícone do app instalado, no cartão de instalar e nas imagens de compartilhar.
+**O logo é um só, em todo tamanho:** o desenho do Doly, também no topo do site e na aba do navegador (decisão do dono, 2026-12-22). Não trocar sem ele pedir.
 
 ### Aurora
 Três gradientes radiais (rosa `rgba(255,158,250,.34)`, violeta `rgba(107,19,245,.5)`, brasa `rgba(255,86,50,.3)`) desfocados em 28px, atrás do instrumento e só dele.

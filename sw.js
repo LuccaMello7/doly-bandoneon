@@ -1,7 +1,7 @@
 // Service worker: guarda o app no aparelho para funcionar offline.
 // Estratégia "rede primeiro": online sempre pega a versão mais nova; offline usa o cache.
 // Ao adicionar um arquivo novo ao index.html, inclua-o em ARQUIVOS (os testes conferem).
-const CACHE = 'bandoly-v107'; // mudar o nome apaga o cache antigo na ativação
+const CACHE = 'bandoly-v108'; // mudar o nome apaga o cache antigo na ativação
 // O som gravado (3,3 MB) tem um cache só dele, que não é refeito a cada versão do app. Ele não entra na instalação:
 // é guardado quando a pessoa toca pela primeira vez. Se o arquivo do som mudar, suba o número.
 const CACHE_SONS = 'bandoly-sons-1', SONS = 'sons/bandoneon.js';
@@ -65,7 +65,6 @@ const ARQUIVOS = [
   "js/gaucho.js",
   "js/eco.js",
   "js/qualnota.js",
-  "icones/marca.svg",
   "imagens/repetche/gaucho.webp",
   "imagens/repetche/rosto.webp",
   "js/cascata.js",
