@@ -12,7 +12,7 @@ body.ini-rolou:has(#v-inicio.active) header::before{background:rgba(29,20,34,.62
 .pp-mundo{z-index:0;overflow:hidden;--c1:#33244a;--c2:#7d4a66;--c3:#e0986c;--m1:#6e4350;--m2:#4a2e40;--est:0;--sx:41vw;--sy:42vh;--so:.92} /* sol e gaúcho já nascem no lugar da primeira cena (INI_CENAS.hoje): senão a página pula ao carregar */
 .pp-ceu{background:linear-gradient(var(--c1) 2%,var(--c2) 40%,var(--c3) 60%)}
 #iniEstrelas{opacity:var(--est)}
-.pp-mundo .pp-sol{inset:auto;left:var(--sx);top:var(--sy);width:15vmin;height:15vmin;margin:-7.5vmin;border-radius:50%;background:#ffe9c4;opacity:var(--so);box-shadow:0 0 12vmin 5vmin rgba(255,205,140,.42);transition:opacity .5s}
+.pp-mundo .pp-sol{inset:0 auto auto 0;transform:translate(var(--sx),var(--sy));width:15vmin;height:15vmin;margin:-7.5vmin;border-radius:50%;background:#ffe9c4;opacity:var(--so);box-shadow:0 0 12vmin 5vmin rgba(255,205,140,.42);transition:opacity .5s}
 .pp-mundo .pp-serra{top:auto;bottom:0}
 .pp-mundo .pp-serra.um{height:57%}.pp-serra.um path{fill:var(--m1)}
 .pp-mundo .pp-serra.dois{height:41%}.pp-serra.dois path{fill:var(--m2)}
