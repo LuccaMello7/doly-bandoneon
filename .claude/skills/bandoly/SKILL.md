@@ -152,21 +152,24 @@ Teclado novo no celular: `esticar` diz quanto as fileiras se afastam (`medidaTec
 - A música do dia vale com uma fase.
 - Partitura das Melodias: `staffCursor(g)` move a bolinha `#staffBola`, que pula em arco de nota em nota.
 
-### Tela Início: "Um dia no pampa" (js/inicio.js, css/inicio.css, prefixo pp-)
-- Uma paisagem presa na tela; cada cena é um `[data-cena]` e a hora, o lugar do gaúcho e a fala dela estão em `INI_CENAS`.
-  Cena nova: o HTML, uma linha em `INI_CENAS` e a tradução da fala. `iniAtualiza()` faz o resto na rolagem.
-- Dois estados na mesma seção: `.ini-so-novo` (sete cenas) e `.ini-so-volta` (classe `volta` em `#v-inicio`); o caminho serve aos dois.
+### Tela Início (js/inicio.js prefixo pp-, js/entrada.js prefixo ent-)
+- Duas páginas sobre a mesma paisagem (`#iniMundo`) e com um gaúcho só (`#iniGau`, que muda de lugar): `.ini-so-novo` é a apresentação
+  de quem chega (js/entrada.js, css/entrada.css); `.ini-so-volta` é a de quem já praticou (classe `volta` em `#v-inicio`).
+- Quem chega: `entrada.desenha(p)` desenha o filme em p (0 a 1), sem estado; os atos estão em `ATO`. Tudo o que muda na tela sai de p,
+  das medidas (`mede()`) e do mapa da pessoa. O título abre em `js/partida.js`, para não esperar os scripts.
+- As gravações: `PLAYWRIGHT=… node ferramentas/gravar_telas.js pt|es|en` e `python ferramentas/montar_telas.py`. Mudou o visual da lição,
+  da Academia, das Melodias, do RepeTCHÊ ou do relatório, grave de novo nos três idiomas.
+- Quem volta: cada cena é um `[data-cena]`; o lugar do gaúcho e a fala estão em `INI_CENAS`, e `iniAtualiza()` faz o resto na rolagem.
   `renderInicio(es, n, atual)`, chamada por `renderTrilha`, preenche o caminho (`INI_PARTES`), a semana e a saudação (`iniSaudar`).
-- `iniTeclado(id, mão, aoTocar)`: os três teclados (`iniOla1`, `iniEco1`, `iniLuz1`), com o mapa da pessoa. Os alvos são achados pela
-  nota (`acha(midi)`), nunca pelo número do botão. Espaço vira o fole só na primeira cena.
-- `iniDiz(frase, aviso)` mostra no balão; `iniFalaDepois(chave)` fala só depois que a nota acaba.
+- `<html class="novo">`: o topo mostra as partes da página no lugar do menu do app (`menuDeQuemChega()`, navegacao.js).
+- Um `id` vira variável global: não dê a um elemento o nome de um objeto do código (um `id="entrada"` quebrou a página).
 - O botão verde do topo (`#topoCta`) leva à próxima etapa e some enquanto o da tela está à vista.
 - O texto "O que você encontra", as notas técnicas e o crédito do som ficam em `<details class="ini-sobre">` no rodapé
   (fechado, mas no HTML para a busca). O aviso do professor fica no rodapé.
-- Regras de desenho: DESIGN.md, "Início: um dia no pampa"; produto: `PRODUCT.md`.
+- Regras de desenho: DESIGN.md, "Início: o bandoneon entra na sua tela"; produto: `PRODUCT.md`.
 
 ### Primeira visita e Praticar 5 minutos
-- Primeira visita: o primeiro minuto (`iniGuia`, inicio.js) vem antes; `abrirBoasVindas(aoPular)` (trilha.js) só abre
+- Primeira visita: a apresentação (js/entrada.js) vem antes; `abrirBoasVindas(aoPular)` (trilha.js) só abre
   no `#heroCta` de quem ainda não respondeu ou em Refazer. Nada abre sozinho.
 - `js/sessao.js`: `sessaoMontar()` escolhe três partes (`acadFracos()` na Academia com o exercício fora da lista
   `ACAD_SESSAO`; o próximo exercício do nível; uma fase do RepeTCHÊ do dia). O dia fica em `sessao`

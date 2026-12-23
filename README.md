@@ -86,7 +86,7 @@ O menu tem o **Início** e quatro áreas, cada uma com as suas abas no topo da t
 
 | Aba | Para que serve |
 |---|---|
-| **Início** | Um dia no pampa: o que é o app e o som do bandoneon, um teclado para tocar na hora, por onde começar, o caminho em lâmpadas e uma prova de cada área. Quem já praticou vê os 5 minutos de hoje e a próxima parada. |
+| **Início** | O bandoneon entra na sua tela: um filme conduzido pela rolagem mostra o que é o instrumento e como o app ensina, com gravações das telas, a história do nome e por onde começar. Quem já praticou vê os 5 minutos de hoje e a próxima parada. |
 | **Meu estudo** | O seu caminho de estudo, o "continue de onde parou", os recordes e a rotina do dia, com a sequência de dias praticados. |
 | **Lições** | 11 lições em tela cheia, uma ideia por vez, sempre com algo para mexer: puxar o fole, tocar um botão, achar um país no mapa, ouvir uma batida. O **Texto completo** abre em papel claro, com as notas que tocam no clique, e a letra tem três tamanhos. Assuntos: história, partes do instrumento, sistema bisonoro, fole e articulação, leitura nas duas claves, ritmos de tango, acordes, duas mãos e como ler uma partitura de tango. |
 | **Academia** | O botão certo **acende** no teclado, na cor do fole, e a luz enfraquece a cada acerto: primeiro **Com luz**, depois **Meia-luz**, até você tocar **No escuro**. Errou, a luz volta só naquele botão. Quando a aula está sabida, vem **No tempo**, com contagem, metrônomo e pontuação. As músicas são divididas em frases curtas. Um bandoneon desenhado abre e fecha com as notas, e tocar nele vira o fole. O teclado mostra só a mão que a aula usa, ou as duas lado a lado. São **6 níveis** (botões, sequências, independência dos dedos, fole, duas mãos e músicas), com todas as aulas à vista, e no fim vem um relatório com o que errou e o que treinar. No nível 7, **Minhas partituras**, você importa uma partitura (MusicXML ou MIDI) e o app transcreve cada nota para um botão, com a mão, o fole, a duração e as pausas; o botão **Transcrição** mostra a tabela nota a nota. |
@@ -230,6 +230,8 @@ js/                   um arquivo por parte do app, carregados em ordem pelo inde
   teclado.js          componente que desenha um teclado e trata os toques
   movimento.js        animações (cascata, anéis, confete), "reduzir movimento" e vibração
   navegacao.js        áreas e abas (go), barra de abas e progresso da tela Início
+  inicio.js           a paisagem do Início, o gaúcho e a página de quem volta
+  entrada.js          o Início de quem chega: o filme, as gravações das telas e o nome
   tocar.js            o palco da área Tocar: o céu, a faixa das notas, gravação do Livre e velocidades
   fole.js             aba Livre: simulação do fole e válvula
   desafios.js         Encontre a nota (com revisão inteligente) e Leitura na pauta

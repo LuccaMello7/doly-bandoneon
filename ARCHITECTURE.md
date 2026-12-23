@@ -31,7 +31,7 @@ turmas usam o banco.
   Eles dividem o mesmo escopo global e rodam nesta ordem:
 
 <!--scripts-->
-`moldura, partida, goatcounter, base, i18n-textos, i18n, licoes-traducao, audio, teclado, movimento, navegacao, menus, fole, desafios, ritmo, atalhos, controles, melodias, musicxml, escalas, microfone, acordes, bandoneon, academia, partituras, rotina, licoes, ajustes, ouvido, gaucho, eco, qualnota, cascata, trilha, inicio, sessao, indice, professor, relatorio, teoria, contato, conta, turmas, repertorio, tocar, init`
+`moldura, partida, goatcounter, base, i18n-textos, i18n, licoes-traducao, audio, teclado, movimento, navegacao, menus, fole, desafios, ritmo, atalhos, controles, melodias, musicxml, escalas, microfone, acordes, bandoneon, academia, partituras, rotina, licoes, ajustes, ouvido, gaucho, eco, qualnota, cascata, trilha, inicio, entrada, sessao, indice, professor, relatorio, teoria, contato, conta, turmas, repertorio, tocar, init`
 <!--/scripts-->
 
   Código que roda no carregamento só usa o que veio antes; dentro de funções, tudo já existe. `init.js` é o último.
@@ -69,9 +69,15 @@ turmas usam o banco.
   - `eco.js` + `gaucho.js` + `css/eco.css`: o RepeTCHÊ. `ecoFase()` diz em que momento o jogo está (sala, contagem, ouvir, vez, entre, fim)
     e o resto da tela segue; `criarGaucho(canvas)` desenha o personagem e só trabalha enquanto ele está à vista. A revisão das fases é
     `progress.ecoRev['música:fase'] = dia*10 + degrau`, como a das aulas.
-  - `inicio.js` + `css/inicio.css`: o Início, "Um dia no pampa". `INI_CENAS` diz a hora, o lugar do gaúcho e a fala de cada cena (`data-cena`);
-    `iniAtualiza()` roda no máximo uma vez por quadro, na rolagem, e só escreve variáveis na paisagem, no chão e nele, nunca na página toda.
-    `iniTeclado()` é um teclado leve de uma mão, fora de `allKeyboards`: `iniKb` entrega ao teclado do computador o da cena que está na tela.
+  - `inicio.js` + `css/inicio.css`: a paisagem do Início, o gaúcho e a página de quem volta (classe `volta` em `#v-inicio`). `INI_CENAS` diz o
+    lugar do gaúcho e a fala de cada cena (`data-cena`); `iniCeu(hora)` pinta a paisagem. Tudo roda no máximo uma vez por quadro, na rolagem
+    (`iniAgenda`), e só escreve variáveis na paisagem e nele, nunca na página toda.
+  - `entrada.js` + `css/entrada.css`: o Início de quem chega. A rolagem é o tempo de um filme: `entrada.desenha(p)` põe tudo no lugar para
+    p de 0 a 1, sem guardar estado entre um quadro e outro, e por isso funciona para a frente e para trás. `mede()` recalcula as posições
+    quando a tela muda. `entrada.teclado(mão)` entrega os botões do filme ao teclado do computador, quando eles estão prontos.
+    As gravações (`imagens/telas/<idioma>/`) são feitas por `ferramentas/gravar_telas.js` e `montar_telas.py` e só são baixadas quando aparecem.
+  - A classe `novo` no `<html>` (`js/moldura.js` antes do desenho, `menuDeQuemChega()` depois) troca o menu do app pelas partes da página
+    para quem nunca abriu uma área.
   - `cenas.js`: `criarPalco()`, a tela cheia das aulas (texto, caminho, lista, leitura), e `CN_PECAS`, o que se mexe em cada cena.
   - `cenas-mais.js`: o que as aulas têm por cima do palco: revisão espaçada, microfone, glossário, voz, trechos de música e pontes. Os
     dados (comentário de cada erro, palavras, trechos) ficam em `aulas-dados.js`. A revisão é `progress.revisao[id] = dia*10 + degrau`, um número

@@ -56,7 +56,7 @@ Quatro argumentos que o BanDoly sustenta e que devem aparecer sempre:
 
 **O que existe hoje:**
 
-- **Início:** um dia no pampa. Quem chega lê em uma frase o que é o bandoneon e o que é o app, pode ouvir um trecho, toca o primeiro minuto (um botão, o fole, quatro notas) antes de qualquer pergunta, escolhe por onde começar (nunca tocou, já toca, ensina) e experimenta cada área numa cena; quem volta vê os 5 minutos de hoje, a parada do caminho e as portas das áreas.
+- **Início:** o bandoneon entra na sua tela. Quem chega entende, rolando a página, o que é o site, o que é um bandoneon, por que um botão tem duas notas e como a luz ensina; pode ouvir e tocar, vê gravações das telas de verdade, conhece o Doly e escolhe por onde começar (nunca tocou, já toca, ensina); quem volta vê os 5 minutos de hoje, a parada do caminho e as portas das áreas.
 - **Aprender:**
   - Meu estudo: caminho, rotina diária, sequência de dias, recordes e conquistas;
   - Academia: 6 níveis em que o botão certo acende e a luz enfraquece a cada acerto (com luz, meia-luz, no escuro e no tempo), frase por frase, com um bandoneon desenhado que abre e fecha com as notas, e o nível 7 com as partituras do próprio aluno (MusicXML ou MIDI);

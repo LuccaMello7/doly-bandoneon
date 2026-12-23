@@ -82,7 +82,7 @@ function renderTrilha(){
   $('#trilhaSub').textContent = atual<0 ? 'Caminho completo! A Medalha Doly Costa é sua.' : `Próxima etapa: ${es[atual].t}`;
   $('#trilhaProg').textContent = `${n}/${es.length}`;
   // o botão principal da tela Início leva à próxima etapa
-  $('#heroCtaTxt').textContent = atual<0 ? 'Ver as suas conquistas' : !perfilAluno() && n===0 ? (store.get('guiaInicio', false) ? 'Montar o meu caminho' : 'Começar') : `${n===0?'Começar':'Continuar'}: ${es[atual].t}`;
+  $('#heroCtaTxt').textContent = atual<0 ? 'Ver as suas conquistas' : !perfilAluno() && n===0 ? 'Começar' : `${n===0?'Começar':'Continuar'}: ${es[atual].t}`;
   $('#trilhaCard').style.setProperty('--feito', es.length ? n/es.length : 0);
   if(typeof renderInicio==='function') renderInicio(es, n, atual); // Início (js/inicio.js)
   // fechado: as feitas mais recentes, a atual e as duas seguintes
@@ -110,7 +110,7 @@ $('#trilhaMais').onclick = ()=>{ trilhaAberta = !trilhaAberta; renderTrilha(); }
 $$('.doly-link').forEach(a=>a.addEventListener('click', ()=>marcar('doly')));
 
 /* ---------- As três perguntas, uma por vez ----------
-   Não abrem sozinhas: vêm depois do minuto guiado do Início, no Começar ou em Meu estudo → Refazer. */
+   Não abrem sozinhas: vêm no Começar, em "Nunca toquei" ou em Meu estudo → Refazer. */
 let bvPasso = 0, bvAoPular = null;
 function bvMostrar(i){
   bvPasso = i;

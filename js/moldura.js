@@ -7,7 +7,9 @@
   var eu = document.currentScript;
   if(eu && eu.hasAttribute('data-app')) try{
     var p = JSON.parse(localStorage.getItem('bandoneon.progress') || '{}'), l = JSON.parse(localStorage.getItem('bandoneon.lang') || 'null'), h = document.documentElement;
-    if(location.hash.length>1 || Object.keys(p.days || {}).length || Object.keys(p.lessons || {}).length || (l && h.lang.slice(0, 2)!==l)) h.classList.add('espera');
+    // quem nunca abriu uma área do app vê no topo as partes da apresentação (js/navegacao.js, menuDeQuemChega)
+    if(!Object.keys(JSON.parse(localStorage.getItem('bandoneon.ultimaAba') || '{}')).length) h.classList.add('novo');
+    if(location.hash.length>1 || Object.keys(p.days || {}).length || Object.keys(p.lessons || {}).length || (l && h.lang.slice(0, 2)!==l)) { h.classList.add('espera'); h.classList.remove('novo'); }
   }catch(e){}
   if(window.top === window.self || location.protocol === 'file:') return;
   var mesmo = false;

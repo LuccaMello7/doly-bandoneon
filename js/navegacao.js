@@ -31,7 +31,7 @@ function go(v){
   });
   $$('main>section').forEach(s=>s.classList.toggle('active',s.id==='v-'+v));
   construirPendentes(); // teclados desta aba que ainda não foram desenhados
-  moverIndicador();
+  menuDeQuemChega(); moverIndicador();
   if(v!=='ritmo' && rh.playing) toggleRhythm();
   if(v!=='melodias' && mel.running) stopMelody();
   if(v!=='academia' && (acad.rodando || acad.demo)) acadParar();
@@ -41,6 +41,9 @@ function go(v){
   window.scrollTo(0,0);
   if(conquistas) requestAnimationFrame(()=>$('#conquistas').scrollIntoView({block:'start', behavior: movReduzido() ? 'auto' : 'smooth'}));
 }
+// Quem chega pela primeira vez vê no topo as partes da página (#entNav), e não o menu das áreas, que ainda não lhe diz nada. Abriu
+// qualquer área, o menu do app aparece e fica. js/moldura.js já põe a classe "novo" antes do primeiro desenho.
+function menuDeQuemChega(){ document.documentElement.classList.toggle('novo', currentView==='inicio' && !Object.keys(ultimaAba).length && !$('#v-inicio').classList.contains('volta')); }
 // O fundo dourado da área ativa desliza até o botão tocado
 function moverIndicador(){
   const b=$('#nav [data-area].active'), ind=$('#navInd'); if(!ind) return;

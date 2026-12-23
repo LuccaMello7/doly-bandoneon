@@ -1523,9 +1523,16 @@ teste('Qual é a nota: quatro alternativas, dica em três passos, resposta, onda
   if(antes==='null') delete state.progress.qualnota; else state.progress.qualnota = JSON.parse(antes);
   saveProgress(); await esperar(); go('inicio');
 });
+// Põe o app como na primeira visita, no Início, e devolve a função que desfaz
+function comoQuemChega(){
+  const p0 = store.get('perfilAluno', null), prog = JSON.stringify(state.progress);
+  store.set('perfilAluno', null); for(const k in state.progress) state.progress[k] = state.progress[k] && typeof state.progress[k]==='object' ? {} : null;
+  go('inicio'); renderTrilha(); entrada.anda(true);
+  return ()=>{ store.set('perfilAluno', p0); state.progress = JSON.parse(prog); saveProgress(); go('inicio'); renderTrilha(); };
+}
 teste('Movimento: anel no toque e mapa de botões', async () => {
-  go('inicio'); const id = iniOla1.acha(67);
-  iniOla1.tocar(id); if(!movReduzido()) ok(iniOla1.botao(id).querySelector('.anel-toque'), 'o botão tocado solta um anel'); iniOla1.soltar(id);
+  go('teclado'); const k = tecladoVisivel('right'), id = state.layout.right[0].id;
+  k.tocar(id); if(!movReduzido()) ok(k.el.querySelector('.anel-toque'), 'o botão tocado solta um anel'); k.soltar(id);
   // Conquistas: o mapa tem um círculo por botão e conta os treinados
   const antes = JSON.stringify(state.progress.btnStats || {});
   state.progress.btnStats[statKey('right', state.layout.right[0].id, 'open')] = {ok:3, err:1};
@@ -1536,34 +1543,34 @@ teste('Movimento: anel no toque e mapa de botões', async () => {
   // trocar de aba não quebra com o deslize
   go('teclado'); go('inicio');
 });
-teste('Início: o primeiro minuto ensina o bisonoro e termina com quatro notas da Ode', () => {
-  go('inicio'); const g0 = store.get('guiaInicio', false), toca = id => { iniOla1.tocar(id); iniOla1.soltar(id); }, passos = () => $$('#iniPassos .ok').length;
-  store.set('guiaInicio', false); iniGuiaComeca(); const alvo = iniGuia.alvo, b = state.layout.right.find(x=>x.id===alvo);
-  ok(b.open!==b.close && iniOla1.botao(alvo).classList.contains('alvo'), 'acende um botão que dá duas notas');
-  toca(iniOla1.acha(79)); igual(iniGuia.passo, 0, 'outro botão não avança');
-  toca(alvo); igual(iniGuia.passo, 1, 'tocou o aceso'); ok($('#iniFole').classList.contains('chama'), 'o fole chama');
-  toca(alvo); igual(iniGuia.passo, 1, 'sem trocar o fole não avança');
-  $('#iniFole').click(); igual(iniOla1.dir, 'close'); ok(iniOla1.botao(alvo).classList.contains('alvo'), 'o mesmo botão acende de novo');
-  toca(alvo); igual(iniGuia.passo, 2, 'ouviu a outra nota'); ok(store.get('guiaInicio', false), 'fica registrado');
-  iniTrocaFole(); igual(iniQuatro().map(n=>n.midi).join(), '64,64,65,67', 'Mi, Mi, Fá, Sol');
-  iniQuatro().forEach(n=>toca(n.id)); igual(iniGuia.passo, 3); igual(passos(), 3, 'os três passos feitos'); ok($('#iniBalao').textContent.length > 5, 'o gaúcho comenta');
-  // segurar o botão e trocar o fole também vale
-  iniGuiaComeca(); iniOla1.tocar(alvo); iniTrocaFole(); igual(iniGuia.passo, 2, 'segurando e trocando o fole'); iniOla1.soltar(alvo);
-  store.set('guiaInicio', g0); iniGuiaComeca(); renderTrilha();
+teste('Início: o filme mostra as duas notas do botão, leva os 71 para a tela e ensina com a luz', () => {
+  const volta = comoQuemChega(); go('teclado'); go('inicio'); entrada.mede();
+  igual(entrada.botoes.length, state.layout.left.length + state.layout.right.length, 'um botão por botão do instrumento');
+  const meu = entrada.meu, vivos = () => entrada.botoes.filter(b=>+b.el.style.opacity>0).length, fala = () => $$('#entPalco .ent-fala').findIndex(f=>f.classList.contains('on'));
+  ok(meu.open!==meu.close, 'o botão gigante dá duas notas');
+  entrada.desenha(.15); igual(fala(), 0); igual(vivos(), 0, 'primeiro, só o instrumento'); ok($('#entRotFole').classList.contains('on'), 'com as partes escritas');
+  entrada.desenha(.3); igual(fala(), 1); igual(vivos(), 1); igual(meu.el.textContent, noteName(meu.open)); ok($('#entSentido').textContent.includes(t('abrindo')));
+  entrada.desenha(.42); igual(meu.el.textContent, noteName(meu.close), 'fechou o fole: outra nota'); ok($('#entSentido').textContent.includes(t('fechando')));
+  entrada.desenha(.66); igual(vivos(), entrada.botoes.length, 'todos na tela'); ok(entrada.botoes.every(b=>/\d$/.test(b.el.textContent)), 'todo botão mostra o nome da nota');
+  const luz = () => $$('#entLuzes li').findIndex(l=>l.classList.contains('on'));
+  entrada.desenha(.75); igual(luz(), 0, 'com luz'); ok($('.ent-bt.aceso'), 'o botão certo acende'); entrada.desenha(.98); igual(luz(), 2, 'no escuro'); ok($('#entPalco').classList.contains('escuro'));
+  igual(entrada.notas.slice(0, 4).map(n=>n.midi).join(), '64,64,65,67', 'Mi, Mi, Fá, Sol'); ok(entrada.notas.every(n=>n.b && n.b[n.dir]===n.midi), 'cada nota no seu botão e no seu fole');
+  // tocar: aceso enquanto segura, e nada fica soando ao sair da aba
+  entrada.tocar(meu.id, 'right'); ok(meu.el.classList.contains('meu'), 'aceso enquanto toca'); entrada.soltar(meu.id, 'right'); ok(!meu.el.classList.contains('meu'), 'soltou');
+  entrada.tocar(meu.id, 'right'); go('teclado'); ok(!meu.el.classList.contains('meu'), 'saiu da aba: soltou');
+  volta();
 });
-teste('Primeira visita: toca primeiro, e as perguntas só abrem no botão verde', async () => {
-  go('inicio'); const p0 = store.get('perfilAluno', null), g0 = store.get('guiaInicio', false), prog = JSON.stringify(state.progress);
-  store.set('perfilAluno', null); store.set('guiaInicio', false); state.progress.lessons = {}; state.progress.marcos = {}; state.progress.days = {}; renderTrilha();
-  const feitas = etapasDoAluno().filter(e=>e.feito()).length; iniGuiaComeca();
-  ok(!$('#boasVindas').open, 'as perguntas não abrem sozinhas');
-  if(!feitas) igual($('#heroCtaTxt').textContent, 'Começar'); ok($('#iniToqueAcoes').hidden, 'na cena do teclado, o botão verde só chega depois das duas notas');
-  iniOla1.tocar(iniGuia.alvo); iniOla1.soltar(iniGuia.alvo); go('teclado'); go('inicio'); igual(iniGuia.passo, 1, 'foi a outra aba e voltou: o passo continua');
-  iniTrocaFole(); iniOla1.tocar(iniGuia.alvo); iniOla1.soltar(iniGuia.alvo); igual(iniGuia.passo, 2);
-  if(!feitas){ igual([$('#heroCtaTxt').textContent, $('#iniToqueTxt').textContent, $('#iniToqueAcoes').hidden].join(), 'Montar o meu caminho,Montar o meu caminho,false', 'tocou: o convite para montar o caminho');
-    $('#iniToqueCta').click(); ok($('#boasVindas').open, 'aí sim as três perguntas');
-    $('#bvPular').click(); await new Promise(r=>setTimeout(r,60)); ok(store.get('perfilAluno').pulou && currentView !== 'inicio', 'pulou: vai para a primeira etapa'); }
+teste('Primeira visita: as perguntas só abrem no botão verde, e o topo mostra as partes da página', async () => {
+  const volta = comoQuemChega(), ua = {...ultimaAba}, html = document.documentElement, esvazia = ()=>Object.keys(ultimaAba).forEach(k=>{ delete ultimaAba[k]; });
+  ok(!$('#boasVindas').open, 'as perguntas não abrem sozinhas'); igual($('#heroCtaTxt').textContent, 'Começar');
+  esvazia(); menuDeQuemChega();
+  ok(html.classList.contains('novo') && getComputedStyle($('#nav')).display==='none', 'quem chega não vê o menu do app');
+  igual($$('#entNav a').filter(a=>!$(a.getAttribute('href'))).length, 0, 'cada parte do topo existe na página');
+  $('#heroCta').click(); ok($('#boasVindas').open, 'o verde abre as três perguntas');
+  $('#bvPular').click(); await new Promise(r=>setTimeout(r,60)); ok(store.get('perfilAluno').pulou && currentView!=='inicio', 'pulou: vai para a primeira etapa');
+  ok(!html.classList.contains('novo'), 'entrou no app: o menu aparece'); go('inicio'); ok(!html.classList.contains('novo') && getComputedStyle($('#nav')).display!=='none', 'e continua ao voltar ao Início');
   if($('#boasVindas').open) $('#boasVindas').close();
-  store.set('perfilAluno', p0); store.set('guiaInicio', g0); state.progress = JSON.parse(prog); saveProgress(); go('inicio'); iniGuiaComeca(); renderTrilha();
+  esvazia(); Object.assign(ultimaAba, ua); store.set('ultimaAba', ultimaAba); volta();
 });
 teste('Funil: cada passo conta uma vez por aparelho, e quem já usava o app fica de fora', () => {
   const f0 = funil, g0 = window.goatcounter, idos = [];
@@ -1606,7 +1613,7 @@ teste('Praticar 5 minutos: três partes seguidas, dá para sair e continuar, e o
 teste('Início de quem volta: a semana em lâmpadas, a parada, as portas e um botão verde só', async () => {
   const d0 = state.progress.days, d1 = new Date(); d1.setDate(d1.getDate()-1);
   state.progress.days = {[dayKey()]:{fole:true}, [dayKey(d1)]:{fole:true}, '2026-01-01':{a:1}, '2026-01-02':{a:1}, '2026-01-03':{a:1}}; go('teclado'); go('inicio'); renderProgress();
-  ok($('#v-inicio').classList.contains('volta') && !$('.pp-ola').offsetParent && $('.pp-hoje').offsetParent, 'praticou: some a apresentação');
+  ok($('#v-inicio').classList.contains('volta') && !$('.ent').offsetParent && $('.pp-hoje').offsetParent, 'praticou: some a apresentação');
   igual($$('#iniSemana i').length, 7); ok($('#iniSemana i:last-child').classList.contains('on') && $$('#iniSemana i.on').length===2, 'uma lâmpada acesa por dia praticado');
   igual(recordeDias(), 3, 'a maior sequência de dias seguidos'); ok(/3/.test($('#iniRecorde').textContent), 'o recorde aparece quando há um a alcançar');
   igual($$('.pp-portas a').length, 4, 'quatro portas'); ok($$('.pp-portas a').every(a=>a.getAttribute('href').length>1), 'todas são links de verdade');
@@ -1620,44 +1627,33 @@ teste('Início de quem volta: a semana em lâmpadas, a parada, as portas e um bo
   scrollTo(0, 0); topo.style.transition = ''; document.documentElement.style.scrollBehavior = rolagem;
   state.progress.days = d0; renderProgress(); go('inicio');
 });
-teste('Início: quem chega vê a apresentação, e o caminho tem uma lâmpada por parada', () => {
-  go('inicio'); const dias = state.progress.days, sec = $('#v-inicio'); state.progress.days = {}; renderProgress();
-  const es = etapasDoAluno(), n = es.filter(e=>e.feito()).length;
-  igual(sec.classList.contains('volta'), n>0, 'sem prática: apresentação');
-  if(!n) ok($('.pp-ola').offsetParent && !$('.pp-hoje').offsetParent && !$('.pp-portas').offsetParent, 'só as cenas de quem chega');
-  const ls = $$('#iniParadas .pp-lamp'); igual(ls.length, es.length, 'uma lâmpada por parada'); igual($$('#iniParadas .acesa').length, n, 'acesas: as feitas');
-  igual($$('#iniParadas h3').length, 4, 'quatro partes');
+teste('Início: quem chega vê a apresentação; quem volta, o caminho com uma lâmpada por parada', () => {
+  const volta = comoQuemChega(), sec = $('#v-inicio'); ok(!sec.classList.contains('volta') && $('.ent-abre').offsetParent && !$('.pp-hoje').offsetParent && !$('.pp-portas').offsetParent && !$('.pp-caminho').offsetParent, 'só a apresentação');
+  ok($('#entGau').contains($('#iniGau')) || $('#entGauFim').contains($('#iniGau')), 'o gaúcho está nela');
+  state.progress.days = {[dayKey()]:{fole:true}}; renderProgress(); ok(sec.classList.contains('volta') && !$('.ent').offsetParent, 'praticou: some a apresentação');
+  const es = etapasDoAluno(), n = es.filter(e=>e.feito()).length, ls = $$('#iniParadas .pp-lamp'); igual(ls.length, es.length, 'uma lâmpada por parada'); igual($$('#iniParadas .acesa').length, n, 'acesas: as feitas');
+  igual($$('#iniParadas h3').length, 4, 'quatro partes'); iniAtualiza(); ok(!$('.ent').contains($('#iniGau')), 'o gaúcho veio junto');
   ls[es.length-1].click(); ok($('#iniParadaTit').textContent.startsWith(es.length + '.') && ls[es.length-1].getAttribute('aria-pressed')==='true', 'tocar numa lâmpada mostra a parada');
-  igual($('#iniParadaBt').hidden, !es[es.length-1].feito(), 'parada futura não tem botão'); renderTrilha();
-  state.progress.days = dias; renderProgress();
+  igual($('#iniParadaBt').hidden, !es[es.length-1].feito(), 'parada futura não tem botão'); volta();
 });
 teste('Início: a abertura diz o que é, deixa ouvir e leva cada um ao seu lugar', async () => {
-  go('inicio');
-  const p0 = store.get('perfilAluno', null), prog = JSON.stringify(state.progress);
-  store.set('perfilAluno', null);
-  state.progress.lessons = {}; state.progress.marcos = {}; state.progress.days = {};
-  renderTrilha();
-  const txt = $('.pp-ola').textContent;
-  ok(/bandoneon/.test($('.pp-ola h1').textContent), 'o título diz o instrumento');
-  ok(/fole e botões/.test(txt) && /tango/.test(txt) && /Gratuito/.test(txt), 'explica o instrumento e o app');
-  igual($$('.pp-tem li').length, 3);
-  ok(!$('.pp-ola .pp-k'), 'o teclado fica para a cena seguinte');
+  const volta = comoQuemChega(), txt = $('.ent-abre').textContent;
+  ok(/bandoneon/.test($('.ent h1').textContent), 'o título diz o instrumento'); igual($$('#v-inicio h1').length, 1, 'um título só');
+  ok(/site gratuito/.test(txt) && /tango/.test(txt) && /Sem cadastro/.test(txt), 'explica o que é, sem custo e sem cadastro');
   const c = iniCump();
-  igual(c.reduce((s, n)=>s + n.beats, 0), 8, 'o trecho tem oito tempos');
-  igual(c.filter(n=>!n.rest).slice(0, 4).map(n=>n.midi).join(), '62,72,69,66', 'La Cumparsita, do repertório');
+  igual(c.reduce((s, n)=>s + n.beats, 0), 8, 'o trecho tem oito tempos'); igual(c.filter(n=>!n.rest).slice(0, 4).map(n=>n.midi).join(), '62,72,69,66', 'La Cumparsita, do repertório');
   ok(c.every(n=>n.rest || n.dir), 'o gaúcho sabe para que lado vai o fole');
-  $('#iniOuvir1').click();
-  ok(iniToca.tocando && $('#iniOuvir1').textContent.trim()!=='Ouvir o bandoneon', 'tocando');
-  $('#iniOuvir1').click();
-  ok(!iniToca.tocando && $('#iniTrecho').hidden, 'parou');
-  igual($('#iniOuvir1').textContent.trim(), 'Ouvir o bandoneon');
-  igual($$('.pp-ops a').map(a=>a.dataset.go).join(), 'melodias,professor');
-  if(!etapasDoAluno().some(e=>e.feito())){
-    $('#iniNunca').click();
-    ok($('#boasVindas').open && bvPasso===1 && $('#bvForm [name="exp"]:checked').value==='nunca', 'Nunca toquei já responde a primeira pergunta');
-    $('#boasVindas').close();
-  }
-  store.set('perfilAluno', p0); state.progress = JSON.parse(prog); saveProgress(); renderTrilha();
+  $('#entOuvir').click(); ok(entrada.tocando && $('#entOuvir').textContent!=='Ouvir o bandoneon', 'tocando');
+  $('#entOuvir').click(); ok(!entrada.tocando && $('#entTrecho').hidden, 'parou'); igual($('#entOuvir').textContent, 'Ouvir o bandoneon');
+  igual($$('.ent-ops a').map(a=>a.dataset.go).join(), 'melodias,professor');
+  $('#iniNunca').click(); ok($('#boasVindas').open && bvPasso===1 && $('#bvForm [name="exp"]:checked').value==='nunca', 'Nunca toquei já responde a primeira pergunta'); $('#boasVindas').close();
+  volta();
+});
+teste('Início: as gravações das telas trocam na escolha, uma por vez, no idioma da página', () => {
+  const volta = comoQuemChega(), abas = $$('#entAbas .ent-aba'); entrada.mostra(0); abas[3].click();
+  igual(entrada.qual, 3); igual($$('#entFone video').length, abas.length); igual($$('#entFone video.on').length, 1); ok($('#entFone video.on').src.endsWith('imagens/telas/pt/eco.mp4'), 'a do RepeTCHÊ');
+  igual(abas.map(b=>b.getAttribute('aria-pressed')).join(), 'false,false,false,true,false'); ok($('#entFone video.on').getAttribute('aria-label').includes('RepeTCHÊ'), 'quem não vê sabe qual é');
+  volta();
 });
 teste('Partida: os scripts do app só entram depois da página e do CSS, na ordem do index.html', () => {
   const quer = $$('script[type="text/depois"]').map(s=>s.src);
@@ -1665,37 +1661,6 @@ teste('Partida: os scripts do app só entram depois da página e do CSS, na orde
   ok(quer.length > 40 && quer[0].endsWith('js/base.js'), 'todos esperam');
   igual(veio.join(), quer.join(), 'na mesma ordem');
   ok($('script[data-app]'), 'a página marca o app para js/moldura.js');
-});
-teste('Início: os teclados tocam, trocam o fole e o teclado do computador toca o da cena', () => {
-  const d0 = state.progress.days, st = JSON.stringify(state.progress); state.progress.days = {}; state.progress.lessons = {}; state.progress.marcos = {}; go('teclado'); go('inicio'); renderTrilha(); scrollTo(0, 0); iniOnde.cena = null; iniAtualiza();
-  igual($$('#iniKbOla .pp-k').length, state.layout.right.length); igual($$('#iniKbLuz .pp-k').length, state.layout.left.length);
-  ok($$('.pp-k').every(k=>/\d$/.test(k.textContent)), 'todo botão mostra o nome da nota');
-  const b = state.layout.right.find(x=>x.open!==x.close), el = iniOla1.botao(b.id); iniOla1.fole('open');
-  iniOla1.tocar(b.id); ok(el.classList.contains('toca') && iniOla1.ativos.has(b.id), 'aceso enquanto toca');
-  iniOla1.fole('close'); ok(iniOla1.ativos.has(b.id) && iniOla1.midi(b.id)===b.close, 'a nota segurada passa para o outro lado'); iniOla1.soltar(b.id); ok(!el.classList.contains('toca'), 'soltou');
-  iniOla1.rotula(false); igual(el.textContent, noteName(b.close), 'fechando: nome da nota fechando'); iniOla1.fole('open'); iniOla1.rotula(false);
-  if(!iniVolta()){
-    igual(iniOnde.cena, 'ola'); ok(!iniNaTela(), 'na abertura não há teclado');
-    const h = document.documentElement.style; h.scrollBehavior = 'auto';
-    $('.pp-toque').scrollIntoView({block:'center'}); iniAtualiza();
-    igual(iniOnde.cena, 'toque'); igual(tecladoVisivel('right'), iniOla1, 'o teclado do computador toca o da cena');
-    scrollTo(0, 0); h.scrollBehavior = ''; iniAtualiza();
-  }
-  // saiu da aba com um botão apertado: a nota solta
-  iniOla1.tocar(b.id); go('teclado'); igual(iniOla1.ativos.size, 0, 'nada fica soando'); go('inicio');
-  state.progress = JSON.parse(st); state.progress.days = d0; saveProgress(); renderTrilha();
-});
-teste('Início: a coxilha da Ode, as três rodadas do galpão e a luz que enfraquece', async () => {
-  go('inicio'); igual(iniOde().map(n=>n.beats).reduce((a, b)=>a+b, 0), 16, 'quatro compassos'); iniMorro();
-  if(iniMorroEl.clientWidth) ok($$('#iniMorro g').length===iniOde().length && $$('#iniMorro text').every(x=>x.textContent.length>1), 'uma barra por nota, todas com nome');
-  // RepeTCHÊ: errar mostra o botão, acertar a sequência chama a próxima rodada
-  Object.assign(iniJogo, {n:2, pos:0, vez:true}); const toca = (k, id) => { k.tocar(id); k.soltar(id); }, q = iniQuatro();
-  toca(iniEco1, iniEco1.acha(79)); igual(iniJogo.pos, 0); ok(iniEco1.botao(q[0].id).classList.contains('alvo'), 'errou: o certo acende');
-  toca(iniEco1, q[0].id); igual(iniJogo.pos, 1); toca(iniEco1, q[1].id); ok(!iniJogo.vez && iniLamps[1].className==='abre', 'completou a rodada'); iniEcoParar(); igual(iniJogo.n, 0);
-  // a luz: três acertos até o escuro; errar no escuro devolve um pouco da luz
-  iniLuzComeca(); const outro = state.layout.left.find(b=>b.id!==iniLuz.alvo).id;
-  toca(iniLuz1, iniLuz.alvo); toca(iniLuz1, iniLuz.alvo); igual($('#iniKbLuz').dataset.l, '2', 'no escuro'); toca(iniLuz1, outro); igual(iniLuz.n, 1, 'errou: a luz volta um pouco');
-  toca(iniLuz1, iniLuz.alvo); toca(iniLuz1, iniLuz.alvo); igual(iniLuz.n, 3); ok(!$('#iniKbLuz .alvo'), 'achou no escuro'); iniLuzComeca();
 });
 teste('aviso do professor: recolhido mostra só a linha curta, e "Ler o aviso" abre', () => {
   const a = $('#v-inicio .aviso-curto'), antes = a.classList.contains('recolhido');

@@ -41,7 +41,7 @@ IGUAIS = {'Ana', 'Gmail', 'Outlook', 'Yahoo Mail', 'iCloud Mail', 'UOL Mail', 'G
           'Adiós Nonino', 'Quejas de Bandoneón', 'Oblivion', 'Tangos Ontem, Hoje e Sempre', 'Lucca Mello',
           'bruniinhars', 'Camila García', 'Rodrigo Faller',
           '(display-mode: standalone)', 'MacIntel',  # código do convite para instalar (init.js)
-          'RepeTCHÊ', 'BanDoly', 'Doly Costa', 'Muy bueno!', 'La Cumparsita', 'Tico-tico no fubá',
+          'RepeTCHÊ', 'BanDoly', 'Doly Costa', 'Muy bueno!', 'La Cumparsita', 'La Cumparsita, G. Matos Rodríguez, 1916', 'Tico-tico no fubá',
           'Suipacha', 'El Cuzquito', 'Libertango', 'Astor Piazzolla', 'Por una cabeza', 'El día que me quieras', 'João e Maria', 'Tango do covil', 'Piano', 'Files',
           'Gerardo Matos Rodríguez, 1916', 'Zequinha de Abreu, 1917'}  # nome do jogo e a fala do gaúcho: iguais em todos os idiomas
 NAO_E_TEXTO.append(re.compile(r'^[A-Za-zÀ-ÿ]{1,3}[#♯♭b]?\d'))
@@ -50,6 +50,7 @@ NAO_E_TEXTO.append(re.compile(r'^(scale|rotate)\(|^\{\}px \{\}px$|^dirpill '))
 NAO_E_TEXTO.append(re.compile(r'^on alto$|^button, a, input|^\(pointer: '))  # classe do medidor e seletor de cliques do RepeTCHÊ  # transformações e classes do Encontre a nota (zoom, selo do fole)
 NAO_E_TEXTO.append(re.compile(r'^ResizeObserver$|^btn tc-toca|^M-6 |^L\{\} \{\}'))  # desenhos e classes de tocar.js
 NAO_E_TEXTO.append(re.compile(r'^ac-lamp |^btn(-vai)?( sec)?( btn-play)?$'))  # classes montadas na Academia
+NAO_E_TEXTO.append(re.compile(r'^--cor:|^width:\{\}px;|scaleX\('))  # posições montadas em entrada.js e partida.js
 # Formas "cruas" de frases que o dicionário cobre com outra chave (montadas em partes no código)
 COBERTOS = {'Opção {}: {}{}{}', 'Prepare-se…', 'Não entendi:', 'Direção: Abrindo (trocar)',
             'Abrindo: {}/3 · Fechando: {}/3 {} {}', 'dia{} seguido{}', 'Notas:', '{}{} · {} BPM'}

@@ -7,7 +7,7 @@ related_targets: []
 
 # Início (index.html, #v-inicio)
 
-> Substituída em 2026-12-22 por "Um dia no pampa", aprovada pelo dono a partir da maquete. A direção em vigor está em DESIGN.md, "Início: um dia no pampa". O que segue é o registro da versão de 2026-11-10.
+> Substituída em 2026-12-22 e, para quem chega, de novo em 2026-12-23, pelas maquetes aprovadas pelo dono. A direção em vigor está em DESIGN.md, "Início: o bandoneon entra na sua tela". O que segue é o registro da versão de 2026-11-10.
 
 ## Scope and mode
 

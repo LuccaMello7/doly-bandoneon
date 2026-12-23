@@ -9,7 +9,6 @@ document.addEventListener('keydown',e=>{
     else if(currentView==='acordes' && !(e.target.closest && e.target.closest('button,a,[tabindex]'))){ e.preventDefault(); if(!e.repeat) $('#chVira').click(); }
     else if(currentView==='academia'){ e.preventDefault(); if(!e.repeat && !acadFoleAuto()) acadVirarFole(); }
     else if(currentView==='indice' && !(e.target.closest && e.target.closest('button,a,[tabindex]'))){ e.preventDefault(); if(!e.repeat) indTrocarFole(); }
-    else if(currentView==='inicio' && iniNaTela()===iniOla1 && !(e.target.closest && e.target.closest('button,a,summary,[tabindex]'))){ e.preventDefault(); if(!e.repeat) iniTrocaFole(); } // o fole da primeira cena do Início; nas outras, Espaço rola a página
   }
   if(currentView==='teclado' && (e.code==='KeyA'||e.code==='KeyF') && !(typeof pc!=='undefined' && pc.ligado)){ e.preventDefault(); // com o teclado do computador ligado, A e F tocam notas
     valve(e.code==='KeyA'?'open':'close'); }
