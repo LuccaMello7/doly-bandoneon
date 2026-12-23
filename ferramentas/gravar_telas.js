@@ -17,7 +17,8 @@ const CENAS={
     await p.evaluate(()=>{window.__e=setInterval(()=>{if(eco.fase==='vez'&&!window.__q){window.__q=1;setTimeout(()=>{window.__q=0;if(eco.fase!=='vez')return;const n=eco.seq[eco.pos];ecoPress(n.btn,n.midi,ecoKb())},430)}},60)});
     await p.waitForFunction(()=>eco.rodada>=2,null,{timeout:30000})},async roda(){}},
   mapas:{dur:8.5,hash:'#mapa-acordes',async antes(p){await p.evaluate(()=>{tcVels.mapas=1;mp.repete=true;mpPinta();document.documentElement.style.scrollBehavior='auto';mpToca()});await espera(900)},async roda(p){await p.evaluate(()=>{setTimeout(()=>{mpMapa('escalas',0,'maior');tcVels.mapas=1.5;mpToca()},4600)})}},
-  prof:{dur:4.5,hash:'#relatorios',async antes(p){await p.evaluate(()=>document.querySelector('#relVerExemplo').click());await espera(700);await p.evaluate(()=>{document.documentElement.style.scrollBehavior='auto';scrollTo(0,document.querySelector('#relDetalhe').getBoundingClientRect().top+scrollY+20)});await espera(500)},async roda(p){await p.evaluate(()=>{const t0=performance.now(),y0=scrollY,f=()=>{const k=Math.min(1,(performance.now()-t0)/2600),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;scrollTo(0,y0+520*e);k<1&&requestAnimationFrame(f)};setTimeout(f,300)})}},
+  // o relatório de exemplo: os números contam até a nota e a tela desce até o mapa das notas
+  prof:{dur:5.5,hash:'#relatorios',async antes(p){await p.evaluate(()=>{const s=document.createElement('style');s.textContent='#relVazio{display:none!important}.rel-detalhe{margin-top:0!important;padding-top:0!important;border:0!important}';document.head.append(s);document.documentElement.style.scrollBehavior='auto'});await espera(500)},async roda(p){await p.evaluate(()=>{document.querySelector('#relVerExemplo').click();const t0=performance.now()+1500,f=()=>{const k=Math.max(0,Math.min(1,(performance.now()-t0)/2200)),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;scrollTo(0,(document.documentElement.scrollHeight-innerHeight)*e);k<1&&requestAnimationFrame(f)};f()})}},
 };
 (async()=>{
 const b=await chromium.launch({channel:'msedge',args:['--allow-file-access-from-files','--mute-audio','--use-angle=d3d11','--enable-gpu','--ignore-gpu-blocklist','--autoplay-policy=no-user-gesture-required']});
@@ -33,7 +34,7 @@ await Promise.all((process.argv[3]||Object.keys(CENAS).join()).split(',').map(as
   const cdp=await x.newCDPSession(p),q=[];let n=0;
   cdp.on('Page.screencastFrame',f=>{const a=path.join(dir,String(n++).padStart(4,'0')+'.jpg');fs.writeFileSync(a,Buffer.from(f.data,'base64'));q.push([a.replace(/\\/g,'/'),f.metadata.timestamp]);cdp.send('Page.screencastFrameAck',{sessionId:f.sessionId}).catch(()=>{})});
   await cdp.send('Page.startScreencast',{format:'jpeg',quality:92,maxWidth:W*D,maxHeight:H*D,everyNthFrame:1});
-  await c.roda(p);await espera(c.dur*1000);await cdp.send('Page.stopScreencast');
-  const L=['ffconcat version 1.0'];q.forEach(([a,t],i)=>{L.push(`file '${a}'`,`duration ${Math.max(.005,((q[i+1]||[0,t+.05])[1]-t)).toFixed(4)}`)});
+  await c.roda(p);await espera(c.dur*1000);const fim=Date.now()/1000;await cdp.send('Page.stopScreencast'); // a tela parada no fim também conta
+  const L=['ffconcat version 1.0'];q.forEach(([a,t],i)=>{L.push(`file '${a}'`,`duration ${Math.max(.005,((q[i+1]||[0,Math.max(t+.05,fim)])[1]-t)).toFixed(4)}`)});L.push(`file '${q[q.length-1][0]}'`); // o último quadro vai duas vezes: sem isso o ffmpeg ignora a duração dele
   fs.writeFileSync(path.join(dir,'lista.txt'),L.join('\n'));console.log(nome,q.length,'quadros');await x.close();
 }));await b.close()})();
