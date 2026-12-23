@@ -463,7 +463,9 @@ Só para quem tem um teclado de computador e tela larga (`js/teclas.js`, `css/te
 - **Numa música, só as teclas dela ficam claras.** A da vez é branca com anel lilás; as outras escurecem, com o nome à vista.
 - **Errar não para nem castiga:** a tela diz que nota saiu e qual tecla procurar, e espera.
 - **A barra de espaço é o fole** e está no desenho no lugar em que fica no teclado.
-- **No fim, o próximo passo é "Agora sem as letras":** a mesma música, só com os nomes das notas.
+- **O caminho de uma música:** com letras → sem letras → o pedaço difícil → no tempo. O painel do fim (`tcFimMostra`, o mesmo em Melodias) diz como foi e mostra até três próximos passos; o primeiro é o recomendado.
+- **O pedaço difícil** são as 8 notas seguidas com mais erros (em Melodias, os 4 compassos). O resto da música escurece, e ele se repete até sair sem erro. A nota errada fica vermelha na faixa e no céu.
+- **No tempo:** quatro batidas e o céu corre; a nota chega ao lugar da vez na hora de tocar. Foi bem abaixo de 1×? O app sugere subir a velocidade. Foi mal? Sugere descer.
 
 **Mapas ou Tocar › Acordes?** Em Mapas se consulta (as duas direções, a roda dos tons); em Acordes se toca e se treina. Cada um tem um botão que leva ao outro no mesmo acorde.
 

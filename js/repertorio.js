@@ -101,7 +101,7 @@ function repRefaz(){ if(!mel.cur || mel.cur.guide) return; stopMelody(); mel.g =
 // O trecho que se repete, [de, até] em tempos (null = a música inteira)
 function repVolta(){ if(rep.tr<0 || !mel.cur || mel.cur.guide) return null; const b = rep.cache.barras; return [b[rep.tr*REP_BARRAS], b[Math.min(b.length-1, (rep.tr+1)*REP_BARRAS)]]; }
 // Escolher o trecho (painel e palco): a música vai para o começo dele e, se estava tocando, continua
-function repPoeTrecho(k){ const tocava = mel.running; if(tocava) stopMelody(); rep.tr = k; const v = repVolta(); if(v) mel.pos = v[0]; repRefaz(); if(tocava) melComecar(); }
+function repPoeTrecho(k){ const tocava = mel.running; if(tocava) stopMelody(); tcFimFora(); rep.pior = false; rep.tr = k; const v = repVolta(); if(v) mel.pos = v[0]; repRefaz(); if(tocava) melComecar(); }
 // Um trecho, começar do meio, ou uma mão só de uma música pronta a duas mãos, é treino: não vira recorde da música
 const repParcial = ()=>!mel.cur.guide && (rep.tr>=0 || mel.parcial || (rep.maos!=='both' && mel.cur.builtin));
 

@@ -91,6 +91,7 @@
 .tc-fx .z.open{background:var(--open)}
 .tc-fx .z.close{background:var(--close)}
 .tc-fx .n{position:absolute;height:19px;margin-top:-9.5px;padding-left:4px;border-radius:8px;overflow:hidden;background:var(--osso);color:var(--ameixa);font:650 13px/19px Onest,system-ui,sans-serif;white-space:nowrap}
+.tc-fx .n.err{background:#e58b84}
 .tc-fx .n.mini{height:7px;margin-top:-3.5px;padding:0;border-radius:3px}
 .tc-fx .n.viva{background:#fff;box-shadow:0 0 14px 2px rgba(255,255,255,.7)}
 .tc-fx .s{width:1px;background:rgba(255,255,255,.13)}

@@ -220,6 +220,9 @@ Desafios, Ouvido e Ritmo: `.sala` não tem caixa (`display:contents`); `.sala-ca
 - **Músicas:** as mesmas de `BUILTIN_MELODIES` e as da pessoa, com o dedilhado de sempre (`repMonta`). Mais de 3 notas juntas ficam de fora:
   muitos teclados não reconhecem tantas teclas de uma vez.
 - Quem toca ligado aperta a próxima tecla antes de soltar a anterior: `tpAntes()` vira o fole na hora, senão a nota certa sairia errada.
+- **Pedaço difícil:** `tp.erros` guarda onde errou, `tcPior` acha as 8 notas, `tp.tr = [de, até)` é o pedaço. Em Melodias: `mel.ruins`, `tcMelFim`, `rep.pior`.
+- **No tempo:** `tp.tempo`, com o relógio do som em `tpAgora()` (`function`, para os testes trocarem). `tpTempoAnda()` é um quadro.
+- O melhor resultado da música inteira vai para `progress.melodies[id]`, como em Melodias, e `ganchosFim` avisa com `{tipo:'melodia', id, pct, inteira}`.
 - O palco tem `translate="no"`: todo texto daqui passa por `t()`.
 
 ### Repertório (js/repertorio.js)

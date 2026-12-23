@@ -10,7 +10,7 @@
 const TP_FILEIRAS = [0,1,2,3].map(i=>[...FILEIRAS_PC.left[i], ...FILEIRAS_PC.right[i]]), TP_RECUO = [0, .5, .75, 1.25];
 const TP_ESTREIA = ['estrelinha', 'ode', 'cumparsita', 'choclo-intro'], TP_MUSICAS = [...TP_ESTREIA, 'ode-duas', 'suipacha', 'tico-tico'];
 const TP_NOTAS_JUNTAS = 3; // muitos teclados não reconhecem mais teclas do que isso de uma vez
-const tp = {mao:store.get('tpMao', 'duas'), letras:true, mus:null, i:0, pend:[], certo:0, errou:false, fim:false, vira:null, toca:0, acesos:new Set(), msg:''};
+const tp = {mao:store.get('tpMao', 'duas'), letras:true, mus:null, i:0, pend:[], certo:0, errou:false, fim:false, vira:null, erros:{}, tr:null, parcial:false, tempo:null, toca:0, acesos:new Set(), msg:''};
 
 /* ---------- Quando vale, e qual mapa ---------- */
 function tpLigado(){ return pc.ligado && palcoLargo() && !tkCheia; }
@@ -65,7 +65,7 @@ const tpLetra = id=>{ const c = tpTecla(id); return c ? rotuloTecla(c) : ''; };
 function tpAtualiza(){
   const on = tpNaTela(), ins = $('#tkInstrumento'), mao = pc.atribuindo ? 'duas' : tp.mus ? tp.mus.mao : tp.mao;
   document.body.classList.toggle('tp-on', on); $('#tpCeu').hidden = $('#tpMusicas').hidden = $('#tpMeio').hidden = $('#tpPe').hidden = !on;
-  if(!on){ tpPara(); $('#tpFim').hidden = true; $('#tcToca').hidden = false; }
+  if(!on){ tpPara(); $('#tcToca').hidden = false; }
   if(on) ins.dataset.tp = mao; else delete ins.dataset.tp;
   if(tc.aba!=='teclado'){ return; }
   salaRefaz(tkL, tkR); marcarTeclas(tkL); marcarTeclas(tkR);
@@ -118,15 +118,15 @@ const tpVazio = ()=>!tc.hist || !tc.hist.length || !!tc.hist[0].ex;
 const tpNome = m=>m.minha ? m.nome : t(m.nome).replace(/ \([^)]*\)$/, '');
 function tpPinta(){
   if(!tc.hist) tcExemplo(); const m = tp.mus, p = m && m.passos[tp.i], u = tc.ult;
-  if(m) tcQuem(tpNome(m), tp.fim ? t('Você chegou ao fim') : tp.toca ? t('Ouça e veja as teclas') : t('Nota {} de {}', tp.i+1, m.passos.length));
+  if(m) tcQuem(tpNome(m), tp.tempo ? t(tp.tempo.vai ? 'Toque junto com a batida' : 'Prepare-se') : tp.fim ? t('Você chegou ao fim') : tp.toca ? t('Ouça e veja as teclas') : tp.tr ? t('Pedaço difícil: nota {} de {}', tp.i-tp.tr[0]+1, tp.tr[1]-tp.tr[0]) : t('Nota {} de {}', tp.i+1, m.passos.length));
   else tcQuem(tpVazio() || !u ? t('Toque com o teclado') : `${noteName(u.m)}, ${dirLabel(u.dir).toLowerCase()}`, tpVazio() ? t('Cada letra é um botão, com a nota embaixo.') : '');
   tpPintaCeu(); tpFaixa();
   if(!m) tpLe(tpVazio() || !u ? null : u.b, tpVazio() ? t('Aperte uma letra: o botão que ela toca acende no bandoneon.') : '');
   else if(!tp.msg && p) tpLe(p.ns[0].b, '', p);
   $('#tcGuarda').disabled = tpVazio(); $('#tcLimpa').disabled = tpVazio(); $('#v-teclado .tc-lado2').hidden = !!m;
   $('#tcToca').hidden = !m && tpVazio();
-  if(m) tcBotao(tp.toca ? 'x' : 'play', t(tp.toca ? 'Parar' : 'Ouvir'), tp.toca ? 'rodando' : 'vai'); else tcBotao(tc.toca ? 'x' : 'play', t(tc.toca ? 'Parar' : 'Ouvir de novo'), tc.toca ? 'rodando' : '');
-  $('#tpMusicas').textContent = t(m ? 'Trocar música' : 'Músicas'); $('#tpMaos').hidden = !!m; $('#tpVira').hidden = !m;
+  const anda = tp.toca || tp.tempo; if(m) tcBotao(anda ? 'x' : 'play', t(anda ? 'Parar' : 'Ouvir'), anda ? 'rodando' : 'vai'); else tcBotao(tc.toca ? 'x' : 'play', t(tc.toca ? 'Parar' : 'Ouvir de novo'), tc.toca ? 'rodando' : '');
+  $('#tpMusicas').textContent = t(m ? 'Trocar música' : 'Músicas'); $('#tpMaos').hidden = !!m; $('#tpVira').hidden = $('#tpTempo').hidden = !m; $('#tpTempo').textContent = t('No tempo'); $('#tpTempo').setAttribute('aria-pressed', !!tp.tempo);
   $$('#tpMaos button').forEach(b=>b.setAttribute('aria-pressed', b.dataset.m===tp.mao)); $('#tpLetras').setAttribute('aria-pressed', tp.letras); $('#tpVira').setAttribute('aria-pressed', bel.livre);
   tpGuia();
 }
@@ -139,8 +139,8 @@ function tpLe(b, frase, p){
 }
 function tpFaixa(){
   const m = tp.mus;
-  if(m){ const ns = m.passos.flatMap(p=>p.ns.map(n=>({t:p.t, d:n.beats, m:n.m, dir:p.dir}))), ag = tp.i<m.passos.length ? m.passos[tp.i].t : m.total;
-    tcFaixaPinta(ns, 0, m.total, {mini:ns.length>24, ag}); return; }
+  if(m){ const ns = m.passos.flatMap((p, k)=>p.ns.map(n=>({t:p.t, d:n.beats, m:n.m, dir:p.dir, err:tp.erros[k]}))), ag = tp.i<m.passos.length ? m.passos[tp.i].t : m.total;
+    tcFaixaPinta(ns, 0, m.total, {mini:ns.length>24, ag, volta:tp.tr && [m.passos[tp.tr[0]].t, tpFimDe(m)]}); return; }
   if(!tpVazio()){ tcLivreFaixa(); return; }
   $('#tcFx').innerHTML = `<div class="seq">${TP_ESTREIA.map(id=>tpMontada(id)).filter(Boolean).map(x=>`<button type="button" data-tp-mus="${x.id}">${escHtml(tpNome(x))}<small>${t('{} teclas', x.teclas)}</small></button>`).join('')}</div>`;
 }
@@ -159,9 +159,9 @@ function tpPintaCeu(){
   for(let i=de; i<ate; i++){
     const p = ps[i], yy = y(ms[i]), ls = p.ns.map(n=>tp.letras && tpLetra(n.id) || ''), nomes = p.ns.map(n=>tcNome(n.m)).join(' '), tem = ls.every(Boolean);
     fio += `${fio ? 'L' : 'M'}${i*TP_PASSO} ${tcF(yy)}`;
-    s += `<div class="tp-nota ${p.dir}${m && i<tp.i ? ' foi' : i===vez && !mostra && !tp.fim ? ' vez' : ''}" style="left:${i*TP_PASSO}px;top:${tcF(yy)}px"><span class="tp-cap">${escHtml(tem ? ls.join(' ') : nomes)}</span>${tem ? `<b>${nomes}</b>` : ''}</div>`;
+    s += `<div class="tp-nota ${p.dir}${m && tp.tr && (i<tp.tr[0] || i>=tp.tr[1]) ? ' fora' : m && tp.erros[i] && i<tp.i ? ' ruim' : m && i<tp.i ? ' foi' : i===vez && !mostra && !tp.fim ? ' vez' : ''}" style="left:${i*TP_PASSO}px;top:${tcF(yy)}px"><span class="tp-cap">${escHtml(tem ? ls.join(' ') : nomes)}</span>${tem ? `<b>${nomes}</b>` : ''}</div>`;
   }
-  box.classList.toggle('baixo', baixo); box.innerHTML = `<svg aria-hidden="true"><path d="${fio}"/></svg>${s}`; box.style.transform = `translateX(${tcF(x0-vez*TP_PASSO)}px)`;
+  box.classList.toggle('baixo', baixo); box.innerHTML = `<svg aria-hidden="true"><path d="${fio}"/></svg>${s}`; tp.x0 = x0; if(tp.tempo) tpTempoCeu(); else box.style.transform = `translateX(${tcF(x0-vez*TP_PASSO)}px)`;
 }
 
 /* ---------- As músicas ---------- */
@@ -179,45 +179,123 @@ function tpMontada(id){ // as prontas são montadas uma vez só
   return tpFeitas.get(id);
 }
 function tpEscolhe(m){ // null = tocar livre
-  tpPara(); soltarTudo(); tcParaRep(); tkL.clearMarks(); tkR.clearMarks(); tp.mus = m; tp.letras = true; tc.hist = null; tc.ult = null; tpComeca();
+  tpPara(); soltarTudo(); tcParaRep(); tkL.clearMarks(); tkR.clearMarks(); tp.mus = m; tp.tr = null; tp.letras = true; tc.hist = null; tc.ult = null; tpComeca();
 }
 function tpComeca(){
-  const m = tp.mus; Object.assign(tp, {i:0, certo:0, errou:false, fim:false, vira:null, msg:'', pend:m ? m.passos[0].ns.map((_, k)=>k) : []}); $('#tpFim').hidden = true;
-  if(m){ tpFolga(); if(state.dir!==m.passos[0].dir) setDir(m.passos[0].dir); } tpAtualiza(); if(tpNaTela()) tcLivre();
+  tpTempoPara(); const m = tp.mus, i = m && tp.tr ? tp.tr[0] : 0; Object.assign(tp, {i, certo:0, errou:false, fim:false, vira:null, erros:{}, parcial:false, msg:'', pend:m ? m.passos[i].ns.map((_, k)=>k) : []}); tcFimFora();
+  if(m){ tpFolga(); if(state.dir!==m.passos[i].dir) setDir(m.passos[i].dir); } tpAtualiza(); if(tpNaTela()) tcLivre();
 }
 const tpFolga = ()=>{ bel.level = tcLimita(bel.level, .25, .75); bel.blocked = false; }; // numa música, o fole não acaba no meio
 // os botões mudaram de nota ou o mapa das teclas mudou: monta de novo
 function tpMudouMapa(){
-  tpGuardado = {}; tpFeitas = new Map(); if(!tp.mus) return; const m = tpMonta(tp.mus.src); tpPara(); tp.mus = m; if(!m || tp.i>=m.passos.length) tpComeca(); else tp.pend = m.passos[tp.i].ns.map((_, k)=>k);
+  tpGuardado = {}; tpFeitas = new Map(); if(!tp.mus) return; const m = tpMonta(tp.mus.src); tpPara(); tp.mus = m; if(!m || (tp.tr && tp.tr[1]>m.passos.length)) tp.tr = null; if(!m || tp.i>=m.passos.length) tpComeca(); else tp.pend = m.passos[tp.i].ns.map((_, k)=>k);
 }
 const tpOutra = d=>d==='open' ? t('Agora o fole abre: aperte Espaço.') : t('Agora o fole fecha: aperte Espaço.');
 function tpToque(b, m){
-  const M = tp.mus; if(tp.toca || tp.fim) return; const p = M.passos[tp.i], k = tp.pend.find(j=>p.ns[j].m===m);
+  const M = tp.mus; if(tp.tempo){ tpTempoToque(b, m); return; } if(tp.toca || tp.fim) return; const p = M.passos[tp.i], k = tp.pend.find(j=>p.ns[j].m===m);
   if(k==null || p.dir!==state.dir){
-    tp.errou = true; const n = p.ns[tp.pend[0]], v = $('#tpAnda .vez'); if(v){ v.classList.remove('erro'); void v.offsetWidth; v.classList.add('erro'); } vibrar('erro');
+    tp.errou = true; tp.erros[tp.i] = (tp.erros[tp.i] || 0)+1; const n = p.ns[tp.pend[0]]; tpTreme();
     tp.msg = p.dir!==state.dir ? tpOutra(p.dir) : tp.letras && tpLetra(b.id) ? t('A tecla {} é {}. Procure {}, {}.', tpLetra(b.id), tcNome(m), tpLetra(n.b.id), tcNome(n.m)) : t('Você tocou {}. Procure {}.', tcNome(m), tcNome(n.m));
     tpLe(b, tp.msg); return;
   }
   tp.msg = ''; tp.pend = tp.pend.filter(j=>j!==k); if(tp.pend.length){ tpGuia(); return; }
   if(!tp.errou) tp.certo++; tp.errou = false; tp.i++; tpFolga(); const s = M.passos[tp.i];
-  if(!s){ tpAcabou(); return; }
-  tp.pend = s.ns.map((_, j)=>j); if(s.dir!==state.dir){ if(bel.livre) tp.vira = s.dir; else tp.msg = tpOutra(s.dir); } // o fole vira quando a pessoa solta a nota
-  tcLivre(); if(tp.msg) tpLe(b, tp.msg); else tpLe(b, '');
+  if(tp.tr && tp.i>=tp.tr[1]){ tpPedacoFim(b); return; } if(!s){ tpAcabou(); return; }
+  tpSegue(b);
 }
+function tpSegue(b){ // o passo seguinte. O fole vira quando a pessoa solta a nota
+  const s = tp.mus.passos[tp.i]; tp.pend = s.ns.map((_, j)=>j); if(s.dir!==state.dir){ if(bel.livre) tp.vira = s.dir; else tp.msg = tpOutra(s.dir); }
+  tcLivre(); tpLe(b, tp.msg);
+}
+function tpTreme(){ const v = $('#tpAnda .vez'); if(v){ v.classList.remove('erro'); void v.offsetWidth; v.classList.add('erro'); } vibrar('erro'); }
 function tpSoltou(){ if(tp.vira && !(tkL.held.size+tkR.held.size)){ const d = tp.vira; tp.vira = null; setDir(d); tcLivre(); } }
-const tpAntes = ()=>{ if(tpMus() && tp.vira) soltarTudo(); }; // quem toca ligado aperta a próxima antes de soltar: o fole vira já
+const tpAntes = ()=>{ if(!tpMus()) return; if(tp.vira) soltarTudo(); else if(tp.tempo) tpTempoVira(); }; // quem toca ligado aperta a próxima antes de soltar: o fole vira já
 function tpAcabou(){
-  const M = tp.mus; tp.fim = true; logPractice('melodia'); tcLivre(); tcCadentes();
-  $('#tpFimTxt').innerHTML = `<b>${t('Você tocou a música inteira.')}</b>${t('{} de {} certas de primeira.', tp.certo, M.passos.length)}`; $('#tpFimDeNovo').textContent = t('De novo'); $('#tpFimLetras').textContent = t(tp.letras ? 'Agora sem as letras' : 'Com as letras'); $('#tpFim').hidden = false;
+  const n = tp.mus.passos.length, pior = tcPior(tp.erros, n), acoes = [], semLetras = [t('Agora sem as letras'), ()=>{ tp.letras = false; tpComeca(); }];
+  tp.fim = true; logPractice('melodia'); tcLivre(); tcCadentes(); if(!tp.parcial) tpGuarda(Math.round(100*tp.certo/n));
+  if(pior) acoes.push([t('Treinar o pedaço difícil'), ()=>tpPedaco(pior)]);
+  if(tp.letras) acoes.push(semLetras); acoes.push([t('Agora no tempo'), tpTempoComeca], [t('De novo'), tpComeca]);
+  tcFimMostra(t('Você tocou a música inteira.'), t('{} de {} certas de primeira.', tp.certo, n), acoes);
+}
+function tpGuarda(pct){ // vale como nas Melodias: o melhor resultado da música inteira
+  const id = tp.mus.id, antes = state.progress.melodies[id]; if(antes==null || pct>antes){ state.progress.melodies[id] = pct; saveProgress(); renderMelList(); }
+  if(pct>=90) comemorar(); ganchosFim.forEach(f=>f({tipo:'melodia', id, pct, inteira:true, teclas:true}));
+}
+
+/* ---------- O pedaço difícil: poucas notas, até sair sem erro ---------- */
+const tpFimDe = m=>tp.tr && tp.tr[1]<m.passos.length ? m.passos[tp.tr[1]].t : m.total;
+function tpPedaco(r){ tpPara(); tp.tr = r; tpComeca(); }
+function tpPedacoFim(b){
+  logPractice('melodia');
+  if(Object.keys(tp.erros).length){ Object.assign(tp, {i:tp.tr[0], certo:0, erros:{}, msg:t('Quase. O mesmo pedaço, de novo.')}); tpSegue(b); return; }
+  tp.fim = true; tcLivre(); vibrar('ok');
+  tcFimMostra(t('Pedaço sem erros!'), t('Agora ele volta para dentro da música.'), [[t('Tocar a música inteira'), ()=>{ tp.tr = null; tpComeca(); }], [t('Agora no tempo'), tpTempoComeca], [t('De novo'), tpComeca]]);
+}
+
+/* ---------- No tempo: quatro batidas e a música anda sozinha ---------- */
+// tp.tempo = {ini, start, spb, falta:{passo: notas que faltam}, res:{passo: 'ok'|'erro'}, …}. O relógio é o do som.
+const TP_JANELA = .25; // segundos antes e depois em que a nota ainda vale
+function tpAgora(){ return ac().currentTime - (AC.outputLatency || 0); }
+function tpTempoPara(){ const T = tp.tempo; if(!T) return; cancelAnimationFrame(T.raf); T.bus.disconnect(); tp.tempo = null; $('#tpAnda').classList.remove('corre'); }
+function tpTempoComeca(){
+  const M = tp.mus; if(!M) return; tpPara(); soltarTudo(); tpComeca();
+  const c = ac(), spb = 60/(M.bpm*tcVel()), t0 = c.currentTime+.4, de = tp.i, ate = tp.tr ? tp.tr[1] : M.passos.length, ini = M.passos[de].t, fim = tpFimDe(M), bus = c.createGain(), barras = repCompassos(M.src.text); bus.connect(master);
+  const T = tp.tempo = {bus, spb, ini, de, ate, t0, start:t0+4*spb, fim:t0+(4+fim-ini)*spb, raf:0, ok:0, vai:false, falta:{}, res:{}};
+  for(let k=0; t0+k*spb<T.fim-.01; k++) clickSound(t0+k*spb, k<4 || barras.some(b=>Math.abs(b-(ini+k-4))<EPS), bus);
+  $('#tpAnda').classList.add('corre'); tcLivre(); T.raf = requestAnimationFrame(tpTempoAnda);
+}
+const tpTempoDe = k=>tp.tempo.start+(tp.mus.passos[k].t-tp.tempo.ini)*tp.tempo.spb;
+function tpTempoCeu(){ // o céu corre: a nota chega ao lugar da vez na hora de tocar
+  const T = tp.tempo, M = tp.mus, pos = T.ini+(tpAgora()-T.start)/T.spb; let k = T.de; while(k+1<T.ate && M.passos[k+1].t<=pos) k++;
+  const a = M.passos[k].t, b = k+1<M.passos.length ? M.passos[k+1].t : M.total, f = pos<a ? pos-a : Math.min(1, (pos-a)/Math.max(EPS, b-a));
+  $('#tpAnda').style.transform = `translateX(${tcF(tp.x0-(k+f)*TP_PASSO)}px)`; const ag = $('#tcFx .ag'); if(ag) ag.style.left = `${tcLimita(pos/M.total*100, 0, 100).toFixed(2)}%`;
+}
+function tpTempoAnda(){
+  const T = tp.tempo, M = tp.mus; if(!T) return; const now = tpAgora(); let mudou = false;
+  if(!T.vai && now>=T.start-TP_JANELA){ T.vai = mudou = true; }
+  if(!T.vai) $('#tcSub').textContent = t('Prepare-se… {}', tcLimita(4-Math.floor((now-T.t0)/T.spb), 1, 4));
+  for(let k=tp.i; k<T.ate && tpTempoDe(k)<now-TP_JANELA; k++) if(!T.res[k]){ T.res[k] = 'erro'; tp.erros[k] = 1; mudou = true; } // passou sem tocar
+  if(tpTempoVez()) mudou = true;
+  if(now>T.fim+.35){ tpTempoFim(); return; }
+  if(tp.i<T.ate && bel.livre && M.passos[tp.i].dir!==state.dir && !(tkL.held.size+tkR.held.size)) setDir(M.passos[tp.i].dir);
+  if(mudou) tcLivre(); else tpTempoCeu();
+  T.raf = requestAnimationFrame(tpTempoAnda);
+}
+function tpTempoVez(){ // a vez passa para o próximo que ainda não foi julgado
+  const T = tp.tempo, antes = tp.i; while(tp.i<T.ate && T.res[tp.i]) tp.i++; if(tp.i===antes) return false;
+  tpFolga(); tp.pend = tp.i<T.ate ? tp.mus.passos[tp.i].ns.map((_, j)=>j) : []; return true;
+}
+const tpTempoPerto = now=>{ const T = tp.tempo, ks = []; for(let k=T.de; k<T.ate; k++) if(!T.res[k] && Math.abs(tpTempoDe(k)-now)<TP_JANELA) ks.push(k); return ks.sort((a,b)=>Math.abs(tpTempoDe(a)-now)-Math.abs(tpTempoDe(b)-now)); };
+function tpTempoVira(){ // na hora da nota, o fole já está do lado dela
+  if(!bel.livre) return; const k = [...tpTempoPerto(tpAgora()), tp.i][0], p = tp.mus.passos[k]; if(p && p.dir!==state.dir){ soltarTudo(); setDir(p.dir); }
+}
+function tpTempoToque(b, m){
+  const T = tp.tempo, M = tp.mus, now = tpAgora(), perto = tpTempoPerto(now), falta = k=>T.falta[k] || (T.falta[k] = M.passos[k].ns.map(n=>n.m)), k = perto.find(x=>falta(x).includes(m));
+  if(k!=null){
+    const f = falta(k); f.splice(f.indexOf(m), 1); if(k===tp.i) tp.pend = tp.pend.filter(j=>M.passos[k].ns[j].m!==m); if(f.length){ tpGuia(); return; }
+    T.res[k] = 'ok'; T.ok++; const ms = Math.round((now-tpTempoDe(k))*1000); tp.msg = t(Math.abs(ms)<=70 ? 'No tempo!' : ms<0 ? 'Certa, um pouco antes.' : 'Certa, um pouco depois.');
+  } else if(perto.length){ const j = perto[0]; T.res[j] = 'erro'; tp.erros[j] = 1; tpTreme(); tp.msg = t('Você tocou {}. Procure {}.', tcNome(m), tcNome(M.passos[j].ns[0].m)); }
+  else tp.msg = t('Fora do tempo');
+  tpTempoVez(); tcLivre(); tpLe(b, tp.msg);
+}
+function tpTempoFim(){
+  const T = tp.tempo, n = T.ate-T.de, pct = Math.round(100*T.ok/n), pior = tp.tr ? null : tcPior(tp.erros, n), v = tcVel(), i = TC_VELS.indexOf(v), acoes = [], muda = x=>()=>{ tcPoeVel(x); tpTempoComeca(); };
+  tpTempoPara(); tp.fim = true; tp.msg = ''; logPractice('melodia'); tcLivre(); tcCadentes(); if(!tp.tr) tpGuarda(pct);
+  if(tp.tr && pct===100) acoes.push([t('A música inteira no tempo'), ()=>{ tp.tr = null; tpTempoComeca(); }]);
+  else if(pct>=80 && v<1) acoes.push([t('Agora em {}×', tcNum(TC_VELS[i+1])), muda(TC_VELS[i+1])]);
+  else if(pct<60 && v>.5) acoes.push([t('Mais devagar, em {}×', tcNum(TC_VELS[i-1])), muda(TC_VELS[i-1])]);
+  if(pior) acoes.push([t('Treinar o pedaço difícil'), ()=>tpPedaco(pior)]);
+  if(tp.letras && acoes.length<2 && pct>=80) acoes.push([t('Agora sem as letras'), ()=>{ tp.letras = false; tpTempoComeca(); }]);
+  acoes.push([t('De novo'), tpTempoComeca]); tcFimMostra(t(tp.tr ? 'Pedaço tocado no tempo.' : 'Você tocou no tempo.'), t('{} de {} notas na hora certa.', T.ok, n), acoes);
 }
 
 /* ---------- Ouvir, com as teclas acendendo ---------- */
-function tpPara(){ if(!tp.toca) return; clearTimeout(tp.toca); tp.toca = 0; tcCala(); tp.acesos.clear(); tpDesenhaTeclas(); }
+function tpPara(){ tpTempoPara(); if(!tp.toca) return; clearTimeout(tp.toca); tp.toca = 0; tcCala(); tp.acesos.clear(); tpDesenhaTeclas(); }
 function tpOuve(){
-  const M = tp.mus; if(tp.toca){ tpPara(); tpVolta(tp.i); return; } if(tp.fim) tpComeca();
+  const M = tp.mus; if(tp.tempo){ tpComeca(); return; } if(tp.toca){ tpPara(); tpVolta(tp.i); return; } if(tp.fim) tpComeca();
   soltarTudo(); ac(); tp.msg = ''; const ini = tp.i, spb = ()=>60/M.bpm/tcVel();
   const passo = ()=>{
-    const p = M.passos[tp.i]; if(!p){ tpPara(); tpVolta(ini); return; }
+    const p = tp.tr && tp.i>=tp.tr[1] ? null : M.passos[tp.i]; if(!p){ tpPara(); tpVolta(ini); return; }
     if(p.dir!==state.dir) setDir(p.dir); tpFolga(); const s = M.passos[tp.i+1], d = (s ? s.t : M.total)-p.t; tcLivre();
     for(const n of p.ns){ const seg = Math.min(n.beats, d)*spb(); tcSoa(n.m, n.beats*spb()*.96, n.mao); tpKb(n.b.id).mark(n.b.id, 'down', Math.max(70, seg*1000-50)); tpPisca(n.b.id, Math.max(70, seg*1000-50)); }
     tp.toca = setTimeout(()=>{ tp.i++; passo(); }, d*spb()*1000);
@@ -230,7 +308,7 @@ function tpVolta(i){ // depois de ouvir, a música espera naquele ponto
 
 /* ---------- A lista e os botões ---------- */
 function tpLista(){
-  let fora = 0; const linha = m=>`<button type="button" class="tp-lin" data-tp-mus="${escHtml(m.id)}"${tp.mus && tp.mus.id===m.id ? ' aria-current="true"' : ''}><b>${escHtml(tpNome(m))}</b><small>${t('{} teclas, {} notas', m.teclas, m.passos.length)}${m.mao==='right' ? '' : ', '+t(m.mao==='left' ? 'mão esquerda' : 'duas mãos')}</small></button>`;
+  let fora = 0; const linha = m=>`<button type="button" class="tp-lin" data-tp-mus="${escHtml(m.id)}"${tp.mus && tp.mus.id===m.id ? ' aria-current="true"' : ''}><b>${escHtml(tpNome(m))}</b><small>${t('{} teclas, {} notas', m.teclas, m.passos.length)}${m.mao==='right' ? '' : ', '+t(m.mao==='left' ? 'mão esquerda' : 'duas mãos')}${state.progress.melodies[m.id]!=null ? `, ${state.progress.melodies[m.id]}%` : ''}</small></button>`;
   const grupo = (nome, ms)=>ms.length ? `<h3>${t(nome)}</h3>${ms.sort((a,b)=>a.passos.length*a.teclas-b.passos.length*b.teclas).map(linha).join('')}` : '', prontas = BUILTIN_MELODIES.map(x=>tpMontada(x.id)).filter(Boolean);
   const suas = customMelodies().concat(partiturasComoMelodias()).map(x=>{ let m = null; try{ m = tpMonta(x); }catch(e){} if(!m) fora++; return m; }).filter(Boolean);
   $('#tpListaBox').innerHTML = `<button type="button" class="tp-lin" data-tp-mus=""${tp.mus ? '' : ' aria-current="true"'}><b>${t('Tocar livre')}</b><small>${t('Sem música, do seu jeito')}</small></button>`
@@ -238,19 +316,18 @@ function tpLista(){
   tp.suas = suas; $('#tpLista').showModal();
 }
 function tpEscolheId(id){ $('#tpLista').close(); tpEscolhe(id ? tpMontada(id) || (tp.suas || []).find(m=>m.id===id) || null : null); }
-$('#tpMusicas').onclick = ()=>{ tpPara(); if(tp.mus) tpVolta(tp.i); tpLista(); };
+$('#tpMusicas').onclick = ()=>{ if(tp.tempo) tpComeca(); tpPara(); if(tp.mus) tpVolta(tp.i); tpLista(); };
 $('#tpListaFechar').onclick = ()=>$('#tpLista').close();
 $('#tpListaBox').onclick = e=>{ const b = e.target.closest('[data-tp-mus]'); if(b) tpEscolheId(b.dataset.tpMus); };
 $('#tcFx').addEventListener('click', e=>{
   if(!tpNaTela()) return; const b = e.target.closest('[data-tp-mus]'); if(b){ tpEscolheId(b.dataset.tpMus); return; }
-  if(!tp.mus || tp.toca) return; const r = $('#tcFx').getBoundingClientRect(), v = (e.clientX-r.left)/r.width*tp.mus.total; let i = 0; tp.mus.passos.forEach((p, k)=>{ if(p.t<=v+EPS) i = k; }); // tocar na faixa leva até ali
-  tp.fim = false; tp.msg = ''; tp.vira = null; $('#tpFim').hidden = true; tpVolta(i);
+  if(!tp.mus || tp.toca || tp.tempo) return; const r = $('#tcFx').getBoundingClientRect(), v = (e.clientX-r.left)/r.width*tp.mus.total; let i = 0; tp.mus.passos.forEach((p, k)=>{ if(p.t<=v+EPS) i = k; }); // tocar na faixa leva até ali
+  if(tp.tr && (i<tp.tr[0] || i>=tp.tr[1])) tp.tr = null; Object.assign(tp, {fim:false, msg:'', vira:null, parcial:true}); tcFimFora(); tpVolta(i);
 });
 $('#tpMaos').onclick = e=>{ const b = e.target.closest('[data-m]'); if(!b) return; soltarTudo(); tp.mao = b.dataset.m; store.set('tpMao', tp.mao); tpAtualiza(); tcLivre(); };
 $('#tpLetras').onclick = ()=>{ tp.letras = !tp.letras; tp.msg = ''; tpAtualiza(); tcLivre(); };
 $('#tpVira').onclick = ()=>{ $('#foleLivreBtn').click(); if(!bel.livre && tp.vira){ tp.vira = null; } tpPinta(); };
-$('#tpFimDeNovo').onclick = tpComeca;
-$('#tpFimLetras').onclick = ()=>{ tp.letras = !tp.letras; tpComeca(); };
+$('#tpTempo').onclick = ()=>{ if(tp.tempo) tpComeca(); else tpTempoComeca(); };
 // clicar numa tecla desenhada toca como a tecla de verdade
 { const box = $('#tpTeclas'), dedos = new Map(), solta = e=>{ const id = dedos.get(e.pointerId); if(id){ dedos.delete(e.pointerId); tpKb(id).soltar(id); } };
   box.addEventListener('pointerdown', e=>{ const b = e.target.closest('[data-id]'); if(!b) return; e.preventDefault(); tpAntes(); tpKb(b.dataset.id).tocar(b.dataset.id); dedos.set(e.pointerId, b.dataset.id); });

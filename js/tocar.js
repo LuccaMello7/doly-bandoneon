@@ -27,7 +27,7 @@ function tcAtualiza(){
   const v = tcAtiva(); document.body.classList.toggle('tc-on', !!v); $('#tcEstudo').hidden = tcOcupado();
   if(!v){ tc.aba = null; tpAtualiza(); return; }
   if(tc.aba!==v){
-    tc.aba = v; tcAjustes(false); $(`#v-${v} [data-tc-cabe]`).append($('#tcCeu'), $('#tcFaixa'));
+    tc.aba = v; tcFimFora(); tcAjustes(false); $(`#v-${v} [data-tc-cabe]`).append($('#tcCeu'), $('#tcFaixa'));
     $$('#tcModos [data-go]').forEach(b=>{ const on = b.dataset.go===v; if(on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
     $('#tcFaixa').hidden = v==='microfone'; $('#tcPag').hidden = true; $('#tcFx').innerHTML = ''; $('#tcFx').classList.toggle('vai', v==='melodias');
   }
@@ -56,13 +56,31 @@ $('#tcCheia').onclick = ()=>{ const p = document.fullscreenElement ? document.ex
 $('#tcPag').onclick = ()=>{ if(mel.running) stopMelody(); $('#tcPagina').showModal(); };
 $('#tcPaginaX').onclick = ()=>$('#tcPagina').close();
 
+/* ---------- O fim de uma música: o que aconteceu e os próximos passos (Livre com teclas e Melodias) ---------- */
+function tcFimMostra(tit, sub, acoes){ // acoes = [[rótulo, função], …]; a primeira é a recomendada
+  $('#tcFimTxt').innerHTML = `<b>${tit}</b>${sub}`; const cx = $('#tcFimAcoes'); cx.innerHTML = '';
+  acoes.slice(0, 3).forEach(([r, f], i)=>{ const b = document.createElement('button'); b.type = 'button'; b.className = i ? 'btn sec' : 'btn'; b.textContent = r; b.onclick = ()=>{ tcFimFora(); f(); }; cx.append(b); });
+  $('#tcFim').hidden = false;
+}
+function tcFimFora(){ $('#tcFim').hidden = true; }
+// O pedaço de "tam" lugares seguidos com mais erros, [de, até). erros = {lugar: quantos}. null = não há erro, ou a música já é curta
+function tcPior(erros, n, tam=8){
+  const ks = Object.keys(erros).map(Number); if(!ks.length || n<=tam+2) return null; let melhor = null;
+  for(let de=0; de<=n-tam; de++){
+    const dentro = ks.filter(k=>k>=de && k<de+tam); if(!dentro.length) continue;
+    const soma = dentro.reduce((s,k)=>s+erros[k], 0), fora = Math.abs(dentro.reduce((s,k)=>s+k, 0)/dentro.length - (de+(tam-1)/2)); // no empate, os erros no meio
+    if(!melhor || soma>melhor.soma || (soma===melhor.soma && fora<melhor.fora)) melhor = {de, soma, fora};
+  }
+  return [melhor.de, melhor.de+tam];
+}
+
 /* ---------- Velocidade: cada aba lembra a sua ---------- */
 const TC_VELS = [.5, .75, 1, 1.5, 2], tcVels = Object.assign({teclado:1, acordes:1}, store.get('tcVels', {}));
 const tcVel = ()=>currentView==='melodias' ? melSpeed() : tcVels[currentView] || 1;
 function tcPoeVel(v){
   if(currentView==='melodias'){ const s = $('#melSpeed'); s.value = Math.round(v*100); s.dispatchEvent(new Event('input')); s.dispatchEvent(new Event('change')); }
   else { tcVels[currentView] = v; store.set('tcVels', tcVels); }
-  tcMostraVel();
+  tcMostraVel(); if(tp.tempo) tpTempoComeca(); // a contagem recomeça na velocidade nova
 }
 function tcMostraVel(){
   const a = tcVel(), todas = TC_VELS.includes(a) ? TC_VELS : [...TC_VELS, a].sort((x,y)=>x-y), nome = v=>tcNum(v)+'×'; // o painel de Melodias tem outras velocidades
@@ -129,7 +147,7 @@ function tcFaixaPinta(ns, ini, fim, o={}){
   for(const n of ns){
     if(n.t+n.d<ini || n.t>fim) continue;
     const larg = n.d/tot*L, y = hi===lo ? 50 : (o.mini ? 86 : 80) - (n.m-lo)/(hi-lo)*(o.mini ? 72 : 60), nome = tcNome(n.m);
-    s += `<span class="n${o.mini ? ' mini' : ''}${n.viva ? ' viva' : ''}" style="left:${X(n.t)}%;top:${y.toFixed(1)}%;width:${Math.max(3, larg-2).toFixed(1)}px">${!o.mini && larg>nome.length*8+8 ? nome : ''}</span>`;
+    s += `<span class="n${o.mini ? ' mini' : ''}${n.viva ? ' viva' : ''}${n.err ? ' err' : ''}" style="left:${X(n.t)}%;top:${y.toFixed(1)}%;width:${Math.max(3, larg-2).toFixed(1)}px">${!o.mini && larg>nome.length*8+8 ? nome : ''}</span>`;
   }
   if(o.volta) s += `<i class="sb" style="left:0;width:${X(o.volta[0])}%"></i><i class="sb" style="left:${X(o.volta[1])}%;right:0"></i>`;
   $('#tcFx').innerHTML = s + (o.ag!=null ? `<i class="ag" style="left:${X(o.ag)}%"></i>` : '');
@@ -315,7 +333,7 @@ function tcMelLe(k){
 function tcMelPasso(k){ if(tc.aba!=='melodias' || k<0) return; tcMelLe(k); if(!mel.running || $('#melMode').value!=='listen') tcMelAnda(); }
 function tcMelToca(modo){ // "Ouvir" e "Eu toco" continuam de onde a música está
   const era = mel.running && $('#melMode').value===modo; if(mel.running) stopMelody();
-  if(era) melFeed(''); else melComecar(modo);
+  tcFimFora(); if(era) melFeed(''); else melComecar(modo);
   if(era){ const k = melGrupoEm(mel.pos); if(k>=0) hintGroup(k); }
 }
 function tcMelVai(v){ // tocar na faixa
@@ -334,6 +352,19 @@ $('#tcTrecho').onclick = ()=>repPoeTrecho(rep.tr>=0 ? -1 : Math.floor(repCompass
 $('#tcTom').onclick = ()=>{ rep.tom = !rep.tom; repRefaz(); };
 function tcChegou(erros){ if(tc.aba!=='melodias') return; const n = mel.cur.groups.filter(g=>g.dir).length;
   tcQuem(t('Você chegou!'), t('{} passos', n)+', '+(erros ? t(plural(erros, '{} engano', '{} enganos'), erros) : t('nenhum engano'))); tcCadentes(); }
+// Fim da música em Melodias. Os erros ficaram em mel.ruins {momento: quantos}: o trecho com mais erros vira treino
+function tcMelFim(score, modo){
+  if(tc.aba!=='melodias') return; const c = rep.cache, n = c ? c.barras.length-1 : 0, conta = {}, acoes = [];
+  if(!mel.cur.guide && rep.tr<0 && n>REP_BARRAS) for(const g in mel.ruins){ const k = Math.floor(repCompassoDe(mel.cur.groups[g].t)/REP_BARRAS); conta[k] = (conta[k] || 0)+mel.ruins[g]; }
+  const pior = Object.keys(conta).map(Number).sort((a,b)=>conta[b]-conta[a] || a-b)[0];
+  if(pior!=null) acoes.push([t('Treinar os compassos {} a {}', pior*REP_BARRAS+1, Math.min(n, (pior+1)*REP_BARRAS)), ()=>{ repPoeTrecho(pior); rep.pior = true; melComecar('wait'); }]);
+  if(modo==='wait') acoes.push([t('Agora no tempo'), ()=>melComecar('timed')]);
+  acoes.push([t('De novo'), ()=>melComecar(modo)]);
+  tcFimMostra(t('Você chegou ao fim'), t(modo==='timed' ? '{}% das notas no tempo.' : '{}% de precisão.', score), acoes);
+}
+function tcMelLimpo(){ // o trecho difícil saiu sem erros: ele volta para a música
+  stopMelody(); tcFimMostra(t('Trecho sem erros!'), t('Agora ele volta para dentro da música.'), [[t('Tocar a música inteira'), ()=>{ repPoeTrecho(-1); mel.pos = 0; melComecar('wait'); }], [t('De novo'), ()=>{ rep.pior = true; melComecar('wait'); }]]);
+}
 
 /* ---------- Acordes: cada forma é uma constelação ---------- */
 function tcAc(){

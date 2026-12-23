@@ -109,7 +109,7 @@ const melTemplate = () => ({
 
 state.progress.melodies = state.progress.melodies || {};
 const mel = {cur:null, idx:-1, g:-1, pending:new Set(), dir:'open', running:false, timers:[], raf:null, bus:null,
-             errors:0, hits:0, events:[], upcoming:null, editingId:null,
+             errors:0, ruins:{}, hits:0, events:[], upcoming:null, editingId:null,
              pos:0, feito:-1, parcial:false}; // pos = onde a música está, em tempos (a faixa do palco escolhe); parcial = começou no meio
 
 function customMelodies(){ return store.get('melodies', []); }
@@ -317,7 +317,7 @@ function renderMelList(){
 $('#melSelect').onchange = e=>{ if(!e.target.value.startsWith('esc:')) loadMelody(e.target.value); };
 
 function loadMelody(id){
-  stopMelody();
+  stopMelody(); tcFimFora(); rep.pior = false;
   const src = allMelodies().find(x=>x.id===id) || allMelodies()[0];
   mel.g = -1; mel.pos = 0; mel.cur = repPreparar(src, true);
   $('#scaleCard').style.display='none'; $('#melEditor').style.display='none';
@@ -450,6 +450,8 @@ function finishMel(msg, score){
     if(!repParcial() && (prev==null || score>prev)){ state.progress.melodies[id]=score; saveProgress(); renderMelList(); if(mel.cur.guide) renderScaleGrid(); }
     logPractice(mel.cur.guide ? 'escala' : 'melodia');
     if(score>=90) comemorar();
+    ganchosFim.forEach(f=>f({tipo:'melodia', id, pct:score, inteira:!repParcial()}));
+    if(!volta) tcMelFim(score, $('#melMode').value);
   }
 }
 // O botão do painel começa do início (ou do trecho); os do palco (js/tocar.js) continuam de onde a música está
@@ -463,7 +465,7 @@ function melComecar(modo){
   if(!mel.cur.guide && mel.cur.vel!==melSpeed()) repRefaz(); // o fole depende da velocidade
   if(!playableNotes().length) return false;
   ac(); $$('#melStrip .mcard').forEach(c=>c.classList.remove('ok','bad'));
-  mel.running=true; mel.errors=0; mel.hits=0; mel.parcial=false; botaoRodando($('#melStart'), true); melMenuJogo(true); melFeed('');
+  tcFimFora(); mel.ruins = {}; mel.running=true; mel.errors=0; mel.hits=0; mel.parcial=false; botaoRodando($('#melStart'), true); melMenuJogo(true); melFeed('');
   ({listen:startListen, wait:startWait, timed:startTimed})[$('#melMode').value](); tcMelBotoes();
   if(window.innerWidth<700) $('#guideIntroBox').open=false; // no celular, mais espaço para praticar
   return true;
@@ -523,7 +525,7 @@ function advanceWait(){
   const gs=mel.cur.groups;
   do{ mel.g++; } while(mel.g<gs.length && !groupNotes(mel.g).length);
   const volta = repVolta();
-  if(volta && (mel.g>=gs.length || gs[mel.g].t>=volta[1]-EPS)){ mel.g = melGrupoEm(volta[0]); logPractice('melodia'); melFeed(!mel.errors ? 'Trecho sem erros! De novo.' : 'Trecho completo. De novo!', 'ok'); mel.errors = 0; }
+  if(volta && (mel.g>=gs.length || gs[mel.g].t>=volta[1]-EPS)){ mel.g = melGrupoEm(volta[0]); logPractice('melodia'); if(rep.pior && !mel.errors){ tcMelLimpo(); return; } melFeed(!mel.errors ? 'Trecho sem erros! De novo.' : 'Trecho completo. De novo!', 'ok'); mel.errors = 0; }
   if(mel.g>=gs.length){
     const total=playableNotes().length, acc=Math.round(100*total/(total+mel.errors));
     mel.pending=new Set(); finishMel(!mel.errors ? `Concluído sem erros! Precisão ${acc}%` : plural(mel.errors, `Concluído! 1 erro · precisão ${acc}%`, `Concluído! ${mel.errors} erros · precisão ${acc}%`), acc); hintBtn(null); tcChegou(mel.errors); return;
@@ -535,6 +537,7 @@ function advanceWait(){
   const done=playableNotes().filter(n=>n.g<mel.g).length;
   $('#melStat').textContent = `Nota ${done+1}/${playableNotes().length}: ${ns.map(noteLabel).join(' + ')} · ${dirLabel(gs[mel.g].dir).toLowerCase()}`;
 }
+const melErrou = g=>{ mel.errors++; mel.ruins[g] = (mel.ruins[g] || 0)+1; }; // em que momento foi: no fim, o trecho com mais erros vira treino
 // Nota tocada (botão na tela ou microfone). Devolve true se completou o momento.
 function waitHit(i){
   mel.pending.delete(i); const n=mel.cur.notes[i]; kbOf(n.hand).unmark(n.btn.id,'hint');
@@ -552,7 +555,7 @@ function melPress(b, m, dir){
       melFeed(!completes ? 'Certo! Falta a outra nota deste momento.' : dir===sug ? 'Certo!' : `Certo! A sugestão era ${dirLabel(sug).toLowerCase()}, mas essa nota também vale.`, 'ok');
       waitHit(mel.cur.notes.indexOf(hit)); // pode concluir a melodia e trocar a mensagem
     } else {
-      mel.errors++; cardCls(mel.idx,'bad');
+      melErrou(mel.g); cardCls(mel.idx,'bad');
       const same=ns.find(n=>n.btn.id===b.id);
       melFeed(same ? (comTeclado() ? `Botão certo, mas o fole está ${dirLabel(dir).toLowerCase()}. Troque a direção (Espaço).`
                             : `Botão certo, mas o fole está ${dirLabel(dir).toLowerCase()}. Troque a direção do fole.`) : `Esse é ${noteName(m)}.`, 'bad');
@@ -564,7 +567,7 @@ function melHear(m){
   const ns=pendingNotes(); if(!ns.length) return;
   const hit=ns.find(n=>micMatches(m,n.midi));
   if(hit){ const i=mel.cur.notes.indexOf(hit); mel.pending=new Set([i]); melFeed('Certo!','ok'); waitHit(i); }
-  else { mel.errors++; cardCls(mel.idx,'bad'); melFeed(`Ouvi ${noteName(m)}; a nota é ${ns.map(noteLabel).join(' ou ')}.`,'bad'); }
+  else { melErrou(mel.g); cardCls(mel.idx,'bad'); melFeed(`Ouvi ${noteName(m)}; a nota é ${ns.map(noteLabel).join(' ou ')}.`,'bad'); }
 }
 
 // Modo No tempo: contagem de 4 tempos e depois as notas correm sozinhas
@@ -579,7 +582,7 @@ function startTimed(){
   const tick=()=>{
     const now=c.currentTime;
     if(now<start) $('#melStat').textContent = 'Prepare-se… '+Math.max(1,4-Math.floor((now-t0)/spb));
-    for(const e of mel.events) if(!e.judged && e.t<now-0.25){ e.judged=true; mel.errors++; cardCls(e.i,'bad'); }
+    for(const e of mel.events) if(!e.judged && e.t<now-0.25){ e.judged=true; melErrou(e.n.g); cardCls(e.i,'bad'); }
     const up=mel.events.find(e=>!e.judged && e.t>now-0.25);
     if(up && up!==mel.upcoming){
       const g=up.n.g; mel.upcoming=up; mel.g=g; markCur(up.i); mel.pending=new Set(); hintGroup(g);
@@ -606,7 +609,7 @@ function timedPress(m, when, fromMic){
   if(match(e)){
     mel.hits++; cardCls(e.i,'ok');
     melFeed(Math.abs(ms)<=60?'No tempo!':ms<0?`Certo, adiantado ${-ms} ms`:`Certo, atrasado ${ms} ms`, 'ok');
-  } else { mel.errors++; cardCls(e.i,'bad'); melFeed(`Nota errada (${noteName(m)})`,'bad'); }
+  } else { melErrou(e.n.g); cardCls(e.i,'bad'); melFeed(`Nota errada (${noteName(m)})`,'bad'); }
 }
 
 // Editor

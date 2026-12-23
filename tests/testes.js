@@ -360,7 +360,7 @@ async function percorrerApp(){
   go('acordes'); showChord(); $('#chTrain').click(); await esperar(); { chordPress(state.layout.left.find(b=>!notasDoAcorde(...ch.lista[0]).some(n=>n.pc===b[ch.dir]%12)), 'left'); } await esperar(); chSair(); $('#tcToca').click(); await esperar(); chSeqPara(); await esperar();
   // o palco: Livre com e sem notas, Melodias tocando e repetindo, a página de Suipacha e o Afinador
   go('teclado'); await esperar(); tkR.tocar(state.layout.right[3].id); await esperar(); tkR.soltar(state.layout.right[3].id); await esperar(); $('#tcLimpa').click(); await esperar(); tc.hist = null;
-  await comTeclas(async () => { tpEscolhe(null); await esperar(); bate('KeyL'); await esperar(); bate('KeyL', 'keyup'); await esperar(); $('#tpMusicas').click(); await esperar(); $('#tpLista').close(); tpEscolhe(tpMontada('ode')); await esperar(); bate('KeyZ'); await esperar(); bate('KeyZ', 'keyup'); $('#tpLetras').click(); await esperar(); tpEscolhe(tpMontada('ode-duas')); await esperar(); tp.i = tp.mus.passos.length-1; tpVolta(tp.i); teclasDaVez().forEach(c=>{ bate(c); bate(c, 'keyup'); }); await esperar(); }); go('teclado');
+  await comTeclas(async () => { tpEscolhe(null); await esperar(); bate('KeyL'); await esperar(); bate('KeyL', 'keyup'); await esperar(); $('#tpMusicas').click(); await esperar(); $('#tpLista').close(); tpEscolhe(tpMontada('ode')); await esperar(); bate('KeyZ'); await esperar(); bate('KeyZ', 'keyup'); $('#tpLetras').click(); await esperar(); tpEscolhe(tpMontada('ode-duas')); await esperar(); tp.i = tp.mus.passos.length-1; tpVolta(tp.i); teclasDaVez().forEach(c=>{ bate(c); bate(c, 'keyup'); }); await esperar(); tpTempoComeca(); await esperar(); tpTempoFim(); await esperar(); tpPedaco([0, 8]); await esperar(); tp.i = 7; tpVolta(7); tp.erros = {}; teclasDaVez().forEach(c=>{ bate(c); bate(c, 'keyup'); }); await esperar(); }); go('teclado');
   rep.tela = 'estudo'; go('melodias'); loadMelody('suipacha'); $('#tcAj').click(); await esperar(); $('#tcAj').click(); repPoeTrecho(0); await esperar(); repPoeTrecho(-1); $('#tcTom').click(); await esperar(); $('#tcTom').click(); $('#tcPag').click(); await esperar(); $('#tcPaginaX').click();
   go('microfone'); for(const c of [0, 15, -15, 40, -40]){ mcUltima = null; mcMostrar(69, c, .1); await esperar(); }
   go('ritmo'); renderSteps();
@@ -896,7 +896,7 @@ teste('Teclas: todas as músicas prontas cabem no teclado e tocam até o fim só
     while(!tp.fim && n++<300){ const cs = teclasDaVez(); ok(cs.every(Boolean), x.id + ': toda nota tem tecla'); cs.forEach(c=>bate(c)); cs.forEach(c=>bate(c, 'keyup')); }
     ok(tp.fim, x.id + ' chega ao fim'); igual(tp.certo, m.passos.length, x.id);
   } } finally { tcLivre = desenha; }
-  ok(!$('#tpFim').hidden && $('#tpFimTxt').textContent.includes('inteira'), 'o fim aparece');
+  ok(!$('#tcFim').hidden && $('#tcFimTxt').textContent.includes('inteira'), 'o fim aparece');
 }));
 teste('Teclas: no Livre, a tecla acende o botão, a tecla desenhada e o fio, e a nota vai para o céu', () => comTeclas(async () => {
   tpEscolhe(null); setDir('open'); ok($('#tpCeu') && !$('#tpCeu').hidden && $$('#tpAnda .tp-nota').length>5, 'antes de tocar, a fileira do meio ensina a ler'); ok($$('#tcFx [data-tp-mus]').length===4, 'a faixa oferece músicas');
@@ -926,6 +926,38 @@ teste('Teclas: Ouvir acende as teclas e volta ao ponto; sair da aba cala; o mapa
   const ids = [...new Set(tpMontada('ode').passos.map(p=>p.ns[0].b.id))], meu = {}; ids.forEach((id, i)=>{ meu[TP_FILEIRAS[2][i]] = {mao:'right', id}; }); pc.mapa = meu; tpMudouMapa(); igual(tpMontada('ode').mapa, meu, 'mapa editado que basta: vale o da pessoa');
   comecarAtribuir(); ok(!tp.mus && $('#tkInstrumento').dataset.tp==='duas', 'editar o mapa sai da música'); pararAtribuir();
 }));
+const fimAcoes = ()=>$$('#tcFimAcoes button').map(b=>b.textContent), fimToca = txt=>{ const b = $$('#tcFimAcoes button').find(x=>x.textContent.includes(txt)); ok(b, 'botão ' + txt + ' em ' + fimAcoes()); b.click(); };
+const tocaPasso = ()=>{ const cs = teclasDaVez(); cs.forEach(c=>bate(c)); cs.forEach(c=>bate(c, 'keyup')); };
+teste('tcPior: acha o pedaço com mais erros e não oferece treino sem erro ou em música curta', () => {
+  igual(tcPior({}, 40), null); igual(tcPior({3:2}, 9), null); const r = tcPior({2:1, 20:1, 22:2, 24:1}, 42); ok(r[0]<=20 && r[1]>24 && r[1]-r[0]===8, String(r)); igual(tcPior({41:3}, 42), [34, 42]); igual(tcPior({0:1}, 42), [0, 8]);
+});
+teste('Teclas: os erros viram o pedaço difícil, que repete até sair limpo e volta para a música', () => comTeclas(async () => {
+  const antes = JSON.stringify(state.progress.melodies); try{
+    tpEscolhe(tpMontada('estrelinha')); const M = tp.mus, erra = ()=>{ const c = Object.keys(M.mapa).find(x=>!M.passos[tp.i].ns.some(n=>n.m===tpBotao(M.mapa[x].id)[state.dir])); bate(c); bate(c, 'keyup'); };
+    delete state.progress.melodies.estrelinha; while(!tp.fim){ if([20,22].includes(tp.i)) erra(); tocaPasso(); }
+    igual(state.progress.melodies.estrelinha, Math.round(100*40/42), 'vale como nas Melodias'); igual($$('#tcFx .n.err').length, 2, 'os erros aparecem na faixa'); fimToca('pedaço');
+    ok(tp.tr && tp.tr[0]<=20 && tp.tr[1]>22 && tp.i===tp.tr[0], 'começa no pedaço'); ok($$('#tcFx .sb').length===2 && $('#tpAnda .fora'), 'o resto escurece');
+    erra(); for(let k=tp.tr[0]; k<tp.tr[1]; k++) tocaPasso(); ok(!tp.fim && tp.i===tp.tr[0] && tp.msg, 'com erro, o mesmo pedaço de novo'); for(let k=tp.tr[0]; k<tp.tr[1]; k++) tocaPasso(); ok(tp.fim && !$('#tcFim').hidden, 'limpo');
+    igual(state.progress.melodies.estrelinha, Math.round(100*40/42), 'o pedaço não vira recorde'); fimToca('inteira'); igual([tp.tr, tp.i, tp.fim], [null, 0, false]);
+  } finally { state.progress.melodies = JSON.parse(antes); }
+}));
+teste('Teclas: no tempo, a música anda sozinha, julga cada nota e sugere a velocidade', () => comTeclas(async () => {
+  const antes = JSON.stringify(state.progress.melodies), relogio = tpAgora; let agora = 0; tpAgora = ()=>agora; try{
+    tcPoeVel(.75); tpEscolhe(tpMontada('ode')); $('#tpTempo').click(); const n = tp.mus.passos.length; let T = tp.tempo; ok(T && $('#tpTempo').getAttribute('aria-pressed')==='true' && $('#tcToca').textContent.includes('Parar'));
+    const toca = (k, dt=0)=>{ agora = tpTempoDe(k)+dt; tpTempoAnda(); if(!tp.tempo) return; const cs = tp.mus.passos[k].ns.map(x=>tpTecla(x.b.id)); cs.forEach(c=>bate(c)); cs.forEach(c=>bate(c, 'keyup')); };
+    toca(0, -.1); igual([T.ok, tp.msg], [1, 'Certa, um pouco antes.']); toca(1, .02); igual(tp.msg, 'No tempo!'); agora = tpTempoDe(3)+.02; tpTempoAnda(); igual(T.res[2], 'erro', 'a que passou sem tocar'); for(let k=3; k<n; k++) toca(k, .03);
+    agora = T.fim+1; tpTempoAnda(); ok(!tp.tempo && tp.fim, 'acabou'); ok($('#tcFimTxt').textContent.includes((n-1)+' de '+n), $('#tcFimTxt').textContent); fimToca('Agora em 1×'); igual(tcVel(), 1); T = tp.tempo; ok(T, 'recomeça na velocidade nova');
+    agora = T.fim+1; tpTempoAnda(); ok(fimAcoes()[0].includes('0,75'), 'nenhuma nota: mais devagar'); $('#tpTempo').click(); $('#tcToca').click(); ok(!tp.tempo && !tp.toca && !tp.fim, 'Parar volta a esperar'); $('#tpTempo').click(); go('mapas'); ok(!tp.tempo, 'sair da aba para');
+  } finally { tpAgora = relogio; state.progress.melodies = JSON.parse(antes); tcVels.teclado = 1; store.set('tcVels', tcVels); }
+}));
+teste('Melodias: no fim, treinar os compassos com mais erros e depois a música inteira', async () => {
+  const antes = JSON.stringify(state.progress.melodies), dias = JSON.stringify(state.progress.days), modo = $('#melMode').value; try{
+    go('melodias'); loadMelody('estrelinha'); melComecar('wait'); const passa = ()=>pendingNotes().forEach(x=>melPress(x.btn, x.midi, x.dir)); let k = 0;
+    while(mel.running){ const g = mel.cur.groups[mel.g]; if(Math.floor(repCompassoDe(g.t)/REP_BARRAS)===1 && k++<2) melPress(state.layout.right[0], 1, mel.dir); passa(); }
+    fimToca('compassos 5 a 8'); igual([rep.tr, mel.running, rep.pior], [1, true, true]); let n = 0; while(mel.running && n++<40) passa(); ok(!$('#tcFim').hidden && $('#tcFimTxt').textContent.includes('sem erros'), 'limpo'); fimToca('inteira'); igual([rep.tr, mel.running], [-1, true]); stopMelody();
+    ok($('#tcFim').hidden); melComecar('wait'); while(mel.running) passa(); ok(!fimAcoes().some(x=>x.includes('compassos')) && fimAcoes()[0]==='Agora no tempo', 'sem erros, o próximo é no tempo'); go('acordes'); ok($('#tcFim').hidden, 'outra aba, sem painel');
+  } finally { stopMelody(); tcFimFora(); state.progress.melodies = JSON.parse(antes); state.progress.days = JSON.parse(dias); saveProgress(); $('#melMode').value = modo; loadMelody('cumparsita'); repTela('estante'); go('inicio'); }
+});
 teste('Teclas: a lista tem as prontas, as da pessoa e deixa de fora acordes grandes', () => comTeclas(async () => {
   const antes = store.get('melodies', []); store.set('melodies', [{id:'u1', text:'título: Minha <b>\nmão: direita\nbpm: 60\nDó4:4 Ré4:4'}, {id:'u2', text:'título: Cheia\nmão: direita\nbpm: 60\nDó4+Mi4+Sol4+Si4:4'}]);
   try{ $('#tpMusicas').click(); ok($('#tpLista').open); igual($$('#tpListaBox [data-tp-mus]').length, BUILTIN_MELODIES.length+2, 'livre, prontas e uma das minhas'); ok($('#tpListaBox p'), 'avisa que a outra ficou em Melodias'); ok($('#tpListaBox [data-tp-mus="u1"] b').textContent==='Minha <b>', 'o nome é texto, não HTML');

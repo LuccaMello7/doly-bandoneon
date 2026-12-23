@@ -15,15 +15,26 @@
 .tp-nota.vez .tp-cap{background:#fff}
 .tp-nota.foi{opacity:.75}
 .tp-nota.foi .tp-cap{background:#d9c8ff;color:#2a1650;box-shadow:0 4px 0 #9a7ad6}
+.tp-nota.fora{opacity:.25}
+.tp-nota.ruim .tp-cap{background:#f3b0ab;color:#3d0f0c;box-shadow:0 4px 0 #c0716b}
+.tp-anda.corre{transition:none}
 .tp-nota.erro .tp-cap{animation:tpTreme .3s}
 @keyframes tpTreme{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 .tp-anda.baixo .tp-cap{min-width:36px;height:34px;font-size:17px}
 .tp-anda.baixo .tp-nota{margin-top:-20px}
 .tp-anda.baixo .tp-nota b{font-size:13px}
 .tp-anda.baixo .vez{scale:1.18}
-.tp-fim{position:absolute;z-index:7;left:50%;bottom:16px;translate:-50% 0;display:flex;align-items:center;gap:16px;width:max-content;max-width:calc(100% - 32px);padding:16px;border-radius:20px;background:var(--ameixa-2);box-shadow:0 16px 40px rgba(8,6,16,.5)}
-.tp-fim p{margin:0;font-size:15px;line-height:1.4;color:var(--cinza-2)}
-.tp-fim p b{display:block;font-size:20px;font-weight:650;letter-spacing:-.02em;color:var(--osso)}
+.tc-fim{position:absolute;z-index:7;left:50%;bottom:16px;translate:-50% 0;display:flex;align-items:center;gap:16px;width:max-content;max-width:calc(100% - 32px);padding:16px;border-radius:20px;background:var(--ameixa-2);box-shadow:0 16px 40px rgba(8,6,16,.5)}
+.tc-fim p{margin:0;font-size:15px;line-height:1.4;color:var(--cinza-2)}
+.tc-fim p b{display:block;font-size:20px;font-weight:650;letter-spacing:-.02em;color:var(--osso)}
+.tc-fim>div{display:flex;flex-wrap:wrap;gap:8px}
+.tc-fim .btn{min-height:48px;padding:8px 16px;font-size:15px;white-space:nowrap}
+@media (max-width:999px){
+  .tc-fim{bottom:8px;flex-direction:column;align-items:stretch;gap:8px;width:calc(100% - 24px);max-width:480px;padding:12px 16px}
+  .tc-fim p b{font-size:17px}
+  body:has(#tcFim:not([hidden])) .toast.alto{top:auto;bottom:96px} /* a música acabou: o aviso desce para não cobrir o painel */
+  .tc-fim .btn{flex:1 1 auto;min-height:44px;padding:4px 12px}
+}
 
 /* a faixa ganha o botão das músicas */
 .tp-on .tc-faixa{grid-template-columns:auto auto minmax(0,1fr) auto}
