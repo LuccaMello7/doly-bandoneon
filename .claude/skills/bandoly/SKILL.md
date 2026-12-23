@@ -10,7 +10,14 @@ da Costa, bandoneonista de Caçapava do Sul (RS). Site: **https://bandoly.app** 
 `CNAME`). Repositório: `github.com/LuccaMello7/doly-bandoneon`, branch **main**. O dono do projeto
 fala **português do Brasil**: responda e escreva tudo em pt-BR.
 
-## 1. Fluxo obrigatório antes de cada commit
+## 1. Fluxo obrigatório antes de publicar
+
+**Quando rodar os testes** (combinado com o dono em 2026-12-22):
+- **Durante o trabalho:** só os da parte que mudou, `python tests/rodar_testes.py palavra`.
+- **Antes de publicar:** todos, uma vez, na versão final. Mudou o código depois disso → todos de novo.
+- **Só documentação interna** (README, DESIGN, PRODUCT, ARCHITECTURE, este guia): nenhum. No ARCHITECTURE.md, rode
+  `python ferramentas/verificar_arquitetura.py`. Páginas do site, traduções e textos das aulas não são documentação interna.
+- O GitHub roda todos de novo a cada envio (`.github/workflows/testes.yml`), mas só avisa: o site já foi publicado.
 
 1. `python tests/rodar_testes.py` → precisa dar **N/N testes passaram**. Ele também confere:
    - que todo `src`/`href` do `index.html` está em `ARQUIVOS` no `sw.js`;
