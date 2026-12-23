@@ -47,6 +47,7 @@ def main():
     with ThreadPoolExecutor(6) as grupo:  # as conferências não dependem umas das outras: rodam ao mesmo tempo
         feitos = list(grupo.map(lambda g: ferramenta(g, '--verificar'), geradores))
         grade = grupo.submit(ferramenta, 'grade8.py', '--verificar').result()
+        pecas = grupo.submit(ferramenta, 'pecas.py', '--verificar').result()
         mapa = grupo.submit(ferramenta, 'verificar_arquitetura.py').result()
         sobra = grupo.submit(ferramenta, 'limpar_css.py', '--verificar').result()
     for gerador, r in zip(geradores, feitos):
@@ -58,6 +59,10 @@ def main():
     if r.returncode:
         print('FALHA  espaçamentos fora do grid de 8 pontos:\n       ' + r.stdout.strip().replace('\n', '\n       '))
         faltando.append('grade8.py')
+    # peças comuns: letras e cantos só nos tamanhos combinados (ferramentas/pecas.py)
+    if pecas.returncode:
+        print('FALHA  letras ou cantos fora das peças comuns:\n       ' + pecas.stdout.strip().replace('\n', '\n       '))
+        faltando.append('pecas.py')
     # o mapa da arquitetura precisa bater com o código (ordem dos scripts e áreas)
     r = mapa
     if r.returncode:

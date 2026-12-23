@@ -35,13 +35,13 @@ typography:
     letterSpacing: "-0.03em"
   title:
     fontFamily: "Onest, Segoe UI, system-ui, sans-serif"
-    fontSize: "24px"
+    fontSize: "28px"
     fontWeight: 550
     lineHeight: 1.2
     letterSpacing: "-0.02em"
   numeral:
     fontFamily: "Onest, Segoe UI, system-ui, sans-serif"
-    fontSize: "40px"
+    fontSize: "36px"
     fontWeight: 600
     lineHeight: 1.05
     letterSpacing: "-0.03em"
@@ -53,7 +53,7 @@ typography:
     lineHeight: 1.55
   body-lead:
     fontFamily: "Onest, Segoe UI, system-ui, sans-serif"
-    fontSize: "18px"
+    fontSize: "17px"
     fontWeight: 400
     lineHeight: 1.55
   label:
@@ -62,10 +62,8 @@ typography:
     fontWeight: 500
     lineHeight: 1.3
 rounded:
-  xs: "6px"
-  sm: "10px"
+  sm: "8px"
   botao: "12px"
-  md: "14px"
   painel: "20px"
   pilula: "999px"
 spacing:
@@ -107,7 +105,7 @@ components:
   chave-fole:
     backgroundColor: "{colors.ameixa-2}"
     textColor: "{colors.cinza-2}"
-    rounded: "{rounded.md}"
+    rounded: "{rounded.botao}"
     padding: "4px"
   chave-fole-abrindo:
     backgroundColor: "{colors.abrindo}"
@@ -209,10 +207,18 @@ Uma paleta escura e quente, de um único acento de marca, onde cada cor viva tem
 ### Hierarchy
 - **Display** (650, clamp 2.6rem a 4.4rem, 1.04, -0.035em): o título do primeiro viewport, centralizado, em duas frases; a segunda em lavanda, na linha de baixo. 2.25rem no celular.
 - **Headline** (550, clamp 2rem a 3.25rem, 1.06, -0.03em): títulos de seção e o fecho (este até 4.2rem, limitado a 15ch). Sempre com `text-wrap: balance`.
-- **Title** (550, 24px, 1.2, -0.02em): títulos dentro de painéis; 20px nas colunas do caminho e nos atalhos. O título do painel "continuar" sobe para 30px.
-- **Numeral** (600, 40px, 1.05, -0.03em, algarismos tabulares): números de destaque (aprendidos, próximo). A nota no visor do instrumento usa 600 a 30px.
-- **Body** (400, 16px, 1.55): parágrafos, com medida entre 32rem e 44rem. O apoio do título e as aberturas de seção usam 18px (body-lead).
+- **Title** (550, 28px, 1.2, -0.02em): títulos dentro de painéis; 20px nas colunas do caminho e nos atalhos.
+- **Numeral** (600, 36px, 1.05, -0.03em, algarismos tabulares): números de destaque (aprendidos, próximo).
+- **Body** (400, 16px herdado do navegador ou 17px, 1.55): parágrafos, com medida entre 32rem e 44rem.
 - **Label** (500, 13px): rótulos, legendas, metadados, botões compactos. Os botões principais usam 500 a 15px.
+
+### Peças comuns (2026-12-23)
+As telas usam as mesmas peças. `python ferramentas/pecas.py` mostra as letras e os cantos fora da regra, `--corrigir` ajusta, e os testes falham se algo sair dela. O Início (`inicio.css`, `entrada.css`) é uma cena e tem medidas próprias.
+- **Letras:** 13, 15, 17, 20, 28, 36, 48 e 64px. Ficam de fora os títulos que crescem com a tela (`clamp`) e o que é desenho: nome na tecla e barra de baixo do celular (menos de 12px) e a nota gigante (mais de 72px).
+- **Cantos:** 8px dentro de outra peça, 12px em botões e campos, 20px em painéis, pílula (999px) e círculo. De 29px para cima, só a moldura de um desenho.
+- **Botões:** verde (só "começar"), claro (a ação da tela), contorno (o resto) e ícone. 48px de altura; 40px só dentro de uma régua, lista ou barra.
+- **Chave de liga e desliga:** 42 × 24px, lilás quando ligada.
+- **Escolhido:** véu lilás a 16% e contorno a 60% (Regra do Escolhido Único). Nas Lições e na Teoria, a resposta escolhida, a letra acesa e o degrau podem usar o lilás cheio ou o claro: ali é conteúdo, não controle.
 
 ### Named Rules
 **A Regra do Meio-Peso.** Títulos ficam entre 550 e 650. Nada de 800 e 900 no mundo novo; o peso pesado é do visual antigo.
@@ -257,23 +263,23 @@ A profundidade é tonal e luminosa, não por sombras. Painéis sobem um degrau d
 
 ## Shapes
 
-Cantos generosos e consistentes: painéis e a foto a 20px, botões a 12px, a chave do fole, o visor e as miniaturas de vídeo a 14px, os botões internos da chave a 10px, kbd e pregas do fole a 6px. Pílulas, bolinhas de progresso e botões de fase são círculos ou cápsulas (999px); a fase final do RepeTCHÊ é um quadrado arredondado (11px) para se distinguir. As placas do teclado arredondam em proporção ao tamanho do botão (.42em). Bordas são sempre 1px, quase sempre internas (box-shadow inset), para não alterar o tamanho da caixa.
+Cantos generosos e consistentes: painéis e a foto a 20px, botões a 12px, a chave do fole, o visor e as miniaturas de vídeo a 12px, os botões internos da chave, kbd e pregas do fole a 8px. Pílulas, bolinhas de progresso e botões de fase são círculos ou cápsulas (999px); a fase final do RepeTCHÊ é um quadrado arredondado (11px) para se distinguir. As placas do teclado arredondam em proporção ao tamanho do botão (.42em). Bordas são sempre 1px, quase sempre internas (box-shadow inset), para não alterar o tamanho da caixa.
 
 ## Components
 
 ### Buttons
 Diretos e calmos: uma cor chapada, sem gradiente, sem brilho.
-- **Shape:** cantos de 12px, altura mínima de 48px (38px na versão compacta).
+- **Shape:** cantos de 12px, altura mínima de 48px (40px dentro de uma régua, lista ou barra).
 - **Primary (botão de ir):** Verde de Ir com texto preto, Onest 500 a 15px, 12px 24px, com seta à direita.
 - **Hover / Focus:** o verde clareia para o Verde de Ir Aceso e a seta anda 3px para a direita; ao apertar, o botão desce 1px. Transições de .2s com a curva de saída.
 - **Ghost (fantasma):** transparente, texto osso, contorno interno de 1px em borda-2 que sobe para 45% de branco no hover. Para a ação secundária ao lado do botão verde.
 - **Link de ação (ir):** texto osso 500 com seta; no hover vira lavanda e a seta anda 4px. Para o fim de painéis.
 
 ### Peças das ferramentas (todas as abas, desde 2026-11-10)
-- **Botão claro** (`.btn`): osso com texto ameixa, Onest 500, cantos de 12px, 40px de altura (36px nos grupos de ferramentas). A ação principal de uma ferramenta que não é "começar" (Trocar direção, Exportar backup).
+- **Botão claro** (`.btn`): osso com texto ameixa, Onest 500, cantos de 12px, 48px de altura (40px nos grupos de ferramentas). A ação principal de uma ferramenta que não é "começar" (Trocar direção, Exportar backup).
 - **Fantasma** (`.btn.sec`): transparente, contorno interno em borda-2. Ligado (`.btn.sec.on`, um interruptor): lavanda a 16% com contorno lavanda.
 - **Começar** (`.btn-grande`): o verde de ir, só no começo de cada ferramenta (Academia, Melodias, Desafios, Ritmo). O botão verde do topo aparece só no Início, para não haver dois verdes na mesma tela.
-- **Segmentado** (`.segmento`): painel ameixa-2 com o item ativo em branco a 10%.
+- **Segmentado** (`.segmento`): painel ameixa-2 com o item ativo na Regra do Escolhido Único.
 - **Abas da área** (`.subnav`): texto cinza-2; a ativa em ameixa-2 com contorno e ícone lavanda.
 - **Cabeçalho de tela** (`.pg-topo`): título 600 com tracking -0.03em, apoio em cinza-2, ícone lavanda num quadrado ameixa-2 de 48px. Sem degradê e sem ornamento.
 - **Pílula do fole** (`.dirpill`): a chave do Início em versão única: bolinha e "Abrindo"/"Fechando" em 500, fundo azul ou laranja com texto escuro. Sem setas e sem caixa alta.
@@ -288,7 +294,7 @@ Diretos e calmos: uma cor chapada, sem gradiente, sem brilho.
 
 ### O palco (console) — desde 2026-11-18
 O lugar onde se toca, em qualquer tela de prática (Início, Melodias, Academia), é um console só, com tudo o que a pessoa precisa para tocar dentro dele, e o resto fora:
-- **Moldura:** cantos de 28px (24px no celular), borda de 1px a 7% de branco, fundo translúcido (4% → 1,2% de branco) e um fio de luz de 1px no alto (`.palco-console` em `css/app.css`). Rótulo opcional no canto ("BANDONEON", 13px, 600, caixa alta, .08em).
+- **Moldura:** cantos de 20px, borda de 1px a 7% de branco, fundo translúcido (4% → 1,2% de branco) e um fio de luz de 1px no alto (`.palco-console` em `css/app.css`). Rótulo opcional no canto ("BANDONEON", 13px, 600, caixa alta, .08em).
 - **Ordem dentro:** o que é (título do exercício ou da música) com o Começar ao lado → os controles (modo, velocidade, engrenagem de mais opções) → o fole → o teclado → a faixa de notas e o aviso de acerto/erro.
 - **A Academia tem a própria sala** (abaixo), sem moldura: lá a nota da vez vem primeiro e os controles ficam no pé.
 - **Tocar tem o próprio palco** ("Tocar no pampa", abaixo), sem moldura e na largura toda. **O RepeTCHÊ também** ("RepeTCHÊ no galpão").

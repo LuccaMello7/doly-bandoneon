@@ -367,6 +367,8 @@ Teclado novo no celular: `esticar` diz quanto as fileiras se afastam (`medidaTec
 
 - **Grid de 8 pontos:** margin, padding, gap e min-height em múltiplos de 8 a partir de 16px; abaixo, múltiplos de 4 (4, 8,
   12); 1-2px ficam de fora. `ferramentas/grade8.py` confere (`--corrigir` ajusta) e `tests/rodar_testes.py` falha se algo sair do grid.
+- **Peças comuns:** letras 13/15/17/20/28/36/48/64px, cantos 8/12/20/999px, botões de 48px, um só jeito de mostrar o escolhido
+  (DESIGN.md, "Peças comuns"). `ferramentas/pecas.py` confere (`--corrigir` ajusta) e os testes falham se algo sair da regra.
 
 - Mundo do Doppler (desde 2026-11-10, aprovado pelo dono): fundo ameixa quase preto `--bg #1c1624`, painéis
   `--panel #2d2734` com bordas finíssimas (`--borda`), lavanda `--lavanda #b997ff` para a voz da marca (o token
