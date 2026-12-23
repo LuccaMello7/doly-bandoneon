@@ -81,19 +81,16 @@ function rerenderTextos(){
 $('#namesSel').onchange=e=>{ state.names=e.target.value; store.set('names',state.names); rerenderTextos(); };
 
 /* ================== Progresso ================== */
-// Anel de progresso: f vai de 0 a 1 (o círculo tem raio 15, perímetro ≈ 94,2)
-function anel(id, f){ const c=$('#'+id); if(!c) return; f=Math.max(0,Math.min(1,f||0));
-  c.style.strokeDasharray = `${(f*94.2).toFixed(1)} 100`; c.style.opacity = f>0 ? 1 : 0; } // vazio: sem o pontinho da ponta redonda
 // Atualiza a tela inicial (chamada sempre que o progresso é salvo)
 function renderProgress(){
   const n=LESSONS.length, done=LESSONS.filter((_,i)=>state.progress.lessons[i]).length, p=state.progress;
-  $('#pLessons').textContent=`${done}/${n}`; anel('aLessons', done/n);
-  $('#pFind').textContent = p.find!=null ? p.find+'/10' : '–'; anel('aFind', p.find/10);
-  $('#pStaff').textContent = p.staff!=null ? p.staff+'/10' : '–'; anel('aStaff', p.staff/10);
-  $('#pRhythm').textContent = p.rhythm!=null ? p.rhythm+'%' : '–'; anel('aRhythm', p.rhythm/100);
+  $('#pLessons').textContent=`${done}/${n}`;
+  $('#pFind').textContent = p.find!=null ? p.find+'/10' : '–';
+  $('#pStaff').textContent = p.staff!=null ? p.staff+'/10' : '–';
+  $('#pRhythm').textContent = p.rhythm!=null ? p.rhythm+'%' : '–';
   const md=Object.keys(p.melodies||{}).length;
   $('#pMel').textContent = md ? md : '–';
-  $('#pChords').textContent = p.chords!=null ? p.chords+'/10' : '–'; anel('aChords', p.chords/10);
+  $('#pChords').textContent = p.chords!=null ? p.chords+'/10' : '–';
   if(typeof renderRoutine==='function') renderRoutine();
   if(typeof renderContinuar==='function') renderContinuar();
   if(typeof renderTrilha==='function'){ renderTrilha(); checarConquistas(); }

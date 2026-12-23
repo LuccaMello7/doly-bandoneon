@@ -36,15 +36,6 @@ function contarNumeros(raiz, seletor='.stat'){
     requestAnimationFrame(passo);
   });
 }
-// Os anéis de progresso se preenchem a partir do zero
-function encherAneis(raiz){
-  if(movReduzido()) return;
-  raiz.querySelectorAll('.anel .valor').forEach(c=>{
-    const final = c.style.strokeDasharray; if(!final) return;
-    c.style.transition = 'none'; c.style.strokeDasharray = '0 100'; c.getBoundingClientRect();
-    c.style.transition = ''; requestAnimationFrame(()=>requestAnimationFrame(()=>{ c.style.strokeDasharray = final; }));
-  });
-}
 
 // Confete dourado: curto, só quando o resultado foi bom
 function confete(){
@@ -80,11 +71,10 @@ function avisar(html, ms=4200){
 }
 
 // Blocos que aparecem ao chegar na tela durante a rolagem (atributo data-revela).
-// data-revela="cascata": os filhos entram um depois do outro; "aneis": enche os anéis e conta os números.
+// data-revela="cascata": os filhos entram um depois do outro.
 const revelador = 'IntersectionObserver' in window ? new IntersectionObserver(es=>es.forEach(e=>{
   if(!e.isIntersecting) return;
   const el = e.target; el.classList.add('visto'); revelador.unobserve(el);
-  if(el.dataset.revela==='aneis'){ encherAneis(el); contarNumeros(el); }
 }), {threshold:0.1, rootMargin:'0px 0px -6% 0px'}) : null;
 function revelar(raiz){
   raiz.querySelectorAll('[data-revela]').forEach(el=>{

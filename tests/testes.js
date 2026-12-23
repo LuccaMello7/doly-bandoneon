@@ -1473,7 +1473,7 @@ teste('Menus nos outros desafios, no quiz, no RepeTCHÊ, no Bandoneon real, no R
   go('microfone'); ok(!$('.mc-menu .menu-seg'), 'o Afinador não tem escolha de fole');
   go('ritmo'); igual($$('.rt-padroes .menu-seg button').length, Object.keys(PATTERNS).length); ok($('.rt-andamento .menu-switch #rClick'));
   { const p = $('.rt-padroes .menu-seg button:last-child'); p.click(); igual($('#rPattern').value, p.dataset.v, 'escolher o padrão pelo botão'); $('.rt-padroes .menu-seg button').click(); }
-  go('ajustes'); igual($$('#v-ajustes .menu-seg').length, 3, 'nomes, animações e vibração em botões');
+  go('ajustes'); igual($$('#v-ajustes .menu-seg').length, 5, 'timbre, afinação, nomes, animações e vibração em botões');
   { const antes = $('#vibSel').value; $(`#v-ajustes [data-v="${antes==='1' ? '0' : '1'}"]`).click(); igual($('#vibSel').value, antes==='1' ? '0' : '1');
     $(`#v-ajustes [data-v="${antes}"]`).click(); igual($('#vibSel').value, antes); }
   go('academia'); igual($$('#acMais .menu-switch').length, 4, 'as opções da Academia são interruptores');
@@ -1880,6 +1880,25 @@ teste('Aviso de erros: conta só o lugar e o tipo, sem a mensagem, sem repetir e
     anotarErro('texto solto'); igual(mandados.length, 1, 'sem lugar no código não conta');
     anotarErro(e, url, 13); anotarErro(e, url, 14); anotarErro(e, url, 15); igual(mandados.length, 3, 'no máximo 3 por visita');
   } finally { window.goatcounter = antes; errosVistos.clear(); vistos.forEach(v=>errosVistos.add(v)); }
+});
+teste('Telas de lista: sem painel dentro de painel, controles à mão, conquistas ganhas primeiro', async () => {
+  for(const v of ['ajustes', 'estudo', 'professor', 'relatorios', 'turmas']){
+    go(v); await esperar(); const s = $('#v-' + v);
+    ok(s.classList.contains('tela-lista') && !s.querySelector('.card:not(.tarefa-aviso)'), `${v}: sem painéis`);
+    igual(s.querySelectorAll('.tl-tit').length, 1, `${v}: um título`);
+    ok(document.documentElement.scrollWidth <= innerWidth, `${v}: nada passa da largura`);
+  }
+  // cada controle dos Ajustes tem nome para o leitor de tela
+  go('ajustes'); igual($$('#v-ajustes .tl-indice button').map(b=>b.textContent), $$('#v-ajustes .tl-grupo h3').map(h=>h.textContent), 'o índice tem os mesmos grupos'); ok($$('#v-ajustes .menu-seg').every(g=>g.getAttribute('aria-label')), 'grupos com nome');
+  const tom = $('#tuneSel').value; $('#v-ajustes [data-v="442"]').click(); igual($('#tuneSel').value, '442'); igual(state.tuning, 442); $(`#v-ajustes [data-v="${tom}"]`).click(); igual(state.tuning, +tom);
+  // as ganhas na frente, com data e Compartilhar
+  const guarda = {...state.progress.insignias}; state.progress.insignias.doly = '2026-12-01'; renderPerfil();
+  const cls = $$('#insignias .insignia').map(x=>x.classList.contains('ganha')), n = cls.filter(Boolean).length;
+  igual(cls.length, INSIGNIAS.length); ok(cls.slice(0, n).every(Boolean), 'as ganhas vêm primeiro');
+  ok($$('#insignias .ganha').every(x=>x.querySelector('.insignia-data') && x.querySelector('[data-partilhar]')));
+  state.progress.insignias = guarda; renderPerfil();
+  // Relatórios e Turmas: a lista fica do lado do título
+  ok($('#v-relatorios .tl-lado #relLista') && $('#v-turmas .tl-lado #tuLista')); go('inicio');
 });
 teste('Salas de Treinar: uma mão por vez, o teclado cresce quando fica sozinho e o Começar é o único verde', async () => {
   const verdes = v=>$$(`#v-${v} .btn-grande`).filter(b=>b.offsetParent!==null).length;

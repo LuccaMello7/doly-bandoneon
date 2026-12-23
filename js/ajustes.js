@@ -80,4 +80,8 @@ $('#backupReset').onclick=()=>{
 // Acessibilidade: mensagens de retorno são anunciadas por leitores de tela
 $$('.feedback, #keyInfo, #melStat, #fScore, #sScore, #rStats').forEach(e=>e.setAttribute('aria-live','polite'));
 // Nomes das notas, animações e vibração: escolhas curtas viram botões lado a lado (js/menus.js)
+// o índice da esquerda leva ao grupo (e o foco vai junto, para quem usa teclado)
+$('#v-ajustes .tl-indice').onclick = e=>{ const b = e.target.closest('[data-tl-vai]'); if(!b) return;
+  const g = $('#' + b.dataset.tlVai); g.scrollIntoView({behavior: movReduzido() ? 'auto' : 'smooth', block:'start'}); g.querySelector('h3').focus({preventScroll:true}); };
 segmentar($('#namesSel')); segmentar($('#movSel')); segmentar($('#vibSel'));
+segmentar($('#soundSel'), {rotulo:rotuloExplicado, classe:'menu-seg-2l'}); segmentar($('#tuneSel'), {rotulo:rotuloExplicado, classe:'menu-seg-2l'});

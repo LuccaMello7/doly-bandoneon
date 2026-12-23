@@ -60,6 +60,7 @@
 <link rel="stylesheet" href="../css/tocar.css">
 <link rel="stylesheet" href="../css/mapas.css">
 <link rel="stylesheet" href="../css/salas.css">
+<link rel="stylesheet" href="../css/listas.css">
 <link rel="stylesheet" href="../css/eco.css">
 <link rel="stylesheet" href="../css/inicio.css">
 <link rel="stylesheet" href="../css/entrada.css">
@@ -327,48 +328,39 @@
 </section>
 
 <!-- MEU ESTUDO: o caminho, o "continue de onde parou", os recordes e a rotina (js/trilha.js e js/rotina.js) -->
-<section id="v-estudo">
-  <div class="pg-topo"><span class="pg-ic t-estudo"><svg aria-hidden="true"><use href="#i-route"/></svg></span><div><h2 class="pg-tit">Mi estudio</h2><p class="muted">Tu camino, la rutina de hoy, los récords y los logros, en un solo lugar.</p></div></div>
-  <div class="card tarefa-aviso" hidden></div>
-  <div class="inicio-grade">
-    <div class="inicio-esq">
-    <div class="card trilha-card" id="trilhaCard">
-    <div class="trilha-topo">
-      <div><h2 class="card-tit" id="trilhaTit">Del primer botón al tango</h2><p class="muted" id="trilhaSub"></p></div>
-      <div class="trilha-prog"><b id="trilhaProg">0/0</b><span class="muted">etapas</span></div>
-    </div>
-    <ol class="trilha" id="trilha"></ol>
-    <button type="button" class="btn ghost trilha-mais" id="trilhaMais" aria-expanded="false">Ver el camino completo</button>
+<section id="v-estudo" class="tela-lista">
+  <div class="tl-lado">
+    <h2 class="tl-tit">Mi estudio</h2><p class="muted">Tu camino, la rutina de hoy, los récords y los logros, en un solo lugar.</p>
+    <div class="continuar" id="continuar" hidden></div>
+    <div class="recordes"><h3>Tus récords</h3><ul><li><span>Lecciones completadas</span><b class="stat" id="pLessons">0/0</b></li><li><span>Encontrá la nota</span><b class="stat" id="pFind">–</b></li><li><span>Lectura en el pentagrama</span><b class="stat" id="pStaff">–</b></li><li><span>Precisión rítmica</span><b class="stat" id="pRhythm">–</b></li><li><span>Melodías completadas</span><b class="stat" id="pMel">–</b></li><li><span>Acordes</span><b class="stat" id="pChords">–</b></li></ul></div>
   </div>
-      <div class="card" id="routineCard">
-      <h2 class="card-tit">Rutina de hoy</h2>
+  <div class="tl-corpo">
+    <div class="card tarefa-aviso" hidden></div>
+    <div class="tl-grupo trilha-card" id="trilhaCard">
+      <div class="trilha-topo">
+        <div><h3 id="trilhaTit">Del primer botón al tango</h3><p class="muted" id="trilhaSub"></p></div>
+        <div class="trilha-prog"><b id="trilhaProg">0/0</b><span class="muted">etapas</span></div>
+      </div>
+      <ol class="trilha" id="trilha"></ol>
+      <button type="button" class="btn ghost trilha-mais" id="trilhaMais" aria-expanded="false">Ver el camino completo</button>
+    </div>
+    <div class="tl-grupo" id="routineCard">
+      <div class="tl-topo"><h3>Rutina de hoy</h3><button type="button" class="btn sec sess-atalho" data-sessao><svg aria-hidden="true"><use href="#i-play"/></svg><span>Practicar 5 minutos</span></button></div>
       <div id="week" class="week"></div>
-      <button type="button" class="btn sec sess-atalho" data-sessao><svg aria-hidden="true"><use href="#i-play"/></svg><span>Practicar 5 minutos</span></button>
       <div id="routine" class="routine"></div>
     </div>
+    <div class="tl-grupo pf-mapa">
+      <div class="tl-topo"><div><h3>Tu mapa de aciertos</h3><p class="muted">Los botones que más acertás en los Desafíos y en la Academia se encienden. Los apagados todavía no los practicaste.</p></div>
+        <div class="pf-mapa-num"><b class="pf-conta" id="pfMapaN">0</b><span id="pfMapaDe">de 71 botones practicados</span></div></div>
+      <div class="pf-maos"><figure><svg id="pfMapaEsq" aria-hidden="true"></svg><figcaption>Mano izquierda</figcaption></figure><figure><svg id="pfMapaDir" aria-hidden="true"></svg><figcaption>Mano derecha</figcaption></figure></div>
+      <p class="pf-mapa-leg"><span><i class="nunca"></i>todavía sin practicar</span><span><i style="--acc:.35"></i>acierta poco</span><span><i style="--acc:1"></i>acierta siempre</span></p>
     </div>
-    <div class="inicio-lado">
-      <div class="card continuar" id="continuar" hidden></div>
-      <div class="card recordes">
-        <h2 class="card-tit">Tus récords</h2>
-        <div class="mini-stats"><div class="mini-stat"><svg class="anel" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" class="fundo"/><circle cx="18" cy="18" r="15" class="valor" id="aLessons"/></svg><div><div class="stat" id="pLessons">0/0</div><div class="muted">Lecciones completadas</div></div></div><div class="mini-stat"><svg class="anel" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" class="fundo"/><circle cx="18" cy="18" r="15" class="valor" id="aFind"/></svg><div><div class="stat" id="pFind">–</div><div class="muted">Récord: Encontrá la nota</div></div></div><div class="mini-stat"><svg class="anel" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" class="fundo"/><circle cx="18" cy="18" r="15" class="valor" id="aStaff"/></svg><div><div class="stat" id="pStaff">–</div><div class="muted">Récord: Lectura en el pentagrama</div></div></div><div class="mini-stat"><svg class="anel" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" class="fundo"/><circle cx="18" cy="18" r="15" class="valor" id="aRhythm"/></svg><div><div class="stat" id="pRhythm">–</div><div class="muted">Mejor precisión rítmica</div></div></div><div class="mini-stat"><span class="stat-ic"><svg aria-hidden="true"><use href="#i-note"/></svg></span><div><div class="stat" id="pMel">–</div><div class="muted">Melodías completadas</div></div></div><div class="mini-stat"><svg class="anel" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" class="fundo"/><circle cx="18" cy="18" r="15" class="valor" id="aChords"/></svg><div><div class="stat" id="pChords">–</div><div class="muted">Récord: Acordes</div></div></div></div>
-      </div>
+    <div class="tl-grupo estudo-conquistas" id="conquistas">
+      <div class="tl-topo"><div><h3>Logros</h3><p class="muted" id="pfResumo"></p></div></div>
+      <div class="insignias" id="insignias"></div>
+      <button type="button" class="btn sec so-celular ins-mais" id="insMais" aria-expanded="false" aria-controls="insignias">Ver todos los logros</button>
     </div>
-  </div>
-  <div class="estudo-conquistas" id="conquistas">
-    <div class="estudo-conq-topo"><h2 class="pg-tit-2"><svg aria-hidden="true"><use href="#i-trophy"/></svg>Logros</h2><p class="muted">Insignias que ganas practicando. Compartilas con tus amigos.</p></div>
-  <div class="card perfil-topo">
-    <div><b id="pfResumo"></b><div class="muted" id="pfPerfil"></div></div>
-    <button type="button" class="btn sec" id="pfRefazer">Responder de nuevo las preguntas iniciales</button>
-  </div>
-  <div class="card pf-mapa">
-    <div class="pf-mapa-topo"><div><h3>Tu mapa de aciertos</h3><p class="muted">Los botones que más acertás en los Desafíos y en la Academia se encienden. Los apagados todavía no los practicaste.</p></div>
-      <div class="pf-mapa-num"><b class="pf-conta" id="pfMapaN">0</b><span id="pfMapaDe">de 71 botones practicados</span></div></div>
-    <div class="pf-maos"><figure><svg id="pfMapaEsq" aria-hidden="true"></svg><figcaption>Mano izquierda</figcaption></figure><figure><svg id="pfMapaDir" aria-hidden="true"></svg><figcaption>Mano derecha</figcaption></figure></div>
-    <p class="pf-mapa-leg"><span><i class="nunca"></i>todavía sin practicar</span><span><i style="--acc:.35"></i>acierta poco</span><span><i style="--acc:1"></i>acierta siempre</span></p>
-  </div>
-  <div class="insignias" id="insignias"></div>
-  <button type="button" class="btn sec so-celular ins-mais" id="insMais" aria-expanded="false" aria-controls="insignias">Ver todos los logros</button>
+    <div class="tl-grupo tl-lin"><span>Tus respuestas<small id="pfPerfil"></small></span><button type="button" class="btn sec" id="pfRefazer">Responder de nuevo las preguntas iniciales</button></div>
   </div>
 </section>
 
@@ -1179,31 +1171,21 @@
 <!-- CONQUISTAS (js/trilha.js) -->
 
 <!-- PARA PROFESSORES: tarefa por link, relatório do aluno e digitação (js/professor.js) -->
-<section id="v-professor">
-  <div class="pr-hero">
-    <div class="pr-hero-txt">
-      <h2 class="pr-hero-tit">Enviá una tarea a tu alumno en tres pasos</h2>
-      <p>El alumno abre el enlace y encuentra el ejercicio listo, con tu mensaje. Al final, te envía el informe. Sin registro, sin costo y sin servidor.</p>
-      <p class="pr-hero-mais"><a href="professores/" data-local>Mirá todo lo que BanDoly hace para profesores</a></p>
-      <div class="pr-chips"><span><svg aria-hidden="true"><use href="#i-share"/></svg>Enlace por WhatsApp</span><span><svg aria-hidden="true"><use href="#i-file"/></svg>Informe con gráficos</span><span><svg aria-hidden="true"><use href="#i-keys"/></svg>Tu digitación</span></div>
-    </div>
-    <div class="pr-arte" aria-hidden="true">
-      <span class="pr-pessoa prof"><svg aria-hidden="true"><use href="#i-cap"/></svg></span>
-      <svg class="pr-caminho" viewBox="0 0 200 80" preserveAspectRatio="none"><path d="M10 60 C 60 0, 140 0, 190 40"/></svg>
-      <span class="pr-envelope"><svg aria-hidden="true"><use href="#i-share"/></svg></span>
-      <span class="pr-pessoa aluno"><svg aria-hidden="true"><use href="#i-user"/></svg></span>
-    </div>
+<section id="v-professor" class="tela-lista">
+  <div class="tl-lado">
+    <h2 class="tl-tit">Enviá una tarea a tu alumno en tres pasos</h2>
+    <p class="muted">El alumno abre el enlace y encuentra el ejercicio listo, con tu mensaje. Al final, te envía el informe. Sin registro, sin costo y sin servidor.</p>
+    <p class="pr-hero-mais"><a href="professores/" data-local>Mirá todo lo que BanDoly hace para profesores</a></p>
   </div>
-  <div class="pr-grade">
-    <div class="pr-passos">
-      <div class="card pr-passo" data-passo="1">
+  <div class="tl-corpo">
+      <div class="tl-grupo pr-passo" data-passo="1">
         <div class="pr-passo-tit"><span class="pr-num">1</span><div><h3>Elegí el ejercicio</h3><p class="muted">Todos los ejercicios de la Academia y tus partituras.</p></div></div>
         <label class="pr-busca"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4.5-4.5"/></svg><input type="search" id="prBusca" placeholder="Buscar ejercicio (ej.: escala, fuelle, tango)" aria-label="Buscar ejercicio" autocomplete="off"></label>
         <div class="pr-niveis" id="prNiveis" role="group" aria-label="Nivel"></div>
         <div class="pr-exs" id="prExs" role="listbox" aria-label="Ejercicios"></div>
         <select id="prEx" hidden aria-hidden="true"></select>
       </div>
-      <div class="card pr-passo" data-passo="2">
+      <div class="tl-grupo pr-passo" data-passo="2">
         <div class="pr-passo-tit"><span class="pr-num">2</span><div><h3>Ajustá la práctica</h3><p class="muted">El modo y la velocidad con que el alumno va a empezar.</p></div></div>
         <div class="pr-modos" id="prModos" role="radiogroup" aria-label="Modo"><button type="button" role="radio" data-modo="aprender" aria-checked="false"><span class="pr-modo-ic"><svg aria-hidden="true"><use href="#i-target"/></svg></span><b>Con luz</b><small>El botón correcto se enciende y la luz se apaga de a poco.</small></button><button type="button" role="radio" data-modo="praticar" class="on" aria-checked="true"><span class="pr-modo-ic"><svg aria-hidden="true"><use href="#i-keys"/></svg></span><b>A oscuras</b><small>Sin luz, al ritmo del alumno, señalando los errores.</small></button><button type="button" role="radio" data-modo="desafio" aria-checked="false"><span class="pr-modo-ic"><svg aria-hidden="true"><use href="#i-metro"/></svg></span><b>A tiempo</b><small>Con cuenta previa, metrónomo y puntaje.</small></button></div>
         <select id="prModo" hidden aria-hidden="true"><option value="aprender">Con luz</option><option value="praticar" selected>A oscuras</option><option value="desafio">A tiempo</option></select>
@@ -1214,17 +1196,16 @@
           <button type="button" class="btn ghost" id="prDefDedos"><svg aria-hidden="true"><use href="#i-keys"/></svg>Definir la digitación en la Academia</button>
         </div>
       </div>
-      <div class="card pr-passo" data-passo="3">
+      <div class="tl-grupo pr-passo" data-passo="3">
         <div class="pr-passo-tit"><span class="pr-num">3</span><div><h3>Escribí al alumno</h3><p class="muted">Tu nombre y un mensaje corto aparecen en el aviso de la tarea.</p></div></div>
         <label class="pr-campo"><span>Tu nombre</span><input type="text" id="prNome" maxlength="40" placeholder="Ej.: Prof. Ana"></label>
         <label class="pr-campo"><span>Mensaje</span><textarea id="prMsg" rows="3" maxlength="300" placeholder="Ex.: toque três vezes no escuro antes da aula de quinta."></textarea></label>
         <label class="pr-campo pr-prazo"><span>Entregar hasta (opcional)</span><input type="date" id="prPrazo"></label>
         <div class="pr-sugs" id="prSugs"><span class="muted">Sugerencias:</span><button type="button" class="pr-sug">Tocalo tres veces antes de la próxima clase.</button><button type="button" class="pr-sug">Empezá despacio y solo después aumentá la velocidad.</button><button type="button" class="pr-sug">Contame en qué pasaje tuviste más dificultad.</button></div>
       </div>
-    </div>
-    <aside class="pr-lado">
-      <div class="card pr-previa">
-        <h3 class="card-tit">Cómo lo va a ver el alumno</h3>
+  </div>
+  <aside class="tl-lado tl-segue pr-previa">
+        <h3>Cómo lo va a ver el alumno</h3>
         <div class="pr-previa-aviso" id="prPrevia"></div>
         <ul class="pr-resumo" id="prResumo"></ul>
         <div class="pr-plano" id="prPlanoBox" hidden><p class="pr-plano-tit">Plan de la tarea</p><ol id="prPlanoLista"></ol></div>
@@ -1240,109 +1221,106 @@
           </div>
           <p class="pr-ok" id="prCopiado" aria-live="polite"></p>
         </div>
-      </div>
-      <div class="card pr-hist">
-        <h3>Tareas enviadas</h3>
-        <ul id="prHist"></ul>
-      </div>
-    </aside>
-  </div>
-  <div class="card pr-como">
-    <h3>Cómo funciona</h3>
-    <ol class="pr-linha">
+  </aside>
+  <div class="tl-corpo tl-depois">
+    <div class="tl-grupo pr-hist"><h3>Tareas enviadas</h3><ul id="prHist"></ul></div>
+    <div class="tl-grupo pr-como">
+      <div class="tl-topo"><h3>Cómo funciona</h3><div class="pr-arte" aria-hidden="true">
+      <span class="pr-pessoa prof"><svg aria-hidden="true"><use href="#i-cap"/></svg></span>
+      <svg class="pr-caminho" viewBox="0 0 200 80" preserveAspectRatio="none"><path d="M10 60 C 60 0, 140 0, 190 40"/></svg>
+      <span class="pr-envelope"><svg aria-hidden="true"><use href="#i-share"/></svg></span>
+      <span class="pr-pessoa aluno"><svg aria-hidden="true"><use href="#i-user"/></svg></span>
+    </div></div>
+      <ol class="pr-linha">
       <li><span class="pr-linha-ic"><svg aria-hidden="true"><use href="#i-share"/></svg></span><b>Enviás el enlace</b><span class="muted">Por WhatsApp, correo o como prefieras.</span></li>
       <li><span class="pr-linha-ic"><svg aria-hidden="true"><use href="#i-cap"/></svg></span><b>El alumno abre y practica</b><span class="muted">El ejercicio aparece listo en la Academia, con tu mensaje.</span></li>
       <li><span class="pr-linha-ic"><svg aria-hidden="true"><use href="#i-file"/></svg></span><b>Recibís el informe</b><span class="muted">Abrí el enlace que mande el alumno: notas correctas, ritmo, fuelle y los pasajes para repasar, en Informes.</span></li>
       <li><span class="pr-linha-ic"><svg aria-hidden="true"><use href="#i-keys"/></svg></span><b>La digitación va junto</b><span class="muted">En "Editar digitación", en la Academia, elegí el dedo de cada nota.</span></li>
     </ol>
-    <p class="muted" style="margin-bottom:0">Las partituras propias (Mis partituras) también pueden ir en el enlace: el alumno recibe la música ya transcrita a los botones. Nada pasa por un servidor: todo va dentro del propio enlace.</p>
+      <p class="muted">Las partituras propias (Mis partituras) también pueden ir en el enlace: el alumno recibe la música ya transcrita a los botones. Nada pasa por un servidor: todo va dentro del propio enlace.</p>
+    </div>
   </div>
 </section>
 
 <!-- RELATÓRIOS recebidos dos alunos (js/relatorio.js) -->
-<section id="v-relatorios">
-  <div class="pg-topo"><span class="pg-ic"><svg aria-hidden="true"><use href="#i-file"/></svg></span><div><h2 class="pg-tit">Informes</h2><p class="muted">Lo que mandaron tus alumnos: la nota, el ritmo, el fuelle y el mapa nota por nota de cada ejercicio.</p></div></div>
-  <div class="card rel-vazio" id="relVazio">
-    <h3>Todavía no hay informes</h3>
-    <p class="muted">Al final de cada ejercicio de la Academia, el alumno toca "Enviar al profesor" y manda un mensaje con un enlace. Abrí ese enlace en este dispositivo y el informe aparece acá, con gráficos.</p>
-    <p class="muted">Los informes quedan guardados solo en este dispositivo.</p>
-    <div class="row"><button type="button" class="btn" data-go="professor">Enviar una tarea</button><button type="button" class="btn sec" id="relVerExemplo">Ver un informe de ejemplo</button></div>
+<section id="v-relatorios" class="tela-lista">
+  <div class="tl-lado">
+    <h2 class="tl-tit">Informes</h2><p class="muted">Lo que mandaron tus alumnos: la nota, el ritmo, el fuelle y el mapa nota por nota de cada ejercicio.</p>
+    <div class="rel-lista" id="relListaBox" hidden><h3>Recibidos</h3><ul id="relLista"></ul><p class="muted rel-lista-nota">Guardados solo en este dispositivo.</p></div>
   </div>
-  <div class="rel-grade">
-    <aside class="card rel-lista" id="relListaBox" hidden><h3>Recibidos</h3><ul id="relLista"></ul><p class="muted rel-lista-nota">Guardados solo en este dispositivo.</p></aside>
-    <div class="card rel-detalhe" id="relDetalhe" hidden></div>
+  <div class="tl-corpo">
+    <div class="tl-grupo tl-vazio" id="relVazio">
+      <h3>Todavía no hay informes</h3>
+      <p class="muted">Al final de cada ejercicio de la Academia, el alumno toca "Enviar al profesor" y manda un mensaje con un enlace. Abrí ese enlace en este dispositivo y el informe aparece acá, con gráficos.</p>
+      <p class="muted">Los informes quedan guardados solo en este dispositivo.</p>
+      <div class="row"><button type="button" class="btn" data-go="professor">Enviar una tarea</button><button type="button" class="btn sec" id="relVerExemplo">Ver un informe de ejemplo</button></div>
+    </div>
+    <div class="tl-grupo rel-detalhe" id="relDetalhe" hidden></div>
   </div>
 </section>
 
 <!-- TURMAS: o professor acompanha os alunos que aceitaram o convite (js/turmas.js) -->
-<section id="v-turmas">
-  <div class="pg-topo"><span class="pg-ic"><svg aria-hidden="true"><use href="#i-grupo"/></svg></span><div><h2 class="pg-tit">Grupos</h2><p class="muted">Los alumnos entran con un enlace de invitación. Vos enviás la tarea a todos y ves quién practicó y cómo le fue.</p></div></div>
-  <div class="card tu-fora" id="tuFora">
-    <h3>Los grupos necesitan cuenta</h3>
-    <p class="muted">Para crear un grupo, ingresá a tu cuenta. Cada alumno también ingresa con su cuenta al aceptar la invitación.</p>
-    <p class="muted">La cuenta es solo para mayores de 18 años. Para alumnos más jóvenes, usá la tarea por enlace, que no necesita cuenta.</p>
-    <div class="row"><button type="button" class="btn" data-go="conta">Ingresar a la cuenta</button><button type="button" class="btn sec" data-go="professor">Enviar tarea por enlace</button></div>
+<section id="v-turmas" class="tela-lista">
+  <div class="tl-lado">
+    <h2 class="tl-tit">Grupos</h2><p class="muted">Los alumnos entran con un enlace de invitación. Vos enviás la tarea a todos y ves quién practicó y cómo le fue.</p>
+    <div class="tu-lado">
+      <h3>Tus grupos</h3>
+      <ul id="tuLista"></ul>
+      <form id="tuNova"><input type="text" id="tuNome" maxlength="60" placeholder="Nombre del grupo (ej.: Principiantes del martes)" aria-label="Nombre del grupo nuevo"><button type="submit" class="btn sec"><svg aria-hidden="true"><use href="#i-plus"/></svg>Crear grupo</button></form>
+      <p class="conta-msg erro" id="tuMsg" role="status"></p>
+    </div>
   </div>
-  <div id="tuDentro" hidden>
-    <p class="card conta-msg erro" id="tuBanco" hidden>Los grupos todavía no están disponibles. Probá de nuevo más tarde.</p>
-    <div class="tu-grade">
-      <aside class="card tu-lado">
-        <h3>Tus grupos</h3>
-        <ul id="tuLista"></ul>
-        <form id="tuNova"><input type="text" id="tuNome" maxlength="60" placeholder="Nombre del grupo (ej.: Principiantes del martes)" aria-label="Nombre del grupo nuevo"><button type="submit" class="btn sec"><svg aria-hidden="true"><use href="#i-plus"/></svg>Crear grupo</button></form>
-        <p class="conta-msg erro" id="tuMsg" role="status"></p>
-      </aside>
-      <div>
-        <div class="card tu-detalhe" id="tuDetalhe" hidden></div>
-        <div class="card" id="tuSemTurma"><h3>Creá tu primer grupo</h3><p class="muted">Ponele un nombre al grupo y envía el enlace de invitación. Los alumnos que acepten aparecen acá, con los días de práctica y el resultado de la tarea.</p><p class="muted" style="margin-bottom:0">Vos ves solo el nombre que eligió cada alumno, los días en que practicó y los resultados de la tarea del grupo.</p></div>
-      </div>
+  <div class="tl-corpo">
+    <div class="tl-grupo tl-vazio" id="tuFora">
+      <h3>Los grupos necesitan cuenta</h3>
+      <p class="muted">Para crear un grupo, ingresá a tu cuenta. Cada alumno también ingresa con su cuenta al aceptar la invitación.</p>
+      <p class="muted">La cuenta es solo para mayores de 18 años. Para alumnos más jóvenes, usá la tarea por enlace, que no necesita cuenta.</p>
+      <div class="row"><button type="button" class="btn" data-go="conta">Ingresar a la cuenta</button><button type="button" class="btn sec" data-go="professor">Enviar tarea por enlace</button></div>
+    </div>
+    <div id="tuDentro" hidden>
+      <p class="conta-msg erro" id="tuBanco" hidden>Los grupos todavía no están disponibles. Probá de nuevo más tarde.</p>
+      <div class="tu-detalhe" id="tuDetalhe" hidden></div>
+      <div class="tl-grupo tl-vazio" id="tuSemTurma"><h3>Creá tu primer grupo</h3><p class="muted">Ponele un nombre al grupo y envía el enlace de invitación. Los alumnos que acepten aparecen acá, con los días de práctica y el resultado de la tarea.</p><p class="muted">Vos ves solo el nombre que eligió cada alumno, los días en que practicó y los resultados de la tarea del grupo.</p></div>
     </div>
   </div>
 </section>
 
 <!-- AJUSTES -->
-<section id="v-ajustes">
-  <div class="pg-topo"><span class="pg-ic t-ajustes"><svg aria-hidden="true"><use href="#i-gear"/></svg></span><div><h2 class="pg-tit">Ajustes</h2><p class="muted">Sonido, afinación, nombres de las notas y tus datos.</p></div></div>
-  <div class="card aj-principal">
-    <h3>Sonido y notas</h3>
-    <p class="aj-grupo">Audio</p>
-    <div class="settings">
-      <label>Sonido
-        <select id="soundSel"><option value="samples">Bandoneón real (grabación)</option><option value="synth">Sintetizado</option></select></label>
-      <label>Afinación (La)
-        <select id="tuneSel"><option value="440">440 Hz (estándar internacional)</option><option value="442">442 Hz</option><option value="443">443 Hz (afinación de la grabación)</option></select></label>
-      <label>Volumen <input type="range" id="volSel" min="0" max="100"></label>
-    </div>
-    <div class="aj-acoes"><button class="btn sec" id="testSound"><svg aria-hidden="true"><use href="#i-volume"/></svg>Probar sonido</button><button class="btn" id="installBtn" style="display:none"><svg aria-hidden="true"><use href="#i-download"/></svg>Instalar app</button><span class="muted" id="soundStatus" aria-live="polite"></span></div>
-    <p class="aj-grupo">En pantalla</p>
-    <div class="settings">
-      <label>Nombres de las notas
-        <select id="namesSel"><option value="pt">Do Re Mi</option><option value="en">C D E</option></select></label>
-      <label><input type="checkbox" class="nomesToggle" checked> Mostrar los nombres en los botones</label>
-      <label>Animaciones
-        <select id="movSel"><option value="normal">Normales</option><option value="reduzido">Reducidas</option></select></label>
-      <label>Vibración en el celular
-        <select id="vibSel"><option value="1">Activada</option><option value="0">Desactivada</option></select></label>
-    </div>
+<section id="v-ajustes" class="tela-lista">
+  <div class="tl-lado"><h2 class="tl-tit">Ajustes</h2><p class="muted">Sonido, afinación, nombres de las notas y tus datos.</p>
+    <div class="tl-indice" role="group" aria-label="Ir a"><button type="button" data-tl-vai="ajSom">Sonido</button><button type="button" data-tl-vai="ajNotas">Notas</button><button type="button" data-tl-vai="ajTela">Pantalla y controles</button><button type="button" data-tl-vai="ajDados">Tus datos</button><button type="button" data-tl-vai="ajFale">Hablá con nosotros</button></div>
   </div>
-  <div class="card">
-    <h3>Hablá con nosotros</h3>
-    <p class="muted">¿Encontraste un error o tenés una idea para BanDoly? Tu mensaje ayuda a mejorar la app.</p>
-    <div class="aj-acoes"><button type="button" class="btn" data-sugestao><svg aria-hidden="true"><use href="#i-question"/></svg>Enviar sugerencia o reportar error</button><button type="button" class="btn sec" data-controles>Teclado de la computadora y MIDI</button></div>
-  </div>
-  <div class="card">
-    <h3>Tus datos</h3>
-    <p class="muted">El progreso, las melodías creadas y el mapa de botones se guardan solo en este navegador. Hacé una copia de seguridad para no perder nada al limpiar el navegador o para llevar todo a otro dispositivo.</p>
-    <p class="muted"><a href="privacidade/" data-local>Cómo BanDoly trata tus datos</a></p>
-    <div class="aj-acoes">
-      <button class="btn" id="backupExport">Exportar copia</button>
-      <button class="btn sec" id="backupImport">Importar copia</button>
-      <button class="btn sec" id="backupReset">Borrar todo</button>
+  <div class="tl-corpo">
+    <div class="tl-grupo" id="ajSom">
+      <h3 tabindex="-1">Sonido</h3>
+      <div class="tl-lin"><span>Timbre</span><select id="soundSel" aria-label="Timbre"><option value="samples">Bandoneón real (grabación)</option><option value="synth">Sintetizado</option></select></div>
+      <div class="tl-lin"><span>Afinación (La)</span><select id="tuneSel" aria-label="Afinación (La)"><option value="440">440 Hz (estándar internacional)</option><option value="442">442 Hz</option><option value="443">443 Hz (afinación de la grabación)</option></select></div>
+      <label class="tl-lin"><span>Volumen</span><input type="range" id="volSel" min="0" max="100"></label>
+      <div class="tl-lin"><span>Probar sonido<small id="soundStatus" aria-live="polite"></small></span><button type="button" class="btn sec" id="testSound"><svg aria-hidden="true"><use href="#i-volume"/></svg>Escuchar</button></div>
     </div>
-  </div>
-  <div class="card">
-    <h3>Mapa de botones</h3>
-    <p class="muted" style="margin-bottom:0">La app usa el mapa Rheinische 142. Si algún botón de tu instrumento es diferente, ajustalo en <a href="#" data-go="teclado">Libre → Mapa de botones</a>.</p>
+    <div class="tl-grupo" id="ajNotas">
+      <h3 tabindex="-1">Notas</h3>
+      <div class="tl-lin"><span>Nombres de las notas</span><select id="namesSel" aria-label="Nombres de las notas"><option value="pt">Do Re Mi</option><option value="en">C D E</option></select></div>
+      <label class="tl-lin tl-chave"><span>Mostrar los nombres en los botones</span><input type="checkbox" class="nomesToggle" checked></label>
+      <div class="tl-lin"><span>Mapa de botones<small>La app usa el Rheinische 142. Si algún botón de tu instrumento es diferente, cambiale la nota.</small></span><button type="button" class="btn sec" data-go="teclado">Abrir el mapa</button></div>
+    </div>
+    <div class="tl-grupo" id="ajTela">
+      <h3 tabindex="-1">Pantalla y controles</h3>
+      <div class="tl-lin"><span>Animaciones</span><select id="movSel" aria-label="Animaciones"><option value="normal">Normales</option><option value="reduzido">Reducidas</option></select></div>
+      <div class="tl-lin"><span>Vibración en el celular</span><select id="vibSel" aria-label="Vibración en el celular"><option value="1">Activada</option><option value="0">Desactivada</option></select></div>
+      <div class="tl-lin"><span>Teclado de la computadora y MIDI</span><button type="button" class="btn sec" data-controles>Configurar</button></div>
+      <div class="tl-lin" id="installLin"><span>BanDoly como aplicación<small>Un ícono en tu dispositivo, sin tienda de aplicaciones.</small></span><button type="button" class="btn sec" id="installBtn" style="display:none"><svg aria-hidden="true"><use href="#i-download"/></svg>Instalar app</button></div>
+    </div>
+    <div class="tl-grupo" id="ajDados">
+      <h3 tabindex="-1">Tus datos</h3>
+      <div class="tl-lin"><span>Copia de seguridad<small>El progreso, las melodías creadas y el mapa de botones se guardan solo en este navegador. La copia lleva todo a otro dispositivo.</small></span><span class="tl-acoes"><button type="button" class="btn sec" id="backupExport">Exportar</button><button type="button" class="btn sec" id="backupImport">Importar</button></span></div>
+      <div class="tl-lin"><span>Borrar todo<small>El progreso, las melodías y el mapa de este navegador.</small></span><button type="button" class="btn sec" id="backupReset">Borrar…</button></div>
+      <div class="tl-lin"><a href="privacidade/" data-local>Cómo BanDoly trata tus datos</a></div>
+    </div>
+    <div class="tl-grupo" id="ajFale">
+      <h3 tabindex="-1">Hablá con nosotros</h3>
+      <div class="tl-lin"><span>Sugerencias y errores<small>¿Encontraste un error o tenés una idea para BanDoly? Tu mensaje ayuda a mejorar la app.</small></span><button type="button" class="btn sec" data-sugestao>Escribir</button></div>
+    </div>
   </div>
 </section>
 <section id="v-conta">

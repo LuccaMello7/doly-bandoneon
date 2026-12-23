@@ -67,6 +67,7 @@ turmas usam o banco.
     "Deixar mais fácil", que refaz a música a partir do texto (`repMonta`) sem mudar a que está guardada.
   - `tocar.js` + `css/tocar.css`: o palco "Tocar no pampa" das abas Livre, Melodias, Acordes e Afinador. O céu e a faixa são um só e
     mudam de aba (`tcAtualiza`); os motores avisam o que aconteceu (`tcNota`, `tcMel`, `tcAc`, `tcAfina`) e continuam nos seus arquivos.
+  - `css/listas.css`: o desenho comum de Ajustes, Meu estudo, Mandar tarefa, Relatórios e Turmas (`.tela-lista`: `.tl-lado` parado à esquerda, `.tl-grupo` e `.tl-lin` à direita).
   - `css/salas.css`: o desenho comum de Desafios, Ouvido e Ritmo (`.sala`: em cima, meio, faixa). O tamanho do teclado vem de `opcoesSala` (`teclado.js`).
   - `mapas.js` + `css/mapas.css`: a sala dos três mapas (notas, acordes, escalas). O estado é `mp` e `mpPinta()` redesenha tudo a partir dele.
     Não tem conta própria: as formas vêm de `chordVoicings` e o caminho das escalas de `fingerMelody`, com o mapa de botões da pessoa. As

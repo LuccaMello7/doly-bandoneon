@@ -315,6 +315,14 @@ Desafios, Ouvido e Ritmo têm o mesmo desenho (`css/salas.css`), sem painel dent
 - **Ritmo:** as oito colcheias são pregas do fole, e a mais alta é a mais forte.
 - **Celular:** as escolhas e o Começar vêm antes do meio. Depois de responder, "Próxima nota" fica logo abaixo das alternativas.
 
+### Telas de lista (desde 2026-12-23)
+Ajustes, Meu estudo (com as Conquistas), Mandar tarefa, Relatórios e Turmas têm o mesmo desenho (`css/listas.css`), sem painel dentro de painel:
+- **À esquerda, parado,** o nome da tela e o que vale olhar o tempo todo: os recordes, a prévia da tarefa, a lista de relatórios ou de turmas.
+- **À direita, grupos** separados por um fio de 1px. Uma linha tem o nome (e a explicação embaixo) de um lado e o controle do outro.
+- **Conquistas:** as ganhas primeiro, em linha inteira, com a data e o Compartilhar; as que faltam, duas a duas, apagadas.
+- **Única caixa:** a prévia do aviso em Mandar tarefa, porque é assim que ela aparece para o aluno.
+- **Celular:** uma coluna. Em Meu estudo, a ordem é continuar, caminho, rotina, recordes, mapa e conquistas.
+
 ### Academia: siga a luz (desde 2026-12-22)
 A ideia inteira cabe numa frase: o botão certo acende, a luz enfraquece a cada acerto e, no fim, a pessoa toca no escuro. A luz é a ajuda, e aprender é precisar cada vez menos dela.
 - **A luz é da cor do fole** (azul abrindo, laranja fechando), nunca de outra cor. Três forças: cheia (o botão brilha), meia (fraca e com 0,6 s de atraso, para a memória chegar antes) e apagada. Erro devolve a luz só do botão que errou.

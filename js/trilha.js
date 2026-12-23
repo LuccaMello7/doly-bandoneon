@@ -188,12 +188,13 @@ function renderPerfil(){
   $('#pfPerfil').textContent = p && !p.pulou ? [rot('exp',p.exp), rot('inst',p.inst), rot('obj',p.obj)].join(' · ') : 'Responda as perguntas iniciais para personalizar o seu caminho.';
   // no celular: as ganhas e as próximas (pelo menos duas, até completar quatro); o resto abre no "Ver todas"
   let faltam = Math.max(2, 4 - n);
-  box.innerHTML = INSIGNIAS.map(x=>{
+  // as ganhas primeiro
+  box.innerHTML = [...INSIGNIAS].sort((a, b)=>!!ganhas[b.id] - !!ganhas[a.id]).map(x=>{
     const g = ganhas[x.id], depois = !g && faltam-- <= 0;
     return `<div class="insignia ${g?'ganha':'bloqueada'} ${x.especial?'especial':''} ${depois?'depois':''}">
-      <div class="medalha"><svg class="filete" aria-hidden="true"><use href="#i-filete"/></svg><span class="medalha-ic">${g ? iconeInsignia(x) : '<svg aria-hidden="true"><use href="#i-lock"/></svg>'}</span></div>
-      <b>${x.t}</b><span class="muted">${x.d}</span>
-      ${g ? `<span class="insignia-data">${new Date(g+'T12:00').toLocaleDateString(IDIOMAS[state.lang].html)}</span><button type="button" class="btn sec" data-partilhar="${x.id}"><svg aria-hidden="true"><use href="#i-share"/></svg>Compartilhar</button>` : ''}
+      <span class="medalha">${g || x.especial ? iconeInsignia(x) : '<svg aria-hidden="true"><use href="#i-lock"/></svg>'}</span>
+      <div><b>${x.t}</b><span class="muted">${x.d}</span></div>
+      ${g ? `<span class="insignia-data">${new Date(g+'T12:00').toLocaleDateString(IDIOMAS[state.lang].html)}</span><button type="button" class="btn sec" data-partilhar="${x.id}"><svg aria-hidden="true"><use href="#i-share"/></svg><span>Compartilhar</span></button>` : ''}
     </div>`;
   }).join('');
 }
@@ -266,7 +267,7 @@ function compartilharInsignia(id){
 
 /* ---------- Ao abrir as abas ---------- */
 ganchosAba.push(v=>{
-  if(v==='estudo'){ const s=$('#v-estudo'); encherAneis(s); contarNumeros(s); }
+  if(v==='estudo') contarNumeros($('#v-estudo'));
   if(v==='estudo') renderPerfil(); // as Conquistas ficam no fim do Meu estudo
 });
 renderPerfil();

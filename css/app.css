@@ -116,12 +116,6 @@ kbd{font-family:Onest,sans-serif}
 .streak.vazio{background:#ffffff0d;white-space:normal;font-size:15px;max-width:260px}
 @keyframes fole{0%,100%{width:56px}50%{width:130px}}
 .continuar{display:flex;align-items:center;justify-content:space-between;gap:16px;}
-.anel{width:62px!important;height:62px!important;flex:none;transform:rotate(-90deg)}
-.anel circle{fill:none;stroke-width:4;stroke-linecap:round}
-.anel .fundo{stroke:#ffffff14}
-.anel .valor{stroke:var(--gold);stroke-dasharray:0 100;transition:stroke-dasharray .6s ease}
-.stat-ic{width:62px;height:62px;flex:none;border-radius:50%;display:grid;place-items:center;background:#ef6f9a22;color:var(--pink)}
-.stat-ic svg[aria-hidden]{width:28px;height:28px}
 
  .t-ritmo{background:linear-gradient(140deg,#2aa57a,#1c7a5a)}
 .dica{font-size:15px;text-align:center;margin:4px 0 24px}
@@ -129,7 +123,7 @@ kbd{font-family:Onest,sans-serif}
 .feat-ic svg[aria-hidden]{width:22px;height:22px}
 .passos{padding-left:24px}.passos li{margin:8px 0}.passos li::marker{color:var(--gold);font-weight:650}
 @media (max-width:520px){
-  .anel{width:48px!important;height:48px!important}.stat-ic{width:48px;height:48px}
+
   .continuar{flex-direction:column;align-items:stretch}
 }
 /* Teclado */
@@ -187,9 +181,7 @@ textarea{background:var(--panel2);color:var(--text);border:1px solid var(--line)
 .guide{background:var(--panel2);border-radius:8px;padding:12px 16px;margin-top:12px;border:1px solid var(--borda-2)}
 .guide .gstep{font-size:17px;margin-top:8px}
 .guide .chg{color:var(--close);font-weight:600}
-.settings{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:16px}
-.settings label{display:flex;flex-direction:column;gap:8px;color:var(--muted);font-size:13px;font-weight:600;background:var(--panel2);padding:12px 16px;border-radius:12px}
-.settings select,.settings input{font-size:17px}
+
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 @media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
 button,select,a,input{touch-action:manipulation}
@@ -315,7 +307,7 @@ kbd{background:var(--panel2);border:1px solid var(--line);border-radius:4px;padd
 .pg-ic{flex:none;display:grid;place-items:center;}
 
 .t-desafios{background:linear-gradient(140deg,#e36f4f,#b8492f)}
- .t-ajustes{background:linear-gradient(140deg,#5d6f8c,#3e4c66)}
+
 /* rótulos com seletor ficam em "pílulas", mais fáceis de ver e de tocar */
 .card .row>label{display:inline-flex;align-items:center;gap:8px;background:#ffffff0a;padding:8px 12px;border-radius:12px;color:var(--muted);font-weight:600;font-size:15px}
 .card .row>label select,.card .row>label input{color:var(--text)}
@@ -417,12 +409,11 @@ svg.filete[aria-hidden]{width:120px;height:40px;color:var(--gold)}
 
 /* caminho de estudo (tela Início) */
 .trilha-card{position:relative;overflow:hidden;}
-.trilha-card::after{content:"";position:absolute;right:-20px;bottom:-6px;width:200px;height:66px;background:var(--filete) no-repeat center/contain;opacity:.12;pointer-events:none}
+
 .trilha-card.destaque{animation:destaque 1.6s ease}
 @keyframes destaque{30%{box-shadow:0 0 0 4px var(--gold),var(--sombra)}}
 .trilha-topo{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
-.trilha-topo .card-tit{margin-bottom:2px}
-.trilha-topo p{margin:0}
+
 .trilha-prog{display:flex;flex-direction:column;justify-content:center;flex:none;position:relative;}
 .trilha-prog::before{content:"";position:absolute;inset:6px;border-radius:50%;background:var(--panel)}
 .trilha-prog>*{position:relative}
@@ -474,19 +465,6 @@ svg.filete[aria-hidden]{width:120px;height:40px;color:var(--gold)}
 .confete{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:70}
 
 /* conquistas */
-.perfil-topo{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
-.perfil-topo b{font-size:20px}
-.insignias{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px}
-.insignia{border-radius:20px;padding:24px 16px 16px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px;}
-.insignia .muted{font-size:13px;line-height:1.35}
-.medalha{position:relative;width:100px;margin-bottom:4px;display:grid;place-items:end center;transition:transform .35s cubic-bezier(.16,1,.3,1)}
-.medalha svg.filete[aria-hidden]{position:absolute;top:-8px;left:50%;transform:translateX(-50%);width:112px;height:38px}
-.medalha-ic{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;}
-.medalha-ic svg[aria-hidden]{width:32px;height:32px}
-@media (hover:hover){.insignia.ganha:hover .medalha{transform:rotate(-6deg) scale(1.06)}}
-
-.insignia-data{font-size:13px;font-weight:600}
-.insignia .btn{margin-top:8px}
 
 /* Bandoneon real: afinador */
 .afinador{margin:16px auto;max-width:520px;text-align:center}
@@ -700,20 +678,7 @@ html.tk-cheia-on,html.tk-cheia-on body{overflow:hidden}
 .aviso-curto strong{display:inline;font-size:15px;margin:0}
 .aviso-curto svg{width:22px;height:22px;margin-top:0}
 /* duas colunas: o caminho à esquerda, o resto ao lado */
-.inicio-grade{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:16px;align-items:start;margin-bottom:16px}
-.inicio-grade .trilha-card{margin:0}
-.inicio-lado{display:flex;flex-direction:column;gap:16px;min-width:0}
-.inicio-lado>.card{margin:0}
-.inicio-lado .continuar{flex-direction:column;align-items:flex-start;gap:12px}
-.mini-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 8px}
-.mini-stat{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px}
-.mini-stat .anel{width:54px!important;height:54px!important}
-.mini-stat .stat-ic{width:54px;height:54px}
-.mini-stat .stat{font-size:17px}
-.mini-stat .muted{font-size:.72rem;line-height:1.25}
-.mini-stat:nth-child(2) .valor{stroke:var(--open)} .mini-stat:nth-child(3) .valor{stroke:var(--violet)}
-.mini-stat:nth-child(4) .valor{stroke:var(--green)} .mini-stat:nth-child(6) .valor{stroke:var(--close)}
-.mini-stat .anel .valor{transition:stroke-dasharray 1.1s cubic-bezier(.2,.8,.2,1)}
+
 @keyframes pula{40%{transform:translateY(-5px) rotate(-8deg)}}
 .sobre{margin-top:32px}
 /* blocos que aparecem ao rolar (js/movimento.js) */
@@ -723,9 +688,7 @@ html:not(.sem-mov) [data-revela="cascata"]:not(.visto)>*{opacity:0}
 [data-revela="cascata"].visto>*{animation:sobe .6s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--i,0)*80ms)}
 .trilha-card.visto .etapa{animation:sobe .5s cubic-bezier(.2,.8,.2,1) both}
 .trilha-card.visto .etapa:nth-child(2){animation-delay:.08s}.trilha-card.visto .etapa:nth-child(3){animation-delay:.16s}.trilha-card.visto .etapa:nth-child(4){animation-delay:.24s}
-@media (max-width:999px){
-  .inicio-grade{grid-template-columns:minmax(0,1fr)}
-}
+
 /* a página do Doly usa <section> para os blocos: elas não são abas do app */
 .pagina>section{display:block}
 .pagina>section.doly-hero{display:grid}
@@ -784,7 +747,6 @@ html:not(.sem-mov) [data-revela="cascata"]:not(.visto)>*{opacity:0}
 .mov .faq-fim{opacity:0;transform:translateY(20px);transition:opacity .7s,transform .7s cubic-bezier(.2,.8,.2,1)}
 .mov .faq-fim.visto{opacity:1;transform:none}
 /* Meu estudo */
-.t-estudo{background:linear-gradient(140deg,#b997ff,#c2508a)}
 
 /* Academia: instrutor com movimento */
 
@@ -836,13 +798,7 @@ html:not(.sem-mov) [data-revela="cascata"]:not(.visto)>*{opacity:0}
 .ac-enviar{margin-top:12px}
 
 /* ================== Para professores (etapa 2): passo a passo com prévia ================== */
-.pr-hero{position:relative;overflow:hidden;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px;align-items:center;margin-bottom:16px;}
-.pr-hero::before{content:"";position:absolute;inset:-40%;z-index:-1;background:radial-gradient(30% 40% at 25% 40%,#8b7cf655,transparent 70%),radial-gradient(28% 36% at 75% 60%,#b997ff33,transparent 70%);animation:aurora 16s ease-in-out infinite alternate}
-.pr-hero-tit{font-size:clamp(1.6rem,3vw,2.3rem);line-height:1.12;margin:4px 0 12px;animation:sobeNitido .8s cubic-bezier(.2,.8,.2,1) both}
-.pr-hero p{max-width:60ch}
-.pr-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
-.pr-chips span{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:8px 12px;font-size:13px;animation:sobe .6s both}
-.pr-chips span:nth-child(2){animation-delay:.1s}.pr-chips span:nth-child(3){animation-delay:.2s}
+
 /* o link viajando do professor ao aluno */
 .pr-arte{position:relative;height:150px}
 .pr-pessoa{position:absolute;bottom:14px;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;}
@@ -854,9 +810,7 @@ html:not(.sem-mov) [data-revela="cascata"]:not(.visto)>*{opacity:0}
 @keyframes tracejado{to{stroke-dashoffset:-12}}
 @keyframes voa{0%{transform:translate(0,40px) scale(.6);opacity:0}12%{opacity:1;transform:translate(30px,0) scale(1)}50%{transform:translate(110px,-28px)}82%{opacity:1;transform:translate(200px,20px)}92%,100%{opacity:0;transform:translate(210px,40px) scale(.6)}}
 @keyframes recebe{0%,82%,100%{transform:none}88%{transform:scale(1.12)}}
-.pr-grade{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;align-items:start;margin-bottom:16px}
-.pr-passos{display:flex;flex-direction:column;gap:16px}
-.pr-passos .card,.pr-lado .card{margin:0}
+
 .pr-passo{animation:sobe .6s cubic-bezier(.2,.8,.2,1) both}
 .pr-passo:nth-child(2){animation-delay:.08s}.pr-passo:nth-child(3){animation-delay:.16s}
 .pr-passo-tit{display:flex;gap:16px;align-items:center;margin-bottom:16px}
@@ -893,7 +847,6 @@ html:not(.sem-mov) [data-revela="cascata"]:not(.visto)>*{opacity:0}
 .pr-sug{background:#ffffff0d;border:1px dashed #ffffff33;color:var(--text);border-radius:999px;padding:8px 12px;font:600 13px Onest,sans-serif;cursor:pointer;transition:background .2s,border-color .2s,transform .2s}
 @media (hover:hover){.pr-sug:hover{background:#b997ff1f;border-color:var(--gold);transform:translateY(-2px)}}
 /* lado: prévia, link e histórico (fica parado enquanto você rola os passos) */
-.pr-lado{display:flex;flex-direction:column;gap:16px;position:sticky;top:20px}
 
 .pr-previa-aviso{display:flex;flex-direction:column;gap:12px;border-radius:20px;padding:16px;margin:8px 0 12px}
 .pr-previa-aviso.muda{animation:pulsoPrevia .45s ease}
@@ -910,13 +863,13 @@ html:not(.sem-mov) [data-revela="cascata"]:not(.visto)>*{opacity:0}
 .pr-acoes .btn{flex:1 1 auto}
 #prCopiar.feito{animation:certo .5s cubic-bezier(.16,1,.3,1);background:var(--green);color:var(--ameixa)}
 .pr-ok{color:var(--green);font-weight:600;min-height:1.3em;margin:0}
-.pr-hist h3{margin-top:0}
+
 .pr-hist ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
 .pr-hist li{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--panel2);border-radius:12px;padding:8px 12px;animation:sobe .35s both}
 .pr-hist li>div{display:flex;flex-direction:column;min-width:0}
 .pr-hist li.muted{background:none;padding:0;font-size:15px}
 /* como funciona: uma linha do tempo de quatro passos */
-.pr-como h3{margin-top:0}
+
 .pr-linha{list-style:none;margin:0 0 16px;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;position:relative}
 .pr-linha::before{content:"";position:absolute;left:24px;right:24px;top:24px;height:2px;background:linear-gradient(90deg,var(--gold),#8b7cf6);opacity:.5}
 .pr-linha li{position:relative;display:flex;flex-direction:column;gap:4px;animation:sobe .6s both}
@@ -924,8 +877,8 @@ html:not(.sem-mov) [data-revela="cascata"]:not(.visto)>*{opacity:0}
 .pr-linha-ic{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:var(--panel2);border:2px solid var(--gold);color:var(--gold);margin-bottom:8px;position:relative;z-index:1}
 .pr-linha .muted{font-size:13px;line-height:1.35}
 @media (max-width:999px){
-  .pr-hero{grid-template-columns:minmax(0,1fr);}.pr-arte{height:120px;max-width:300px}
-  .pr-grade{grid-template-columns:minmax(0,1fr)}.pr-lado{position:static}
+.pr-arte{height:120px;max-width:300px}
+
   .pr-linha{grid-template-columns:repeat(2,minmax(0,1fr))}.pr-linha::before{display:none}
 }
 @media (max-width:560px){.pr-modos{grid-template-columns:1fr}.pr-linha{grid-template-columns:1fr}}
@@ -1037,11 +990,9 @@ html:not(.sem-mov) [data-revela="cascata"]:not(.visto)>*{opacity:0}
   /* níveis da Academia: um pouco mais largos para o nome caber */
 
   /* conquistas em duas colunas */
-  .insignias{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-  .insignia{padding:16px 12px 16px;border-radius:20px}
+
 }
 /* Ajustes: a caixinha fica ao lado do texto, não em cima */
-.settings label:has(input[type=checkbox]){flex-direction:row;align-items:center;gap:12px}
 
 /* ================== Eco (js/eco.js): jogo de memória musical ================== */
 /* O movimento conta o jogo: as notas novas entram pulando na trilha, a faixa muda a cada fase,
@@ -1280,10 +1231,9 @@ button.dirpill:focus-visible{outline:2px solid var(--lavanda)}
 /* ===== Aprender no mundo do Doppler ===== */
 .card-tit{font-weight:600;letter-spacing:-.015em}
 /* Meu estudo: o caminho e a rotina na coluna da esquerda; continuar e recordes na da direita */
-.inicio-esq{display:flex;flex-direction:column;gap:16px;min-width:0}
-.inicio-esq>.card{margin:0}
+
 .trilha-card{border:0}
-.trilha-card::after{display:none}
+
 .trilha-prog{width:auto;height:auto;border-radius:0;background:none;align-items:flex-end}
 .trilha-prog::before{display:none}
 .trilha-prog b{font-size:28px;font-weight:600;letter-spacing:-.03em;line-height:1;color:var(--osso);font-variant-numeric:tabular-nums}
@@ -1293,11 +1243,7 @@ button.dirpill:focus-visible{outline:2px solid var(--lavanda)}
 .etapa.feita:not(:last-child)::after{background:rgba(185,151,255,.45)}
 .etapa.atual .etapa-num{background:var(--osso);color:var(--ameixa);border-color:var(--osso);box-shadow:none;animation:none}
 .continuar{border:0}
-.recordes .anel,.recordes .stat-ic{display:none}
-.recordes .mini-stats{gap:0 24px}
-.recordes .mini-stat{align-items:flex-start;text-align:left;gap:2px;padding:16px 0;box-shadow:inset 0 1px 0 var(--borda)}
-.recordes .mini-stat .stat{font-size:28px;font-weight:600;letter-spacing:-.03em;line-height:1.1;color:var(--osso);font-variant-numeric:tabular-nums}
-.recordes .mini-stat .muted{font-size:13px}
+
 .ritem{background:transparent;border-radius:0;padding:12px 0;box-shadow:inset 0 1px 0 var(--borda)}
 .ic-fole,.ic-escala,.ic-desafio,.ic-repertorio,.ic-ritmo{background:var(--ameixa-3);color:var(--lavanda)}
 /* Academia: o aviso discreto e o instrutor como o visor do Início (Agora em osso, Próximo em lavanda) */
@@ -1315,9 +1261,9 @@ button.dirpill:focus-visible{outline:2px solid var(--lavanda)}
 .ac-modos button.on{font-weight:500;}
 /* celular: "Continue de onde parou" primeiro, depois o caminho, a rotina e os recordes */
 @media (max-width:999px){
-  .inicio-esq,.inicio-lado{display:contents}
+
   #continuar{order:-1}
-  .recordes{order:2}
+
 }
 
 /* ===== Treinar no mundo do Doppler ===== */
@@ -1329,20 +1275,9 @@ button.dirpill:focus-visible{outline:2px solid var(--lavanda)}
 
 /* ===== Perfil no mundo do Doppler ===== */
 /* Conquistas: insígnia ganha em lavanda, bloqueada em ameixa; sem fileteado nem dourado */
-.insignia{background:var(--ameixa-2);box-shadow:inset 0 0 0 1px var(--borda)}
-.medalha{height:78px}
-.medalha svg.filete[aria-hidden]{display:none}
-.medalha-ic{background:radial-gradient(circle at 35% 30%,#e9dfff,#b997ff);color:var(--ameixa);box-shadow:none}
-.insignia.bloqueada .medalha{filter:none;opacity:1}
-.insignia.bloqueada .medalha-ic{background:var(--ameixa-3);color:var(--cinza);box-shadow:inset 0 0 0 1px var(--borda)}
-.insignia.especial{background:var(--ameixa-2);border:0;box-shadow:inset 0 0 0 1.5px rgba(185,151,255,.6)}
-.insignia-data{color:var(--lavanda)}
+
 /* Professores: o topo como cabeçalho de tela (sem degradê), níveis num tom só, prévia sem dourado */
-.pr-hero{background:none;box-shadow:none;padding:8px 0 32px;border-radius:0}
-.pr-hero::before{display:none}
-.pr-hero-tit{font-size:clamp(1.9rem,3vw,2.6rem);font-weight:600;letter-spacing:-.03em;color:var(--osso)}
-.pr-hero p{color:var(--cinza-2)}
-.pr-chips span{background:var(--ameixa-2);border:0;box-shadow:inset 0 0 0 1px var(--borda);font-weight:500}
+
 .pr-pessoa,.pr-pessoa.prof,.pr-pessoa.aluno{background:var(--ameixa-3);color:var(--lavanda);box-shadow:inset 0 0 0 1px var(--borda-2)}
 .pr-envelope{box-shadow:none}
 .pr-num{background:var(--lavanda);color:var(--ameixa);box-shadow:none}
@@ -1598,37 +1533,8 @@ main.priv-pagina{max-width:760px}
 /* ===== Ritmo: o compasso como palco e o andamento ao lado ===== */
 
 #rDesc{margin:16px 0 0;max-width:44rem}
-@media (max-width:599px){
-
-}
 
 /* ===== Ajustes: listas de linhas (nome à esquerda, controle à direita) em duas colunas ===== */
-#v-ajustes.active{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;align-items:start}
-#v-ajustes>.pg-topo{grid-column:1/-1}
-#v-ajustes>.card{margin:0;padding:32px}
-#v-ajustes>.aj-principal{grid-row:span 3}
-#v-ajustes .card h3{margin:0 0 8px;font-size:1.25rem;font-weight:550}
-.aj-grupo{margin:24px 0 4px;font-size:13px;color:var(--cinza);font-weight:500}
-.aj-grupo:first-of-type{margin-top:16px}
-#v-ajustes .settings{display:flex;flex-direction:column;gap:0}
-#v-ajustes .settings label{flex-direction:row;align-items:center;justify-content:space-between;gap:16px;background:none;padding:12px 0;border-radius:0;border-top:1px solid var(--borda);color:var(--osso);font-size:15px;font-weight:400}
-#v-ajustes .settings label:first-child{border-top:0}
-#v-ajustes .settings select{width:min(260px,58%);flex:none;font-size:15px}
-#v-ajustes .settings input[type=range]{width:min(260px,58%);flex:none}
-#v-ajustes .settings label:has(input[type=checkbox]){justify-content:flex-start;flex-direction:row-reverse}
-#v-ajustes .settings label:has(input[type=checkbox]) input{margin-left:auto}
-#v-ajustes .aj-acoes{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:16px}
-#v-ajustes .card p.muted{margin:0 0 16px}
-@media (max-width:900px){
-  #v-ajustes.active{grid-template-columns:1fr}
-  #v-ajustes>.aj-principal{grid-row:auto}
-}
-@media (max-width:599px){
-  #v-ajustes>.card{padding:24px}
-  #v-ajustes .settings label{flex-direction:column;align-items:stretch;gap:8px}
-  #v-ajustes .settings select,#v-ajustes .settings input[type=range]{width:100%}#v-ajustes .settings select{font-size:17px}
-  #v-ajustes .settings label:has(input[type=checkbox]){flex-direction:row-reverse;align-items:center}
-}
 
 /* setas das lições e da teoria: o ícone de seta, não o caractere */
 .btn .seta-v,.btn .seta-i{width:18px;height:18px}
@@ -1680,13 +1586,7 @@ main.priv-pagina{max-width:760px}
 .ac-enviar .ac-rel-nome{background:none;padding:0;border-radius:0}
 
 /* ===== Relatórios dos alunos ===== */
-.rel-vazio{max-width:680px;padding:32px}
-.rel-vazio h3{margin:0 0 8px;font-size:1.25rem;font-weight:550}
-.rel-grade{display:grid;grid-template-columns:320px minmax(0,1fr);gap:16px;align-items:start}
-.rel-grade>.card{margin:0;padding:24px}
-.rel-grade:has(.rel-lista[hidden]){grid-template-columns:minmax(0,760px)}
-.rel-vazio:not([hidden])+.rel-grade{margin-top:16px}
-.rel-lista h3,.tu-lado h3{margin:0 0 12px;font-size:17px;font-weight:550}
+
 .rel-lista ul,.tu-lado ul{list-style:none;margin:0 -8px;padding:0}
 .rel-lista li{display:flex;align-items:center;gap:2px;border-radius:12px}
 .rel-lista li>button:first-child{flex:1;min-width:0;display:flex;align-items:center;gap:12px;padding:8px 8px;border:0;background:none;color:var(--osso);font:inherit;text-align:left;cursor:pointer;border-radius:12px}
@@ -1725,11 +1625,9 @@ main.priv-pagina{max-width:760px}
 .rel-item .row{margin-top:12px}
 
 /* ===== Turmas ===== */
-.tu-fora{max-width:680px;padding:32px}
-.tu-fora h3,#tuSemTurma h3{margin:0 0 8px;font-size:1.25rem;font-weight:550}
+
 #tuBanco{padding:16px 16px;margin-bottom:16px}
-.tu-grade{display:grid;grid-template-columns:300px minmax(0,1fr);gap:16px;align-items:start}
-.tu-grade .card{margin:0;padding:24px}
+
 .tu-lado li button{display:flex;flex-direction:column;width:100%;padding:8px 12px;border:0;border-radius:12px;background:none;color:var(--osso);font:inherit;text-align:left;cursor:pointer}
 .tu-lado li{border-radius:12px}
 .tu-lado li b{font-weight:500}
@@ -1764,11 +1662,9 @@ main.priv-pagina{max-width:760px}
 #contaTurmas{grid-column:1/-1}
 #contaTurmas .conta-linha:first-child{border-top:0}
 #tuRel{max-width:760px}
-@media (max-width:900px){
-  .rel-grade,.tu-grade{grid-template-columns:1fr}
-}
+
 @media (max-width:599px){
-  .rel-grade>.card,.tu-grade .card,.rel-vazio,.tu-fora{padding:24px}
+
   .rel-medidas{grid-template-columns:1fr;gap:12px}
   .rel-nota b{font-size:36px}
   .tu-alunos li{flex-wrap:wrap}
@@ -1871,26 +1767,21 @@ main.prof-pagina{max-width:880px}
 /* ===== Início: partitura viva e o trecho de tango ===== */
 
 /* ===== Conquistas: mapa de botões ===== */
-.pf-mapa{padding:32px}
-.pf-mapa-topo{display:flex;justify-content:space-between;gap:24px;align-items:flex-start;flex-wrap:wrap}
-.pf-mapa h3{margin:0 0 8px;font-size:1.25rem;font-weight:550}
-.pf-mapa-topo .muted{margin:0;max-width:34rem}
+
 .pf-mapa-num{text-align:right}
 .pf-mapa-num b{display:block;font-size:36px;font-weight:600;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
 .pf-mapa-num span{font-size:13px;color:var(--cinza)}
 .pf-maos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin:24px 0 12px}
-.pf-maos figure{margin:0;padding:16px;border-radius:12px;background:var(--placa,#1a1512);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)}
+
 .pf-maos svg{display:block;width:100%;height:auto;stroke:none;fill:none;vertical-align:top} /* sem o contorno geral dos ícones */
 .pf-maos figcaption{margin-top:8px;text-align:center;font-size:13px;color:var(--cinza)}
 .pf-maos circle{fill:var(--lavanda);fill-opacity:calc(.22 + .78 * var(--acc));transition:fill-opacity .3s}
-.pf-maos circle.nunca{fill:#3a332c;fill-opacity:1}
 .pf-mapa.visto .pf-maos circle,.pf-mapa .pf-maos circle{animation:mapaAcende .5s cubic-bezier(.16,1,.3,1) backwards;animation-delay:calc(var(--i) * 12ms)}
 @keyframes mapaAcende{from{opacity:0;scale:.4}}
 .pf-maos circle{transform-box:fill-box;transform-origin:center}
 .pf-mapa-leg{display:flex;flex-wrap:wrap;gap:8px 16px;margin:0;font-size:13px;color:var(--cinza)}
 .pf-mapa-leg span{display:inline-flex;align-items:center;gap:8px}
 .pf-mapa-leg i{width:12px;height:12px;border-radius:50%;background:var(--lavanda);opacity:calc(.22 + .78 * var(--acc))}
-.pf-mapa-leg i.nunca{background:#3a332c;opacity:1}
 .sem-mov .pf-maos circle{animation:none}
 @media (prefers-reduced-motion:reduce){.pf-maos circle{animation:none}}
 @media (max-width:599px){.pf-maos{grid-template-columns:1fr;gap:12px}.pf-mapa-num{text-align:left}}
@@ -1992,9 +1883,7 @@ main.prof-pagina{max-width:880px}
 @media (hover:hover){.fd-alvo:not(:disabled):hover{box-shadow:inset 0 0 0 1px rgba(185,151,255,.55)}}
 .fd-treinar{text-align:center}
 .key.zona{box-shadow:0 0 0 3px rgba(185,151,255,.5),0 0 16px rgba(185,151,255,.55)}
-@media (max-width:699px){
 
-}
 /* Encontre a nota: direção do fole em destaque, círculo na região do botão e zoom de câmera no teclado */
 .fd-alvo .fd-dir{gap:8px;padding:8px 16px;border-radius:12px;font-size:15px}
 .fd-alvo .fd-dir svg[aria-hidden]{width:18px;height:18px}
@@ -2129,22 +2018,12 @@ main.prof-pagina{max-width:880px}
 
 .ac-mais-painel .menu-switches{grid-template-columns:1fr;gap:8px}
 .ac-mais-painel .menu-switch{padding:8px 12px;font-weight:400}
-#v-ajustes .settings .menu-seg{min-width:220px}
-#v-ajustes .settings input[type=checkbox]{appearance:none;-webkit-appearance:none;position:relative;flex:none;width:42px;height:24px;margin:0;border-radius:999px;background:var(--ferro);cursor:pointer;transition:background .2s}
-#v-ajustes .settings input[type=checkbox]::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:var(--osso);box-shadow:0 1px 3px rgba(0,0,0,.35);transition:transform .25s var(--ease-saida)}
-#v-ajustes .settings input[type=checkbox]:checked{background:var(--lavanda)}
-#v-ajustes .settings input[type=checkbox]:checked::after{transform:translateX(18px)}
-#v-ajustes .settings input[type=checkbox]:focus-visible{outline:2px solid var(--lavanda);outline-offset:2px}
-@media (max-width:599px){#v-ajustes .settings .menu-seg{min-width:0;width:100%}}
+
 /* ================== Organização (2026-11-11): Ouvido, Conquistas no Meu estudo, pontes e atalhos ================== */
 .ouv-modos{margin-bottom:16px}
 .ouv-modos .btn svg[aria-hidden]{width:18px;height:18px}
 #ouvSom>.card{margin-bottom:0}
-.estudo-conquistas{margin-top:24px}
-.estudo-conq-topo{margin:0 0 16px}
-.pg-tit-2{display:flex;align-items:center;gap:12px;margin:0 0 4px;font-size:20px;font-weight:600;letter-spacing:-.02em}
-.pg-tit-2 svg[aria-hidden]{color:var(--lavanda)}
-.estudo-conq-topo .muted{margin:0}
+
 .ponte{margin:-4px 0 12px;font-size:13px}
 .link-btn{padding:0;border:0;background:none;cursor:pointer;color:var(--gold2);font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px}
 @media (hover:hover){.link-btn:hover{color:var(--osso)}}
@@ -2307,7 +2186,7 @@ body[data-aba="academia"]{background:radial-gradient(1100px 520px at 50% -160px,
 .pr-niveis button.on,#acDigitar.on,.rel-lista li.on,.tu-lado li.on,.op:has(input:checked),.faq-cats button.on{background:rgba(185,151,255,.16);color:var(--osso);box-shadow:inset 0 0 0 1px rgba(185,151,255,.6)}
 
 /* Meu estudo: um verde só. Com "Continue de onde parou" na tela, o Começar da etapa fica discreto */
-.inicio-grade:has(#continuar:not([hidden])) .etapa .btn-vai{background:transparent;color:var(--osso);box-shadow:inset 0 0 0 1px var(--borda-2)}
+
 /* etapas que ainda não abriram: apagadas pela cor do número, não pela transparência do texto */
 .etapa.futura{opacity:1}
 .etapa.futura .etapa-num{color:var(--cinza)}
@@ -2333,7 +2212,7 @@ body[data-aba="academia"]{background:radial-gradient(1100px 520px at 50% -160px,
   main>section>.pg-topo .pg-tit{font-size:20px}
   main>section:is(#v-teclado,#v-melodias,#v-acordes,#v-desafios,#v-qualnota,#v-ritmo,#v-academia,#v-estudo)>.pg-topo{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
   /* o que explica o professor em casa continua à vista: nas telas de professor a frase ajuda */
-  main>section:is(#v-professor,#v-turmas,#v-relatorios)>.pg-topo p{display:block;font-size:15px}
+
   /* o teclado pode ser mais largo que o miolo do cartão: fica centrado e encosta nas bordas dele */
   .instrument{padding:4px 0;flex-direction:column;flex-wrap:nowrap}
   .side{gap:4px;max-width:none}
@@ -2385,16 +2264,15 @@ body[data-aba="academia"]{background:radial-gradient(1100px 520px at 50% -160px,
   /* Meu estudo: a rotina em linhas, os dois mapas lado a lado e as conquistas mais próximas */
   .ritem{min-height:56px;padding:4px 0}.ritem:not(:nth-child(2)) .rtext .muted{display:none}
   .ritem .rtext .muted{font-size:13px}.ritem .rcheck{width:32px;height:32px}.ritem .btn{min-height:48px}
-  .recordes .mini-stat{padding:12px 0}
-  .estudo-conq-topo p,.pf-mapa-topo .muted{display:none}
-  .pf-mapa{padding:16px}.pf-maos{grid-template-columns:repeat(2,minmax(0,1fr));margin:12px 0}.pf-maos figure{padding:8px}
+
+.pf-maos{grid-template-columns:repeat(2,minmax(0,1fr));margin:12px 0}
   .pf-mapa-num{display:flex;align-items:baseline;gap:8px}.pf-mapa-num b{font-size:28px}
-  #insignias:not(.todas) .insignia.depois{display:none}
+
   .ins-mais{width:100%;justify-content:center;margin-top:12px}
   /* Professores: os três passos começam na primeira tela */
-  .pr-hero{padding:0 0 16px;margin-bottom:0;gap:8px}.pr-hero-tit{font-size:28px;margin:0 0 8px}
-  .pr-hero p{font-size:15px;margin:0}.pr-hero .pr-hero-mais{margin-top:0}.pr-hero-mais a{display:inline-flex;align-items:center;min-height:48px}
-  .pr-arte,.pr-chips,.pr-passo-tit p,.pr-como .pr-linha .muted{display:none}
+
+.pr-hero-mais a{display:inline-flex;align-items:center;min-height:48px}
+  .pr-arte,.pr-passo-tit p,.pr-como .pr-linha .muted{display:none}
   .pr-exs{max-height:264px}
   .pr-modos{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
   .pr-modos button{align-items:center;text-align:center;padding:12px 4px}.pr-modos small{display:none}

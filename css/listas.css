@@ -1,0 +1,132 @@
+/* ================== Telas de lista ==================
+   Ajustes, Meu estudo, Mandar tarefa, Relatórios e Turmas no mesmo desenho: à esquerda, parado, o nome da tela e o que
+   vale olhar o tempo todo (os recordes, a prévia, as turmas); à direita, grupos separados por um fio, sem painel dentro
+   de painel. Uma linha é .tl-lin: o nome (e a explicação, em <small>) de um lado, o controle do outro. */
+.tela-lista.active{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);grid-template-rows:auto 1fr auto;gap:0 64px;align-items:start;padding-top:16px}
+.tl-lado{grid-column:1;min-width:0}
+.tl-corpo{grid-column:2;grid-row:1/span 2;min-width:0}
+.tl-depois{grid-row:3}
+.tl-tit{margin:0;font-size:36px;font-weight:650;line-height:1.08;letter-spacing:-.03em;color:var(--osso);text-wrap:balance}
+.tl-tit+p{margin:8px 0 0;max-width:46ch;text-wrap:pretty}
+.tela-lista h3{margin:0;font-size:20px;font-weight:600;letter-spacing:-.02em;color:var(--osso)}
+.tl-grupo{padding:32px 0;border-top:1px solid var(--borda)}
+.tl-corpo:not(.tl-depois)>.tl-grupo:first-child,.tl-corpo>.tarefa-aviso[hidden]+.tl-grupo,.tl-vazio{padding-top:0;border-top:0}
+.tl-grupo p{text-wrap:pretty}
+.tl-topo{display:flex;align-items:flex-start;justify-content:space-between;gap:8px 24px;margin-bottom:16px}
+.tl-topo p{margin:4px 0 0;max-width:52ch}
+.tl-topo h3{white-space:nowrap}
+.tl-lin{display:flex;align-items:center;justify-content:space-between;gap:12px 32px;min-height:56px;padding:8px 0;border-top:1px solid var(--borda);font-size:17px;color:var(--osso)}
+.tl-grupo>h3+.tl-lin{border-top:0;margin-top:8px}
+.tl-lin>span:first-child{flex:1 1 auto;min-width:0}
+.tl-lin small{display:block;margin-top:2px;max-width:46ch;font-size:15px;line-height:1.4;color:var(--cinza-2);text-wrap:pretty}
+.tl-lin small:empty{display:none}
+.tl-lin>.btn,.tl-lin>.menu-seg,.tl-acoes{flex:none}
+.tl-lin>.menu-seg button{white-space:nowrap;padding-inline:16px}
+.tl-lin a{font-size:15px}
+.tl-acoes{display:flex;gap:8px}
+.tl-lin input[type=range]{width:240px;flex:none}
+.tl-chave{cursor:pointer}
+#installLin:has(#installBtn[style*="none"]){display:none}
+.tl-vazio p{margin:8px 0 0;max-width:62ch}
+.tl-vazio .row{margin-top:24px}
+
+/* Ajustes: grupos mais juntos, e um índice deles ao lado */
+#v-ajustes .tl-grupo{padding:24px 0;scroll-margin-top:72px}
+#v-ajustes .tl-grupo:first-child{padding-top:0;scroll-margin-top:160px}
+#v-ajustes h3:focus{outline:none}
+.tl-indice{display:grid;justify-items:start;margin:24px 0 0 -12px}
+.tl-indice button{min-height:40px;padding:8px 12px;border:0;border-radius:8px;background:none;color:var(--cinza-2);font:500 15px Onest,system-ui,sans-serif;cursor:pointer;transition:color .15s,background .15s}
+.tl-indice button:focus-visible{outline:2px solid var(--lavanda)}
+@media (hover:hover){.tl-indice button:hover{color:var(--osso);background:rgba(255,255,255,.05)}}
+
+/* a chave liga e desliga */
+.tl-chave input{appearance:none;-webkit-appearance:none;position:relative;flex:none;width:42px;height:24px;margin:0;border-radius:999px;background:var(--ferro);cursor:pointer;transition:background .2s}
+.tl-chave input::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:var(--osso);box-shadow:0 1px 3px rgba(0,0,0,.35);transition:transform .25s var(--ease-saida)}
+.tl-chave input:checked{background:var(--lavanda)}
+.tl-chave input:checked::after{transform:translateX(18px)}
+.tl-chave input:focus-visible{outline:2px solid var(--lavanda);outline-offset:2px}
+
+/* Meu estudo */
+#v-estudo .continuar{margin-top:32px;flex-direction:column;align-items:flex-start;gap:16px}
+#v-estudo .continuar .card-tit{margin:0 0 4px;font-size:15px;font-weight:500;color:var(--cinza-2)}
+#v-estudo .continuar b{font-size:20px;font-weight:600;letter-spacing:-.02em;color:var(--osso)}
+.recordes{margin-top:32px}
+.recordes ul{list-style:none;margin:8px 0 0;padding:0}
+.recordes li{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:8px 0;border-top:1px solid var(--borda);color:var(--cinza-2)}
+.recordes li:first-child{border-top:0}
+.recordes .stat{font-size:20px;font-weight:600;letter-spacing:-.02em;color:var(--osso);font-variant-numeric:tabular-nums}
+.trilha-topo p{margin:4px 0 0}
+.etapa:has(+[hidden])::after{display:none}
+#v-estudo .sess-atalho{width:auto;margin:0}
+.pf-mapa-num{flex:none}
+.pf-maos figure{margin:0}
+.pf-maos circle.nunca{fill:var(--ameixa-3);fill-opacity:1}
+.pf-mapa-leg i.nunca{background:var(--ameixa-3);opacity:1}
+#v-estudo .week{margin:0 0 8px}
+#v-estudo:has(#continuar:not([hidden])) .etapa .btn-vai{background:transparent;color:var(--osso);box-shadow:inset 0 0 0 1px var(--borda-2)}
+/* conquistas: as ganhas em linhas inteiras, com a data e o Compartilhar; as que faltam, duas a duas */
+.insignias{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 32px}
+.insignia{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:0 16px;padding:12px 0;border-top:1px solid var(--borda)}
+.insignia.ganha{grid-column:1/-1;grid-template-columns:auto minmax(0,1fr) auto auto}
+.insignia b{font-weight:600;color:var(--osso)}
+.insignia .muted{display:block;font-size:13px;line-height:1.4}
+.insignia-data{font-size:13px;color:var(--cinza-2);font-variant-numeric:tabular-nums}
+.insignia.bloqueada b{color:var(--cinza-2);font-weight:500}
+.medalha{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:var(--ameixa-2);color:var(--cinza);box-shadow:inset 0 0 0 1px var(--borda);transition:transform .35s cubic-bezier(.16,1,.3,1)}
+.medalha svg[aria-hidden]{width:20px;height:20px}
+.ganha .medalha{background:radial-gradient(circle at 35% 30%,#e9dfff,#b997ff);color:var(--ameixa);box-shadow:none}
+.ganha .medalha svg[aria-hidden]{width:24px;height:24px}
+.especial .medalha{box-shadow:inset 0 0 0 1.5px rgba(185,151,255,.6);color:var(--lavanda)}
+@media (hover:hover){.ganha:hover .medalha{transform:rotate(-6deg) scale(1.06)}}
+
+/* Mandar tarefa: a prévia acompanha os passos */
+.tl-segue{grid-row:2/span 2;margin-top:32px;padding-top:24px;border-top:1px solid var(--borda)}
+.pr-hist ul{margin-top:12px}
+.pr-como .pr-arte{flex:none;width:240px;height:88px;margin:-8px 0 16px}
+.pr-como .pr-caminho{top:0;height:72px}
+.pr-como .pr-envelope{top:24px}
+
+/* Relatórios e Turmas: a lista mora do lado do nome da tela */
+.rel-lista,.tu-lado{margin-top:32px;padding-top:24px;border-top:1px solid var(--borda)}
+#v-turmas:has(#tuDentro[hidden]) .tu-lado{display:none}
+.tl-vazio:not([hidden])+.rel-detalhe{margin-top:32px;padding-top:32px;border-top:1px solid var(--borda)}
+.tl-vazio[hidden]+.rel-detalhe{padding-top:0;border-top:0}
+
+@media (min-width:900px) and (min-height:760px){.tela-lista:not(#v-professor)>.tl-lado,.tl-segue{position:sticky;top:96px}}
+@media (max-width:899px){
+  .tl-indice{display:none}
+  .tela-lista.active{display:flex;flex-direction:column;align-items:stretch;gap:0;padding-top:0}
+  .tl-corpo:not(.tl-depois){margin-top:32px}
+  /* os recordes vêm depois do caminho e da rotina */
+  #v-estudo.active>*{display:contents}
+  #v-estudo .tl-corpo>*{order:3}#v-estudo .tarefa-aviso{order:1}#v-estudo :is(#trilhaCard,#routineCard){order:2}
+  #v-estudo .continuar{order:1;margin:0;padding-bottom:32px}
+  #v-estudo .continuar:not([hidden])~.tl-corpo>.trilha-card,#v-estudo:has(#continuar:not([hidden])) #trilhaCard{padding-top:32px;border-top:1px solid var(--borda)}
+  #v-estudo .recordes{order:3;margin:0;padding:32px 0;border-top:1px solid var(--borda)}
+}
+@media (max-width:599px){
+  .tl-tit{font-size:28px}
+  #v-estudo .tl-tit,#v-estudo .tl-tit+p{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  #v-ajustes .tl-tit+p{display:none}
+  .tl-corpo:not(.tl-depois){margin-top:24px}
+  .tl-grupo{padding:24px 0}
+  #v-estudo .continuar{padding-bottom:24px}#v-estudo .recordes{padding:24px 0}#v-estudo:has(#continuar:not([hidden])) #trilhaCard{padding-top:24px}
+  .recordes ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px}
+  .recordes li{font-size:15px}.recordes li:nth-child(2){border-top:0}
+  #v-estudo .sess-atalho{width:100%}
+  .tl-lin{gap:8px 16px;padding:12px 0}
+  .tl-lin:is(:has(>.menu-seg),:has(>input[type=range]),:has(>.tl-acoes)),#v-estudo .tl-corpo>.tl-lin{flex-direction:column;align-items:stretch}
+  #v-estudo .tl-lin>.btn{align-self:flex-start}
+  .tl-lin>.menu-seg button{white-space:normal;padding-inline:4px}
+  .tl-lin>.menu-seg,.tl-lin input[type=range]{width:100%}
+  .tl-topo{flex-wrap:wrap}
+  .insignias{grid-template-columns:minmax(0,1fr)}
+  .insignia.ganha{grid-template-columns:auto minmax(0,1fr) auto}
+  .insignia-data{grid-column:2;grid-row:2}
+  .insignia .btn{grid-column:3;grid-row:1/span 2;width:48px;padding:0}
+  .insignia .btn span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  #insignias:not(.todas) .insignia.depois{display:none}
+  .ins-mais{width:100%;justify-content:center;margin-top:16px}
+  .pf-mapa .tl-topo p{display:none}
+  .pr-como .pr-arte{display:none}
+}
