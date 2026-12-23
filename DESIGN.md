@@ -448,6 +448,8 @@ A página inicial é uma paisagem só, presa na tela (`js/inicio.js`, `css/inici
 ## RepeTCHÊ no galpão (desde 2026-12-22)
 
 O gaúcho toca, a pessoa repete, e a cada rodada entra mais uma nota (`js/eco.js`, `js/gaucho.js`, `css/eco.css`). É a seção mais lúdica do site; o personagem dela também recebe a pessoa no Início.
+
+**O movimento dele é contínuo.** Nunca troca de quadro aos saltos: entre dois quadros, a imagem é desenhada no ponto exato (mapa de movimento, `js/gaucho.js`). Ele arranca e para aos poucos (`segue`, uma mola que não balança), também quando muda de jeito no meio do caminho, e nenhum vaivém é igual ao anterior. No Início, desliza até o lugar de cada cena em vez de seguir os pulos da roda do mouse.
 - **O gaúcho é o maior elemento da tela** e age o tempo todo: o fole dele abre e fecha com as notas (o mesmo lado que a pessoa vai usar), ele fala, estranha o erro, sorri, tira o chapéu e responde ao toque. Um jeito por acontecimento; nunca um laço sem motivo.
 - **O corte dele é limpo:** os quadros saem sempre do vídeo original em alta, com transparência. Nunca ampliar os quadros nem usar os vídeos pequenos antigos.
 - **O balão** traz uma frase curta por vez, no "tu" gaúcho em português e no voseo em espanhol. O que é instrução continua escrito também fora dele.

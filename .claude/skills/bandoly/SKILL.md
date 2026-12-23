@@ -135,6 +135,8 @@ Teclado novo no celular: `esticar` diz quanto as fileiras se afastam (`medidaTec
 - Começa com 2 notas e entra 1 por rodada (`ecoCfg.passo`: 1, 2, 3 ou 4). `ecoErrar()`: treino ou três cuias; sem escolha, pelo nível.
 - Progresso: `progress.eco[id] = {pts, estrelas, fases:{0:{pts,estrelas}}}`; `pts`/`estrelas` são da música inteira. Revisão em
   `progress.ecoRev['id:fase'] = dia*10 + degrau` (1, 3 e 7 dias) e os dias acesos em `progress.ecoLuz`.
+- Mexeu nos quadros do gaúcho → refaça `imagens/repetche/gaucho-mapa.js` (script e originais no computador do dono, em `Desktop/BanDoly/gaucho-fluido`); um teste
+  confere um mapa por par de quadros. Sem placa de vídeo (como no navegador dos testes) ele cai para os quadros inteiros: confira a fluidez num Edge com WebGL.
 - O gaúcho: `criarGaucho(canvas)` com `jeito()`, `sauda()` e `sopra(lado, segundos)`. Os quadros vêm em dois pacotes (computador e celular),
   baixados quando ele aparece; se forem refeitos, suba `CACHE_GAUCHO` no sw.js.
 - A voz: `ecoFala('frase em português')` mostra no balão e, se houver gravação (`ECO_VOZ`), fala e devolve a duração em ms. As falas

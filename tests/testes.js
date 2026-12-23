@@ -1158,6 +1158,16 @@ teste('RepeTCHÊ: o gaúcho se mexe com o fole, fala e festeja, e responde ao to
   g.jeito('festa'); g.passo(.02, true); igual(g.p, 206, 'sem animação, um quadro por jeito');
   clearTimeout(ecoTFala); g.visto = v0; $('#ecoGau').click(); ok($('#ecoBalao').textContent.length>3, 'tocar nele responde'); volta();
 });
+teste('o gaúcho se move sem trancos: para e arranca aos poucos, e há mapa de movimento para cada par de quadros', async () => {
+  ok(await carregarGaucho()); for(let i=0; i<40 && !gauMapa; i++) await new Promise(r=>setTimeout(r, 50));
+  ok(gauMapa, 'o mapa chegou'); const ks = Object.keys(gauQuadros.q).map(Number); igual(gauMapa.i.join(), ks.filter(k=>ks.includes(k+1)).join(), 'um mapa por par de quadros vizinhos');
+  igual([gauMapa.img.naturalWidth, gauMapa.img.naturalHeight], [gauMapa.w*2*gauMapa.c, gauMapa.h*gauMapa.l]);
+  const g = criarGaucho(document.createElement('div').appendChild(document.createElement('canvas'))); if(gauOlha) gauOlha.unobserve(g.cv); g.visto = false;
+  let p = g.p, v = 0, pior = 0, min = 999, max = 0, parou = 0, corrida = 0; const anda = (seg, f)=>{ for(let i=0; i<seg*60; i++){ g.passo(1/60, false); const n = (g.p-p)*60; pior = Math.max(pior, Math.abs(n-v)); v = n; p = g.p; corrida = Math.abs(n)<.02 ? corrida+1 : 0; parou = Math.max(parou, corrida); min = Math.min(min, p); max = Math.max(max, p); } };
+  anda(20); ok(pior<4, 'parado: a velocidade nunca muda de repente (' + pior.toFixed(1) + ')'); ok(min>=168 && max<=207 && max-min>22, 'abre e fecha o fole inteiro'); ok(parou<20, 'nunca congela');
+  g.sopra('open', .4); anda(.4); g.sopra('close', .4); anda(.4); g.jeito('festa'); anda(1); if(!movReduzido()){ g.sauda(); anda(4); igual(g.est, 'parado', 'cumprimentou e voltou'); }
+  ok(pior<26, 'trocar de jeito no meio do caminho também não dá tranco (' + pior.toFixed(1) + ')'); gauchos.splice(gauchos.indexOf(g), 1);
+});
 teste('RepeTCHÊ: as falas dele existem nos três idiomas, esperam a vez e se calam na primeira nota', async () => {
   const volta = ecoGuarda(), lang0 = state.lang, G0 = [gauFalas, gauFalasCarga], chaves = Object.values(ECO_VOZ).concat('opa');
   for(const l of ['es', 'en', 'pt']){ state.lang = l; gauFalasCarga = null; ok(await carregarFalas(), l); ok(chaves.every(c=>gauFalas[c] && gauFalas[c][0]>.25 && gauFalas[c][0]<3.5 && gauFalas[c][1].length>2000), 'todas as falas em '+l); igual(Object.keys(gauFalas).length, new Set(chaves).size, 'nenhuma sobrando'); }

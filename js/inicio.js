@@ -246,6 +246,18 @@ const iniMix = (a, b, k) => a + (b-a)*k, iniEntre = (v, a=0, b=1) => Math.max(a,
 const iniHora = () => { const h = new Date().getHours(); return h>=6 && h<12 ? .2 : h>=12 && h<17 ? .42 : h>=17 && h<19 ? .62 : h===5 ? 0 : .82; };
 const iniOnde = {cena:null, pede:0};
 function iniAgenda(){ if(!iniOnde.pede && currentView==='inicio') iniOnde.pede = requestAnimationFrame(()=>{ iniOnde.pede = 0; iniAtualiza(); }); }
+// Ele desliza até o lugar da cena: a roda do mouse anda aos pulos, ele não
+const iniPe = {x:null, a:0, ax:0, aa:0, raf:0, t:0};
+function iniAnda(x, a){
+  Object.assign(iniPe, {ax:x, aa:a}); if(iniPe.x===null || movReduzido() || iniCel()){ Object.assign(iniPe, {x, a}); iniPisa(); return; }
+  if(!iniPe.raf && (iniPe.x!==x || iniPe.a!==a)){ iniPe.t = performance.now(); iniPe.raf = requestAnimationFrame(iniPasso); }
+}
+function iniPasso(t){
+  const k = 1 - Math.exp(-Math.min(.05, Math.max(0, (t-iniPe.t)/1000))/.13); iniPe.t = t; iniPe.x += (iniPe.ax-iniPe.x)*k; iniPe.a += (iniPe.aa-iniPe.a)*k;
+  const perto = Math.abs(iniPe.ax-iniPe.x)<.0004 && Math.abs(iniPe.aa-iniPe.a)<.0004; if(perto){ iniPe.x = iniPe.ax; iniPe.a = iniPe.aa; }
+  iniPisa(); iniPe.raf = perto || currentView!=='inicio' ? 0 : requestAnimationFrame(iniPasso);
+}
+function iniPisa(){ const g = $('#iniGau'); g.style.setProperty('--gx', iniPe.x.toFixed(4)); g.style.setProperty('--gh', iniPe.a.toFixed(4)); if(!iniCel()) g.hidden = iniPe.x>1.15; }
 function iniAtualiza(){
   if(currentView!=='inicio') return;
   document.body.classList.toggle('ini-rolou', scrollY>24); // a barra do topo ganha o vidro quando há conteúdo por baixo
@@ -261,12 +273,12 @@ function iniAtualiza(){
   M.setProperty('--est', iniEntre(h<.97 ? (h-.6)*6 : (1-h)*20).toFixed(2)); M.setProperty('--sx', iniMix(a.sol[0], b.sol[0], e) + 'vw'); M.setProperty('--sy', iniMix(a.sol[1], b.sol[1], e) + 'vh');
   M.setProperty('--so', h>.72 && h<.94 ? 0 : .92); M.setProperty('--gal', iniMix(a.galpao||0, b.galpao||0, e).toFixed(3));
   // o gaúcho
-  const x = iniMix(a.x, b.x, e); G.setProperty('--gx', x.toFixed(4)); G.setProperty('--gh', iniMix(a.a, b.a, e).toFixed(4)); G.setProperty('--gl', iniMix(a.luz||1, b.luz||1, e).toFixed(2));
+  G.setProperty('--gl', iniMix(a.luz||1, b.luz||1, e).toFixed(2)); iniAnda(iniMix(a.x, b.x, e), iniMix(a.a, b.a, e));
   const cur = k<.5 ? a : b, nome = cur.el.dataset.cena, g = $('#iniGau');
   if(nome!==iniOnde.cena){ const antes = iniOnde.cena; iniOnde.cena = nome; iniParaOde(); if(antes==='eco' && iniJogo.id) iniEcoParar(); iniDiz(cur.fala); if(cur.sauda) iniG.sauda(); else iniG.jeito('parado'); }
   // no celular ele entra em cada cena, no lugar reservado (.pp-vaga)
   const vaga = iniCel() ? cur.el.querySelector('.pp-vaga') : null, pai = iniCel() ? vaga : iniSec;
-  g.hidden = iniCel() ? !vaga : x>1.15;
+  if(iniCel()) g.hidden = !vaga;
   if(pai && g.parentNode!==pai){ if(pai===iniSec) iniSec.insertBefore(g, $('#iniChao')); else pai.appendChild(g); }
 }
 function iniEstrelas(){

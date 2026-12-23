@@ -40,7 +40,8 @@ turmas usam o banco.
   `teoria-kit`, `teoria-textos`, `teoria-frases`, `teoria-topicos` e `css/teoria.css` para a Teoria. As listas ficam no topo de
   `teoria.js` (`CENAS_ARQUIVOS`, `LICOES_ARQUIVOS`, `TEORIA_ARQUIVOS`). Os sons gravados (`sons/bandoneon.js`) vêm no primeiro gesto
   (`carregarSons`). Os quadros do gaúcho
-  (`imagens/repetche/gaucho-g.js` no computador, `gaucho-p.js` no celular) só quando ele aparece (`carregarGaucho`); antes disso, uma foto. As falas
+  (`imagens/repetche/gaucho-g.js` no computador, `gaucho-p.js` no celular) só quando ele aparece (`carregarGaucho`); antes disso, uma foto. Com eles vem
+  `gaucho-mapa.js` (77 KB): para onde cada pedaço dele vai de um quadro ao seguinte, para o WebGL desenhar qualquer ponto entre os dois. As falas
   (`voz-<idioma>.js`), ao abrir o RepeTCHÊ (`carregarFalas`).
   A biblioteca do Supabase (`js/vendor/supabase.js`) só para quem usa a conta.
 - **Áreas e abas** (`AREAS` em `navegacao.js`; `go(aba)` troca, `ganchosAba` avisa quem precisa saber):
