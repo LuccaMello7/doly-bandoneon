@@ -124,6 +124,9 @@ $('#chHand').onchange = ()=>{ if(ch.training) chMao(); else showChord(); };
 $('#chVira').onclick = ()=>chDirecao(ch.dir==='open'?'close':'open');
 $('#chPlay').onclick=()=>playChord(false);
 $('#chArp').onclick=()=>playChord(true);
+// Mapas mostra o acorde nas duas direções e a volta do tom; aqui se toca e se treina
+$('#chMapa').onclick = ()=>{ const pc = +$('#chRoot').value, tipo = $('#chType').value; go('mapas'); mpMapa('acordes', pc, tipo); };
+function chDoMapa(pc, tipo){ if(ch.training) $('#chTrain').click(); chSeqPara(); $('#chRoot').value = pc; $('#chType').value = tipo; ch.seqPc = pc; go('acordes'); showChord(true); }
 
 // ---------- Sequência: i, iv, V7, i, o caminho mais comum em tom menor ----------
 const chGraus = ()=>[[ch.seqPc,'menor','repouso'], [(ch.seqPc+5)%12,'menor','afasta'], [(ch.seqPc+7)%12,'dom7','pede a volta'], [ch.seqPc,'menor','repouso']];

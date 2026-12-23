@@ -66,6 +66,7 @@ let avisoTimer = null;
 function avisar(html, ms=4200){
   const el = $('#toast'); if(!el) return;
   el.innerHTML = html; el.hidden = false; el.classList.remove('sai');
+  el.classList.toggle('alto', typeof tecladoVisivel==='function' && !!(tecladoVisivel('left') || tecladoVisivel('right'))); // embaixo ele cobriria os botões
   clearTimeout(avisoTimer);
   avisoTimer = setTimeout(()=>{ el.classList.add('sai'); setTimeout(()=>{ el.hidden = true; }, movReduzido()?0:320); }, ms);
 }

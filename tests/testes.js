@@ -935,6 +935,19 @@ teste('Teclas: a lista tem as prontas, as da pessoa e deixa de fora acordes gran
 teste('Teclas: sem teclado ligado ou em tela estreita, o Livre é o de antes', () => {
   go('teclado'); const antes = pc.ligado; ligarPc(false); ok(!document.body.classList.contains('tp-on') && $('#tpMeio').hidden && $('#tpMusicas').hidden && $('#tpCeu').hidden && !$('#tkInstrumento').dataset.tp, 'nada do teclado desenhado'); ok(!$('#tcToca').hidden && $('#tcTela .est'), 'as estrelas estão lá'); ligarPc(antes); go('inicio');
 });
+teste('Conta: entrar e dentro no desenho das outras telas, com o fole que respira só ali', async () => {
+  const u = contaUsuario; contaUsuario = null; renderConta(); go('conta'); await esperar();
+  ok($('#v-conta').classList.contains('tela-lista') && !$('#contaFora').hidden && $('#contaDentro').hidden, 'fora'); if($('#contaFole').offsetParent) ok($('#contaFole svg'), 'o bandoneon está lá');
+  contaPasso2('ana@gmail.com'); ok($('#contaPasso1').hidden && !$('#contaPasso2').hidden && !$('#contaAbrirMail').hidden); $('#contaVoltar').click(); ok(!$('#contaPasso1').hidden, 'Voltar volta');
+  contaUsuario = {id:'x', email:'ana@exemplo.com', user_metadata:{full_name:'Ana Souza'}}; renderConta(); ok($('.conta-ola').textContent.includes('Ana') && !$('#contaDentro').hidden, 'dentro'); igual($('#contaNDias').textContent, String(Object.keys(state.progress.days).length));
+  const ts = turmasAluno; turmasAluno = [{id:'t1', nome:'Turma <i>', professor_nome:'P', meuNome:'Ana'}]; renderTurmasAluno(); ok(!$('#contaTurmas').hidden && $('#contaTurmasLista .tl-lin [data-turma-sair]') && !$('#contaTurmasLista i'), 'a turma é uma linha, com o nome como texto'); turmasAluno = ts; renderTurmasAluno();
+  contaUsuario = u; renderConta(); go('inicio');
+});
+teste('Acordes e Mapas levam um ao outro no mesmo acorde; o aviso fica no alto quando há teclado', () => {
+  go('mapas'); mpMapa('acordes', 2, 'dom7'); ok(!$('#mpTreinar').hidden); $('#mpTreinar').click(); igual([currentView, $('#chRoot').value, $('#chType').value], ['acordes', '2', 'dom7']);
+  avisar('<span>teste</span>', 50); ok($('#toast').classList.contains('alto'), 'não cobre os botões'); $('#chRoot').value = '7'; $('#chMapa').click(); igual([currentView, mp.modo, mp.pc, mp.tipo], ['mapas', 'acordes', 7, 'dom7']); mpMapa('notas'); ok($('#mpTreinar').hidden, 'só no mapa dos acordes');
+  go('ajustes'); avisar('<span>teste</span>', 50); ok(!$('#toast').classList.contains('alto')); go('inicio');
+});
 teste('MIDI: a nota acha o botão na direção atual e a pressão muda o volume', () => {
   go('teclado'); setDir('open'); const b = state.layout.right.find(x=>x.open===69);
   midiNota(69, 1); ok(tkR.held.has(b.id) || state.layout.right.some(x=>x.open===69 && tkR.held.has(x.id)), 'botão do Lá abrindo');

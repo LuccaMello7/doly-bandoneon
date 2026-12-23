@@ -288,7 +288,7 @@ Diretos e calmos: uma cor chapada, sem gradiente, sem brilho.
 - **Página de texto** (`privacidade/`): coluna de 760px, título display, seções separadas por divisória de 1px.
 - **Botão de tocar** (`.btn-play`): o triângulo é desenhado no próprio botão (`::before`) e vira um quadrado enquanto toca (`.rodando`). Nada de caracteres ▶ e ■ nem de emoji no texto.
 - **Janelas** (`.boas`, `.boas.janela`): primeira visita, Sugestões, Controles de tocar e Compartilhar. Painel ameixa-2 com contorno borda-2, fundo de trás ameixa com desfoque; as opções são linhas com contorno fino, lavanda quando marcadas.
-- **Avisos flutuantes** (`.toast`, `.som-carregando`): a mesma pílula ameixa-2 com contorno, texto em 500.
+- **Avisos flutuantes** (`.toast`, `.som-carregando`): a mesma pílula ameixa-2 com contorno, texto em 500. Ficam embaixo; se há um teclado na tela, sobem para o alto (`.alto`), porque embaixo cobririam os botões.
 - **Mapa do teclado do computador** (`.pc-tecla`): mão esquerda em lilás, direita em osso. Azul e laranja nunca marcam mão, só a direção do fole.
 - **Perguntas frequentes** (`.faq-item`) e as perguntas nas páginas abertas das lições (`.q`): linhas separadas por divisória de 1px, sem caixa dentro do painel; a pergunta aberta fica em lavanda.
 
@@ -384,6 +384,7 @@ O teclado Rheinische 142 inteiro, tocável. Cada mão é uma placa quase preta (
 - **Visor:** a nota nova sobe 7px ao entrar.
 - **Aurora que ouve:** a luz atrás do instrumento cresce e clareia com o volume (`--som`), e para sozinha no silêncio.
 - **Troca de aba:** o conteúdo entra deslizando 28px no sentido do menu.
+- **A Conta** (desde 2026-12-23) usa o desenho de Ajustes e Turmas (`.tela-lista`), sem cartões. Fora dela, à esquerda ficam o convite e o bandoneon desenhado, que respira; dentro, os números da pessoa.
 - **Números que contam:** Conta, Conquistas (mapa de botões) e Relatórios contam do zero ao abrir.
 - **Mapa de botões (Conquistas):** cada botão em lavanda, mais forte quanto maior o acerto; não treinado na cor da placa.
 Tudo some com Animações reduzidas (`sem-mov`) ou com o "reduzir movimento" do sistema.
@@ -463,6 +464,8 @@ Só para quem tem um teclado de computador e tela larga (`js/teclas.js`, `css/te
 - **Errar não para nem castiga:** a tela diz que nota saiu e qual tecla procurar, e espera.
 - **A barra de espaço é o fole** e está no desenho no lugar em que fica no teclado.
 - **No fim, o próximo passo é "Agora sem as letras":** a mesma música, só com os nomes das notas.
+
+**Mapas ou Tocar › Acordes?** Em Mapas se consulta (as duas direções, a roda dos tons); em Acordes se toca e se treina. Cada um tem um botão que leva ao outro no mesmo acorde.
 
 ## Mapas (desde 2026-12-23)
 

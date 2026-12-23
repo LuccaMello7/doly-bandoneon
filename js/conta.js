@@ -247,10 +247,18 @@ ganchosAba.push((v, anterior)=>{
   $('#contaTopo').classList.toggle('on', areaDe(v) === 'perfil');
   if(v === 'conta' && anterior && areaDe(anterior) !== 'perfil') contaVoltaPara = anterior;
   if(!$('#contaMenu').hidden) contaMenuAberto(false);
-  if(v === 'conta'){ renderConta(); contarNumeros($('#contaDentro'), '.conta-nums b'); }
+  if(v === 'conta'){ renderConta(); contarNumeros($('#contaDentro'), '.stat'); contaRespira(); }
 });
 
 /* ---------- Tela ---------- */
+// O bandoneon ao lado do "Entrar" respira devagar enquanto a tela está aberta
+let contaBand = null, contaBandTimer = 0;
+function contaRespira(abre = true){
+  clearTimeout(contaBandTimer); const cx = $('#contaFole'); if(currentView !== 'conta' || !cx.offsetParent) return;
+  contaBand = contaBand || criarBandoneon(cx); cx.classList.toggle('fecha', !abre);
+  if(movReduzido()){ contaBand.abrir(.6, 0); return; }
+  contaBand.abrir(abre ? .85 : .2, 2600); contaBandTimer = setTimeout(()=>contaRespira(!abre), 3000);
+}
 const contaHora = d => d.toLocaleTimeString(IDIOMAS[state.lang].html, {hour:'2-digit', minute:'2-digit'});
 function renderConta(){
   const dentro = !!contaUsuario, u = contaUsuario || {}, email = u.email || '';

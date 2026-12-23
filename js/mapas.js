@@ -132,7 +132,7 @@ function mpPinta(){
   for(const h of MP_MAOS){ for(const e of mp.k[h].el.children) e.classList.remove('mp-open', 'mp-close', 'mp-raiz', 'mp-quieto'); mpEl('mpForma'+mpLado(h)).innerHTML = ''; }
   for(const m in mp.piano) mp.piano[m].classList.remove('mp-open', 'mp-close');
   mpEl('mpPosE').innerHTML = mpEl('mpPosD').innerHTML = ''; mpEl('mpOnde').innerHTML = ''; mpEl('mpHarmL').hidden = mp.modo!=='escalas' || mp.tipo!=='menor'; mpEl('mpHarm').checked = mp.harm;
-  if(mp.modo!=='notas') mpFazRoda();
+  mpEl('mpTreinar').hidden = mp.modo!=='acordes'; if(mp.modo!=='notas') mpFazRoda();
   ({notas:mpPintaNotas, acordes:mpPintaAcordes, escalas:mpPintaEscalas})[mp.modo]();
   const foco = mp.piano[mp.bot ? mp.bot.b.open : mp.nota || 60] || mp.piano[60]; for(const m in mp.piano) mp.piano[m].tabIndex = mp.piano[m]===foco ? 0 : -1;
   mpBotaoOuvir(); requestAnimationFrame(mpFios);
@@ -235,6 +235,7 @@ function mpFole(d){ mpPara(); mp.fole = d; mpPinta(); mp.k.left.retune(); mp.k.r
 function mpMao(h){ mpPara(); mp.mao = h; mpEl('mpSala').dataset.mao = h; mpMede(); }
 const mpNoClique = (id, f)=>{ mpEl(id).onclick = e=>{ const b = e.target.closest('button'); if(b) f(b); }; };
 mpEl('mpVels').innerHTML = TC_VELS.map(v=>`<button type="button" data-v="${v}">${tcNum(v)}×</button>`).join('');
+mpEl('mpTreinar').onclick = ()=>{ mpPara(); chDoMapa(mp.pc, mp.tipo); }; // consultar é aqui, tocar e treinar é em Tocar
 mpNoClique('mpModos', b=>mpMapa(b.dataset.mapa)); mpNoClique('mpFole', b=>mpFole(b.dataset.f)); mpNoClique('mpTroca', b=>mpMao(b.dataset.m));
 mpNoClique('mpVels', b=>{ tcVels.mapas = +b.dataset.v; store.set('tcVels', tcVels); $$('#mpVels button').forEach(x=>x.setAttribute('aria-pressed', x===b)); });
 mpNoClique('mpOnde', b=>{ const h = b.dataset.h, d = b.dataset.d, x = state.layout[h].find(q=>q.id===b.dataset.id); if(mp.mao!==h) mpMao(h); tcSoa(x[d], .9, h); mpPulsa(x, h, d); });

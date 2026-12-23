@@ -479,6 +479,7 @@
         <button type="button" class="btn mp-ouvir" id="mpOuvir" translate="no"></button>
         <label class="ac-chave"><input type="checkbox" id="mpRepete"><i aria-hidden="true"></i>Repetir</label>
         <div class="tc-seg mp-vels" id="mpVels" role="group" aria-label="Velocidade" translate="no"></div>
+        <button type="button" class="btn sec" id="mpTreinar" aria-label="Tocar e treinar" title="Tocar e treinar" hidden><svg aria-hidden="true"><use href="#i-target"/></svg></button>
       </div>
     </div>
     <div class="mp-mao" id="mpMaoD"><div class="mp-inst"><div id="mpKD"></div><svg class="mp-forma" id="mpFormaD" aria-hidden="true"></svg></div><div class="mp-pe"><b>Mão direita</b><span class="mp-pos" id="mpPosD"></span></div></div>
@@ -955,7 +956,7 @@
           <div id="chExplore">
             <select id="chRoot" aria-label="Tônica"></select>
             <select id="chType" aria-label="Tipo"></select>
-            <div class="tc-lado3"><button type="button" class="btn sec btn-play" id="chPlay">Ouvir</button><button type="button" class="btn sec" id="chArp">Arpejo</button><button type="button" class="btn sec" id="chTrain"><svg aria-hidden="true"><use href="#i-target"/></svg>Treinar</button></div>
+            <div class="tc-lado3"><button type="button" class="btn sec btn-play" id="chPlay">Ouvir</button><button type="button" class="btn sec" id="chArp">Arpejo</button><button type="button" class="btn sec" id="chTrain"><svg aria-hidden="true"><use href="#i-target"/></svg>Treinar</button><button type="button" class="btn sec" id="chMapa" aria-label="Ver no mapa" title="Ver no mapa"><svg aria-hidden="true"><use href="#i-mapa"/></svg></button></div>
           </div>
           <div id="chTrainBox" hidden>
             <p class="tc-cent">Cada nota certa acende uma estrela. Vale em qualquer mão, abrindo ou fechando.</p>
@@ -1328,67 +1329,67 @@
     </div>
   </div>
 </section>
-<section id="v-conta">
-  <div class="conta-palco" id="contaFora">
-    <div class="conta-cartao" id="contaPasso1">
+<section id="v-conta" class="tela-lista">
+  <div class="conta-modo" id="contaFora">
+    <div class="tl-lado">
       <img class="conta-logo" src="icones/logo-cabecalho.png" alt="" width="48" height="48">
-      <h2 class="conta-tit">Entrar no BanDoly</h2>
-      <p class="conta-sub">Guarde o seu progresso e continue em qualquer aparelho.</p>
-      <button type="button" class="conta-google" id="contaGoogle"><svg class="conta-g" width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Continuar com Google</button>
-      <p class="conta-ou">ou com o seu e-mail</p>
-      <form id="contaEmailForm" novalidate>
+      <h2 class="tl-tit">Entrar no BanDoly</h2><p class="muted">Guarde o seu progresso e continue em qualquer aparelho.</p>
+      <div class="conta-fole" id="contaFole" aria-hidden="true"></div>
+      <ul class="conta-porque">
+      <li><svg aria-hidden="true"><use href="#i-celular"/></svg>Continue em outro aparelho</li>
+      <li><svg aria-hidden="true"><use href="#i-escudo"/></svg>Nada se perde</li>
+      <li><svg aria-hidden="true"><use href="#i-lock"/></svg>Sem senha para lembrar</li>
+      </ul>
+    </div>
+    <div class="tl-corpo">
+      <div class="conta-passo" id="contaPasso1">
+        <button type="button" class="conta-google" id="contaGoogle"><svg class="conta-g" width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Continuar com Google</button>
+        <p class="conta-ou">ou com o seu e-mail</p>
+        <form id="contaEmailForm" novalidate>
         <div class="conta-campo"><input type="email" id="contaEmail" autocomplete="email" placeholder=" " spellcheck="false"><label for="contaEmail">E-mail</label></div>
         <label class="conta-aceite" id="contaAceiteLinha"><input type="checkbox" id="contaAceite"><span>Tenho 18 anos ou mais e aceito os <a href="termos/" data-local>Termos de Uso</a> e a <a href="privacidade/" data-local>Política de Privacidade</a>.</span></label>
         <p class="conta-msg" id="contaMsg" role="status"></p>
         <div class="conta-acoes"><button type="submit" class="btn" id="contaEnviar">Próximo<svg aria-hidden="true"><use href="#i-arrow"/></svg></button></div>
-      </form>
-      <p class="conta-pe">Não tem conta? Ela é criada na hora, sem senha.<br>Sem conta, o BanDoly continua inteiro neste aparelho. Quem tem menos de 18 anos usa sem conta.</p>
+        </form>
+        <p class="conta-pe">Não tem conta? Ela é criada na hora, sem senha.<br>Sem conta, o BanDoly continua inteiro neste aparelho. Quem tem menos de 18 anos usa sem conta.</p>
+      </div>
+      <div class="conta-passo" id="contaPasso2" hidden>
+        <button type="button" class="conta-voltar" id="contaVoltar"><svg aria-hidden="true"><use href="#i-voltar"/></svg>Voltar</button>
+        <h3>Confira o seu e-mail</h3>
+        <p class="conta-sub">Enviamos um link de acesso para</p>
+        <span class="conta-chip"><i class="conta-chip-letra" aria-hidden="true" translate="no"></i><span id="contaEnviadoPara" translate="no"></span></span>
+        <ol class="conta-passos"><li><b>1</b><span>Abra o e-mail "Seu link para entrar no BanDoly".</span></li><li><b>2</b><span>Toque em "Entrar no BanDoly". Pronto.</span></li></ol>
+        <div class="conta-lin"><a class="btn" id="contaAbrirMail" target="_blank" rel="noopener" hidden><svg aria-hidden="true"><use href="#i-externo"/></svg><span id="contaAbrirTxt"></span></a><button type="button" class="btn sec" id="contaOutro">Usar outro e-mail</button></div>
+        <p class="conta-reenv"><span>Não chegou? Olhe a caixa de spam.</span> <button type="button" class="conta-link" id="contaReenviar"></button></p>
+      </div>
     </div>
-    <div class="conta-cartao" id="contaPasso2" hidden>
-      <button type="button" class="conta-voltar" id="contaVoltar" aria-label="Voltar"><svg aria-hidden="true"><use href="#i-voltar"/></svg></button>
-      <span class="conta-env"><svg aria-hidden="true"><use href="#i-mail"/></svg></span>
-      <h2 class="conta-tit">Confira o seu e-mail</h2>
-      <p class="conta-sub">Enviamos um link de acesso para</p>
-      <span class="conta-chip"><i class="conta-chip-letra" aria-hidden="true" translate="no"></i><span id="contaEnviadoPara" translate="no"></span></span>
-      <ol class="conta-passos"><li><b>1</b><span>Abra o e-mail "Seu link para entrar no BanDoly".</span></li><li><b>2</b><span>Toque em "Entrar no BanDoly". Pronto.</span></li></ol>
-      <div class="conta-lin"><a class="btn" id="contaAbrirMail" target="_blank" rel="noopener" hidden><svg aria-hidden="true"><use href="#i-externo"/></svg><span id="contaAbrirTxt"></span></a><button type="button" class="btn sec" id="contaOutro">Usar outro e-mail</button></div>
-      <p class="conta-reenv"><span>Não chegou? Olhe a caixa de spam.</span> <button type="button" class="conta-link" id="contaReenviar"></button></p>
-    </div>
-    <ul class="conta-porque">
-      <li><svg aria-hidden="true"><use href="#i-celular"/></svg>Continue em outro aparelho</li>
-      <li><svg aria-hidden="true"><use href="#i-escudo"/></svg>Nada se perde</li>
-      <li><svg aria-hidden="true"><use href="#i-lock"/></svg>Sem senha para lembrar</li>
-    </ul>
   </div>
-  <div id="contaDentro" hidden>
-    <div class="conta-ident">
-      <span class="conta-av grande" aria-hidden="true"><span class="conta-letra" translate="no"></span></span>
-      <div><h2 class="conta-ola">Olá!</h2><p class="conta-quem"><span class="conta-email-txt" id="contaQuem" translate="no"></span><span class="conta-selo" id="contaSelo"></span></p></div>
+  <div class="conta-modo" id="contaDentro" hidden>
+    <div class="tl-lado">
+      <div class="conta-ident">
+        <span class="conta-av grande" aria-hidden="true"><span class="conta-letra" translate="no"></span></span>
+        <div><h2 class="conta-ola tl-tit">Olá!</h2><p class="conta-quem"><span class="conta-email-txt" id="contaQuem" translate="no"></span><span class="conta-selo" id="contaSelo"></span></p></div>
+      </div>
+      <div class="recordes"><ul>
+        <li>dias de prática <b class="stat" id="contaNDias">0</b></li>
+        <li>insígnias <b class="stat" id="contaNIns">0</b></li>
+        <li>músicas suas <b class="stat" id="contaNMel">0</b></li>
+      </ul></div>
     </div>
-    <div class="conta-grade">
-      <div class="card conta-nuvem">
-        <div class="conta-nuvem-topo">
-          <span class="conta-nuvem-ic"><svg aria-hidden="true"><use href="#i-nuvem"/></svg></span>
-          <div><b id="contaEstadoTit">Tudo salvo na nuvem</b><span id="contaEstado" role="status"></span></div>
-          <button type="button" class="conta-link-ir" id="contaSincronizar"><svg aria-hidden="true"><use href="#i-sinc"/></svg>Sincronizar agora</button>
-        </div>
-        <div class="conta-nums">
-          <div><b id="contaNDias">0</b><span>dias de prática</span></div>
-          <div><b id="contaNIns">0</b><span>insígnias</span></div>
-          <div><b id="contaNMel">0</b><span>músicas suas</span></div>
-        </div>
+    <div class="tl-corpo">
+      <div class="tl-grupo conta-nuvem">
+        <div class="tl-topo"><div><h3 id="contaEstadoTit">Tudo salvo na nuvem</h3><p class="muted" id="contaEstado" role="status"></p></div><button type="button" class="btn sec" id="contaSincronizar"><svg aria-hidden="true"><use href="#i-sinc"/></svg>Sincronizar agora</button></div>
       </div>
-      <div class="card conta-dados">
-        <h3>Seus dados</h3>
-        <div class="conta-linha"><div><b>Baixar meus dados</b><span>Uma cópia de tudo o que está na nuvem.</span></div><button type="button" class="btn sec" id="contaBaixar"><svg aria-hidden="true"><use href="#i-download"/></svg>Baixar</button></div>
-        <div class="conta-linha"><div><b>Sair da conta</b><span>O progresso continua neste aparelho e na nuvem.</span></div><button type="button" class="btn sec" id="contaSair"><svg aria-hidden="true"><use href="#i-sair"/></svg>Sair</button></div>
-        <div class="conta-linha"><div><b>Excluir conta</b><span>Apaga o login e a nuvem. Este aparelho mantém o progresso.</span></div><button type="button" class="conta-link" id="contaExcluir">Excluir…</button></div>
-        <p class="conta-msg" id="contaMsgDentro" role="status"></p>
-      </div>
-      <div class="card conta-dados" id="contaTurmas" hidden>
-        <h3>Suas turmas</h3>
-        <p class="muted">O professor de cada turma vê o nome que você escolheu, os seus dias de prática e os resultados da tarefa da turma.</p>
+      <div class="tl-grupo" id="contaTurmas" hidden>
+        <div class="tl-topo"><div><h3>Suas turmas</h3><p class="muted">O professor de cada turma vê o nome que você escolheu, os seus dias de prática e os resultados da tarefa da turma.</p></div></div>
         <div id="contaTurmasLista"></div>
+      </div>
+      <div class="tl-grupo">
+        <h3>Seus dados</h3>
+        <div class="tl-lin"><span>Baixar meus dados<small>Uma cópia de tudo o que está na nuvem.</small></span><button type="button" class="btn sec" id="contaBaixar"><svg aria-hidden="true"><use href="#i-download"/></svg>Baixar</button></div>
+        <div class="tl-lin"><span>Sair da conta<small>O progresso continua neste aparelho e na nuvem.</small></span><button type="button" class="btn sec" id="contaSair"><svg aria-hidden="true"><use href="#i-sair"/></svg>Sair</button></div>
+        <div class="tl-lin"><span>Excluir conta<small>Apaga o login e a nuvem. Este aparelho mantém o progresso.</small></span><button type="button" class="btn sec" id="contaExcluir">Excluir…</button></div>
+        <p class="conta-msg" id="contaMsgDentro" role="status"></p>
       </div>
     </div>
   </div>

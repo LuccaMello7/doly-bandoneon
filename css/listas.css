@@ -92,9 +92,29 @@
 .tl-vazio:not([hidden])+.rel-detalhe{margin-top:32px;padding-top:32px;border-top:1px solid var(--borda)}
 .tl-vazio[hidden]+.rel-detalhe{padding-top:0;border-top:0}
 
+/* Conta: dois modos na mesma tela, fora (entrar) e dentro. O invólucro some, e as colunas são as da tela */
+.conta-modo{display:contents}
+.conta-sub{margin:4px 0 12px;color:var(--cinza-2)}
+.conta-passo{max-width:440px}
+.conta-logo{display:block;width:48px;height:48px;border-radius:12px;margin:0 0 16px}
+.conta-fole .aa{display:block;width:100%;height:auto}
+.conta-fole{max-width:400px;margin:24px 0 0 -16px;--cor:var(--open)}
+.conta-fole.fecha{--cor:var(--close)}
+.conta-porque{list-style:none;margin:16px 0 0;padding:0;color:var(--cinza-2);font-size:15px}
+.conta-porque li{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--borda)}
+.conta-porque li:first-child{border-top:0}
+.conta-porque svg[aria-hidden]{width:20px;height:20px;color:var(--lavanda)}
+.conta-voltar{display:inline-flex;align-items:center;gap:8px;min-height:40px;margin:0 0 16px -8px;padding:8px;border:0;border-radius:8px;background:none;color:var(--cinza-2);font:500 15px Onest,system-ui,sans-serif;cursor:pointer}
+@media (hover:hover){.conta-voltar:hover{background:rgba(255,255,255,.06);color:var(--osso)}}
+.conta-nuvem .tl-topo{margin:0;align-items:center}
+.conta-nuvem .muted:empty{display:none}
+#contaDentro .btn{white-space:nowrap}
+
 @media (min-width:900px) and (min-height:760px){.tela-lista:not(#v-professor)>.tl-lado,.tl-segue{position:sticky;top:96px}}
 @media (max-width:899px){
   .tl-indice{display:none}
+  #contaFora>.tl-lado{display:contents}#contaFora .conta-porque{order:3;margin-top:24px}#contaFora .conta-fole{display:none}
+  .conta-passo{max-width:none}
   .tela-lista.active{display:flex;flex-direction:column;align-items:stretch;gap:0;padding-top:0}
   .tl-corpo:not(.tl-depois){margin-top:32px}
   /* os recordes vêm depois do caminho e da rotina */

@@ -3033,4 +3033,5 @@ const TEXTOS = {
 'Tocar livre': ['Tocar libre', 'Play freely'],
 'Sem música, do seu jeito': ['Sin música, a tu manera', 'No tune, your own way'],
 'As suas que têm muitas notas juntas continuam em Melodias.': ['Las tuyas con muchas notas juntas siguen en Melodías.', 'Yours with many notes at once stay in Melodies.'],
+'Ver no mapa': ['Ver en el mapa', 'See on the map'],
 };

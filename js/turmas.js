@@ -38,7 +38,7 @@ async function sincronizarTurmas(){
 }
 function renderTurmasAluno(){
   const box = $('#contaTurmas'); box.hidden = !turmasAluno.length;
-  $('#contaTurmasLista').innerHTML = turmasAluno.map(x=>`<div class="conta-linha"><div><b translate="no">${escHtml(x.nome)}</b><span>${x.professor_nome ? t('Professor(a): {}', escHtml(x.professor_nome)) + ' · ' : ''}${t('você aparece como {}', escHtml(x.meuNome))}</span></div>
+  $('#contaTurmasLista').innerHTML = turmasAluno.map(x=>`<div class="tl-lin"><span><span translate="no">${escHtml(x.nome)}</span><small>${x.professor_nome ? t('Professor(a): {}', escHtml(x.professor_nome)) + ' · ' : ''}${t('você aparece como {}', escHtml(x.meuNome))}</small></span>
     <button type="button" class="btn sec" data-turma-sair="${x.id}">${t('Sair da turma')}</button></div>`).join('');
 }
 $('#contaTurmasLista').addEventListener('click', async e=>{
