@@ -25,11 +25,13 @@ turmas usam o banco.
 
 ## Mapa do código
 
-- **Entrada:** `index.html` tem todas as abas (`<section id="v-nome">`) e carrega os scripts clássicos com
-  `defer`. Eles dividem o mesmo escopo global e rodam nesta ordem:
+- **Entrada:** `index.html` tem todas as abas (`<section id="v-nome">`) e lista os scripts clássicos com
+  `type="text/depois"`: o navegador não os baixa sozinho. `js/partida.js` (este, sim, com `defer`) os põe na página depois do HTML e do
+  CSS, para o primeiro texto não esperar por eles num celular lento, e guarda o clique de quem toca num botão antes da hora.
+  Eles dividem o mesmo escopo global e rodam nesta ordem:
 
 <!--scripts-->
-`moldura, goatcounter, base, i18n-textos, i18n, licoes-traducao, audio, teclado, movimento, navegacao, menus, fole, desafios, ritmo, atalhos, controles, melodias, musicxml, escalas, microfone, acordes, bandoneon, academia, partituras, rotina, licoes, ajustes, ouvido, gaucho, eco, qualnota, cascata, trilha, inicio, sessao, indice, professor, relatorio, teoria, contato, conta, turmas, repertorio, tocar, init`
+`moldura, partida, goatcounter, base, i18n-textos, i18n, licoes-traducao, audio, teclado, movimento, navegacao, menus, fole, desafios, ritmo, atalhos, controles, melodias, musicxml, escalas, microfone, acordes, bandoneon, academia, partituras, rotina, licoes, ajustes, ouvido, gaucho, eco, qualnota, cascata, trilha, inicio, sessao, indice, professor, relatorio, teoria, contato, conta, turmas, repertorio, tocar, init`
 <!--/scripts-->
 
   Código que roda no carregamento só usa o que veio antes; dentro de funções, tudo já existe. `init.js` é o último.

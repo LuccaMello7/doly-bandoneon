@@ -1,6 +1,6 @@
 /* ================== Tela Início: "Um dia no pampa" ================== */
 // Uma paisagem só, presa na tela: rolar a página muda a hora (do amanhecer à noite, e amanhece de novo), e o gaúcho
-// (js/gaucho.js) anda de cena em cena. Quem chega tem sete cenas, com três teclados que tocam de verdade; quem já praticou
+// (js/gaucho.js) anda de cena em cena. Quem chega primeiro lê e ouve o que é o bandoneon, depois tem três teclados que tocam de verdade; quem já praticou
 // (classe "volta", posta por renderInicio) tem três: os 5 minutos de hoje, a parada em que está e as portas das áreas.
 // Para quem volta, o céu segue o relógio. Visual em css/inicio.css; regras em DESIGN.md, "Início: um dia no pampa".
 
@@ -88,7 +88,28 @@ function iniOde(){
 // as quatro primeiras notas dela, todas abrindo o fole (Mi, Mi, Fá, Sol)
 const iniQuatro = () => iniOde().slice(0, 4).map(n=>({midi:n.midi, id:n.dir==='open' ? n.id : iniOla1.acha(n.midi)}));
 
-/* ---------- Cena 1: o primeiro minuto ----------
+/* ---------- Cena 1: o que é o bandoneon ----------
+   Uma frase, três coisas que há aqui e o som: o gaúcho toca o começo de La Cumparsita, do repertório (domínio público) */
+let iniCumpNotas = null;
+function iniCump(){
+  if(iniCumpNotas) return iniCumpNotas;
+  const m = parseMelody(melodiaPronta('cumparsita')); buildTimeline(m); fingerMelody(m);
+  let soma = 0; return iniCumpNotas = m.notes.filter(n=>(soma += n.beats) <= 8); // quatro compassos, com as pausas
+}
+$('#iniOuvir1').onclick = async ()=>{
+  if(iniToca.tocando){ iniParaOde(); iniCalmo(200); return; }
+  const eu = ++iniToca.vez, bt = $('#iniOuvir1'); iniToca.tocando = true; bt.textContent = SF ? 'Parar' : 'Afinando…'; ac(); gauchoCala(); await carregarSons();
+  if(eu!==iniToca.vez) return; bt.textContent = 'Parar'; $('#iniGratis').hidden = true; $('#iniTrecho').hidden = false; contarUso('ouviu-inicio');
+  for(const n of iniCump()){ const seg = n.beats*60/66; if(!n.rest){ playNote(n.midi, seg*.92, 'right'); iniG.sopra(n.dir, seg); } await iniEspera(seg*1000); if(eu!==iniToca.vez) return; }
+  iniParaOde(); iniG.jeito('festa'); iniCalmo(1500);
+};
+// "Nunca toquei" já responde a primeira das três perguntas (js/trilha.js)
+$('#iniNunca').onclick = ()=>{
+  if(perfilAluno() || etapasDoAluno().some(e=>e.feito())){ irParaEtapa(); return; }
+  abrirBoasVindas(irParaEtapa); $('#bvForm [name="exp"][value="nunca"]').checked = true; bvMostrar(1);
+};
+
+/* ---------- Cena 2: o primeiro minuto ----------
    Um botão; o mesmo botão com o fole fechando (outra nota: o bisonoro); quatro notas da Ode. Vem antes de qualquer pergunta:
    as três perguntas (js/trilha.js) abrem no botão verde. Segurar o botão e trocar o fole também conta. */
 const iniGuia = {passo:0, qi:0, alvo:null};
@@ -104,12 +125,12 @@ function iniGuiaBisonoro(){
   iniGuia.passo = 2; iniGuia.qi = 0; iniOla1.alvo(); iniDiz('Viu? O mesmo botão deu outra nota. Abre de novo!', true); $('#iniFole').classList.add('chama');
   if(!store.get('guiaInicio', false)){ store.set('guiaInicio', true); contarUso('guia-inicio'); renderTrilha(); }
 }
-function iniGuiaRender(){ $$('#iniPassos li').forEach((l, i)=>{ l.classList.toggle('on', i===iniGuia.passo); l.classList.toggle('ok', i<iniGuia.passo); }); }
+function iniGuiaRender(){ $('#iniToqueAcoes').hidden = iniGuia.passo<2; $$('#iniPassos li').forEach((l, i)=>{ l.classList.toggle('on', i===iniGuia.passo); l.classList.toggle('ok', i<iniGuia.passo); }); }
 function iniGuiaComeca(){
   const R = state.layout.right, b = R.find(x=>x.open===60 && x.close!==60) || R.find(x=>x.open!==x.close) || R[0];
   Object.assign(iniGuia, {passo:0, qi:0, alvo:b.id}); $('#iniFole').classList.remove('chama'); iniOla1.fole('open'); iniOla1.alvo(b.id); iniGuiaRender();
 }
-// O fole da primeira cena: a chave na tela ou a barra de espaço (js/atalhos.js)
+// O fole da cena do primeiro minuto: a chave na tela ou a barra de espaço (js/atalhos.js)
 function iniTrocaFole(){
   iniOla1.fole(iniOla1.dir==='open' ? 'close' : 'open'); $('#iniFole').classList.remove('chama'); if(iniG.est!=='festa') iniG.sopra(iniOla1.dir, .5); iniCalmo();
   if(iniGuia.passo===1 && iniOla1.dir==='close'){ if(iniOla1.ativos.has(iniGuia.alvo)) iniGuiaBisonoro(); else { iniOla1.alvo(iniGuia.alvo); iniDiz('Toca o mesmo botão.', true); } }
@@ -172,7 +193,7 @@ function iniNota(i, seg){
   if(g){ g.classList.add('on'); setTimeout(()=>g.classList.remove('on'), seg*1000); }
   playNote(n.midi, seg*.92, 'right'); iniG.sopra(n.dir, seg); $('#iniAgora').textContent = `${noteName(n.midi)} · ${t(n.dir==='open' ? 'Abrindo' : 'Fechando')}`;
 }
-function iniParaOde(){ if(!iniToca.tocando) return; iniToca.vez++; iniToca.tocando = false; $('#iniOuvir').textContent = 'Ouvir a Ode à Alegria'; $('#iniAgora').textContent = ''; }
+function iniParaOde(){ if(!iniToca.tocando) return; iniToca.vez++; iniToca.tocando = false; $('#iniOuvir').textContent = 'Ouvir a Ode à Alegria'; $('#iniAgora').textContent = ''; $('#iniOuvir1').textContent = 'Ouvir o bandoneon'; $('#iniGratis').hidden = false; $('#iniTrecho').hidden = true; }
 $('#iniOuvir').onclick = async ()=>{
   if(iniToca.tocando){ iniParaOde(); iniCalmo(200); return; }
   const eu = ++iniToca.vez; iniToca.tocando = true; $('#iniOuvir').textContent = 'Parar'; ac(); gauchoCala(); await carregarSons();
@@ -230,7 +251,9 @@ const iniLuz1 = iniTeclado('#iniKbLuz', 'left', id=>{
    h: hora (0 amanhece, .8 noite, 1 amanhece de novo) · x, a: onde ele fica e a altura dele (fração da tela) · sol: posição (%)
    luz: quanto ele aparece no escuro · galpao: 1 mostra o telhado · fala: a frase do balão */
 const INI_CENAS = {
-  ola:     {h:0,   x:.235, a:.8,  sol:[45,58], fala:'Buenas! Toca o botão aceso.', sauda:true},
+  ola:     {h:0,   x:.235, a:.84, sol:[24,42], fala:'Buenas! Te aprochega.', sauda:true},
+  toque:   {h:.1,  x:.235, a:.8,  sol:[41,34], fala:'Agora tenta tu: toca o botão aceso.'},
+  quem:    {h:.16, x:.235, a:.74, sol:[39,20], fala:'Por onde tu queres começar?'},
   caminho: {h:.2,  x:.87,  a:.47, sol:[89,24], fala:'É devagarinho que se chega.'},
   tocar:   {h:.42, x:.16,  a:.56, sol:[33,34], fala:'Escuta só a coxilha!'},
   eco:     {h:.62, x:.245, a:.82, sol:[46,60], fala:'Bora ver até onde tu lembras!', galpao:1},
@@ -290,7 +313,7 @@ let iniLarg = 0; // no celular a barra do navegador muda a altura a cada rolagem
 addEventListener('resize', ()=>{ if(iniLarg!==innerWidth){ iniLarg = innerWidth; iniEstrelas(); if(iniCam.es.length) $('#iniParadas').style.gridTemplateColumns = iniCel() ? '' : INI_PARTES.map(p=>iniCam.es.filter(e=>p.ids.includes(e.id)).length).filter(Boolean).map(n=>n + 'fr').join(' '); } iniAgenda(); });
 
 // Teclado do computador (js/controles.js): com o mapa ligado, as teclas tocam o teclado da cena que está na tela
-const iniNaTela = () => iniVolta() ? null : {ola:iniOla1, eco:iniEco1, escuro:iniLuz1}[iniOnde.cena] || null;
+const iniNaTela = () => iniVolta() ? null : {toque:iniOla1, eco:iniEco1, escuro:iniLuz1}[iniOnde.cena] || null;
 const iniKb = {get right(){ const k = iniNaTela(); return k && k.hand==='right' ? k : undefined; }, get left(){ const k = iniNaTela(); return k && k.hand==='left' ? k : undefined; }};
 
 /* ---------- Quem volta ---------- */
@@ -303,7 +326,7 @@ function iniSaudar(){
 // es = etapas do aluno, n = feitas, atual = índice da próxima (-1: caminho completo). Chamada por renderTrilha (trilha.js).
 function renderInicio(es, n, atual){
   const voltou = n>0 || Object.keys(state.progress.days||{}).length>0, mudou = voltou!==iniVolta();
-  iniSec.classList.toggle('volta', voltou); $('#topoCtaTxt').textContent = voltou ? 'Continuar' : 'Começar';
+  iniSec.classList.toggle('volta', voltou); $('#topoCtaTxt').textContent = voltou ? 'Continuar' : 'Começar'; $('#iniToqueTxt').textContent = $('#heroCtaTxt').textContent;
   iniCaminho(es, n, atual); iniSaudar();
   // a semana, uma lâmpada por dia, com as iniciais no idioma da página
   const L = (typeof IDIOMAS!=='undefined' && IDIOMAS[state.lang]) ? IDIOMAS[state.lang].html : 'pt-BR';
@@ -317,14 +340,13 @@ function renderInicio(es, n, atual){
 $('#iniIdiomas').addEventListener('click', e=>{ const b = e.target.closest('[data-lang]'); if(b) irParaIdioma(b.dataset.lang); });
 $$('#iniIdiomas [data-lang]').forEach(b=>b.toggleAttribute('aria-current', b.dataset.lang===state.lang));
 $('#topoCta').onclick = ()=>$('#heroCta').click(); // o botão verde da barra do topo leva à próxima etapa, de qualquer aba
-$('#iniFechoCta').onclick = ()=>$('#heroCta').click();
+$('#iniFechoCta').onclick = $('#iniToqueCta').onclick = ()=>$('#heroCta').click();
 // No Início, o botão verde do topo repetia o Começar/Continuar da tela: ele só aparece depois que esse botão sai de vista
-const INI_VERDES = ['#heroCta', '#sessBtn', '#iniParadaBt', '#iniFechoCta'];
+const INI_VERDES = ['#heroCta', '#iniToqueCta', '#sessBtn', '#iniParadaBt', '#iniFechoCta'];
 function iniCtaAVista(){
   document.body.classList.toggle('cta-a-vista', INI_VERDES.some(sel=>{ const r = $(sel).getBoundingClientRect(); return r.height>0 && r.bottom>=0 && r.top<=innerHeight; }));
 }
 if('IntersectionObserver' in window){ const io = new IntersectionObserver(iniCtaAVista); INI_VERDES.forEach(sel=>io.observe($(sel))); }
-$('#iniVerCaminho').onclick = e=>{ e.preventDefault(); $('#iniCaminho').scrollIntoView({behavior: movReduzido() ? 'auto' : 'smooth'}); };
 // o mapa dos botões pode mudar em Livre → Mapa de botões
 function iniAbrir(){ iniOdeNotas = null; iniTeclados.forEach(k=>k.monta()); iniTeclados.forEach(k=>k.rotula(false)); iniMorro(); }
 ganchosAba.push((nova, antes)=>{

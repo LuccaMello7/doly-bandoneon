@@ -75,7 +75,7 @@ def main():
     # sem a contagem de visitas (GoatCounter): ela busca um script na internet, e uma rede lenta deixava o
     # navegador esperando até o tempo acabar; além disso, os testes não devem contar como visitas
     pagina = re.sub(r'<script data-goatcounter[^>]*></script>', '', pagina)
-    pagina = pagina.replace('</body>', '<script src="tests/testes.js" defer></script>\n</body>', 1)  # defer: roda depois dos scripts do app
+    pagina = pagina.replace('</body>', '<script src="tests/testes.js" type="text/depois"></script>\n</body>', 1)  # js/partida.js põe depois dos scripts do app
     so = ' '.join(sys.argv[1:])
 
     def fatia(i):

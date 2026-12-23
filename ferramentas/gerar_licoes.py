@@ -192,6 +192,8 @@ def datas():
 
 
 def data_da_pagina(caminho, conteudo):
+    # o ícone da aba trocou em 2026-12-22: isso não conta como mudança da página
+    conteudo = re.sub(r'icones/marca\.svg" type="image/svg\+xml"', 'icones/icone-192.png" type="image/png" sizes="192x192"', conteudo)
     h = hashlib.sha1(conteudo.encode('utf-8')).hexdigest()[:12]
     d = datas()
     if caminho not in d or d[caminho][0] != h: d[caminho] = [h, date.today().isoformat()]
@@ -285,7 +287,7 @@ def pagina(cod, prof, titulo, descricao, urls, corpo, dados, tipo_og='article', 
 {json.dumps(dados, ensure_ascii=False, indent=2)}
 </script>
 <link rel="icon" href="{raiz}favicon.ico" sizes="48x48">
-<link rel="icon" href="{raiz}icones/icone-192.png" type="image/png" sizes="192x192">
+<link rel="icon" href="{raiz}icones/marca.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="{raiz}icones/icone-192.png">
 <link rel="stylesheet" href="{raiz}css/app.css">
 <!-- contagem de visitas: GoatCounter, sem cookies e sem dados pessoais (painel: bandoly.goatcounter.com) -->

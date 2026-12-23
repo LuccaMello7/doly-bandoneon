@@ -39,8 +39,8 @@ VAZIAS = {'area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'm
 PAGINAS = ('index.html', 'doly-costa/index.html', 'perguntas-frequentes/index.html', 'privacidade/index.html', 'termos/index.html', 'professores/index.html')  # páginas em português, a partir da raiz
 BANDEIRAS = {'pt': ('Português', 'br.svg', 'pt-BR'), 'es': ('Español', 'es.png', 'es'), 'en': ('English', 'gb.svg', 'en')}
 # Scripts que só as páginas traduzidas carregam: no index.html em português ficam só os marcadores
-SCRIPTS_IDIOMA = {'<!--dicionario-->': '<script src="js/i18n-textos.js" defer></script>',
-                  '<!--licoes-traducao-->': '<script src="js/licoes-traducao.js" defer></script>'}
+SCRIPTS_IDIOMA = {'<!--dicionario-->': '<script src="js/i18n-textos.js" type="text/depois"></script>',
+                  '<!--licoes-traducao-->': '<script src="js/licoes-traducao.js" type="text/depois"></script>'}
 
 
 def com_scripts_idioma(pagina):

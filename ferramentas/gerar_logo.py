@@ -6,15 +6,17 @@ Fonte: icones/originais/compartilhar-original.png (o desenho em maior resoluçã
   icones/bandoly-desenho.png       desenho recortado, fundo transparente (para outras peças)
   icones/icone-192.png, -512.png   ícone do app (só o desenho; o nome aparece embaixo do ícone)
   icones/icone-maskable-*.png      com margem, para o Android recortar em círculo
-  icones/logo-cabecalho.png        o ícone no topo do site
-  favicon.ico                      16, 32 e 48 px
+  icones/logo-cabecalho.png        a marca no topo do site (de icones/marca.svg)
+  favicon.ico                      16, 32 e 48 px (de icones/marca.svg)
   icones/compartilhar*.png         prévia ao compartilhar o link (pt, es, en), montada no Edge
-Uso: python ferramentas/gerar_logo.py
+Nos tamanhos pequenos o desenho vira um borrão: ali entra a marca simples, só o bandoneon, feita à mão em icones/marca.svg.
+Uso: python ferramentas/gerar_logo.py          tudo
+     python ferramentas/gerar_logo.py --marca  só o topo do site e a aba do navegador
 """
 import subprocess, sys, tempfile
 from pathlib import Path
 import numpy as np
-from PIL import Image, ImageFilter
+from PIL import Image
 
 RAIZ = Path(__file__).resolve().parent.parent
 IC = RAIZ / 'icones'
@@ -93,15 +95,28 @@ p{{margin:26px 0 0;font-size:28px;line-height:1.4;color:#d0c9c4}}
             Image.open(png).convert('RGB').save(IC / arq, optimize=True)
 
 
+def marca():
+    with tempfile.TemporaryDirectory() as tmp:
+        svg = (IC / 'marca.svg').read_text(encoding='utf-8'); feitos = {}
+        for n in (16, 32, 48, 96):  # o navegador só abre janelas largas: a marca fica no canto e é recortada
+            pg, png = Path(tmp) / f'{n}.html', Path(tmp) / f'{n}.png'
+            pg.write_text(f'<style>body{{margin:0}}svg{{display:block;width:{n}px;height:{n}px}}</style>{svg}', encoding='utf-8')
+            subprocess.run([EDGE, '--headless', '--disable-gpu', '--hide-scrollbars', '--default-background-color=00000000', f'--user-data-dir={Path(tmp) / "perfil"}',
+                            '--window-size=600,400', f'--screenshot={png}', pg.as_uri()], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=60)
+            feitos[n] = Image.open(png).convert('RGBA').crop((0, 0, n, n)); feitos[n].load()
+        feitos[96].save(IC / 'logo-cabecalho.png', optimize=True)
+        feitos[48].save(RAIZ / 'favicon.ico', sizes=[(16, 16), (32, 32), (48, 48)], append_images=[feitos[16], feitos[32]])
+
+
 if __name__ == '__main__':
     if hasattr(sys.stdout, 'reconfigure'): sys.stdout.reconfigure(encoding='utf-8')
+    marca()
+    if '--marca' in sys.argv: print('ok: marca'); sys.exit()
     des = desenho()
     des.save(IC / 'bandoly-desenho.png', optimize=True)
     grande = icone(des, 1024, .84)
     for n in (512, 192): grande.resize((n, n), Image.LANCZOS).save(IC / f'icone-{n}.png', optimize=True)
     mask = icone(des, 1024, .62)
     for n in (512, 192): mask.resize((n, n), Image.LANCZOS).save(IC / f'icone-maskable-{n}.png', optimize=True)
-    grande.resize((96, 96), Image.LANCZOS).filter(ImageFilter.UnsharpMask(1, 60, 2)).save(IC / 'logo-cabecalho.png', optimize=True)
-    icone(des, 1024, .92).save(RAIZ / 'favicon.ico', sizes=[(16, 16), (32, 32), (48, 48)])
     compartilhar(IC / 'bandoly-desenho.png')
     print('ok: desenho', des.size)

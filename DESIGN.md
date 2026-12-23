@@ -367,7 +367,9 @@ O teclado Rheinische 142 inteiro, tocável. Cada mão é uma placa quase preta (
 Tudo some com Animações reduzidas (`sem-mov`) ou com o "reduzir movimento" do sistema.
 
 ### Logo
-O bandoneonista desenhado do logo original, repintado na paleta do app (escolha do dono, 2026-11-10): o traço em madrepérola (`#cdbf9c`), os claros em osso e o fundo ameixa com uma luz violeta no alto. O ícone do app e o do topo levam só o desenho; o nome BanDoly vem ao lado (no topo) ou embaixo (no celular), em Onest, com "Doly" em lavanda nas peças de divulgação. Os arquivos saem de `ferramentas/gerar_logo.py`; a versão azul e dourada fica em `icones/originais/`. Dívida: falta a versão em vetor, feita por um designer.
+O bandoneonista desenhado do logo original, repintado na paleta do app (escolha do dono, 2026-11-10): o traço em madrepérola (`#cdbf9c`), os claros em osso e o fundo ameixa com uma luz violeta no alto. O ícone do app leva só o desenho; o nome BanDoly vem ao lado da marca (no topo) ou embaixo do ícone (no celular), em Onest, com "Doly" em lavanda nas peças de divulgação. Os arquivos saem de `ferramentas/gerar_logo.py`; a versão azul e dourada fica em `icones/originais/`. Dívida: falta a versão em vetor do desenho, feita por um designer.
+
+**Tamanho pequeno pede marca simples** (desde 2026-12-22). Até uns 48px o desenho vira uma mancha; na aba do navegador e no topo do site entra só um bandoneon aberto (`icones/marca.svg`, com `python ferramentas/gerar_logo.py --marca` para o PNG do topo e o favicon). O desenho continua no ícone do app instalado, no cartão de instalar e nas imagens de compartilhar.
 
 ### Aurora
 Três gradientes radiais (rosa `rgba(255,158,250,.34)`, violeta `rgba(107,19,245,.5)`, brasa `rgba(255,86,50,.3)`) desfocados em 28px, atrás do instrumento e só dele.
@@ -434,7 +436,9 @@ As quatro abas de Tocar (Livre, Melodias, Acordes, Afinador) são um palco só, 
 
 A página inicial é uma paisagem só, presa na tela (`js/inicio.js`, `css/inicio.css`). Rolar muda a hora: amanhece, entardece, anoitece e amanhece de novo.
 - **O gaúcho anda com a pessoa** de cena em cena, com uma frase curta por cena. Ele nunca fala em voz alta sozinho: a voz só responde ao que a pessoa toca, e espera a nota acabar.
-- **Toca-se antes de ler.** A primeira cena é um botão, o mesmo botão com o fole fechando e quatro notas da Ode à Alegria. As três perguntas só abrem no botão verde.
+- **Primeiro se diz o que é, depois se toca.** A abertura responde sem rolar: o que é o bandoneon, o que é o app, o que tem dentro e que é gratuito. Leva o verde (Começar) e um botão em osso para ouvir um trecho; não leva teclado.
+- **Toca-se antes de responder.** A segunda cena é um botão, o mesmo botão com o fole fechando e quatro notas da Ode à Alegria. O verde dela só aparece depois das duas notas. As três perguntas só abrem num botão que a pessoa tocou.
+- **"Por onde você começa?"** tem três entradas iguais em peso (nunca toquei, já toco, dou aulas), todas em osso. Nenhuma é destacada nem tem cor própria.
 - **Cada cena mostra uma área funcionando,** não um print dela: a melodia que vira coxilha (Tocar), três rodadas (RepeTCHÊ), a luz que enfraquece (Academia).
 - **O caminho é um varal:** uma lâmpada por parada, acesa quando feita, com anel lavanda na escolhida.
 - **Quem volta vê três cenas:** os 5 minutos de hoje (uma lâmpada por dia da semana no varal), a parada em que está e quatro portas. Para essa pessoa o céu segue o relógio.
@@ -443,7 +447,8 @@ A página inicial é uma paisagem só, presa na tela (`js/inicio.js`, `css/inici
 - **Texto sobre a paisagem** precisa de céu escuro atrás ou de um painel ameixa a 60%. O sol nunca fica atrás de um texto.
 - **Os nomes das notas ficam sempre nos botões e nas barras.** Barra estreita leva o nome em cima.
 - **A foto vem primeiro, a animação depois.** Os quadros do gaúcho (2 a 4 MB) só são baixados depois que a página abriu, e nunca em rede lenta ou sem movimento.
-- **No celular** ele ocupa um lugar reservado em cada cena (`.pp-vaga`), e não há sol.
+- **No celular** ele ocupa um lugar reservado nas cenas principais (`.pp-vaga`), e não há sol. A cena da Academia só aparece em tela grande, para a página não ficar longa.
+- **O texto não espera os scripts** (`js/partida.js`). O que aparece antes deles já está no lugar final: o sol e o gaúcho nascem no CSS na posição da primeira cena. Quem volta não vê a abertura piscar.
 
 ## RepeTCHÊ no galpão (desde 2026-12-22)
 

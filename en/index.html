@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- segurança: o app só carrega código dele mesmo e só fala com o Supabase (conta) e o GoatCounter (visitas) -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://bandoly.goatcounter.com; font-src 'self'; media-src 'self' blob: data:; connect-src 'self' https://venbupxwqgofwjkhixhc.supabase.co wss://venbupxwqgofwjkhixhc.supabase.co https://bandoly.goatcounter.com; frame-src https://www.youtube-nocookie.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
-<script src="../js/moldura.js"></script>
+<script src="../js/moldura.js" data-app></script>
 <title>BanDoly: learn to play the bandoneon online, free</title>
 <meta name="description" content="Learn the bandoneon for free in your browser: keyboard with real sound, lessons, scales, chords and tango rhythms. Works on your phone, no sign-up.">
 <link rel="canonical" href="https://bandoly.app/en/">
@@ -53,13 +53,14 @@
 </script>
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="icon" href="../favicon.ico" sizes="48x48">
-<link rel="icon" href="../icones/icone-192.png" type="image/png" sizes="192x192">
+<link rel="icon" href="../icones/marca.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../icones/icone-192.png">
 <link rel="preload" href="../fontes/onest-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../css/app.css">
 <link rel="stylesheet" href="../css/tocar.css">
 <link rel="stylesheet" href="../css/eco.css">
 <link rel="stylesheet" href="../css/inicio.css">
+<script src="../js/partida.js" defer></script>
 <!-- contagem de visitas: GoatCounter, sem cookies e sem dados pessoais (painel: bandoly.goatcounter.com) -->
 <script data-goatcounter="https://bandoly.goatcounter.com/count" async src="../js/goatcounter.js"></script>
 </head>
@@ -170,13 +171,40 @@
   <p class="so-leitor" id="iniAviso" role="status" translate="no"></p>
 
   <div class="pp-cenas">
+    <!-- primeiro, o que é isto: uma frase, três coisas e o som. O teclado vem na cena seguinte -->
     <div class="pp-cena pp-ola ini-so-novo" data-cena="ola">
       <div class="pp-col">
-        <h1 class="pp-h1">Learn the bandoneon. <span>One button at a time.</span></h1>
-        <p class="pp-lide">The sound comes from a 1930 instrument. The keyboard is right here. Free, in your browser, no sign-up.</p>
+        <h1 class="pp-h1">Learn to play the bandoneon from scratch.</h1>
+        <p class="pp-lide">The bandoneon is the bellows-and-button instrument that gives tango its voice. Here you learn on your phone or computer, even if you don't own one.</p>
+        <div class="pp-vaga"></div>
+        <ul class="pp-tem">
+          <li><svg aria-hidden="true"><use href="#i-cap"/></svg><div><b>Short lessons</b><span>One step at a time, with questions at the end.</span></div></li>
+          <li><svg aria-hidden="true"><use href="#i-keys"/></svg><div><b>Keyboard with real sound</b><span>Recorded from a 1930 bandoneon.</span></div></li>
+          <li><svg aria-hidden="true"><use href="#i-target"/></svg><div><b>Memory games</b><span>Learn the buttons by playing.</span></div></li>
+        </ul>
+        <div class="pp-acoes"><button type="button" class="btn-vai" id="heroCta"><span id="heroCtaTxt">Start</span><svg aria-hidden="true"><use href="#i-arrow"/></svg></button><button type="button" class="pp-osso" id="iniOuvir1">Hear the bandoneon</button></div>
+        <p class="pp-nota"><span id="iniGratis">Free, no sign-up.</span><span id="iniTrecho" translate="no" hidden>La Cumparsita · G. Matos Rodríguez, 1916</span></p>
+      </div>
+    </div>
+
+    <div class="pp-cena pp-toque ini-so-novo" data-cena="toque">
+      <div class="pp-col">
+        <h2 class="pp-h2">Play your first note.</h2>
+        <p class="pp-lide">One button, the bellows and four notes. In a minute you are playing the start of Ode to Joy.</p>
         <div class="pp-vaga"></div>
         <div class="pp-kbx"><div class="pp-kb-topo"><ol class="pp-passos" id="iniPassos"><li>Play</li><li>Close the bellows</li><li>Four notes</li></ol><button type="button" class="pp-fole" id="iniFole"></button></div><div class="pp-kb" id="iniKbOla" role="group" aria-label="Right hand"></div></div>
-        <div class="pp-acoes"><button type="button" class="btn-vai" id="heroCta"><span id="heroCtaTxt">Start with the first lesson</span><svg aria-hidden="true"><use href="#i-arrow"/></svg></button><a class="btn-fantasma" href="#iniCaminho" id="iniVerCaminho">See the path</a></div>
+        <div class="pp-acoes" id="iniToqueAcoes" hidden><button type="button" class="btn-vai" id="iniToqueCta"><span id="iniToqueTxt">Build my path</span><svg aria-hidden="true"><use href="#i-arrow"/></svg></button></div>
+      </div>
+    </div>
+
+    <div class="pp-cena pp-quem ini-so-novo" data-cena="quem">
+      <div class="pp-col">
+        <h2 class="pp-h2">Where do you start?</h2>
+        <div class="pp-ops">
+          <button type="button" id="iniNunca"><b>Never</b><span>Two quick questions set up your path, starting with the first lesson.</span><svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
+          <a href="#melodias" data-go="melodias"><b>I already play the bandoneon</b><span>Go straight to the melodies: tangos, scales and your own sheet music.</span><svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          <a href="#professor" data-go="professor"><b>I teach</b><span>Set tasks, follow your classes and get reports from your students.</span><svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        </div>
       </div>
     </div>
 
@@ -261,7 +289,7 @@
 
   <div class="pp-base">
   <div class="card instalar" id="instalarCard" hidden>
-    <img src="../icones/icone-192.png" alt="" width="52" height="52">
+    <img src="../icones/icone-192.png" alt="" width="52" height="52" loading="lazy">
     <div class="instalar-txt"><b>Install BanDoly on your phone</b><span class="muted" id="instalarTxt">Opens straight from your home screen, faster and even offline.</span><span class="muted" id="instalarIos" hidden>On iPhone: tap Share, then “Add to Home Screen”.</span></div>
     <div class="instalar-acoes"><button type="button" class="btn" id="instalarSim"><svg aria-hidden="true"><use href="#i-download"/></svg>Install</button><button type="button" class="btn ghost" id="instalarNao">Not now</button></div>
   </div>
@@ -1453,48 +1481,49 @@
 <canvas class="confete" id="confete" aria-hidden="true" hidden></canvas>
 </main>
 
-<script src="../js/base.js" defer></script>
-<script src="../js/i18n-textos.js" defer></script>
-<script src="../js/i18n.js" defer></script>
-<script src="../js/licoes-traducao.js" defer></script>
-<script src="../js/audio.js" defer></script>
-<script src="../js/teclado.js" defer></script>
-<script src="../js/movimento.js" defer></script>
-<script src="../js/navegacao.js" defer></script>
-<script src="../js/menus.js" defer></script>
-<script src="../js/fole.js" defer></script>
-<script src="../js/desafios.js" defer></script>
-<script src="../js/ritmo.js" defer></script>
-<script src="../js/atalhos.js" defer></script>
-<script src="../js/controles.js" defer></script>
-<script src="../js/melodias.js" defer></script>
-<script src="../js/musicxml.js" defer></script>
-<script src="../js/escalas.js" defer></script>
-<script src="../js/microfone.js" defer></script>
-<script src="../js/acordes.js" defer></script>
-<script src="../js/bandoneon.js" defer></script>
-<script src="../js/academia.js" defer></script>
-<script src="../js/partituras.js" defer></script>
-<script src="../js/rotina.js" defer></script>
-<script src="../js/licoes.js" defer></script>
-<script src="../js/ajustes.js" defer></script>
-<script src="../js/ouvido.js" defer></script>
-<script src="../js/gaucho.js" defer></script>
-<script src="../js/eco.js" defer></script>
-<script src="../js/qualnota.js" defer></script>
-<script src="../js/cascata.js" defer></script>
-<script src="../js/trilha.js" defer></script>
-<script src="../js/inicio.js" defer></script>
-<script src="../js/sessao.js" defer></script>
-<script src="../js/indice.js" defer></script>
-<script src="../js/professor.js" defer></script>
-<script src="../js/relatorio.js" defer></script>
-<script src="../js/teoria.js" defer></script>
-<script src="../js/contato.js" defer></script>
-<script src="../js/conta.js" defer></script>
-<script src="../js/turmas.js" defer></script>
-<script src="../js/repertorio.js" defer></script>
-<script src="../js/tocar.js" defer></script>
-<script src="../js/init.js" defer></script>
+<!-- entram depois do primeiro desenho da página, nesta ordem (js/partida.js) -->
+<script src="../js/base.js" type="text/depois"></script>
+<script src="../js/i18n-textos.js" type="text/depois"></script>
+<script src="../js/i18n.js" type="text/depois"></script>
+<script src="../js/licoes-traducao.js" type="text/depois"></script>
+<script src="../js/audio.js" type="text/depois"></script>
+<script src="../js/teclado.js" type="text/depois"></script>
+<script src="../js/movimento.js" type="text/depois"></script>
+<script src="../js/navegacao.js" type="text/depois"></script>
+<script src="../js/menus.js" type="text/depois"></script>
+<script src="../js/fole.js" type="text/depois"></script>
+<script src="../js/desafios.js" type="text/depois"></script>
+<script src="../js/ritmo.js" type="text/depois"></script>
+<script src="../js/atalhos.js" type="text/depois"></script>
+<script src="../js/controles.js" type="text/depois"></script>
+<script src="../js/melodias.js" type="text/depois"></script>
+<script src="../js/musicxml.js" type="text/depois"></script>
+<script src="../js/escalas.js" type="text/depois"></script>
+<script src="../js/microfone.js" type="text/depois"></script>
+<script src="../js/acordes.js" type="text/depois"></script>
+<script src="../js/bandoneon.js" type="text/depois"></script>
+<script src="../js/academia.js" type="text/depois"></script>
+<script src="../js/partituras.js" type="text/depois"></script>
+<script src="../js/rotina.js" type="text/depois"></script>
+<script src="../js/licoes.js" type="text/depois"></script>
+<script src="../js/ajustes.js" type="text/depois"></script>
+<script src="../js/ouvido.js" type="text/depois"></script>
+<script src="../js/gaucho.js" type="text/depois"></script>
+<script src="../js/eco.js" type="text/depois"></script>
+<script src="../js/qualnota.js" type="text/depois"></script>
+<script src="../js/cascata.js" type="text/depois"></script>
+<script src="../js/trilha.js" type="text/depois"></script>
+<script src="../js/inicio.js" type="text/depois"></script>
+<script src="../js/sessao.js" type="text/depois"></script>
+<script src="../js/indice.js" type="text/depois"></script>
+<script src="../js/professor.js" type="text/depois"></script>
+<script src="../js/relatorio.js" type="text/depois"></script>
+<script src="../js/teoria.js" type="text/depois"></script>
+<script src="../js/contato.js" type="text/depois"></script>
+<script src="../js/conta.js" type="text/depois"></script>
+<script src="../js/turmas.js" type="text/depois"></script>
+<script src="../js/repertorio.js" type="text/depois"></script>
+<script src="../js/tocar.js" type="text/depois"></script>
+<script src="../js/init.js" type="text/depois"></script>
 </body>
 </html>

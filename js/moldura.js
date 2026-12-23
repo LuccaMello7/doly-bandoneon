@@ -2,6 +2,13 @@
 // invisível por cima poderia enganar o clique. O GitHub Pages não deixa mandar o cabeçalho frame-ancestors,
 // então a proteção é feita aqui. Aberto do computador (file:, testes e capturas) ou pelo próprio site, segue normal.
 (function(){
+  // No app (data-app): quem já praticou, veio por um endereço com # ou escolheu outro idioma não vê a apresentação piscar antes de o
+  // app abrir no lugar certo. js/partida.js tira a classe.
+  var eu = document.currentScript;
+  if(eu && eu.hasAttribute('data-app')) try{
+    var p = JSON.parse(localStorage.getItem('bandoneon.progress') || '{}'), l = JSON.parse(localStorage.getItem('bandoneon.lang') || 'null'), h = document.documentElement;
+    if(location.hash.length>1 || Object.keys(p.days || {}).length || Object.keys(p.lessons || {}).length || (l && h.lang.slice(0, 2)!==l)) h.classList.add('espera');
+  }catch(e){}
   if(window.top === window.self || location.protocol === 'file:') return;
   var mesmo = false;
   try{ mesmo = window.top.location.hostname === location.hostname; }catch(e){}

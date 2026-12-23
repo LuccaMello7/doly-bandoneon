@@ -19,8 +19,8 @@ PRE = ("localStorage.clear();localStorage['bandoneon.perfilAluno']=JSON.stringif
        "localStorage['bandoneon.guiaInicio']='true';")
 ROLAR = "const el=document.querySelector('{}');if(el)scrollTo(0,el.getBoundingClientRect().top+scrollY-{});"
 TELAS = {
-    # Início: a primeira cena do pampa, com o gaúcho e o botão aceso
-    'inicio': ('', "iniGuiaComeca();"),
+    # Início: a abertura, com o gaúcho e a frase que diz o que é o app
+    'inicio': ('', ""),
     'teclado': ('#teclado', "setTimeout(()=>{const k=[...document.querySelectorAll('#kbRight .key')];[12,19].forEach(i=>k[i]&&k[i].classList.add('down'));"
                             + ROLAR.format('#kbLeft', 120) + "},300)"),
     # Academia: três notas já tocadas na primeira frase, a próxima acesa e o bandoneon no meio do caminho
@@ -42,7 +42,7 @@ def capturar(tmp):
     for nome, (hash_, extra) in TELAS.items():
         src = src0.replace('<head>', f'<head><base href="{RAIZ.as_uri()}/"><script>try{{{PRE}}}catch(e){{}}</script>'
                                      '<style>.toast{display:none!important}</style>', 1)
-        src = src.replace('</body>', f"<script>setTimeout(()=>{{document.documentElement.classList.remove('tem-teclado');{extra}}},800)</script></body>", 1)
+        src = src.replace('</body>', f"<script>addEventListener('load',()=>setTimeout(()=>{{document.documentElement.classList.remove('tem-teclado');{extra}}},800))</script></body>", 1)
         (tmp / 'app.html').write_bytes(src.encode('utf-8'))
         (tmp / 'cel.html').write_bytes(f'<!DOCTYPE html><html><body style="margin:0;background:#000"><iframe src="app.html{hash_}" '
                                        'style="width:360px;height:640px;border:0"></iframe></body></html>'.encode('utf-8'))
