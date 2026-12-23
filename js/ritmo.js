@@ -17,7 +17,7 @@ const rh={playing:false,step:0,next:0,timer:null,hitTimes:[],errors:[],raf:null}
 $('#rPattern').innerHTML=Object.entries(PATTERNS).map(([k,p])=>`<option value="${k}">${p.name}</option>`).join('');
 function renderSteps(){
   const p=PATTERNS[$('#rPattern').value], lab=['1','e','2','e','3','e','4','e'];
-  $('#rDesc').textContent=p.desc;
+  $('#rNome').textContent=p.name; $('#rDesc').textContent=p.desc;
   $('#rSteps').innerHTML=lab.map((l,i)=>`<div class="step ${p.hits[i]?'hit'+p.hits[i]:''}" data-s="${i}">${l}</div>`).join('');
 }
 $('#rPattern').onchange=()=>{ renderSteps(); rh.errors=[]; };

@@ -59,6 +59,7 @@
 <link rel="stylesheet" href="../css/app.css">
 <link rel="stylesheet" href="../css/tocar.css">
 <link rel="stylesheet" href="../css/mapas.css">
+<link rel="stylesheet" href="../css/salas.css">
 <link rel="stylesheet" href="../css/eco.css">
 <link rel="stylesheet" href="../css/inicio.css">
 <link rel="stylesheet" href="../css/entrada.css">
@@ -499,11 +500,29 @@
     <button class="btn sec" data-ch="acordes">Chords</button>
   </div>
 
-  <div class="card" id="chFind">
-    <h2>Find the note</h2>
-    <p class="muted">The app shows and plays a note, with the bellows direction. Find the right button on the keyboard. Ten rounds.</p>
-    <p class="muted ponte">Would you rather learn by following the light of the right button? <button type="button" class="link-btn" data-abrir-nivel="1">Go to the Academy, level 1</button></p>
-    <div class="fd-config" id="fConfig">
+  <div class="sala" id="chFind">
+    <div class="sala-cabe">
+      <div class="sala-fala"><h2>Find the note</h2>
+        <p class="muted">The app shows and plays a note, with the bellows direction. Find the right button on the keyboard. Ten rounds.</p></div>
+      <div class="fd-palco parado" id="fPalco">
+        <button type="button" class="fd-alvo" id="fAlvo" aria-label="Hear the note again" disabled>
+          <span class="fd-alvo-rot" id="fAlvoRot">Press Start challenge</span>
+          <span class="target" id="fTarget">–</span>
+          <span id="fDirPill" class="dirpill open" style="visibility:hidden"></span>
+        </button>
+        <div class="fd-placar">
+          <div class="qn-hud " id="fHud" hidden><span class="qn-hud-item">Round <b><span id="fRodada">1</span><small>/10</small></b></span><span class="qn-bolinhas" id="fBolinhas" aria-hidden="true"></span><span class="qn-hud-item">Correct <b id="fAcertos">0</b></span></div>
+          <div class="feedback" id="fFeed" aria-live="polite"></div>
+          <div class="fd-treinar" id="fTreinarBox" hidden><p class="muted">To practise more (tap to listen):</p><div class="qn-chips" id="fTreinar"></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="instrument">
+      <div class="side"><div class="label">Left</div><div class="fd-janela"><div id="fkLeft"></div></div></div>
+      <div class="side"><div class="label">Right</div><div class="fd-janela"><div id="fkRight"></div></div></div>
+    </div>
+    <div class="sala-pe">
+      <div class="fd-config" id="fConfig">
       <div class="fd-grupos">
         <fieldset class="fd-grupo"><legend>Hand</legend><div class="fd-seg">
           <label><input type="radio" name="fHand" value="right" checked><span>Right</span></label>
@@ -521,47 +540,43 @@
         </div></fieldset>
       </div>
       <label class="fd-switch"><input type="checkbox" id="fCirculo" role="switch" checked><span class="fd-switch-trilho" aria-hidden="true"></span><span class="fd-switch-txt"><b>Circle around the note’s area</b><small>Shows roughly where the button is. It costs no points.</small></span></label>
-      <div class="fd-config-acoes">
-        <button class="btn btn-grande" id="fStart"><svg aria-hidden="true"><use href="#i-play"/></svg>Start challenge</button>
-        <button class="btn sec" id="fHeat"><svg aria-hidden="true"><use href="#i-flame"/></svg>Accuracy map</button>
-        <p class="muted fd-config-nota">During the challenge the button names are hidden.</p>
-      </div>
-    </div>
-    <div class="fd-resumo" id="fResumo" hidden>
-      <div class="fd-chips" id="fResumoChips"></div>
-      <button type="button" class="btn ghost" id="fParar"><svg aria-hidden="true"><use href="#i-x"/></svg>Stop</button>
-    </div>
-    <p class="muted" id="fHeatInfo" style="display:none">Colours show your mistake rate in the direction chosen under "Bellows": green = you get it right, red = you get it wrong. Buttons without colour have not come up yet.</p>
-    <div class="fd-palco parado" id="fPalco">
-      <div class="qn-hud" id="fHud" hidden>
-        <span class="qn-hud-item">Round <b><span id="fRodada">1</span><small>/10</small></b></span>
-        <span class="qn-bolinhas" id="fBolinhas" aria-hidden="true"></span>
-        <span class="qn-hud-item">Correct <b id="fAcertos">0</b></span>
-      </div>
-      <div class="fd-topo">
-        <button type="button" class="fd-alvo" id="fAlvo" aria-label="Hear the note again" disabled>
-          <span class="fd-alvo-rot" id="fAlvoRot">Press Start challenge</span>
-          <span class="target" id="fTarget">–</span>
-          <span id="fDirPill" class="dirpill open" style="visibility:hidden"></span>
-        </button>
-        <div class="fd-acoes">
-          <button class="btn sec" id="fListen" disabled><svg aria-hidden="true"><use href="#i-volume"/></svg>Hear the note</button>
-          <button class="btn sec" id="fDica" disabled><svg aria-hidden="true"><use href="#i-question"/></svg><span id="fDicaTxt">Show a hint</span></button>
-          <p class="muted fd-dica-info">The circle shows roughly where the button is; the hint shows the exact button. With a hint or a mistake, the round does not score.</p>
+        <div class="fd-config-acoes">
+          <button class="btn btn-grande" id="fStart"><svg aria-hidden="true"><use href="#i-play"/></svg>Start challenge</button>
+          <button class="btn sec" id="fHeat"><svg aria-hidden="true"><use href="#i-flame"/></svg>Accuracy map</button>
         </div>
       </div>
-      <div class="feedback" id="fFeed" aria-live="polite"></div>
-      <div class="fd-treinar" id="fTreinarBox" hidden><p class="muted">To practise more (tap to listen):</p><div class="qn-chips" id="fTreinar"></div></div>
+      <div class="sala-acoes fd-acoes">
+        <button class="btn sec" id="fListen" disabled><svg aria-hidden="true"><use href="#i-volume"/></svg>Hear the note</button>
+        <button class="btn sec" id="fDica" disabled><svg aria-hidden="true"><use href="#i-question"/></svg><span id="fDicaTxt">Show a hint</span></button>
+      </div>
+      <div class="fd-resumo" id="fResumo" hidden>
+        <div class="fd-chips" id="fResumoChips"></div>
+        <button type="button" class="btn ghost" id="fParar"><svg aria-hidden="true"><use href="#i-x"/></svg>Stop</button>
+      </div>
     </div>
-    <div class="instrument">
-      <div class="side"><div class="label">Left</div><div class="fd-janela"><div id="fkLeft"></div></div></div>
-      <div class="side"><div class="label">Right</div><div class="fd-janela"><div id="fkRight"></div></div></div>
-    </div>
+    <p class="muted" id="fHeatInfo" style="display:none">Colours show your mistake rate in the direction chosen under "Bellows": green = you get it right, red = you get it wrong. Buttons without colour have not come up yet.</p>
+    <p class="muted sala-nota ponte">Would you rather learn by following the light of the right button? <button type="button" class="link-btn" data-abrir-nivel="1">Go to the Academy, level 1</button></p>
+    <p class="muted sala-nota fd-dica-info">The circle shows roughly where the button is; the hint shows the exact button. With a hint or a mistake, the round does not score.</p>
   </div>
 
-  <div class="card" id="chPauta" style="display:none">
-    <h2>Staff to bandoneon</h2>
-    <p class="muted">The note appears on the staff and you play the button that gives that note, in the bellows direction shown. It is the bridge between reading music and playing. Ten rounds; after two mistakes the right button glows.</p>
+  <div class="sala" id="chPauta" hidden>
+    <div class="sala-cabe">
+      <div class="sala-fala"><h2>Staff to bandoneon</h2>
+        <p class="muted">The note appears on the staff and you play the button that gives that note, in the bellows direction shown. It is the bridge between reading music and playing. Ten rounds; after two mistakes the right button glows.</p>
+        <div class="feedback" id="pFeed" aria-live="polite"></div></div>
+      <div class="qn-hud desafio-hud" id="pHud" hidden><span class="qn-hud-item">Round <b><span id="pRodada">1</span><small>/10</small></b></span><span class="qn-bolinhas" id="pBolinhas" aria-hidden="true"></span><span class="qn-hud-item">Correct <b id="pAcertos">0</b></span></div>
+    </div>
+    <div class="sala-par">
+      <div class="pauta-desafio">
+        <div class="staff" id="pPauta"></div>
+        <div id="pDirPill" class="dirpill open" style="display:inline-block;visibility:hidden"></div>
+      </div>
+      <div class="instrument">
+        <div class="side"><div class="label">Left</div><div id="pkLeft"></div></div>
+        <div class="side"><div class="label">Right</div><div id="pkRight"></div></div>
+      </div>
+    </div>
+    <div class="sala-pe">
     <div class="menu" id="pMenu">
       <div class="menu-grupos">
         <div class="menu-grupo"><span class="menu-rot">Hand</span><select id="pHand"><option value="right">Right (treble clef)</option><option value="left">Left (bass clef)</option></select></div>
@@ -571,37 +586,35 @@
       <label class="menu-switch"><input type="checkbox" class="nomesToggle" checked><span class="menu-trilho" aria-hidden="true"></span><span class="menu-switch-txt"><b>Note names</b><small>Written on the keyboard buttons.</small></span></label>
       <div class="menu-acoes"><button class="btn btn-grande" id="pStart"><svg aria-hidden="true"><use href="#i-play"/></svg>Start challenge</button></div>
     </div>
-    <div class="menu-resumo" id="pResumo" hidden><div class="menu-chips" id="pResumoChips"></div><button type="button" class="btn ghost" id="pParar"><svg aria-hidden="true"><use href="#i-x"/></svg>Stop</button></div>
-    <div class="qn-hud desafio-hud" id="pHud" hidden><span class="qn-hud-item">Round <b><span id="pRodada">1</span><small>/10</small></b></span><span class="qn-bolinhas" id="pBolinhas" aria-hidden="true"></span><span class="qn-hud-item">Correct <b id="pAcertos">0</b></span></div>
-    <div class="pauta-desafio">
-      <div class="staff" id="pPauta"></div>
-      <div id="pDirPill" class="dirpill open" style="display:inline-block;visibility:hidden"></div>
-      <div class="feedback" id="pFeed" aria-live="polite"></div>
-    </div>
-    <div class="instrument">
-      <div class="side"><div class="label">Left</div><div id="pkLeft"></div></div>
-      <div class="side"><div class="label">Right</div><div id="pkRight"></div></div>
+      <div class="menu-resumo" id="pResumo" hidden><div class="menu-chips" id="pResumoChips"></div><button type="button" class="btn ghost" id="pParar"><svg aria-hidden="true"><use href="#i-x"/></svg>Stop</button></div>
     </div>
   </div>
 
-  <div class="card" id="chAcordes" style="display:none">
-    <h2>Chords</h2>
-    <p class="muted">The app asks for a chord and the bellows direction; you mark the buttons and check. The practice lives in Play → Chords, where you can also explore each chord first.</p>
-    <div class="menu-acoes"><button class="btn btn-grande" id="chIrTreino"><svg aria-hidden="true"><use href="#i-target"/></svg>Start chord practice</button></div>
+  <div class="sala" id="chAcordes" hidden>
+    <div class="sala-cabe"><div class="sala-fala"><h2>Chords</h2>
+      <p class="muted">The app asks for a chord and the bellows direction; you mark the buttons and check. The practice lives in Play → Chords, where you can also explore each chord first.</p></div></div>
+    <div class="instrument"><div class="side"><div class="label"><span translate="no" id="chExemplo"></span></div><div id="chExemploKb"></div></div></div>
+    <div class="sala-pe"><button class="btn btn-grande" id="chIrTreino"><svg aria-hidden="true"><use href="#i-target"/></svg>Start chord practice</button></div>
   </div>
 
-  <div class="card" id="chStaff" style="display:none">
-    <h2>Staff reading</h2>
-    <p class="muted">On the bandoneon, the right hand usually reads in <b>treble clef</b> and the left hand in <b>bass clef</b>. Name the note.</p>
+  <div class="sala" id="chStaff" hidden>
+    <div class="sala-cabe">
+      <div class="sala-fala"><h2>Staff reading</h2>
+        <p class="muted">On the bandoneon, the right hand usually reads in <b>treble clef</b> and the left hand in <b>bass clef</b>. Name the note.</p>
+        <div class="feedback" id="sFeed"></div></div>
+      <div class="qn-hud desafio-hud" id="sHud" hidden><span class="qn-hud-item">Round <b><span id="sRodada">1</span><small>/10</small></b></span><span class="qn-bolinhas" id="sBolinhas" aria-hidden="true"></span><span class="qn-hud-item">Correct <b id="sAcertos">0</b></span></div>
+    </div>
+    <div class="sala-meio">
+      <div class="staff"><svg id="staffSvg" width="320" height="150" viewBox="0 0 320 150"></svg></div>
+      <div class="answers" id="sAnswers"></div>
+    </div>
+    <div class="sala-pe">
     <div class="menu" id="sMenu">
       <div class="menu-grupo"><span class="menu-rot">Clef</span><select id="sClef"><option value="treble">Treble (right hand)</option><option value="bass">Bass (left hand)</option><option value="mix">Mixed</option></select></div>
       <div class="menu-acoes"><button class="btn btn-grande" id="sStart"><svg aria-hidden="true"><use href="#i-play"/></svg>Start challenge</button></div>
     </div>
-    <div class="menu-resumo" id="sResumo" hidden><div class="menu-chips" id="sResumoChips"></div><button type="button" class="btn ghost" id="sParar"><svg aria-hidden="true"><use href="#i-x"/></svg>Stop</button></div>
-    <div class="qn-hud desafio-hud" id="sHud" hidden><span class="qn-hud-item">Round <b><span id="sRodada">1</span><small>/10</small></b></span><span class="qn-bolinhas" id="sBolinhas" aria-hidden="true"></span><span class="qn-hud-item">Correct <b id="sAcertos">0</b></span></div>
-    <div class="staff" style="text-align:center;margin-top:16px"><svg id="staffSvg" width="320" height="150" viewBox="0 0 320 150"></svg></div>
-    <div class="answers" id="sAnswers" style="text-align:center"></div>
-    <div style="text-align:center"><div class="feedback" id="sFeed"></div></div>
+      <div class="menu-resumo" id="sResumo" hidden><div class="menu-chips" id="sResumoChips"></div><button type="button" class="btn ghost" id="sParar"><svg aria-hidden="true"><use href="#i-x"/></svg>Stop</button></div>
+    </div>
   </div>
 </section>
 
@@ -612,60 +625,33 @@
     <button type="button" class="btn sec on" data-ouv="nome"><svg aria-hidden="true"><use href="#i-question"/></svg>Name that note</button>
     <button type="button" class="btn sec" data-ouv="som"><svg aria-hidden="true"><use href="#i-keys"/></svg>Find it by ear</button>
   </div>
-  <div id="ouvNome">
-  <div class="card qn-escolha">
-    <div class="menu" id="qnMenu">
-      <div class="menu-grupos">
-        <div class="menu-grupo"><span class="menu-rot">Hand</span><select id="qnMao"><option value="right">Right</option><option value="left">Left</option><option value="both">Both</option></select></div>
-        <div class="menu-grupo"><span class="menu-rot">Level</span><select id="qnNivel"><option value="1">Easy: very different notes</option><option value="2">Medium: nearby notes</option><option value="3">Hard: neighbours and sharps</option></select></div>
-      </div>
-      <label class="menu-switch"><input type="checkbox" id="qnRef" checked><span class="menu-trilho" aria-hidden="true"></span><span class="menu-switch-txt"><b>Middle C before each question</b><small>A pop-up plays the C on its own, to compare.</small></span></label>
-      <div class="menu-acoes">
-        <button class="btn btn-grande" id="qnComecar"><svg aria-hidden="true"><use href="#i-play"/></svg><span id="qnComecarTxt">Start quiz</span></button>
-        <p class="muted menu-nota" id="qnRecorde"></p>
-      </div>
-    </div>
-    <div class="menu-resumo" id="qnResumo" hidden><div class="menu-chips" id="qnResumoChips"></div><button type="button" class="btn ghost" id="qnParar"><svg aria-hidden="true"><use href="#i-x"/></svg>Stop</button></div>
-  </div>
 
-  <div class="qn-palco" id="qnPalco">
-    <div class="card qn-centro">
-      <div class="qn-hud">
+  <div class="sala" id="ouvNome">
+    <div class="sala-cabe">
+      <div class="sala-fala"><h2>Name that note</h2>
+        <p class="muted">The bandoneon plays a note and you choose its name. Ten questions.</p>
+        <div class="feedback" id="qnFeed" aria-live="polite"></div></div>
+      <div class="qn-hud desafio-hud">
         <span class="qn-hud-item">Question <b><span id="qnRodada">0</span><small>/10</small></b></span>
         <span class="qn-bolinhas" id="qnBolinhas" aria-hidden="true"></span>
         <span class="qn-hud-item">Correct <b id="qnAcertos">0</b></span>
       </div>
-      <button type="button" class="qn-onda" id="qnOnda" aria-label="Hear the note again" disabled>
-        <canvas id="qnCanvas" aria-hidden="true"></canvas>
-        <span class="qn-onda-rot" id="qnOndaRot">Press Start quiz</span>
-      </button>
-      <p class="muted qn-onda-leg">The higher the note, the more waves fit on the screen. Tap the wave to hear it again.</p>
-      <div class="qn-opcoes" id="qnOpcoes" role="group" aria-label="Options"></div>
-      <p class="muted qn-oitava">The number is the octave: C4 is middle C.</p>
-      <div class="feedback" id="qnFeed" aria-live="polite"></div>
-      <div class="qn-seguir"><button class="btn btn-grande" id="qnProxima" hidden><span id="qnProximaTxt">Next note</span><svg aria-hidden="true"><use href="#i-arrow"/></svg></button></div>
     </div>
-    <aside class="qn-lado">
-      <div class="card qn-bloco">
-        <h3><svg aria-hidden="true"><use href="#i-volume"/></svg>Listen again</h3>
-        <p class="muted">As often as you like: replaying costs no points.</p>
-        <div class="qn-bloco-acoes">
-          <button class="btn sec" id="qnRepetir" disabled><svg aria-hidden="true"><use href="#i-rotate"/></svg>Replay the note</button>
-          <button class="btn ghost" id="qnOuvirDo"><svg aria-hidden="true"><use href="#i-note"/></svg>Hear middle C</button>
-        </div>
-        <p class="muted qn-teclas"><span><kbd>Space</kbd> replays</span><span><kbd>1</kbd>–<kbd>4</kbd> answer</span><span><kbd>D</kbd> hint</span></p>
+    <div class="qn-palco" id="qnPalco">
+      <div class="qn-centro">
+        <button type="button" class="qn-onda" id="qnOnda" aria-label="Hear the note again" disabled>
+          <canvas id="qnCanvas" aria-hidden="true"></canvas>
+          <span class="qn-onda-rot" id="qnOndaRot">Press Start quiz</span>
+        </button>
+        <div class="qn-opcoes" id="qnOpcoes" role="group" aria-label="Options"></div>
       </div>
-      <div class="card qn-bloco qn-dica">
-        <h3><svg aria-hidden="true"><use href="#i-question"/></svg><span id="qnDicaTit">Hint</span></h3>
-        <p class="muted" id="qnDicaInfo">Stuck? You get up to three hints per question: where the note sits on the bandoneon, whether it is high or low, and two options crossed out. A correct answer with a hint does not count towards your record.</p>
+      <aside class="qn-dica">
+        <h3><span id="qnDicaTit">Hint</span></h3>
         <ol class="qn-dicas" id="qnDicas"></ol>
         <figure class="qn-mapa" id="qnMapaBox" hidden><svg id="qnMapa" role="img"></svg><figcaption id="qnMapaLeg"></figcaption></figure>
-        <button class="btn sec" id="qnDicaBtn" disabled><svg aria-hidden="true"><use href="#i-question"/></svg><span id="qnDicaBtnTxt">Show a hint</span></button>
-      </div>
-    </aside>
-  </div>
-
-  <div class="card qn-fim" id="qnFim" hidden>
+      </aside>
+    </div>
+  <div class="qn-fim" id="qnFim" hidden>
     <h2 id="qnFimTit">Well done!</h2>
     <div class="qn-fim-n"><b id="qnFimN">0</b><span>out of 10</span></div>
     <p class="muted" id="qnFimSem"></p>
@@ -676,11 +662,52 @@
       <button class="btn ghost" id="qnMudar">Change level</button>
     </div>
   </div>
+    <div class="sala-pe">
+      <div class="menu" id="qnMenu">
+      <div class="menu-grupos">
+        <div class="menu-grupo"><span class="menu-rot">Hand</span><select id="qnMao"><option value="right">Right</option><option value="left">Left</option><option value="both">Both</option></select></div>
+        <div class="menu-grupo"><span class="menu-rot">Level</span><select id="qnNivel"><option value="1">Easy: very different notes</option><option value="2">Medium: nearby notes</option><option value="3">Hard: neighbours and sharps</option></select></div>
+      </div>
+      <label class="menu-switch"><input type="checkbox" id="qnRef" checked><span class="menu-trilho" aria-hidden="true"></span><span class="menu-switch-txt"><b>Middle C before each question</b><small>A pop-up plays the C on its own, to compare.</small></span></label>
+        <div class="menu-acoes">
+          <button class="btn btn-grande" id="qnComecar"><svg aria-hidden="true"><use href="#i-play"/></svg><span id="qnComecarTxt">Start quiz</span></button>
+          <p class="muted menu-nota" id="qnRecorde"></p>
+        </div>
+      </div>
+      <div class="sala-acoes qn-acoes">
+        <button class="btn btn-grande" id="qnProxima" hidden><span id="qnProximaTxt">Next note</span><svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
+        <button class="btn sec" id="qnRepetir" disabled><svg aria-hidden="true"><use href="#i-rotate"/></svg>Replay the note</button>
+        <button class="btn sec" id="qnOuvirDo"><svg aria-hidden="true"><use href="#i-note"/></svg>Hear middle C</button>
+        <button class="btn sec" id="qnDicaBtn" disabled><svg aria-hidden="true"><use href="#i-question"/></svg><span id="qnDicaBtnTxt">Show a hint</span></button>
+      </div>
+      <div class="menu-resumo" id="qnResumo" hidden><div class="menu-chips" id="qnResumoChips"></div><button type="button" class="btn ghost" id="qnParar"><svg aria-hidden="true"><use href="#i-x"/></svg>Stop</button></div>
+    </div>
+    <div class="sala-nota qn-notas">
+      <p class="muted"><span>The higher the note, the more waves fit on the screen. Tap the wave to hear it again.</span> <span>The number is the octave: C4 is middle C.</span></p>
+      <p class="muted" id="qnDicaInfo">Stuck? You get up to three hints per question: where the note sits on the bandoneon, whether it is high or low, and two options crossed out. A correct answer with a hint does not count towards your record.</p>
+      <p class="muted qn-teclas"><span><kbd>Space</kbd> replays</span><span><kbd>1</kbd>–<kbd>4</kbd> answer</span><span><kbd>D</kbd> hint</span></p>
+    </div>
   </div>
-  <div id="ouvSom" hidden>
-  <div class="card" id="chEar">
-    <h2>Find it by ear</h2>
-    <p class="muted">The app plays a note and you find the button by ear alone. The bellows direction is shown on screen. Ten rounds; after two mistakes a hint appears.</p>
+  <div class="sala-raiz" id="ouvSom" hidden>
+  <div class="sala" id="chEar">
+    <div class="sala-cabe">
+      <div class="sala-fala"><h2>Find it by ear</h2>
+        <p class="muted">The app plays a note and you find the button by ear alone. The bellows direction is shown on screen. Ten rounds; after two mistakes a hint appears.</p>
+        <div class="feedback" id="eFeed" aria-live="polite"></div></div>
+      <div class="qn-hud desafio-hud" id="eHud" hidden><span class="qn-hud-item">Round <b><span id="eRodada">1</span><small>/10</small></b></span><span class="qn-bolinhas" id="eBolinhas" aria-hidden="true"></span><span class="qn-hud-item">Correct <b id="eAcertos">0</b></span></div>
+    </div>
+    <div class="sala-par">
+      <div class="ouvido">
+        <div class="onda" id="eOnda" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div id="eDirPill" class="dirpill open" style="display:inline-block;visibility:hidden"></div>
+        <button class="btn sec" id="eReplay" disabled><svg aria-hidden="true"><use href="#i-volume"/></svg>Hear it again</button>
+      </div>
+      <div class="instrument">
+        <div class="side"><div class="label">Left</div><div id="ekLeft"></div></div>
+        <div class="side"><div class="label">Right</div><div id="ekRight"></div></div>
+      </div>
+    </div>
+    <div class="sala-pe">
     <div class="menu" id="eMenu">
       <div class="menu-grupos">
         <div class="menu-grupo"><span class="menu-rot">Hand</span><select id="eHand"><option value="right">Right</option><option value="left">Left</option></select></div>
@@ -690,17 +717,7 @@
       <label class="menu-switch"><input type="checkbox" class="nomesToggle" checked><span class="menu-trilho" aria-hidden="true"></span><span class="menu-switch-txt"><b>Note names</b><small>Written on the keyboard buttons.</small></span></label>
       <div class="menu-acoes"><button class="btn btn-grande" id="eStart"><svg aria-hidden="true"><use href="#i-play"/></svg>Start challenge</button></div>
     </div>
-    <div class="menu-resumo" id="eResumo" hidden><div class="menu-chips" id="eResumoChips"></div><button type="button" class="btn ghost" id="eParar"><svg aria-hidden="true"><use href="#i-x"/></svg>Stop</button></div>
-    <div class="qn-hud desafio-hud" id="eHud" hidden><span class="qn-hud-item">Round <b><span id="eRodada">1</span><small>/10</small></b></span><span class="qn-bolinhas" id="eBolinhas" aria-hidden="true"></span><span class="qn-hud-item">Correct <b id="eAcertos">0</b></span></div>
-    <div class="ouvido">
-      <div class="onda" id="eOnda" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-      <div id="eDirPill" class="dirpill open" style="display:inline-block;visibility:hidden"></div>
-      <div class="feedback" id="eFeed" aria-live="polite"></div>
-      <button class="btn sec" id="eReplay" disabled><svg aria-hidden="true"><use href="#i-volume"/></svg>Hear it again</button>
-    </div>
-    <div class="instrument">
-      <div class="side"><div class="label">Left</div><div id="ekLeft"></div></div>
-      <div class="side"><div class="label">Right</div><div id="ekRight"></div></div>
+      <div class="menu-resumo" id="eResumo" hidden><div class="menu-chips" id="eResumoChips"></div><button type="button" class="btn ghost" id="eParar"><svg aria-hidden="true"><use href="#i-x"/></svg>Stop</button></div>
     </div>
   </div>
   </div>
@@ -1017,36 +1034,21 @@
 <!-- RITMO -->
 <section id="v-ritmo">
   <div class="pg-topo"><span class="pg-ic t-ritmo"><svg aria-hidden="true"><use href="#i-metro"/></svg></span><div><h2 class="pg-tit">Rhythm</h2><p class="muted">Tango accompaniments, with a metronome and the play-along mode.</p></div></div>
-  <div class="rt-palco">
-    <div class="card rt-padrao">
-      <div class="rt-cab"><h3>Tango rhythms</h3></div>
-      <div class="menu-grupo rt-padroes"><span class="menu-rot">Pattern</span><select id="rPattern"></select></div>
-      <p id="rDesc" class="muted"></p>
+  <div class="menu-grupo rt-padroes"><span class="menu-rot">Pattern</span><select id="rPattern"></select></div>
+  <div class="sala">
+    <div class="sala-cabe"><div class="sala-fala"><h2 id="rNome"></h2><p id="rDesc" class="muted"></p></div></div>
+    <div class="sala-meio">
       <div class="steps rt-steps" id="rSteps"></div>
-      <div class="muted rt-conta">4/4 bar divided into eighth notes: 1 &amp; 2 &amp; 3 &amp; 4 &amp;</div>
-      <div class="rt-legenda"><span><i class="forte"></i>Strong accent</span><span><i class="fraco"></i>Light accent</span></div>
+      <div class="rt-legenda"><span class="rt-conta">4/4 bar divided into eighth notes: 1 &amp; 2 &amp; 3 &amp; 4 &amp;</span><span><i class="forte"></i>Strong accent</span><span><i class="fraco"></i>Light accent</span></div>
     </div>
-    <div class="card rt-andamento">
-      <span class="rt-rot">Tempo</span>
-      <div class="rt-bpm"><b id="rBpmVal">70</b><span>BPM</span></div>
-      <input type="range" id="rBpm" min="50" max="140" value="70" aria-label="Tempo (BPM)">
-      <div class="rt-faixa"><span>50</span><span>140</span></div>
+    <div class="sala-pe rt-andamento">
+      <button class="btn btn-grande btn-play" id="rPlay">Play</button>
+      <label class="rt-bpm"><span>Tempo</span><input type="range" id="rBpm" min="50" max="140" value="70" aria-label="Tempo (BPM)"><b id="rBpmVal">70</b></label>
       <label class="menu-switch"><input type="checkbox" id="rClick" checked><span class="menu-trilho" aria-hidden="true"></span><span class="menu-switch-txt"><b>Metronome</b><small>A click on every beat.</small></span></label>
-      <div class="acao"><button class="btn btn-grande btn-play" id="rPlay">Play</button></div>
-    </div>
-  </div>
-  <div class="card rt-junto">
-    <div>
-      <h3>Tap along</h3>
-      <p class="muted">With the pattern playing, tap the button below<span class="so-teclado"> (or press <kbd>Space</kbd>)</span> along with each accent. The app measures whether you are early or late.</p>
-    </div>
-    <div>
       <button class="pad" id="rPad">Tap here</button>
-      <div class="rt-junto-res">
-        <div class="feedback" id="rFeed"></div>
-        <div class="muted" id="rStats"></div>
-      </div>
+      <div class="rt-junto-res"><div class="feedback" id="rFeed"></div><div class="muted" id="rStats"></div></div>
     </div>
+      <p class="muted sala-nota rt-explica">With the pattern playing, tap “Tap here”<span class="so-teclado"> (or press <kbd>Space</kbd>)</span> along with each accent. The app measures whether you are early or late.</p>
   </div>
 </section>
 <!-- ACADEMIA: siga a luz (js/academia.js). A sala: a nota, a frase em lâmpadas, o bandoneon que abre e fecha e o teclado; embaixo, todas as aulas -->

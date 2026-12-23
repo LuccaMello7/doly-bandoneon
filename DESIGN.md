@@ -307,6 +307,14 @@ O lugar onde se toca, em qualquer tela de prática (Início, Melodias, Academia)
 - **Pré-visualização por botão**: prévias (de música, de som) abrem num botão de tocar, nunca tocando sozinhas.
 - **Avisos discretos**: o aviso "não substitui um professor" é uma linha com (i), não uma faixa com triângulo de alerta.
 
+### Salas de Treinar (desde 2026-12-23)
+Desafios, Ouvido e Ritmo têm o mesmo desenho (`css/salas.css`), sem painel dentro de painel:
+- **Em cima, o que fazer.** O título do treino e, ao lado, os outros treinos. Jogando, a pergunta ou o aviso toma o lugar da explicação, e o placar, o dos outros treinos. O nome da área fica na aba (e para leitor de tela).
+- **No meio, o que se toca ou se olha,** no maior tamanho que cabe na primeira tela: o teclado sem caixa, a pauta, a onda ou o compasso. Uma mão por vez; as duas só em "As duas" (`opcoesSala` e `salaRefaz`, em `js/teclado.js`).
+- **Embaixo, uma faixa:** o Começar (único verde) e as escolhas; jogando, as ajudas à esquerda e Parar à direita.
+- **Ritmo:** as oito colcheias são pregas do fole, e a mais alta é a mais forte.
+- **Celular:** as escolhas e o Começar vêm antes do meio. Depois de responder, "Próxima nota" fica logo abaixo das alternativas.
+
 ### Academia: siga a luz (desde 2026-12-22)
 A ideia inteira cabe numa frase: o botão certo acende, a luz enfraquece a cada acerto e, no fim, a pessoa toca no escuro. A luz é a ajuda, e aprender é precisar cada vez menos dela.
 - **A luz é da cor do fole** (azul abrindo, laranja fechando), nunca de outra cor. Três forças: cheia (o botão brilha), meia (fraca e com 0,6 s de atraso, para a memória chegar antes) e apagada. Erro devolve a luz só do botão que errou.

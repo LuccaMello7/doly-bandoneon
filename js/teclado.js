@@ -70,6 +70,19 @@ function opcoesPalco(o, cheia=()=>false, alturaCheia=()=>undefined){
     alturaMax: g(()=>cheia() ? alturaCheia() : palcoAltura()),
   });
 }
+// As salas de Treinar (css/salas.css): no computador, o teclado ocupa a largura e a altura que sobram na primeira tela; no
+// celular vale a conta de sempre. maos(): quantas mãos aparecem; lado: o que fica à esquerda do teclado (a pauta, a onda);
+// fora: a altura do que não é teclado
+function opcoesSala(o, maos=()=>1, lado=0, fora=424){
+  const g = f=>({configurable:true, enumerable:true, get:f}), cel = ()=>areaTeclado() < TECLADO_CELULAR;
+  return Object.defineProperties(o, {
+    caixa: g(()=>cel() ? undefined : ()=>{ const a = Math.min(1150, areaTeclado() - 64) - (areaTeclado() >= 1000 ? lado : 0); return Math.floor(maos()===2 ? Math.min(560, (a - 24)/2) : Math.min(880, a)); }),
+    esticar: g(()=>cel() ? 1.6 : 1.15),
+    alturaMax: g(()=>cel() ? undefined : Math.max(250, innerHeight - fora)),
+  });
+}
+// a escolha da mão muda quem aparece e o tamanho de quem fica
+function salaRefaz(...ks){ ks.forEach(k=>{ if(!k.pendente && k.el.offsetParent!==null && k.mudouMedida()) k.build(); }); construirPendentes(); }
 const chaveMedida = m => [m.sx, m.sy, m.dia].map(v=>v.toFixed(1)).join('/');
 // Toque no vão entre os botões: vale o botão mais perto (só com o dedo; o mouse acerta o círculo).
 // itens: [{el, press, release}]; perto = distância máxima do centro, em círculos

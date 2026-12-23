@@ -288,16 +288,13 @@ kbd{background:var(--panel2);border:1px solid var(--line);border-radius:4px;padd
 
 /* Pauta */
 .staff svg{background:#f6efe2;border-radius:8px;max-width:100%}
-.answers button{min-width:64px;margin:4px}
 .feedback{font-size:20px;min-height:1.8em}
 .feedback.ok{color:var(--green)} .feedback.bad{color:var(--red2)}
 .target{font-size:48px;font-weight:650;color:var(--gold2);line-height:1.2}
 
 /* Ritmo */
-.steps{display:grid;grid-template-columns:repeat(8,1fr);gap:8px;margin:16px 0}
 .step{height:60px;border-radius:12px;background:var(--panel2);border:0;display:flex;align-items:center;justify-content:center;font-weight:600;color:var(--muted);transition:transform .08s}
 
-.step.now{transform:scale(1.05)}
 .pad{width:100%;height:110px;border:0;cursor:pointer;transition:transform .06s}
 .pad:active{transform:scale(.98)}
 .feats{margin:8px 0 16px}
@@ -330,7 +327,6 @@ kbd{background:var(--panel2);border:1px solid var(--line);border-radius:4px;padd
 .side .label{font-weight:600;}
 details>summary{cursor:pointer}
 .feedback{font-weight:650}
-.answers button{border-radius:12px}
 @media (max-width:700px){
   .pg-tit{font-size:20px}
   .pg-topo p{font-size:15px}
@@ -496,7 +492,6 @@ svg.filete[aria-hidden]{width:120px;height:40px;color:var(--gold)}
 .afinador{margin:16px auto;max-width:520px;text-align:center}
 
 /* Treino de ouvido */
-.ouvido{text-align:center;margin-top:16px}
 .onda{display:flex;justify-content:center;align-items:center;gap:8px;height:60px;margin-bottom:8px}
 .onda i{width:8px;height:14px;border-radius:8px;background:var(--gold);opacity:.35}
 .onda.toca i{animation:onda .9s ease-in-out}
@@ -1005,7 +1000,6 @@ html:not(.sem-mov) [data-revela="cascata"]:not(.visto)>*{opacity:0}
 .figura .ph,.figura .pb{stroke:var(--text);stroke-width:2;fill:none}
 
 /* desafio Pauta no bandoneon */
-.pauta-desafio{display:flex;flex-direction:column;align-items:center;gap:8px;margin:16px 0}
 .pauta-desafio .staff{width:min(340px,100%)}
 
 /* ================== Acessibilidade: contraste ==================
@@ -1330,9 +1324,6 @@ button.dirpill:focus-visible{outline:2px solid var(--lavanda)}
 /* RepeTCHÊ: lista de músicas, música do dia, placar, faixa e trilha */
 
 /* Ritmo: o tempo forte em lavanda cheia, o fraco em lavanda clara (azul é só do fole) e o botão de bater */
-.step.hit1{background:rgba(185,151,255,.22);color:var(--osso)}
-.step.hit2{background:var(--lavanda);color:var(--ameixa)}
-.step.now{outline:2px solid var(--osso)}
 .pad{background:var(--ameixa-3);color:var(--osso);font:500 1.25rem Onest,system-ui,sans-serif;letter-spacing:0;border-radius:20px;box-shadow:inset 0 0 0 1px rgba(185,151,255,.45)}
 .pad:active{background:var(--lavanda);color:var(--ameixa)}
 
@@ -1605,42 +1596,9 @@ main.priv-pagina{max-width:760px}
 }
 
 /* ===== Ritmo: o compasso como palco e o andamento ao lado ===== */
-.rt-palco{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:stretch;margin-bottom:16px}
-.rt-palco>.card{margin:0;padding:32px}
-.rt-cab{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
-.rt-cab h3{margin:0;font-size:1.25rem;font-weight:550}
 
 #rDesc{margin:16px 0 0;max-width:44rem}
-.rt-steps{margin:24px 0 12px;gap:8px}
-.rt-steps .step{height:104px;border-radius:12px;font-size:28px;font-weight:600;flex-direction:column;gap:8px;transition:transform .12s var(--ease-saida),background .2s}
-.rt-steps .step:nth-child(even){font-size:17px;font-weight:500}
-.rt-steps .step.now{outline:2px solid var(--osso);outline-offset:2px;transform:translateY(-3px)}
-.rt-conta{text-align:center;font-size:13px}
-.rt-legenda{display:flex;gap:16px;justify-content:center;margin-top:12px;font-size:13px;color:var(--cinza)}
-.rt-legenda i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:8px;vertical-align:-1px}
-.rt-legenda .forte{background:var(--lavanda)} .rt-legenda .fraco{background:rgba(185,151,255,.22)}
-.rt-andamento{display:flex;flex-direction:column;align-items:center;text-align:center}
-.rt-rot{font-size:13px;color:var(--cinza);font-weight:500}
-.rt-bpm{margin:8px 0 4px;line-height:1}
-.rt-bpm b{display:block;font-size:5rem;font-weight:600;letter-spacing:-.04em;font-variant-numeric:tabular-nums;color:var(--osso)}
-.rt-bpm span{font-size:13px;color:var(--cinza);letter-spacing:.08em}
-.rt-andamento input[type=range]{width:100%;margin:16px 0 8px}
-.rt-faixa{display:flex;justify-content:space-between;width:100%;font-size:13px;color:var(--cinza)}
-.rt-andamento .ctl-liga{margin:16px 0 0}
-.rt-andamento .acao{margin-top:auto;padding-top:24px;width:100%}
-.rt-andamento .acao .btn-grande{width:100%}
-.rt-junto{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:32px;align-items:center;padding:32px}
-.rt-junto h3{margin:0 0 8px;font-size:1.25rem;font-weight:550}
-.rt-junto .pad{height:150px}
-.rt-junto-res{text-align:center;margin-top:12px}
-@media (max-width:900px){
-  .rt-palco{grid-template-columns:1fr}
-  .rt-junto{grid-template-columns:1fr;gap:16px}
-}
 @media (max-width:599px){
-  .rt-palco>.card,.rt-junto{padding:24px}
-  .rt-steps{gap:4px}
-  .rt-steps .step{font-size:17px;border-radius:12px}
 
 }
 
@@ -1940,9 +1898,6 @@ main.prof-pagina{max-width:880px}
 /* ================== Qual é a nota? (js/qualnota.js) ================== */
 .t-qualnota{background:linear-gradient(140deg,#d9a03a,#a8701c)}
 .subnav [data-v="qualnota"]{white-space:nowrap}
-.qn-palco{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}
-.qn-palco>.card,.qn-lado>.card{margin-bottom:0}
-.qn-lado{display:grid;gap:16px}
 .qn-hud{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:16px;font-size:13px;color:var(--cinza)}
 .qn-hud-item{display:inline-flex;align-items:baseline;gap:8px}
 .qn-hud-item b{font-size:1.25rem;color:var(--osso);font-weight:650;font-variant-numeric:tabular-nums}
@@ -1961,7 +1916,6 @@ main.prof-pagina{max-width:880px}
 .qn-onda canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .qn-onda-rot{position:absolute;left:16px;top:12px;font-size:13px;font-weight:600;color:var(--cinza-2);letter-spacing:.01em;font-variant-numeric:tabular-nums}
 .qn-onda:not(:disabled):hover .qn-onda-rot{color:var(--osso)}
-.qn-onda-leg{font-size:13px;margin:8px 2px 0}
 /* as quatro alternativas */
 .qn-opcoes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:16px}
 .qn-op{position:relative;display:grid;place-items:center;min-height:88px;padding:12px;border:0;border-radius:12px;cursor:pointer;
@@ -1978,15 +1932,7 @@ main.prof-pagina{max-width:880px}
 .qn-op.riscada{opacity:.3;text-decoration:line-through;text-decoration-thickness:2px}
 @keyframes qnCerta{40%{transform:scale(1.05)}}
 @keyframes qnErrada{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
-.qn-oitava{font-size:13px;margin:12px 2px 0}
-.qn-centro .feedback{margin-top:12px;text-align:center}
-.qn-seguir{display:flex;justify-content:center;margin-top:4px}
 /* lado: ouvir de novo e dica */
-.qn-bloco h3{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:17px;font-weight:650}
-.qn-bloco h3 svg{color:var(--lavanda)}
-.qn-bloco>p{font-size:13px;margin:0 0 12px}
-.qn-bloco-acoes{display:grid;gap:8px}
-.qn-bloco-acoes .btn,.qn-dica>.btn{width:100%}
 .qn-teclas{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:13px;margin:12px 0 0!important}
 .qn-teclas span{white-space:nowrap}
 .qn-dicas{margin:0 0 12px;padding-left:24px;font-size:15px;line-height:1.5}
@@ -2018,15 +1964,9 @@ main.prof-pagina{max-width:880px}
 .qn-chip svg{color:var(--lavanda)}
 @media (hover:hover){.qn-chip:hover{box-shadow:inset 0 0 0 1px var(--lavanda)}}
 .qn-fim-acoes{justify-content:center;margin-top:16px}
-@media (max-width:899px){
-  .qn-palco{grid-template-columns:1fr}
-  .qn-lado{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
-}
 @media (max-width:599px){
-  .qn-lado{grid-template-columns:1fr}
   .qn-opcoes{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
   .qn-op{min-height:72px;font-size:20px}
-  .qn-onda{height:140px}
   .qn-hud{flex-wrap:wrap}
   .qn-bolinhas{order:3;width:100%;justify-content:flex-start}
 }
@@ -2049,29 +1989,10 @@ main.prof-pagina{max-width:880px}
 .qn-ref-sem{margin-top:12px;padding:8px;background:none;border:0;cursor:pointer;color:var(--cinza);font:500 13px Onest,system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px}
 @media (hover:hover){.qn-ref-sem:hover{color:var(--osso)}}
 /* Desafios → Encontre a nota: placar, cartão da nota (toque para ouvir), Ouvir e Dica (js/desafios.js) */
-.fd-palco{margin-top:16px;scroll-margin-top:88px}
-.fd-palco .qn-hud{margin-bottom:12px}
-.fd-topo{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:16px;align-items:stretch}
-.fd-alvo{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:152px;padding:16px;border:0;border-radius:20px;cursor:pointer;color:inherit;font:inherit;
-  background:radial-gradient(ellipse 70% 90% at 50% 40%,rgba(185,151,255,.1),transparent 70%),var(--ameixa);box-shadow:inset 0 0 0 1px var(--borda)}
-.fd-alvo:disabled{cursor:default}
-.fd-alvo:focus-visible{outline:2px solid var(--lavanda);outline-offset:2px}
 @media (hover:hover){.fd-alvo:not(:disabled):hover{box-shadow:inset 0 0 0 1px rgba(185,151,255,.55)}}
-.fd-alvo-rot{font-size:13px;font-weight:600;color:var(--cinza-2)}
-.fd-alvo .target{font-size:3rem;line-height:1.05;color:var(--osso);font-weight:650;letter-spacing:-.02em}
-.fd-acoes{display:grid;gap:12px;align-content:center}
-.fd-acoes .btn{width:100%}
-.fd-dica-info{font-size:13px;margin:2px 0 0}
-#chFind .feedback{text-align:center;margin-top:12px}
 .fd-treinar{text-align:center}
 .key.zona{box-shadow:0 0 0 3px rgba(185,151,255,.5),0 0 16px rgba(185,151,255,.55)}
 @media (max-width:699px){
-  .fd-topo{grid-template-columns:1fr}
-  .fd-acoes{grid-template-columns:1fr 1fr}
-  .fd-dica-info{grid-column:1/-1}
-  .fd-alvo{min-height:120px}
-  .fd-alvo .target{font-size:36px}
-  #chFind .side.fora{display:none}
 
 }
 /* Encontre a nota: direção do fole em destaque, círculo na região do botão e zoom de câmera no teclado */
@@ -2122,7 +2043,6 @@ main.prof-pagina{max-width:880px}
 .fd-switch-txt b{font-weight:600;font-size:15px}
 .fd-switch-txt small{font-size:13px;color:var(--cinza)}
 .fd-config-acoes{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;margin-top:2px}
-.fd-config-nota{margin:0;font-size:13px}
 .fd-resumo{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 12px 12px 12px;border-radius:12px;background:var(--ameixa);box-shadow:inset 0 0 0 1px var(--borda)}
 .fd-chips{display:flex;flex-wrap:wrap;gap:8px}
 .fd-chip{display:inline-flex;align-items:baseline;gap:8px;padding:4px 12px;border-radius:999px;background:var(--ameixa-3);font:500 13px Onest,system-ui,sans-serif;color:var(--osso)}
@@ -2206,14 +2126,7 @@ main.prof-pagina{max-width:880px}
 .menu-seg-quebra{flex-wrap:wrap}
 .menu-seg-quebra>button{flex:1 1 auto}
 .menu-ponto.dupla{margin-left:-8px}
-#chEar>.menu,#chPauta>.menu,#chStaff>.menu,#eResumo,#pResumo,#sResumo{margin:16px 0 4px}
-.desafio-hud{margin:16px 0 4px}
-#chEar .ouvido #eReplay{margin-top:8px}
-#chStaff>.menu{max-width:620px}
-.qn-escolha .menu-resumo{margin:0}
 
-.rt-padroes{margin:16px 0 4px}
-.rt-andamento .menu-switch{margin-top:16px;width:100%}
 .ac-mais-painel .menu-switches{grid-template-columns:1fr;gap:8px}
 .ac-mais-painel .menu-switch{padding:8px 12px;font-weight:400}
 #v-ajustes .settings .menu-seg{min-width:220px}
@@ -2333,8 +2246,6 @@ body[data-aba="academia"]{background:radial-gradient(1100px 520px at 50% -160px,
 
 /* Encontre a nota: antes de começar, o palco (nota, Ouvir, Dica) fica guardado; o teclado sobe para perto do botão Começar.
    As duas mãos alinhadas pelo alto, com os rótulos na mesma linha. */
-.fd-palco.parado .fd-topo{display:none}
-#chFind .instrument{align-items:flex-start}
 
 /* ================== Melodias e RepeTCHÊ no mesmo palco (2026-11) ==================
    A moldura do console do Início: borda sutil, fundo translúcido, um fio de luz em cima e o rótulo no canto. */
@@ -2441,25 +2352,13 @@ body[data-aba="academia"]{background:radial-gradient(1100px 520px at 50% -160px,
   .enxuto:not(.aberto)>:not(.menu-linha):not(.menu-acoes):not(.fd-config-acoes){display:none}
   .enxuto:not(.aberto) .menu-nota,.enxuto:not(.aberto) .fd-config-nota,.enxuto:not(.aberto) :is(#fHeat,#melEdit){display:none}
   /* o nome do exercício já está na aba: sobra a frase curta só no computador */
-  #chFind>h2,#chFind>h2+.muted,#chFind>.ponte,#chPauta>h2,#chPauta>h2+.muted,#chStaff>h2,#chStaff>h2+.muted,#chEar>h2,#chEar>h2+.muted{display:none}
-  #chEar>.menu,#chPauta>.menu,#chStaff>.menu,#eResumo,#pResumo,#sResumo{margin-top:0}
   .segmento{margin-bottom:12px}#v-desafios>.segmento .btn{white-space:normal;line-height:1.2;font-size:13px}
   /* Encontre a nota */
-  .fd-palco{margin-top:12px}
-  .fd-dica-info{display:none}
-  .fd-palco.parado{display:none}
-  .fd-alvo{min-height:0;padding:12px}
-  .fd-topo{gap:8px}
-  .fd-acoes{gap:8px}
   .fd-palco .qn-hud{margin-bottom:8px}.fd-palco .qn-hud,.desafio-hud{flex-wrap:nowrap;gap:8px}.qn-hud-item{white-space:nowrap}
   #chFind .side.em-jogo .label{display:none}
   .desafio-hud .qn-bolinhas,.fd-palco .qn-bolinhas{order:0;width:auto;flex:1;justify-content:center;flex-wrap:nowrap;gap:4px}
   .desafio-hud .qn-bolinhas i,.fd-palco .qn-bolinhas i{width:8px;height:8px}
   /* só o teclado da mão escolhida; o outro empurrava tudo para baixo */
-  #chFind:has([name="fHand"][value="right"]:checked) .side:first-child,#chFind:has([name="fHand"][value="left"]:checked) .side:last-child,
-  #chPauta:has([data-v="right"].on) .side:first-child,#chPauta:has([data-v="left"].on) .side:last-child,
-  #chEar:has([data-v="right"].on) .side:first-child,#chEar:has([data-v="left"].on) .side:last-child{display:none}
-  #chFind .instrument{align-items:center}
   .fd-palco,#melPlayer{scroll-margin-top:128px}
   #dirPill{min-height:48px;padding:8px 24px}
   /* Melodias */
@@ -2467,14 +2366,6 @@ body[data-aba="academia"]{background:radial-gradient(1100px 520px at 50% -160px,
   #melTitle,#melDesc{display:none}
   #melPlayer>.menu,#melResumo{margin:0 0 12px}
   /* Ritmo: padrão, andamento e Tocar na primeira tela; a explicação vem depois */
-  .rt-palco{display:flex;flex-direction:column;gap:12px;padding:16px;border-radius:20px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--borda)}
-  .rt-palco>.card,.rt-andamento{display:contents}
-  .rt-cab,.rt-rot,.rt-faixa,.rt-padroes .menu-rot{display:none}
-  .rt-padroes{margin:0}.rt-steps{margin:0}.rt-steps .step{height:56px}
-  .rt-bpm{display:flex;align-items:baseline;gap:8px;margin:0}.rt-bpm b{font-size:28px}
-  .rt-andamento input[type=range]{margin:0;height:32px}
-  .rt-andamento .acao{padding:0;margin:0}.rt-andamento .menu-switch{margin:0}
-  .rt-andamento .menu-switch{order:1}#rDesc,.rt-conta,.rt-legenda{order:2;margin:0}
   /* Academia: o exercício numa linha, o instrutor e o teclado; o aviso fica no pé da tela */
 
   /* Início: o instrumento de ponta a ponta e a apresentação pela metade (o resto continua no computador e nas páginas) */
@@ -2526,7 +2417,6 @@ body[data-aba="academia"]{background:radial-gradient(1100px 520px at 50% -160px,
 /* celular baixo (até 740px de altura): o que não é tocar cede a vez, para o teclado caber inteiro */
 @media (max-width:599px) and (max-height:740px){
 
-  .fd-alvo{padding:8px}.fd-alvo .target{font-size:36px}
   .fd-lado-dir,:is(#chFind,#chPauta,#chEar) .side .label{display:none}
   #chPauta .pauta-desafio .feedback{margin:8px 0 0}#pPauta svg{max-height:120px}
 }

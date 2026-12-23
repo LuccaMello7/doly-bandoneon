@@ -4,7 +4,7 @@
 // Ao errar, o app diz se a nota ouvida é mais aguda ou mais grave e toca de novo para comparar.
 const eq = {round:0, score:0, dir:'open', hand:'right', answer:null, target:null, errors:0, active:false, hist:[]};
 state.progress.ouvido = state.progress.ouvido ?? null;
-const eOpts = {getDir:()=>eq.dir, onPress:(b,m,dir,k)=>earPress(b,m,k), esticar:1.6};
+const eOpts = opcoesSala({getDir:()=>eq.dir, onPress:(b,m,dir,k)=>earPress(b,m,k)}, ()=>1, 304);
 const ekL = kb($('#ekLeft'),'left',eOpts), ekR = kb($('#ekRight'),'right',eOpts);
 const NATURAIS = [0,2,4,5,7,9,11];
 
@@ -58,5 +58,5 @@ function pararEar(){
 }
 $('#eParar').onclick = pararEar;
 segmentar($('#eHand')); segmentar($('#eDir'), {rotulo:rotuloFole}); segmentar($('#eNotas'), {rotulo:rotuloExplicado, classe:'menu-seg-2l'});
-menuEnxuto($('#eMenu'));
+menuEnxuto($('#eMenu')); $('#eHand').addEventListener('change', ()=>salaRefaz(ekL, ekR));
 $('#eReplay').onclick = earOuvir;

@@ -68,7 +68,15 @@ function qnDesenhar(d, pico, parado){
   if(cv.width!==Math.round(w * dpr) || cv.height!==Math.round(h * dpr)){ cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
   const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, w, h);
   c.strokeStyle = 'rgba(241,240,236,.1)'; c.lineWidth = 1; c.beginPath(); c.moveTo(0, h / 2); c.lineTo(w, h / 2); c.stroke();
-  if(!d) return;
+  if(!d){ // antes da primeira nota: uma onda em repouso, só para mostrar o que vai aparecer ali
+    c.lineWidth = 2;
+    for(let k = 0; k < 3; k++){
+      c.strokeStyle = `rgba(185,151,255,${.42 - k*.13})`; c.beginPath();
+      for(let x = 0; x <= w; x += 4){ const y = h/2 - Math.sin(x/w*Math.PI*(5 + k*1.6) + k)*Math.sin(x/w*Math.PI)*h*(.26 - k*.05); x ? c.lineTo(x, y) : c.moveTo(x, y); }
+      c.stroke();
+    }
+    return;
+  }
   // gatilho de osciloscópio: começa na subida pelo zero mais íngreme, para a onda ficar parada na tela
   const N = 1024; let i0 = 1, melhor = -1;
   for(let i = 1; i < d.length - N; i++) if(d[i - 1] < 0 && d[i] >= 0 && d[i] - d[i - 1] > melhor){ melhor = d[i] - d[i - 1]; i0 = i; }
@@ -214,6 +222,7 @@ function qnRenderDicas(){
   $('#qnDicaTit').textContent = a && qn.respondeu ? t('Onde fica no bandoneon') : t('Dica');
   $('#qnDicaInfo').hidden = !!itens.length;
   qnMapa(); qnBotoes();
+  requestAnimationFrame(()=>{ if(!qnRaf && qnUlt) qnDesenhar(qnUlt, qnUltPico, true); }); // a dica divide a largura com a onda
 }
 function qnDica(){
   if(!qn.ativo || !qn.alvo || qn.respondeu || qn.dicas >= 3) return;

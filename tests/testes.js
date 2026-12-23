@@ -1437,12 +1437,12 @@ teste('Organização: Teoria com aba, Ouvido com dois modos, Conquistas no Meu e
   igual(ACADEMIA.find(n=>n.nivel===7).titulo, 'Minhas músicas');
   store.set('melodies', melAntes); store.set('acadPartituras', parAntes); renderMelList(); loadMelody(BUILTIN_MELODIES[0].id);
   // Atalhos: Treinar → Desafios → Acordes começa o treino em Tocar → Acordes; a Academia abre as Escalas guiadas
-  go('desafios'); $('[data-ch="acordes"]').click(); ok($('#chAcordes').style.display==='block');
+  go('desafios'); $('[data-ch="acordes"]').click(); ok(!$('#chAcordes').hidden && $$('#chExemploKb .key.chord').length>=3, 'a sala dos acordes mostra um exemplo no teclado');
   $('#chIrTreino').click(); ok(currentView==='acordes' && ch.training, 'o atalho já começa o treino de acordes'); chSair();
   go('academia'); $('#acAbrirEscalas').click(); ok(currentView==='melodias' && $('#scaleCard').style.display==='block', 'a Academia abre as escalas'); $('#scClose').click();
   // Pontes: Encontre a nota ↔ Academia nível 1
   go('desafios'); $('[data-ch="find"]').click(); $('[data-abrir-nivel="1"]').click(); ok(currentView==='academia' && acad.nivel===1);
-  $('#acPonte [data-abrir-desafio]').click(); ok(currentView==='desafios' && $('#chFind').style.display!=='none', 'e volta');
+  $('#acPonte [data-abrir-desafio]').click(); ok(currentView==='desafios' && !$('#chFind').hidden, 'e volta');
   // Afinador e nomes novos
   igual($('#subnav [data-v="microfone"]').textContent.trim(), 'Afinador');
   igual($('#ctlTit').textContent, 'Teclado do computador e MIDI'); ok(/Mapa de acertos/.test($('#fHeat').textContent));
@@ -1880,6 +1880,24 @@ teste('Aviso de erros: conta só o lugar e o tipo, sem a mensagem, sem repetir e
     anotarErro('texto solto'); igual(mandados.length, 1, 'sem lugar no código não conta');
     anotarErro(e, url, 13); anotarErro(e, url, 14); anotarErro(e, url, 15); igual(mandados.length, 3, 'no máximo 3 por visita');
   } finally { window.goatcounter = antes; errosVistos.clear(); vistos.forEach(v=>errosVistos.add(v)); }
+});
+teste('Salas de Treinar: uma mão por vez, o teclado cresce quando fica sozinho e o Começar é o único verde', async () => {
+  const verdes = v=>$$(`#v-${v} .btn-grande`).filter(b=>b.offsetParent!==null).length;
+  const muda = v=>{ fEscolher('fHand', v); $(`#chFind [name="fHand"][value="${v}"]`).dispatchEvent(new Event('change', {bubbles:true})); };
+  go('desafios'); $('[data-ch="find"]').click(); const antes = fOpcao('fHand');
+  muda('both'); await esperar(); ok($('#fkLeft').offsetParent && $('#fkRight').offsetParent, 'As duas: os dois teclados'); const lado = $('#fkRight').offsetWidth;
+  muda('right'); await esperar(); ok(!$('#fkLeft').offsetParent && $('#fkRight').offsetParent, 'Direita: só a direita');
+  if(innerWidth >= 1000) ok($('#fkRight').offsetWidth >= lado, `sozinha, a mão não encolhe (${lado} e ${$('#fkRight').offsetWidth})`);
+  ok($$('#fkRight .key').every(k=>k.textContent.trim()), 'os nomes das notas estão em todos os botões');
+  muda(antes);
+  for(const c of ['find', 'staff', 'pautabot', 'acordes']){ $(`[data-ch="${c}"]`).click(); igual(verdes('desafios'), 1, `Desafios, ${c}: um verde só`); }
+  $('[data-ch="find"]').click(); go('qualnota');
+  for(const m of ['som', 'nome']){ ouvidoModo(m); igual(verdes('qualnota'), 1, `Ouvido, ${m}: um verde só`); }
+  go('ritmo'); igual(verdes('ritmo'), 1); igual($$('#rSteps .step').length, 8);
+  $('#rPattern').value = 'marcato4'; renderSteps();
+  const h = c=>$('#rSteps ' + c).offsetHeight;
+  ok(h('.hit2') > h('.hit1') && h('.hit1') > h('.step:not(.hit1):not(.hit2)'), 'a prega mais alta é a mais forte');
+  igual($('#rNome').textContent, PATTERNS.marcato4.name); go('inicio');
 });
 teste('Celular: os botões de Nível do Ouvido cabem no cartão, sem cortar o "Difícil"', () => {
   go('qualnota'); const seg = $('#qnNivel').parentElement.querySelector('.menu-seg'), g = seg.parentElement, antes = g.style.width;

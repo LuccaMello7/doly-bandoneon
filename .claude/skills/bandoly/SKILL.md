@@ -124,6 +124,9 @@ Teclado novo no celular: `esticar` diz quanto as fileiras se afastam (`medidaTec
   guardados em `encontreAjustes`, e o interruptor `#fCirculo`. Durante o desafio, `fMenuJogo(true)` troca o menu por uma
   barra de resumo com "Parar": o botão é sempre "Começar desafio" (o `#fStart` saiu de `botoesDesafio`).
 
+### Salas de Treinar (css/salas.css)
+Desafios, Ouvido e Ritmo: `.sala` não tem caixa (`display:contents`); `.sala-cabe` em cima, o meio, `.sala-pe` embaixo. Regras no DESIGN.md, "Salas de Treinar".
+
 ### Qual é a nota? (qualnota.js, aba "Qual nota?" em Treinar)
 - Quiz de ouvido: toca a nota de um botão e mostra quatro nomes. O Dó central de referência nunca toca colado na
   pergunta (parecia que eram duas notas): com "Ouvir o Dó central antes de cada pergunta" ligado (padrão; guardado em

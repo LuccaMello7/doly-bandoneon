@@ -68,7 +68,7 @@ function abrirTeoria(i){ teoriaAtual = i; teoriaPedida = true; if(currentView===
 // botão que dá essa nota na direção indicada. Dez rodadas; depois de dois erros o botão certo brilha.
 const pq = {round:0, score:0, dir:'open', hand:'right', answer:null, target:null, errors:0, active:false, hist:[]};
 state.progress.pautabot = state.progress.pautabot ?? null;
-const pOpts = {getDir:()=>pq.dir, onPress:(b,m,dir,k)=>pautaPress(b,m,k), esticar:1.6};
+const pOpts = opcoesSala({getDir:()=>pq.dir, onPress:(b,m,dir,k)=>pautaPress(b,m,k)}, ()=>1, 304);
 const pkL = kb($('#pkLeft'),'left',pOpts), pkR = kb($('#pkRight'),'right',pOpts);
 const FAIXA_PAUTA = {right:[55,84], left:[38,64]}; // o que dá para ler sem muitas linhas suplementares
 function pautaFeed(msg, cls=''){ const f = $('#pFeed'); f.className = 'feedback '+cls; f.textContent = msg; }
@@ -114,5 +114,5 @@ function pararPauta(){
 }
 $('#pParar').onclick = pararPauta;
 segmentar($('#pHand'), {rotulo:rotuloExplicado, classe:'menu-seg-2l'}); segmentar($('#pDir'), {rotulo:rotuloFole}); segmentar($('#pNotas'), {rotulo:rotuloExplicado, classe:'menu-seg-2l'});
-menuEnxuto($('#pMenu'));
+menuEnxuto($('#pMenu')); $('#pHand').addEventListener('change', ()=>salaRefaz(pkL, pkR));
 desenhaPautaDesafio();

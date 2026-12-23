@@ -11,7 +11,7 @@ const fq={round:0,score:0,target:null,dir:'open',hand:'right',errors:0,dicas:0,a
 // nada mais para trocar aqui (fica a função, chamada em vários lugares)
 function botoesDesafio(){}
 // durante a rodada, sem nomes nos botões: senão o desafio é só achar a palavra escrita
-const fOpts=hand=>({ getDir:()=>fq.dir, showLabels:()=>fq.heat || (!fq.active && state.showLabels), sound:true, onPress:(b,m,dir,k)=>findPress(b,m,k), esticar:1.6 }); // no celular aparece uma mão por vez
+const fOpts=hand=>opcoesSala({ getDir:()=>fq.dir, showLabels:()=>fq.heat || (!fq.active && state.showLabels), sound:true, onPress:(b,m,dir,k)=>findPress(b,m,k) }, ()=>fOpcao('fHand')==='both' ? 2 : 1, 0, 484); // no celular aparece uma mão por vez
 // As escolhas do Encontre a nota são botões de rádio (controle segmentado): lê e muda pelo nome do grupo
 const fOpcao = nome => { const r = document.querySelector(`#chFind input[name="${nome}"]:checked`); return r ? r.value : ''; };
 function fEscolher(nome, valor){ const r = document.querySelector(`#chFind input[name="${nome}"][value="${valor}"]`); if(r) r.checked = true; }
@@ -204,7 +204,8 @@ $('#fParar').onclick = ()=>{ pararFind(); $('#fStart').focus({preventScroll:true
 // as escolhas ficam guardadas para a próxima vez
 $$('#chFind .fd-seg input').forEach(r=>r.addEventListener('change', ()=>{
   store.set('encontreAjustes', {fHand:fOpcao('fHand'), fDir:fOpcao('fDir'), fMode:fOpcao('fMode')});
-  if(r.name==='fDir' && fq.heat) paintHeat();
+  if(r.name==='fHand') salaRefaz(fkL, fkR);
+  if(fq.heat) paintHeat();
 }));
 { const aj = store.get('encontreAjustes', null); if(aj) for(const [nome, valor] of Object.entries(aj)) fEscolher(nome, valor); }
 menuEnxuto($('#fConfig'));
@@ -283,13 +284,13 @@ $('#sParar').onclick = pararStaff;
 segmentar($('#sClef'), {rotulo:rotuloExplicado, classe:'menu-seg-2l'}); menuEnxuto($('#sMenu'));
 $$('[data-ch]').forEach(b=>b.onclick=()=>{
   $$('[data-ch]').forEach(x=>x.classList.toggle('on',x===b));
-  $('#chFind').style.display=b.dataset.ch==='find'?'block':'none';
-  $('#chStaff').style.display=b.dataset.ch==='staff'?'block':'none';
-  $('#chAcordes').style.display=b.dataset.ch==='acordes'?'block':'none';
-  $('#chPauta').style.display=b.dataset.ch==='pautabot'?'block':'none';
+  for(const [id, ch] of [['#chFind', 'find'], ['#chStaff', 'staff'], ['#chAcordes', 'acordes'], ['#chPauta', 'pautabot']]) $(id).hidden = b.dataset.ch!==ch;
   pararOutrosDesafios(b.dataset.ch);
-  construirPendentes();
+  construirPendentes(); if(b.dataset.ch==='acordes') chMostraExemplo();
 });
 renderStaffAnswers(); drawStaff('treble',null);
 // Treinar → Desafios → Acordes: o treino de acordes mora em Tocar → Acordes; este botão leva até lá e já começa
+// Enquanto isso, a sala mostra um: Lá menor na mão direita, abrindo
+const kbExemplo = kb($('#chExemploKb'), 'right', opcoesSala({getDir:()=>'open'}));
+function chMostraExemplo(){ kbExemplo.clearMarks(); const v = chordVoicings('right', 'open', 9, 'menor')[0]; if(v) v.btns.forEach(b=>kbExemplo.mark(b.id, 'chord', 0)); $('#chExemplo').textContent = `${noteName(69).replace(/\d+$/, '')}m`; }
 $('#chIrTreino').onclick = ()=>{ go('acordes'); $('#chTrain').click(); };

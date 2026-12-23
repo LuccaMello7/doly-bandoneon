@@ -1,0 +1,140 @@
+/* ================== Salas de Treinar ==================
+   Desafios, Ouvido e Ritmo no mesmo desenho: em cima, o que fazer (e, jogando, a pergunta) com as opções de treino ao lado;
+   no meio, o que se toca ou se olha, no maior tamanho que cabe; embaixo, uma faixa com o Começar e as escolhas.
+   .sala e .sala-raiz não têm caixa: as três partes são filhas da grade da tela. Até 599px a ordem é a do celular. */
+:is(#v-desafios,#v-qualnota,#v-ritmo).active{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr);gap:16px 24px;align-items:center}
+:is(#v-desafios,#v-qualnota,#v-ritmo)::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(52% 46% at 50% 46%,rgba(107,60,200,.32),transparent 74%)}
+:is(#v-desafios,#v-qualnota,#v-ritmo)>.pg-topo{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.sala,.sala-raiz{display:contents}
+:is(#v-desafios,#v-qualnota)>.segmento{margin:0;justify-self:start}
+.sala-fala h2{margin:0;font-weight:650;font-size:36px;line-height:1.08;letter-spacing:-.03em;color:var(--osso)}
+.sala-fala p{margin:8px 0 0;max-width:62ch;text-wrap:pretty}
+.sala-fala .feedback{margin:8px 0 0;min-height:0;font-size:20px;text-align:left}
+.sala-fala .feedback:empty,.sala-fala:has(.feedback:not(:empty)) p{display:none}
+.sala-nota{margin:0;font-size:13px}
+.instrument{min-width:0}
+:is(#chFind,#chPauta,#chEar,#chAcordes) .instrument{padding:0}
+:is(#chFind,#chPauta,#chEar,#chAcordes) .kbd{background:none;box-shadow:none;overflow:visible}
+/* uma mão por vez: a outra só aparece em "As duas"; sozinha, ela dispensa o rótulo e o selo do fole, que já estão na pergunta */
+:is(#chPauta,#chEar) .side .label,#chFind:not(:has([name="fHand"][value="both"]:checked)) :is(.label,.fd-lado-dir){display:none}
+#chFind:has([name="fHand"][value="right"]:checked) .side:first-child,#chFind:has([name="fHand"][value="left"]:checked) .side:last-child,
+#chPauta:has([data-v="right"].on) .side:first-child,#chPauta:has([data-v="left"].on) .side:last-child,
+#chEar:has([data-v="right"].on) .side:first-child,#chEar:has([data-v="left"].on) .side:last-child{display:none}
+
+/* Encontre a nota: jogando, a pergunta toma o lugar do título */
+.fd-palco{scroll-margin-top:88px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 32px}
+.fd-palco.parado,#chFind:not(:has(.fd-palco.parado)) .sala-fala{display:none}
+.fd-alvo{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;padding:0;border:0;border-radius:12px;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.fd-alvo:disabled{cursor:default}
+.fd-alvo:focus-visible{outline:2px solid var(--lavanda);outline-offset:4px}
+.fd-alvo-rot{flex-basis:100%;font-size:17px;font-weight:500;color:var(--cinza-2)}
+.fd-alvo .target{font-size:64px;line-height:1;font-weight:650;letter-spacing:-.03em;color:var(--osso)}
+.fd-placar .feedback{margin:8px 0 0;min-height:1.5em;text-align:right}
+.fd-treinar{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px}.fd-treinar p{margin:0;font-size:13px}.fd-treinar .qn-chips{margin:0}
+#fHeatInfo{margin:0;font-size:15px}
+#chFind .sala-acoes,#chFind .fd-dica-info{display:none}
+#chFind.jogando .sala-acoes{display:flex}
+#chFind.jogando .ponte{display:none}
+
+/* a pauta ou a onda de um lado, o teclado do outro */
+.sala-par{display:grid;gap:16px 24px;align-items:center;justify-items:center;min-width:0}
+.sala-par .pauta-desafio,.sala-par .ouvido{margin:0;width:100%;display:flex;flex-direction:column;align-items:center;gap:16px}
+.sala-meio{min-width:0;display:grid;justify-items:center;gap:16px}
+#chStaff .staff{width:100%;display:grid;justify-items:center}
+#staffSvg{width:min(100%,(100svh - 480px)*2.13);min-width:min(100%,300px);height:auto}
+.answers{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;width:min(100%,680px)}
+.answers button{min-width:0;margin:0;padding:12px 4px;font-size:17px}
+
+/* Qual é a nota? */
+.qn-onda .qn-onda-rot{left:12px;top:8px;padding:4px 8px;border-radius:8px;background:rgba(20,15,26,.78)}
+.qn-palco{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+.qn-dica:not(:has(li)){display:none}
+.qn-dica h3{margin:0 0 8px;font-size:17px;font-weight:650}
+.qn-onda{height:clamp(170px,100svh - 620px,320px)}
+#ouvNome:has(#qnFim:not([hidden])) .sala-pe,#ouvNome:has(#qnResumo[hidden]) :is(.desafio-hud,.qn-acoes){display:none}
+@media (hover:none){.qn-notas .qn-teclas{display:none}}
+.qn-notas{display:grid;gap:4px}.qn-notas p{margin:0!important}
+
+/* Ritmo: as oito colcheias são pregas do fole; a mais alta é a mais forte */
+.rt-padroes{margin:0;min-width:0}.rt-padroes .menu-rot{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.rt-steps{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));width:100%;height:clamp(180px,100svh - 520px,360px);margin:0;gap:8px;align-items:end}
+.rt-steps .step{height:26%;align-items:flex-end;padding-bottom:12px;border-radius:12px;font-size:28px;font-weight:600;color:var(--cinza-2);transform-origin:bottom;transition:transform .16s var(--ease-saida),background-color .12s}
+.rt-steps .step:nth-child(even){font-size:20px}
+.rt-steps .step.hit1{height:62%;background:#5b4884;color:#fff}
+.rt-steps .step.hit2{height:100%;background:var(--lavanda);color:var(--ameixa)}
+.rt-steps .step.now{outline:0;background:var(--osso);color:var(--ameixa);transform:scaleY(1.04)}
+.rt-legenda{display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:center;font-size:13px;color:var(--cinza)}
+.rt-legenda i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:8px;vertical-align:-1px}
+.rt-legenda .forte{background:var(--lavanda)} .rt-legenda .fraco{background:#5b4884}
+.rt-bpm{display:flex;align-items:center;gap:12px;font-size:15px;font-weight:500;color:var(--osso)}
+.rt-bpm input{flex:1;min-width:120px}.rt-bpm b{min-width:2.4ch;font-size:28px;font-weight:600;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.pad{min-height:64px;height:auto;border-radius:12px;font-size:17px}
+.rt-junto-res{display:flex;flex-wrap:wrap;align-items:center;gap:0 16px}.rt-junto-res .feedback{margin:0;min-height:0}
+.rt-junto-res:not(:has(.feedback:not(:empty))){display:none}
+
+/* ---------- computador e tablet ---------- */
+@media (min-width:600px){
+  .sala-cabe{min-height:104px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 32px}
+  .sala-cabe>.fd-palco{flex:1;flex-wrap:nowrap}.fd-placar{flex:none;max-width:46%}
+  .sala-cabe .qn-hud{margin:0;gap:24px;flex-wrap:nowrap}
+  .sala-pe{position:relative;z-index:2;display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;padding-top:16px;border-top:1px solid var(--borda)}
+  /* as escolhas numa faixa só: o Começar primeiro, sem rótulo em cima nem caixa em volta da chave */
+  .sala-pe :is(.menu,.fd-config){flex:1;display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;margin:0;max-width:none}
+  .sala-pe :is(.menu-grupos,.fd-grupos,.fd-config-acoes){display:contents}
+  .sala-pe :is(.menu-rot,.fd-grupo legend){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .sala-pe :is(.menu-acoes,#fStart){order:-1;margin:0}
+  .sala-pe .menu-acoes{display:flex;align-items:center;gap:16px}
+  .sala-pe .fd-seg label{flex:1 1 auto} .sala-pe :is(.menu-grupo,.menu-seg,.fd-seg){flex:none;max-width:100%} .sala-pe .menu-seg>button{flex:1 1 auto;min-width:0}
+  .sala-pe .menu-seg:not(.menu-seg-2l)>button,.sala-pe .fd-seg span{white-space:nowrap}.sala-pe .menu-seg>button,.sala-pe .fd-seg span{padding-inline:12px}.sala-pe .menu-seg small{white-space:normal}
+  .sala-pe :is(.menu-switch,.fd-switch){padding:0;min-height:48px;gap:12px;background:none;box-shadow:none;width:auto;margin:0}
+  .sala-pe :is(.menu-switch-txt,.fd-switch-txt) small{display:none}
+  .sala-pe #qnRecorde{display:none}
+  .sala-acoes{display:flex;flex-wrap:wrap;gap:12px}.sala-acoes .btn{width:auto}
+  .sala-pe :is(.menu-resumo,.fd-resumo){flex:1;justify-content:flex-end;padding:0;margin:0;background:none;box-shadow:none}
+  #chFind.jogando .fd-dica-info{display:block}
+  .rt-bpm{flex:1 1 280px;max-width:380px}.rt-andamento .pad{flex:1 1 200px;width:auto}.rt-junto-res{flex-basis:100%}
+  /* jogando, os outros treinos dão lugar ao placar */
+  #v-desafios:has(:is(.menu-resumo,.fd-resumo):not([hidden]))>.segmento,#v-qualnota:has(.menu-resumo:not([hidden]))>.ouv-modos{display:none}
+}
+@media (min-width:1000px){
+  :is(#v-desafios,#v-qualnota,#v-ritmo).active{grid-template-columns:minmax(0,1fr) auto}
+  :is(#v-desafios,#v-qualnota,#v-ritmo) :is(.sala-par,.sala-meio,.instrument,.qn-palco,.qn-fim,.sala-pe,.sala-nota,#fHeatInfo){grid-column:1/-1}
+  :is(#v-desafios,#v-qualnota)>.segmento,.rt-padroes{grid-area:1/2;justify-self:end}
+  .sala-cabe{grid-column:1;grid-row:1}
+  :is(#v-desafios,#v-qualnota):has(:is(.menu-resumo,.fd-resumo):not([hidden])) .sala-cabe{grid-column:1/-1}
+  .sala-par{grid-template-columns:280px minmax(0,1fr)}.sala-par .instrument{grid-column:auto!important}
+  .qn-palco:has(.qn-dica li){grid-template-columns:minmax(0,1fr) 300px}
+}
+@media (min-width:1000px) and (max-width:1180px){
+  #v-ritmo.active{grid-template-columns:minmax(0,1fr)}.rt-padroes{grid-area:auto;justify-self:start}#v-ritmo .sala-cabe{grid-row:auto}
+}
+
+/* ---------- celular: a prática primeiro ---------- */
+@media (max-width:599px){
+  :is(#v-desafios,#v-qualnota,#v-ritmo).active{gap:12px}
+  .sala-pe{display:contents}
+  :is(#v-desafios,#v-qualnota)>.segmento{width:100%;order:0}.ouv-modos{display:grid;grid-template-columns:1fr 1fr}
+  .sala :is(.menu-resumo,.fd-resumo){order:1;margin:0}
+  .sala :is(.menu,.fd-config){order:2;margin:0}
+  .sala-cabe{order:3} .sala-par,.sala-meio,.sala>.instrument,.qn-palco,.qn-fim{order:4} .sala-acoes{order:5} .sala-nota,#fHeatInfo{order:6}
+  .sala-fala :is(h2,p){display:none}
+  #chAcordes .sala-fala p,#v-ritmo .sala-fala p{display:block;margin:0}
+  .sala-cabe:not(:has(.fd-palco:not(.parado),.feedback:not(:empty),.desafio-hud:not([hidden]))){display:none}
+  #chAcordes .sala-cabe,#v-ritmo .sala-cabe{display:block!important}#v-ritmo .sala-cabe{order:7}
+  .sala-cabe{display:grid;gap:8px}.sala-cabe .desafio-hud{order:-1;margin:0}
+  .sala-fala .feedback{text-align:center}
+  .fd-palco{display:grid;gap:8px}.fd-alvo{justify-content:center;gap:4px 12px}.fd-alvo-rot{flex-basis:auto}.fd-alvo .target{font-size:48px}
+  .fd-placar{display:contents}.fd-palco .qn-hud{order:-1;margin:0}.fd-placar .feedback{margin:0;text-align:center}.fd-treinar{justify-content:center}
+  .sala-acoes{display:grid;grid-template-columns:1fr 1fr;gap:8px}#chFind.jogando .sala-acoes{display:grid}
+  .sala-acoes .btn{width:100%;padding-inline:8px}.qn-acoes #qnProxima{grid-column:1/-1}.qn-acoes #qnDicaBtn{grid-column:1/-1}
+  #chAcordes .btn-grande{order:2;width:100%}
+  .answers{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .sala-par{gap:8px}.sala-par .pauta-desafio,.sala-par .ouvido{gap:8px}
+  .qn-onda{height:140px}
+  /* respondeu: a próxima nota vem logo depois das alternativas, e a explicação embaixo */
+  .qn-palco{display:contents}.qn-centro{order:4}.qn-dica{order:6}
+  #chFind.jogando .instrument{margin-top:12px}
+  .rt-steps{height:148px;gap:4px}.rt-conta{display:none}.rt-steps .step,.rt-steps .step:nth-child(even){font-size:17px;padding-bottom:8px}
+  .rt-andamento>*{order:5}.rt-andamento .btn-grande{width:100%}.rt-andamento .rt-junto-res{order:6;justify-content:center}.rt-explica{order:6}
+  .rt-andamento .menu-switch{order:6}.rt-andamento .pad{min-height:96px;font-size:20px}
+}
