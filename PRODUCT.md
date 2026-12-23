@@ -69,6 +69,7 @@ Quatro argumentos que o BanDoly sustenta e que devem aparecer sempre:
   - Repertório (Melodias): músicas em domínio público prontas, um importador só (MusicXML ou MIDI) e "Deixar mais fácil" (mão, tom, trecho e velocidade);
   - acordes: formas nas duas mãos, sequência de quatro acordes e treino de cinco;
   - Bandoneon real: afinador e calibragem.
+- **Mapas:** uma área própria, com três mapas numa sala só (notas, acordes, escalas), nas duas mãos, com um piano que mostra a mesma nota. Tudo toca; os acordes e as escalas repetem e vão de 0,5× a 2×, para a pessoa tocar junto. As páginas abertas de cada acorde e escala levam ao mapa certo.
 - **Treinar:**
   - desafios: encontre a nota e leitura na pauta;
   - ouvido: Qual é a nota? e Ache pelo som;

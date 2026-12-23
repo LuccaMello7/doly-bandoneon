@@ -75,14 +75,15 @@ Se preferir seguir sozinho, esta é uma boa ordem:
 
 ## O que tem em cada aba
 
-O menu tem o **Início** e quatro áreas, cada uma com as suas abas no topo da tela:
+O menu tem o **Início** e cinco áreas, cada uma com as suas abas no topo da tela:
 
 | Área | Abas |
 |---|---|
 | **Aprender** | Índice, Meu estudo, Academia, Lições, Teoria |
 | **Tocar** | Livre, Melodias, Acordes, Afinador |
-| **Treinar** | Desafios, Ritmo |
-| **Perfil** | Conquistas, Para professores, Ajustes |
+| **Mapas** | Uma sala só: Notas, Acordes e Escalas |
+| **Treinar** | RepeTCHÊ, Desafios, Ouvido, Ritmo |
+| **Professores** | Mandar tarefa, Relatórios, Turmas |
 
 | Aba | Para que serve |
 |---|---|
@@ -93,6 +94,7 @@ O menu tem o **Início** e quatro áreas, cada uma com as suas abas no topo da t
 | **Teoria** | 16 tópicos no mesmo formato, das notas e da pauta às cadências do tango. Cada um tem as ideias em cenas, um laboratório para mexer, um teste de cinco perguntas com o porquê de cada resposta e atalhos para praticar. Em 14 deles, um trecho do repertório mostra onde aquilo aparece. |
 | **Livre** | Os 71 botões nas posições reais, com som de bandoneon. O que você toca vira uma linha de estrelas e uma faixa que mostra quanto durou cada nota: dá para ouvir de novo em cinco velocidades e **Guardar** como música. Um fole simulado mostra quando ele chega ao fim, e a **válvula de ar** reposiciona o fole sem som. No celular dá para ver **uma mão por vez**, com botões maiores. |
 | **Afinador** | Para quem tem o instrumento: liga o microfone, mostra a nota ouvida (o sol fica na linha do horizonte quando ela está afinada) e acende no teclado os botões que dão essa nota. O botão **Calibrar o silêncio** mede o barulho do ambiente para o app ignorar o que for mais baixo. |
+| **Mapas** | Onde fica cada nota, cada acorde e cada escala, nas duas mãos. Toque uma tecla do piano e fios mostram todos os botões que dão aquela nota; escolha um tom na roda e o acorde ou a escala acende. Dá para ouvir e tocar junto, em cinco velocidades e repetindo. |
 | **Desafios** | *Encontre a nota*: o app pede uma nota e você acha o botão. O sorteio **inteligente** repete mais os botões que você erra, e o **mapa de erros** pinta o teclado do verde ao vermelho. Há também a *Leitura na pauta*, a **Pauta no bandoneon** (a nota aparece na pauta e você toca o botão: a ponte entre ler e tocar) e o **Treino de ouvido**: o app toca uma nota e você encontra o botão só pelo som; ao errar, ele diz se a nota é mais aguda ou mais grave e toca de novo. |
 | **Melodias** | Toque melodias e escalas em três modos: **Ouvir** (o app toca e mostra), **Espera** (avança quando você acerta) e **No tempo** (com metrônomo e pontuação). Funciona com uma ou duas mãos e mostra a **partitura com cursor** e a **direção sugerida do fole** em cada nota. Para quem ainda não lê partitura, a opção **Notas caindo** mostra as notas descendo até uma linha dourada no tempo da música, coloridas pelo fole. |
 | **Acordes** | Mostra onde ficam os botões de 72 acordes (maior, m, 7, m7, m6 e °7 em todas as tônicas), abrindo e fechando, nas duas mãos. Toca uma sequência de quatro acordes no tom escolhido e tem um treino de cinco acordes, em que cada nota certa acende uma estrela. |
@@ -233,6 +235,7 @@ js/                   um arquivo por parte do app, carregados em ordem pelo inde
   inicio.js           a paisagem do Início, o gaúcho e a página de quem volta
   entrada.js          o Início de quem chega: o filme, as gravações das telas e o nome
   tocar.js            o palco da área Tocar: o céu, a faixa das notas, gravação do Livre e velocidades
+  mapas.js            a sala dos mapas: notas, acordes e escalas, com velocidade e repetição
   fole.js             aba Livre: simulação do fole e válvula
   desafios.js         Encontre a nota (com revisão inteligente) e Leitura na pauta
   ritmo.js            padrões de tango e "toque junto"

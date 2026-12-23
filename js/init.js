@@ -17,9 +17,11 @@ function abrirPeloEndereco(){
   const tm = h.match(/^teoria-([a-z0-9]+)$/); // #teoria-8 ou #teoria-intervalos (a teoria carrega sob demanda)
   if(tm){ abrirTeoria(/^\d+$/.test(tm[1]) ? tm[1]-1 : tm[1]); return; }
   if(h.startsWith('ir-') && indItens[h.slice(3)]){ indAbrirEstudo(h.slice(3)); return; } // um estudo do índice (js/indice.js), vindo da página indice/
+  if(mpPeloEndereco(h)) return; // #mapa-notas, #mapa-acordes-9-menor… (js/mapas.js)
   if(m && LESSONS[m[1]-1]){ curLesson = m[1]-1; renderLesson(); go('licoes'); }
   else if(/^[a-z]+$/.test(h) && $('#v-'+h)) go(h);
 }
+observador.observe(document.body, {subtree:true, childList:true, characterData:true, attributes:true, attributeFilter:ATTRS}); // antes de abrir: o que o endereço desenha também passa pela tradução
 abrirPeloEndereco();
 // Aviso "não substitui um professor": inteiro na primeira visita; nas outras, uma linha só ("Ler o aviso" abre)
 { const visto = store.get('avisoProfVisto', false);
@@ -30,7 +32,6 @@ abrirPeloEndereco();
 $$('[data-ch]').forEach(b=>b.addEventListener('click', ()=>setTimeout(botoesDesafio)));
 // o som gravado (3,3 MB) é baixado no primeiro toque ou tecla (js/ajustes.js): quem só visita a página não baixa
 window.addEventListener('hashchange', abrirPeloEndereco);
-observador.observe(document.body, {subtree:true, childList:true, characterData:true, attributes:true, attributeFilter:ATTRS});
 
 // PWA: funciona offline e pode ser instalado (só quando servido por http/https, ex.: GitHub Pages)
 if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register(RAIZ+'sw.js');

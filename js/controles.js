@@ -189,6 +189,7 @@ function trocarFole(d){
   else if(currentView==='melodias' && mel.dir!==d && !$('#melAuto').checked) setMelDir(d);
   else if(currentView==='academia' && acad.dir!==d && !acadFoleAuto()) acadVirarFole(d);
   else if(currentView==='indice') indTrocarFole(d);
+  else if(currentView==='mapas' && mp.fole!==d) mpFole(d);
 }
 function renderMidi(){
   const ent = midiCtl.acesso ? [...midiCtl.acesso.inputs.values()].map(i=>i.name) : [];

@@ -85,7 +85,7 @@ body.ini-rolou:has(#v-inicio.active) header::before{background:rgba(29,20,34,.62
 .pp-dias{display:grid;gap:4px;margin-left:8px}.pp-dias small{font-size:15px}.pp-dias small:empty{display:none}
 .pp-dias .streak,.pp-dias .muted{color:var(--osso)}
 #v-inicio.volta .pp-caminho{min-height:92vh}
-.pp-portas{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:0;height:min(620px,78vh)}
+.pp-portas{position:relative;display:grid;grid-template-columns:repeat(5,1fr);gap:0;height:min(620px,78vh)}
 #v-inicio .pp-portas svg{stroke:none}
 .pp-portas a{position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;padding:24px max(24px,2vw) 28px;color:var(--osso);text-decoration:none}
 .pp-portas b{position:relative;font-size:clamp(24px,2.5vw,38px);line-height:1.1;letter-spacing:-.03em}.pp-portas span{position:relative;margin-top:4px;line-height:1.35}
@@ -95,6 +95,7 @@ body.ini-rolou:has(#v-inicio.active) header::before{background:rgba(29,20,34,.62
 .pp-p1{background:linear-gradient(#4a3357,#96586a)}
 .pp-p2{background:linear-gradient(#a4595a,#d98a55 50%,#7a3f45 73%)}
 .pp-p3{background:linear-gradient(#3c2745,#84424f 60%,#3a1f2c)}.pp-p3 img{object-fit:contain;object-position:50% 100%}
+.pp-p5{background:linear-gradient(#1d2748,#2f3566 55%,#2a1f3a)}#v-inicio .pp-p5>svg{top:10%;height:58%;overflow:visible}
 .pp-p4{background:#17101a}.pp-p4 img{object-fit:cover;object-position:50% 20%;-webkit-mask:linear-gradient(#000 70%,transparent);mask:linear-gradient(#000 70%,transparent)}
 
 /* o rodapé fecha a paisagem */
@@ -124,7 +125,7 @@ body.ini-rolou:has(#v-inicio.active) header::before{background:rgba(29,20,34,.62
   .pp-varal{top:52px}.pp-hoje{padding-top:148px}
   .pp-hoje .sess-partes{position:relative;z-index:1;max-width:none;margin-top:16px;padding:16px;border-radius:20px;background:rgba(29,20,34,.6)}
   .pp-hoje .sess-txt b{font-size:18px}
-  .pp-portas{grid-template-columns:1fr 1fr;height:auto}.pp-portas a{height:270px;padding:16px}.pp-portas span{font-size:15px}
+  .pp-portas{grid-template-columns:1fr 1fr;height:auto}.pp-portas a{height:270px;padding:16px}.pp-portas .pp-p5{grid-column:1/-1;height:250px}.pp-portas span{font-size:15px}
   .pp-portas a>:is(svg,img){height:64%}.pp-p2{background:linear-gradient(#a4595a,#d98a55 44%,#7a3f45 63%)}
   .pp-base{padding:40px 16px 112px}
 }

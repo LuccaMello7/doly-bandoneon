@@ -57,6 +57,7 @@
 <link rel="preload" href="fontes/onest-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/app.css">
 <link rel="stylesheet" href="css/tocar.css">
+<link rel="stylesheet" href="css/mapas.css">
 <link rel="stylesheet" href="css/eco.css">
 <link rel="stylesheet" href="css/inicio.css">
 <link rel="stylesheet" href="css/entrada.css">
@@ -71,6 +72,7 @@
   <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19V5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0-2 2"/><path d="M8 7h8"/></symbol>
   <symbol id="i-cap" viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/></symbol>
   <symbol id="i-keys" viewBox="0 0 24 24"><circle cx="6" cy="8" r="2"/><circle cx="12" cy="8" r="2"/><circle cx="18" cy="8" r="2"/><circle cx="9" cy="15" r="2"/><circle cx="15" cy="15" r="2"/></symbol>
+  <symbol id="i-mapa" viewBox="0 0 24 24"><path d="M9 4L3 6.5v13L9 17l6 3 6-2.5v-13L15 7z"/><path d="M9 4v13M15 7v13"/></symbol>
   <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
   <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></symbol>
   <symbol id="i-chord" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 4v10M13 4v10M18 4v10"/></symbol>
@@ -115,6 +117,7 @@
     <button type="button" data-area="inicio" class="active"><svg aria-hidden="true"><use href="#i-home"/></svg>Início</button>
     <button type="button" data-area="aprender"><svg aria-hidden="true"><use href="#i-cap"/></svg>Aprender</button>
     <button type="button" data-area="tocar"><svg aria-hidden="true"><use href="#i-keys"/></svg>Tocar</button>
+    <button type="button" data-area="mapas"><svg aria-hidden="true"><use href="#i-mapa"/></svg>Mapas</button>
     <button type="button" data-area="treinar"><svg aria-hidden="true"><use href="#i-target"/></svg>Treinar</button>
     <button type="button" data-area="professores"><svg aria-hidden="true"><use href="#i-quadro"/></svg>Professores</button>
     <span class="nav-ind" id="navInd" aria-hidden="true"></span>
@@ -213,6 +216,7 @@
         <button type="button" class="ent-aba" data-tela="aula"><b>Aulas curtas</b><span><i>Uma ideia por tela, com perguntas no fim. São 11 lições, do primeiro botão à partitura de tango.</i></span></button>
         <button type="button" class="ent-aba" data-tela="academia"><b>Academia</b><span><i>O botão certo acende e, a cada acerto, acende menos. Frase por frase, até você tocar no escuro.</i></span></button>
         <button type="button" class="ent-aba" data-tela="melodia"><b>Melodias</b><span><i>La Cumparsita, El Choclo e outras em domínio público. A colina sobe com a nota, e a cor diz para onde vai o fole.</i></span></button>
+        <button type="button" class="ent-aba" data-tela="mapas"><b>Mapas</b><span><i>Onde fica cada nota, acorde e escala, nas duas mãos. Ouça e toque junto, mais devagar ou mais rápido.</i></span></button>
         <button type="button" class="ent-aba" data-tela="eco"><b translate="no">RepeTCHÊ</b><span><i>O gaúcho toca, você repete. A cada rodada entra mais uma nota.</i></span></button>
         <button type="button" class="ent-aba" data-tela="prof"><b>Para professores</b><span><i>Mande um exercício por link e receba de volta a nota, o ritmo e o fole de cada aluno.</i></span></button>
       </div>
@@ -273,6 +277,7 @@
     <nav class="pp-portas" data-cena="portas" aria-label="As áreas do BanDoly">
       <a href="indice/" data-local data-go="indice" class="pp-p1"><svg viewBox="0 0 200 200" aria-hidden="true"><path d="M-20 60Q100 110 220 50" fill="none" stroke="#1d1218" stroke-width="3"/><g class="pp-acesas"><ellipse cx="50" cy="104" rx="12" ry="15"/><ellipse cx="100" cy="112" rx="12" ry="15"/></g><ellipse cx="150" cy="102" rx="12" ry="15" fill="#5a3b52"/></svg><b>Aprender</b><span>Índice, lições, teoria e Academia</span></a>
       <a href="#teclado" data-go="teclado" class="pp-p2"><svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M0 200V130Q40 90 80 120T150 80T200 110V200Z" fill="#7a3f45"/><g><circle cx="28" cy="106" r="9" fill="#58a6ff"/><circle cx="82" cy="110" r="9" fill="#58a6ff"/><circle cx="146" cy="72" r="9" fill="#ff9a4d"/></g></svg><b>Tocar</b><span>Livre, melodias, acordes e afinador</span></a>
+      <a href="#mapas" data-go="mapas" class="pp-p5"><svg viewBox="0 0 200 160" aria-hidden="true"><g fill="#cfc4d8" opacity=".34"><circle cx="-10" cy="58" r="13"/><circle cx="-52" cy="66" r="13"/><circle cx="-20" cy="102" r="13"/><circle cx="-62" cy="112" r="13"/><circle cx="-96" cy="84" r="13"/><circle cx="210" cy="60" r="13"/><circle cx="222" cy="104" r="13"/><circle cx="252" cy="78" r="13"/><circle cx="264" cy="122" r="13"/><circle cx="296" cy="98" r="13"/><circle cx="192" cy="134" r="13"/><circle cx="30" cy="44" r="13"/><circle cx="68" cy="34" r="13"/><circle cx="108" cy="30" r="13"/><circle cx="170" cy="44" r="13"/><circle cx="22" cy="86" r="13"/><circle cx="102" cy="74" r="13"/><circle cx="142" cy="78" r="13"/><circle cx="180" cy="90" r="13"/><circle cx="34" cy="128" r="13"/><circle cx="72" cy="118" r="13"/><circle cx="152" cy="122" r="13"/></g><path d="M62 78L144 36L112 118Z" fill="rgba(79,156,240,.16)" stroke="#6fb1f7" stroke-width="4" stroke-linejoin="round"/><g fill="#6fb1f7"><circle cx="62" cy="78" r="14"/><circle cx="144" cy="36" r="14"/><circle cx="112" cy="118" r="14"/></g></svg><b>Mapas</b><span>Onde fica cada nota, acorde e escala</span></a>
       <a href="#eco" data-go="eco" class="pp-p3"><img src="imagens/repetche/gaucho.webp" alt="" width="680" height="780" loading="lazy"><b>Treinar</b><span>RepeTCHÊ, desafios, ouvido e ritmo</span></a>
       <a href="doly-costa/" data-local class="pp-p4 doly-link"><img src="imagens/doly/juventude.jpg" alt="Doly Costa jovem tocando bandoneon diante de um microfone" width="670" height="1057" loading="lazy"><b translate="no">Doly Costa</b><span>97 anos, e ainda toca</span></a>
     </nav>
@@ -288,7 +293,7 @@
   <footer class="ini-rodape">
     <div class="ini-pe">
       <div class="ini-pe-marca"><span class="ini-pe-logo"><img src="icones/logo-cabecalho.png" alt="" width="30" height="30"><b translate="no">BanDoly</b></span><p>Aprenda bandoneon no navegador. Em homenagem a Doly Costa, de Caçapava do Sul.</p></div>
-      <div><p class="ini-pe-tit">Aprender</p><ul><li><a href="indice/" data-local data-go="indice">Índice de estudos</a></li><li><a href="#" data-go="estudo">Meu estudo</a></li><li><a href="#" data-go="academia">Academia</a></li><li><a href="#" data-go="licoes">Lições</a></li><li><a href="#" data-go="teoria">Teoria</a></li><li><a href="notas-do-bandoneon/" data-local>Mapa de notas</a></li><li><a href="acordes/" data-local>Mapa de acordes</a></li><li><a href="escalas/" data-local>Mapa de escalas</a></li></ul></div>
+      <div><p class="ini-pe-tit">Aprender</p><ul><li><a href="indice/" data-local data-go="indice">Índice de estudos</a></li><li><a href="#" data-go="estudo">Meu estudo</a></li><li><a href="#" data-go="academia">Academia</a></li><li><a href="#" data-go="licoes">Lições</a></li><li><a href="#" data-go="teoria">Teoria</a></li><li><a href="notas-do-bandoneon/" data-local data-mapa-ir="notas">Mapa de notas</a></li><li><a href="acordes/" data-local data-mapa-ir="acordes">Mapa de acordes</a></li><li><a href="escalas/" data-local data-mapa-ir="escalas">Mapa de escalas</a></li></ul></div>
       <div><p class="ini-pe-tit">Tocar e treinar</p><ul><li><a href="#" data-go="teclado">Teclado</a></li><li><a href="#" data-go="melodias">Melodias</a></li><li><a href="#" data-go="eco" translate="no">RepeTCHÊ</a></li><li><a href="#" data-go="microfone">Afinador</a></li></ul></div>
       <div><p class="ini-pe-tit">Sobre</p><ul><li><a href="doly-costa/" data-local>Doly Costa</a></li><li><a href="perguntas-frequentes/" data-local>Perguntas frequentes</a></li><li><a href="professores/" data-local>Para professores</a></li><li><a href="privacidade/" data-local>Privacidade</a></li><li><a href="termos/" data-local>Termos de Uso</a></li><li><button type="button" class="ini-lnk" data-sugestao>Sugestões</button></li></ul></div>
     </div>
@@ -456,6 +461,32 @@
 </section>
 
 <dialog class="tc-pagina" id="tcPagina" aria-labelledby="tcPaginaT"><header><h2 id="tcPaginaT">Suipacha, como saiu em 1921</h2><button type="button" class="tc-red" id="tcPaginaX" aria-label="Fechar"><svg aria-hidden="true"><use href="#i-x"/></svg></button></header><img src="imagens/partituras/suipacha.webp" width="1200" height="1267" loading="lazy" alt="Página impressa de Suipacha, tango de Eduardo Arolas, na revista O Malho"></dialog>
+
+<!-- ================= MAPAS ================= -->
+<!-- a sala dos mapas: notas, acordes e escalas nos mesmos dois teclados (js/mapas.js, css/mapas.css) -->
+<section id="v-mapas" aria-label="Mapas">
+  <div class="mp" id="mpSala" data-mapa="notas" data-fole="both" data-mao="right">
+    <svg class="mp-fios" id="mpFios" aria-hidden="true"></svg>
+    <div class="mp-barra">
+      <div class="tc-seg" id="mpModos" role="group" aria-label="Mapa"><button type="button" data-mapa="notas" aria-pressed="true">Notas</button><button type="button" data-mapa="acordes" aria-pressed="false">Acordes</button><button type="button" data-mapa="escalas" aria-pressed="false">Escalas</button></div>
+      <div class="tc-seg mp-fole" id="mpFole" role="group" aria-label="Direção do fole"><button type="button" data-f="open" aria-pressed="false">Abrindo</button><button type="button" data-f="close" aria-pressed="false">Fechando</button><button type="button" data-f="both" aria-pressed="true">Os dois</button></div>
+    </div>
+    <div class="mp-mao" id="mpMaoE"><div class="mp-inst"><div id="mpKE"></div><svg class="mp-forma" id="mpFormaE" aria-hidden="true"></svg></div><div class="mp-pe"><b>Mão esquerda</b><span class="mp-pos" id="mpPosE"></span></div></div>
+    <div class="mp-meio">
+      <div class="mp-quem"><h2 id="mpTit" translate="no">Dó4</h2><p id="mpSub" aria-live="polite"></p></div>
+      <ul class="mp-onde" id="mpOnde"></ul>
+      <div class="mp-roda" id="mpRodaCx"><svg id="mpRoda" viewBox="0 0 480 480" role="group" aria-label="Roda dos tons" translate="no"></svg><label class="ac-chave" id="mpHarmL" hidden><input type="checkbox" id="mpHarm"><i aria-hidden="true"></i>Menor harmônica</label></div>
+      <div class="mp-ctl" id="mpCtl">
+        <button type="button" class="btn mp-ouvir" id="mpOuvir" translate="no"></button>
+        <label class="ac-chave"><input type="checkbox" id="mpRepete"><i aria-hidden="true"></i>Repetir</label>
+        <div class="tc-seg mp-vels" id="mpVels" role="group" aria-label="Velocidade" translate="no"></div>
+      </div>
+    </div>
+    <div class="mp-mao" id="mpMaoD"><div class="mp-inst"><div id="mpKD"></div><svg class="mp-forma" id="mpFormaD" aria-hidden="true"></svg></div><div class="mp-pe"><b>Mão direita</b><span class="mp-pos" id="mpPosD"></span></div></div>
+    <div class="tc-seg mp-troca" id="mpTroca" role="group" aria-label="Mão na tela"><button type="button" data-m="left" aria-pressed="false">Esquerda</button><button type="button" data-m="right" aria-pressed="true">Direita</button></div>
+    <div class="mp-rolo" id="mpRolo"><div class="mp-piano" id="mpPiano" role="group" aria-label="As mesmas notas num piano" translate="no"></div></div>
+  </div>
+</section>
 
 <!-- DESAFIOS -->
 <section id="v-desafios">
@@ -1516,6 +1547,7 @@
 <script src="js/turmas.js" type="text/depois"></script>
 <script src="js/repertorio.js" type="text/depois"></script>
 <script src="js/tocar.js" type="text/depois"></script>
+<script src="js/mapas.js" type="text/depois"></script>
 <script src="js/init.js" type="text/depois"></script>
 </body>
 </html>

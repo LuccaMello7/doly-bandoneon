@@ -299,7 +299,10 @@ async function percorrerApp(){
     indEscolher(IND_MUSICAS[2]); await esperar();
     for(const s of ['tango', 'zzzz', '']){ $('#indBusca').value = s; $('#indBusca').dispatchEvent(new Event('input')); await esperar(); }
     indEscolher(null); $('#indSom').click(); await esperar(); $('#indSom').click(); }
-  for(const v of ['inicio','estudo','teoria','teclado','desafios','melodias','acordes','qualnota','eco','ritmo','ajustes','academia','microfone','perfil','professor','conta','relatorios','turmas']){ go(v); await esperar(); }
+  for(const v of ['inicio','estudo','teoria','teclado','desafios','melodias','acordes','qualnota','eco','ritmo','ajustes','academia','microfone','perfil','professor','conta','relatorios','turmas','mapas']){ go(v); await esperar(); }
+  // Mapas: a nota, o botão, a nota que falta numa direção, o acorde e a escala
+  { const e = {...mp, pos:{...mp.pos}, casa:null}; go('mapas'); mpMapa('notas'); for(const f of ['open', 'close', 'both']){ mpFole(f); for(const m of [36, 60, 95]) mpNota(m); await esperar(); } mpBotao(state.layout.left[3], 'left'); await esperar();
+    mpMapa('acordes', 0, 'dom7'); await esperar(); mpMapa('escalas', 9, 'harmonica'); await esperar(); mpPara(); tcCala(); Object.assign(mp, {modo:e.modo, fole:e.fole, nota:e.nota, bot:e.bot, pc:e.pc, tipo:e.tipo, harm:e.harm, pos:e.pos, mao:e.mao}); }
   // Professores: um plano montado, um relatório de exemplo e uma turma com alunos passam pela tradução
   { go('professor'); $('#prAdd').click(); await esperar(); prPlano = []; renderPlano();
     go('relatorios'); $('#relVerExemplo').click(); await esperar(); relExemplo = false;
@@ -612,6 +615,54 @@ teste('navegação por áreas: cada área mostra só as suas abas e volta à úl
   go('teoria'); ok($('#subnav [data-v="teoria"]').classList.contains('active'), 'Teoria acende a própria aba'); go('licoes'); go('acordes');
   $('#nav [data-area="aprender"]').click(); igual(currentView, 'licoes');
   go('inicio'); ok($('#subnav').hidden, 'o Início não tem abas');
+});
+/* ---------- Mapas ---------- */
+const mpEstado = ()=>{ const e = {modo:mp.modo, fole:mp.fole, nota:mp.nota, bot:mp.bot, pc:mp.pc, tipo:mp.tipo, harm:mp.harm, pos:{...mp.pos}, mao:mp.mao, repete:mp.repete}, v = tcVels.mapas; return ()=>{ mpPara(); tcCala(); Object.assign(mp, e); tcVels.mapas = v; go('teclado'); }; };
+const mpAcesos = (h, d)=>state.layout[h].filter(b=>{ const e = mpTecla(h, b); return e && e.classList.contains('mp-'+d); });
+teste('Mapas: área própria no menu, sem abas, com endereços para cada mapa', () => {
+  const volta = mpEstado(); $('#nav [data-area="mapas"]').click(); igual(currentView, 'mapas'); ok($('#subnav').hidden, 'uma sala só');
+  igual($$('#nav [data-area]').map(b=>b.dataset.area), ['inicio','aprender','tocar','mapas','treinar','professores']);
+  go('inicio'); ok(mpPeloEndereco('mapa-acordes-7-dom7')); igual([currentView, mp.modo, mp.pc, mp.tipo], ['mapas', 'acordes', 7, 'dom7']); igual($('#mpTit').textContent, chordName(7, 'dom7'));
+  ok(mpPeloEndereco('mapa-escalas-9-harmonica')); igual([mp.modo, mpEsc()], ['escalas', 'harmonica']);
+  ok(mpPeloEndereco('mapa-notas') && !mpPeloEndereco('mapa-xis') && !mpPeloEndereco('mapas')); igual(mp.modo, 'notas');
+  mpPeloEndereco('mapa-acordes-99-dom7'); ok(mp.pc<12, 'endereço estragado não quebra'); volta();
+});
+teste('Mapas: a nota acende todos os botões que a dão, e o botão mostra as suas duas notas', () => {
+  const volta = mpEstado(); go('mapas'); mpMapa('notas'); mpFole('both');
+  for(const m of [38, 60, 67, 85]){ mp.mao = 'right'; mpNota(m); // no celular só a mão da tela está desenhada: conta as desenhadas
+    for(const h of ['left','right']) if(!mp.k[h].pendente) for(const d of ['open','close']) igual(mpAcesos(h, d).map(b=>b.id), state.layout[h].filter(b=>b[d]===m).map(b=>b.id), `${noteName(m)} ${h} ${d}`);
+    igual($$('#mpOnde li').length, ['left','right'].reduce((s, h)=>s + state.layout[h].reduce((q, b)=>q + (b.open===m) + (b.close===m), 0), 0), 'a lista diz todos os lugares'); }
+  mpFole('open'); $$('#mpKD .key,#mpKE .key').forEach(k=>ok(/^[^\d]+\d$/.test(k.textContent.trim()), 'todo botão com nome e oitava: '+k.textContent));
+  mpFole('both'); const b = state.layout.right[5]; mpBotao(b, 'right'); ok($('#mpTit').textContent.includes(noteName(b.open)) && $('#mpTit').textContent.includes(noteName(b.close)));
+  ok(mp.piano[b.open].classList.contains('mp-open') && mp.piano[b.close].classList.contains('mp-close'), 'o piano mostra as duas'); volta();
+});
+teste('Mapas: o acorde acende só notas dele, a volta leva ao IV e ao V7, e a posição troca a forma', () => {
+  const volta = mpEstado(); go('mapas'); mpFole('open');
+  for(const [pc, tipo] of [[0,'maior'],[9,'menor'],[3,'dom7'],[8,'maior']]){ mpMapa('acordes', pc, tipo); mp.fole = 'open'; mpPinta(); const pcs = CHORD_TYPES[tipo].iv.map(i=>(pc+i) % 12);
+    for(const h of ['left','right']) if(!mp.k[h].pendente){ const A = mpAcesos(h, 'open'); ok(A.length>=3 && A.every(b=>pcs.includes(b.open % 12)), chordName(pc, tipo)); igual(A.map(b=>b.id).sort(), chordVoicings(h, 'open', pc, tipo)[0].btns.map(b=>b.id).sort()); } }
+  ok($$('#mpKD .key').some(k=>k.textContent.startsWith(rootName(3))), 'grafia do acorde: Mi♭, e não Ré♯');
+  igual(mpVolta({pc:9, tipo:'menor'}), [[9,'menor'],[2,'menor'],[4,'dom7']]); igual(mpVolta({pc:7, tipo:'dom7'}), [[7,'maior'],[0,'maior'],[2,'dom7']]);
+  mpMapa('acordes', 9, 'menor'); igual($$('#mpRoda .mp-fat.par').length, 2, 'dois acordes ligados ao escolhido'); igual($$('#mpRoda .mp-fat').length, 36);
+  const antes = mpForma('right', 'open').v.btns.map(b=>b.id).join(); $('#mpPosD [data-p="1"]').click(); ok(mpForma('right', 'open').v.btns.map(b=>b.id).join()!==antes, 'outra posição'); volta();
+});
+teste('Mapas: a escala é a mesma das páginas abertas e a harmônica sobe o 7º grau', () => {
+  const volta = mpEstado(); go('mapas'); mpMapa('escalas', 9, 'menor'); mpFole('open'); ok(!$('#mpHarmL').hidden, 'nos menores há a harmônica');
+  const nat = mpCaminho('right', 'open').map(n=>n.midi); $('#mpHarm').click(); const har = mpCaminho('right', 'open').map(n=>n.midi); igual(har.map((m, i)=>m - nat[i]), [0,0,0,0,0,0,1,0]);
+  mpMapa('escalas', 5, 'maior'); ok($('#mpHarmL').hidden, 'no maior não');
+  for(let pc=0; pc<12; pc++) for(const h of ['left','right']) for(const d of ['open','close']){ mp.pc = pc; const L = mpCaminho(h, d); igual(L.length, 8); ok(L.every(n=>n.btn[n.dir]===n.midi && (n.dir===d || !state.layout[h].some(b=>b[d]===n.midi))), 'o fole só vira onde a nota não existe'); }
+  volta();
+});
+teste('Mapas: Ouvir toca na velocidade escolhida, repete e para', async () => {
+  const volta = mpEstado(), orig = tcSoa, sons = []; await carregarSons(); go('mapas'); mpMapa('escalas', 0, 'maior'); mpFole('open'); mp.repete = false;
+  igual($$('#mpVels button').map(b=>+b.dataset.v), [.5, .75, 1, 1.5, 2]); $('#mpVels [data-v="2"]').click(); igual(mpVel(), 2); igual(store.get('tcVels', {}).mapas, 2, 'guarda a velocidade');
+  tcSoa = (m, s)=>{ sons.push([performance.now(), m, s]); };
+  try{
+    $('#mpOuvir').click(); await new Promise(r=>setTimeout(r, 900)); ok($('#mpOuvir').classList.contains('rodando') && sons.length>=3, 'toca'); ok($('#mpSala .key.mp-agora'), 'mostra a nota da vez');
+    const passo = (sons[2][0] - sons[0][0])/2; ok(passo>200 && passo<320, 'a 2× cada nota dura 250 ms: '+passo); ok(Math.abs(sons[0][2] - .235)<.01, 'e o som encurta junto');
+    $('#mpOuvir').click(); const n = sons.length; await new Promise(r=>setTimeout(r, 400)); igual(sons.length, n, 'parou'); ok(!$('#mpSala .mp-agora') && !mp.toca);
+    mpMapa('acordes', 9, 'menor'); igual(mpPassos.length, 0); mp.casa = {pc:9, tipo:'menor'}; igual(mpPassos().ida.length, 3); mp.casa = null;
+    $('#mpOuvir').click(); await new Promise(r=>setTimeout(r, 900)); igual([mp.pc, mp.tipo], [2, 'menor'], 'a volta foi ao segundo acorde'); go('teclado'); ok(!mp.toca && mp.pc===9, 'sair da sala para e volta ao acorde escolhido');
+  } finally { tcSoa = orig; volta(); store.set('tcVels', tcVels); }
 });
 teste('caminho de estudo segue as respostas das perguntas iniciais', () => {
   const antes = store.get('perfilAluno', null);
@@ -1616,7 +1667,7 @@ teste('Início de quem volta: a semana em lâmpadas, a parada, as portas e um bo
   ok($('#v-inicio').classList.contains('volta') && !$('.ent').offsetParent && $('.pp-hoje').offsetParent, 'praticou: some a apresentação');
   igual($$('#iniSemana i').length, 7); ok($('#iniSemana i:last-child').classList.contains('on') && $$('#iniSemana i.on').length===2, 'uma lâmpada acesa por dia praticado');
   igual(recordeDias(), 3, 'a maior sequência de dias seguidos'); ok(/3/.test($('#iniRecorde').textContent), 'o recorde aparece quando há um a alcançar');
-  igual($$('.pp-portas a').length, 4, 'quatro portas'); ok($$('.pp-portas a').every(a=>a.getAttribute('href').length>1), 'todas são links de verdade');
+  igual($$('.pp-portas a').length, 5, 'cinco portas'); igual($('.pp-portas .pp-p5').dataset.go, 'mapas', 'uma é a dos mapas'); ok($$('.pp-portas a').every(a=>a.getAttribute('href').length>1), 'todas são links de verdade');
   ok(/\d/.test($('#iniCamTit').textContent) || /acesas/.test($('#iniCamTit').textContent), 'diz em que parada a pessoa está');
   iniNome = 'Ana'; iniSaudar(); ok($('#iniOla').textContent.includes('Ana'), 'chama pelo primeiro nome de quem entrou'); iniNome = ''; iniSaudar(); ok(!$('#iniOla').textContent.includes('Ana'));
   // o navegador dos testes desenha a tela uma vez só, e o IntersectionObserver não avisa: a conta que ele chama é conferida direto
@@ -1650,9 +1701,9 @@ teste('Início: a abertura diz o que é, deixa ouvir e leva cada um ao seu lugar
   volta();
 });
 teste('Início: as gravações das telas trocam na escolha, uma por vez, no idioma da página', () => {
-  const volta = comoQuemChega(), abas = $$('#entAbas .ent-aba'); entrada.mostra(0); abas[3].click();
-  igual(entrada.qual, 3); igual($$('#entFone video').length, abas.length); igual($$('#entFone video.on').length, 1); ok($('#entFone video.on').src.endsWith('imagens/telas/pt/eco.mp4'), 'a do RepeTCHÊ');
-  igual(abas.map(b=>b.getAttribute('aria-pressed')).join(), 'false,false,false,true,false'); ok($('#entFone video.on').getAttribute('aria-label').includes('RepeTCHÊ'), 'quem não vê sabe qual é');
+  const volta = comoQuemChega(), abas = $$('#entAbas .ent-aba'); entrada.mostra(0); const eco = abas.findIndex(b=>b.dataset.tela==='eco'); abas[eco].click();
+  igual(entrada.qual, eco); igual($$('#entFone video').length, abas.length); igual($$('#entFone video.on').length, 1); ok($('#entFone video.on').src.endsWith('imagens/telas/pt/eco.mp4'), 'a do RepeTCHÊ');
+  igual(abas.map(b=>b.getAttribute('aria-pressed')).join(), abas.map((b, i)=>i===eco).join()); ok($('#entFone video.on').getAttribute('aria-label').includes('RepeTCHÊ'), 'quem não vê sabe qual é');
   volta();
 });
 teste('Partida: os scripts do app só entram depois da página e do CSS, na ordem do index.html', () => {

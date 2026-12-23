@@ -1,6 +1,6 @@
 // Grava as telas de verdade do app, num celular de 390 px e sem som, para "O que tem dentro" da página inicial (js/entrada.js).
 // Rode de novo quando uma dessas telas mudar de visual, e depois ferramentas/montar_telas.py, que faz os vídeos:
-//   PLAYWRIGHT=caminho/do/playwright-core node ferramentas/gravar_telas.js pt|es|en [aula,academia,melodia,eco,prof]
+//   PLAYWRIGHT=caminho/do/playwright-core node ferramentas/gravar_telas.js pt|es|en [aula,academia,melodia,mapas,eco,prof]
 const {chromium}=require(process.env.PLAYWRIGHT||'playwright-core');
 const LINGUA=process.argv[2]||'pt';
 const fs=require('fs'),path=require('path');
@@ -16,6 +16,7 @@ const CENAS={
     // toca sozinho as duas primeiras rodadas, para a gravação pegar a terceira
     await p.evaluate(()=>{window.__e=setInterval(()=>{if(eco.fase==='vez'&&!window.__q){window.__q=1;setTimeout(()=>{window.__q=0;if(eco.fase!=='vez')return;const n=eco.seq[eco.pos];ecoPress(n.btn,n.midi,ecoKb())},430)}},60)});
     await p.waitForFunction(()=>eco.rodada>=2,null,{timeout:30000})},async roda(){}},
+  mapas:{dur:8.5,hash:'#mapa-acordes',async antes(p){await p.evaluate(()=>{tcVels.mapas=1;mp.repete=true;mpPinta();document.documentElement.style.scrollBehavior='auto';mpToca()});await espera(900)},async roda(p){await p.evaluate(()=>{setTimeout(()=>{mpMapa('escalas',0,'maior');tcVels.mapas=1.5;mpToca()},4600)})}},
   prof:{dur:4.5,hash:'#relatorios',async antes(p){await p.evaluate(()=>document.querySelector('#relVerExemplo').click());await espera(700);await p.evaluate(()=>{document.documentElement.style.scrollBehavior='auto';scrollTo(0,document.querySelector('#relDetalhe').getBoundingClientRect().top+scrollY+20)});await espera(500)},async roda(p){await p.evaluate(()=>{const t0=performance.now(),y0=scrollY,f=()=>{const k=Math.min(1,(performance.now()-t0)/2600),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;scrollTo(0,y0+520*e);k<1&&requestAnimationFrame(f)};setTimeout(f,300)})}},
 };
 (async()=>{

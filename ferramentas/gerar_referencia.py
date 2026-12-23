@@ -141,7 +141,7 @@ TEXTOS = {
     tabela_tit='Onde fica cada nota', tabela_intro='A mesma nota pode estar em mais de um botão e nas duas direções do fole. A tabela mostra, para cada nota, em que mão e em que direção ela aparece.',
     col_nota='Nota', col_esq='Mão esquerda', col_dir='Mão direita', ab='abrindo', fe='fechando',
     notas_cta='No app, o teclado toca com som real de bandoneon, e o Afinador acende o botão da nota que você tocar no seu instrumento.',
-    abrir_teclado='Abrir o teclado', abrir_afinador='Abrir o afinador', ver_acordes='Ver os acordes no bandoneon', ver_notas='Ver o mapa de notas do bandoneon',
+    mapa_vivo='Abrir o mapa que toca', abrir_teclado='Abrir o teclado', abrir_afinador='Abrir o afinador', ver_acordes='Ver os acordes no bandoneon', ver_notas='Ver o mapa de notas do bandoneon',
     acordes_h1='Acordes no bandoneon', acordes_titulo='Acordes no bandoneon: maiores, menores e com sétima',
     acordes_desc='Onde ficam os acordes no bandoneon: maiores, menores e com sétima em todas as tonalidades, com o mapa dos botões nas duas mãos, abrindo e fechando.',
     acordes_intro='No bandoneon cada acorde precisa ser aprendido duas vezes, abrindo e fechando, porque o mesmo botão dá notas diferentes em cada direção. Escolha um acorde para ver os botões nas duas mãos.',
@@ -169,7 +169,7 @@ TEXTOS = {
     tabela_tit='Dónde está cada nota', tabela_intro='La misma nota puede estar en más de un botón y en las dos direcciones del fuelle. La tabla muestra, para cada nota, en qué mano y en qué dirección aparece.',
     col_nota='Nota', col_esq='Mano izquierda', col_dir='Mano derecha', ab='abriendo', fe='cerrando',
     notas_cta='En la app, el teclado suena con sonido real de bandoneón, y el Afinador enciende el botón de la nota que toques en tu instrumento.',
-    abrir_teclado='Abrir el teclado', abrir_afinador='Abrir el afinador', ver_acordes='Ver los acordes en el bandoneón', ver_notas='Ver el mapa de notas del bandoneón',
+    mapa_vivo='Abrir el mapa que suena', abrir_teclado='Abrir el teclado', abrir_afinador='Abrir el afinador', ver_acordes='Ver los acordes en el bandoneón', ver_notas='Ver el mapa de notas del bandoneón',
     acordes_h1='Acordes en el bandoneón', acordes_titulo='Acordes en el bandoneón: mayores, menores y con séptima',
     acordes_desc='Los acordes en el bandoneón: mayores, menores y con séptima en todos los tonos, con el mapa de botones de las dos manos, abriendo y cerrando.',
     acordes_intro='En el bandoneón cada acorde se aprende dos veces, abriendo y cerrando, porque el mismo botón da notas distintas en cada dirección. Elegí un acorde para ver los botones en las dos manos.',
@@ -197,7 +197,7 @@ TEXTOS = {
     tabela_tit='Where each note is', tabela_intro='The same note can be on more than one button and in both bellows directions. The table shows, for each note, which hand and which direction it is in.',
     col_nota='Note', col_esq='Left hand', col_dir='Right hand', ab='opening', fe='closing',
     notas_cta='In the app, the keyboard plays with a real bandoneon sound, and the Tuner lights up the button for the note you play on your instrument.',
-    abrir_teclado='Open the keyboard', abrir_afinador='Open the tuner', ver_acordes='See the chords on the bandoneon', ver_notas='See the bandoneon note map',
+    mapa_vivo='Open the map that plays', abrir_teclado='Open the keyboard', abrir_afinador='Open the tuner', ver_acordes='See the chords on the bandoneon', ver_notas='See the bandoneon note map',
     acordes_h1='Chords on the bandoneon', acordes_titulo='Chords on the bandoneon: major, minor and seventh',
     acordes_desc='Where the chords are on the bandoneon: major, minor and seventh chords in every key, with a button map for both hands, opening and closing the bellows.',
     acordes_intro='On the bandoneon each chord has to be learnt twice, opening and closing, because the same button plays different notes in each direction. Pick a chord to see the buttons on both hands.',
@@ -238,7 +238,14 @@ def svg_notas(L, cod, aria):
     return ''.join(partes)
 
 
-def svg_acorde(L, ids, dir_, nomes, aria):
+def apagado(b, dir_, cod):
+    """O botão que não faz parte: nas páginas, com o nome da tecla nessa direção; sem cod (cartão de compartilhar, desenho pequeno), só o círculo."""
+    x, y = b['x'] + .5, b['y'] + .5
+    nome = f'<text class="q" x="{x:.2f}" y="{y:.2f}">{e(nome_tecla(b[dir_], cod))}</text>' if cod else ''
+    return f'<circle cx="{x:.2f}" cy="{y:.2f}" r=".35"/>{nome}'
+
+
+def svg_acorde(L, ids, dir_, nomes, aria, cod=None):
     """Como o painel Relembre do app: os botões da mão, com os do acorde acesos na cor do fole e o nome da nota."""
     W, H = limites(L); acesos = set(ids)
     partes = [f'<svg class="ch-rel-mapa" viewBox="0.1 0.1 {W + .8:.2f} {H + .8:.2f}" role="img" aria-label="{e(aria)}">']
@@ -247,7 +254,7 @@ def svg_acorde(L, ids, dir_, nomes, aria):
         if b['id'] in acesos:
             partes.append(f'<circle cx="{x:.2f}" cy="{y:.2f}" r=".35" class="on {dir_}"/><text x="{x:.2f}" y="{y:.2f}">{e(nomes[pc12(b[dir_])][0])}</text>')
         else:
-            partes.append(f'<circle cx="{x:.2f}" cy="{y:.2f}" r=".35"/>')
+            partes.append(apagado(b, dir_, cod))
     partes.append('</svg>')
     return ''.join(partes)
 
@@ -291,7 +298,7 @@ def pagina_notas(cod, dados, urls):
   </article>
   <div class="card licao-cta">
     <p>{e(T['notas_cta'])}</p>
-    <div class="row"><a class="btn" href="../#teclado" data-local>{e(T['abrir_teclado'])}</a><a class="btn sec" href="../#microfone" data-local>{e(T['abrir_afinador'])}</a></div>
+    <div class="row"><a class="btn" href="../#mapa-notas" data-local>{e(T['mapa_vivo'])}</a><a class="btn sec" href="../#teclado" data-local>{e(T['abrir_teclado'])}</a><a class="btn sec" href="../#microfone" data-local>{e(T['abrir_afinador'])}</a></div>
   </div>'''
     dados_ld = {'@context': 'https://schema.org', '@graph': [
         {'@type': 'Article', 'headline': T['notas_h1'], 'description': T['notas_desc'], 'url': urls[cod], 'inLanguage': LANGS[cod],
@@ -326,10 +333,10 @@ def pagina_acorde(cod, pc, tipo, dados, urls, slugs):
                 pcs = {pc12(L[i][d]) for i in v['ids']}
                 assert pcs <= set(nomes), ('botão fora do acorde', pc, tipo, mao, d)
                 iv = dados['iv'][tipo]; assert {(pc + iv[k]) % 12 for k in (0, 1, len(iv) - 1)} <= pcs, ('falta nota', pc, tipo, mao, d)
-                mapa = svg_acorde(layout[mao], v['ids'], d, nomes, T['mapa_aria'].format(m=titulo, d=n))
+                mapa = svg_acorde(layout[mao], v['ids'], d, nomes, T['mapa_aria'].format(m=titulo, d=n), cod)
                 pe = e(T['botoes'].format(l=lista_botoes(layout[mao], v['ids'], d, nomes))) + (f' <span class="muted">({e(T["sem_quinta"])})</span>' if v['sem5'] else '')
             else:
-                mapa = svg_acorde(layout[mao], [], d, nomes, T['mapa_aria'].format(m=titulo, d=n))
+                mapa = svg_acorde(layout[mao], [], d, nomes, T['mapa_aria'].format(m=titulo, d=n), cod)
                 pe = f'<span class="muted">{e(T["sem_forma"])}</span>'
             figs.append(f'''      <figure class="ref-mapa">
         <figcaption><b class="ref-dir {d}">{e(titulo)}</b></figcaption>
@@ -348,6 +355,7 @@ def pagina_acorde(cod, pc, tipo, dados, urls, slugs):
     <h1>{e(T['acorde_h1'].format(n=n))}</h1>
     <p class="ref-notas"><b>{e(T['notas_lbl'])}:</b> {e(notas)} <span class="muted">({FORMULA[tipo]})</span></p>
     <p>{e(T['explic'][tipo])}{outro}</p>
+    <p><a class="btn" href="../../#mapa-acordes-{pc}-{tipo}" data-local>{e(T['mapa_vivo'])}</a></p>
     <p>{e(T['acorde_ler'])}</p>
     <div class="ref-mapas">
 {''.join(figs)}    </div>
@@ -418,8 +426,8 @@ def escala_slug(pc, tipo, cod):
     return LETRA_SLUG[cod][letra] + ACID_SLUG[cod][acid] + ESC_SLUG[cod][tipo]
 
 
-def svg_escala(L, notas, aria):
-    """O mapa de uma mão com os botões da escala numerados na ordem, na cor do fole de cada nota."""
+def svg_escala(L, notas, aria, dir_='open', cod=None):
+    """O mapa de uma mão com os botões da escala na cor do fole de cada nota: o nome e, embaixo, a ordem."""
     W, H = limites(L); usos = {}
     for k, n in enumerate(notas, 1):
         if n['btn']: usos.setdefault(n['btn'], []).append((k, n['dir']))
@@ -428,12 +436,14 @@ def svg_escala(L, notas, aria):
         x, y = b['x'] + .5, b['y'] + .5
         u = usos.get(b['id'])
         if not u:
-            partes.append(f'<circle cx="{x:.2f}" cy="{y:.2f}" r=".35"/>'); continue
+            partes.append(apagado(b, dir_, cod)); continue
         partes.append(f'<circle cx="{x:.2f}" cy="{y:.2f}" r=".35" class="on {u[0][1]}"/>')
         outra = next((d for _, d in u if d != u[0][1]), None)
         if outra: partes.append(f'<circle cx="{x:.2f}" cy="{y:.2f}" r=".43" class="anel {outra}"/>')
-        rot, dois = '·'.join(str(k) for k, _ in u), (' class="dois"' if len(u) > 1 else '')
-        partes.append(f'<text x="{x:.2f}" y="{y:.2f}"{dois}>{rot}</text>')
+        ordem = '·'.join(str(k) for k, _ in u)
+        if not cod: partes.append(f'<text x="{x:.2f}" y="{y:.2f}"' + (' class="dois"' if len(u) > 1 else '') + f'>{ordem}</text>'); continue
+        nomes = list(dict.fromkeys(nome_nota_esc(notas[k - 1], cod) for k, _ in u))
+        partes.append(f'<text class="n" x="{x:.2f}" y="{y - .07:.2f}">{e("/".join(nomes))}</text><text class="k" x="{x:.2f}" y="{y + .16:.2f}">{ordem}</text>')
     partes.append('</svg>')
     return ''.join(partes)
 
@@ -451,7 +461,7 @@ def pagina_escala(cod, pc, tipo, dados, urls, slugs):
     for mao, dir_ in (('left', 'open'), ('left', 'close'), ('right', 'open'), ('right', 'close')):
         ns = (item['maos'][mao] or {}).get(dir_); titulo = T['fig'][(mao, dir_)]
         if not ns:
-            figs.append(f'      <figure class="ref-mapa">\n        <figcaption><b>{e(titulo)}</b></figcaption>\n        {svg_escala(layout[mao], [], titulo)}\n        <p class="ref-pe muted">{e(T["sem_mao"])}</p>\n      </figure>\n')
+            figs.append(f'      <figure class="ref-mapa">\n        <figcaption><b>{e(titulo)}</b></figcaption>\n        {svg_escala(layout[mao], [], titulo, dir_, cod)}\n        <p class="ref-pe muted">{e(T["sem_mao"])}</p>\n      </figure>\n')
             continue
         assert not any(x['erro'] for x in ns), ('nota sem botão', pc, tipo, mao)
         porid = {b['id']: b for b in layout[mao]}
@@ -464,7 +474,7 @@ def pagina_escala(cod, pc, tipo, dados, urls, slugs):
         cap = f'{titulo} · {T["a_partir"].format(n=nome_nota_esc(ns[0], cod))}'
         figs.append(f"""      <figure class="ref-mapa">
         <figcaption><b class="ref-dir {dir_}">{e(cap)}</b></figcaption>
-        {svg_escala(layout[mao], ns, T['mapa_aria'].format(m=titulo, d=n))}
+        {svg_escala(layout[mao], ns, T['mapa_aria'].format(m=titulo, d=n), dir_, cod)}
         <ol class="ref-passos">{passos}</ol>
         <p class="ref-pe">{e(resumo)}</p>
       </figure>
@@ -489,6 +499,7 @@ def pagina_escala(cod, pc, tipo, dados, urls, slugs):
     <h1>{e(T['escala_h1'].format(n=n))}</h1>
     <p class="ref-notas"><b>{e(T['notas_lbl'])}:</b> {e(notas)} <span class="muted">({formula})</span></p>
     <p>{e(T['explic_esc'][tipo])} {relativa}</p>
+    <p><a class="btn" href="../../#mapa-escalas-{pc}-{tipo}" data-local>{e(T['mapa_vivo'])}</a></p>
     <p class="muted">{e(T['formula_leg'])}</p>
     <p>{e(T['escala_ler'])}</p>
     <div class="ref-mapas">

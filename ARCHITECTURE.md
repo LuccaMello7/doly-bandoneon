@@ -31,7 +31,7 @@ turmas usam o banco.
   Eles dividem o mesmo escopo global e rodam nesta ordem:
 
 <!--scripts-->
-`moldura, partida, goatcounter, base, i18n-textos, i18n, licoes-traducao, audio, teclado, movimento, navegacao, menus, fole, desafios, ritmo, atalhos, controles, melodias, musicxml, escalas, microfone, acordes, bandoneon, academia, partituras, rotina, licoes, ajustes, ouvido, gaucho, eco, qualnota, cascata, trilha, inicio, entrada, sessao, indice, professor, relatorio, teoria, contato, conta, turmas, repertorio, tocar, init`
+`moldura, partida, goatcounter, base, i18n-textos, i18n, licoes-traducao, audio, teclado, movimento, navegacao, menus, fole, desafios, ritmo, atalhos, controles, melodias, musicxml, escalas, microfone, acordes, bandoneon, academia, partituras, rotina, licoes, ajustes, ouvido, gaucho, eco, qualnota, cascata, trilha, inicio, entrada, sessao, indice, professor, relatorio, teoria, contato, conta, turmas, repertorio, tocar, mapas, init`
 <!--/scripts-->
 
   Código que roda no carregamento só usa o que veio antes; dentro de funções, tudo já existe. `init.js` é o último.
@@ -52,6 +52,7 @@ turmas usam o banco.
 - inicio: inicio
 - aprender: indice, estudo, academia, licoes, teoria
 - tocar: teclado, melodias, acordes, microfone
+- mapas: mapas
 - treinar: eco, desafios, qualnota, ritmo
 - professores: professor, relatorios, turmas
 - perfil: conta, ajustes
@@ -66,6 +67,9 @@ turmas usam o banco.
     "Deixar mais fácil", que refaz a música a partir do texto (`repMonta`) sem mudar a que está guardada.
   - `tocar.js` + `css/tocar.css`: o palco "Tocar no pampa" das abas Livre, Melodias, Acordes e Afinador. O céu e a faixa são um só e
     mudam de aba (`tcAtualiza`); os motores avisam o que aconteceu (`tcNota`, `tcMel`, `tcAc`, `tcAfina`) e continuam nos seus arquivos.
+  - `mapas.js` + `css/mapas.css`: a sala dos três mapas (notas, acordes, escalas). O estado é `mp` e `mpPinta()` redesenha tudo a partir dele.
+    Não tem conta própria: as formas vêm de `chordVoicings` e o caminho das escalas de `fingerMelody`, com o mapa de botões da pessoa. As
+    páginas abertas (`notas-do-bandoneon/`, `acordes/`, `escalas/`) usam as mesmas funções e levam à sala por `#mapa-acordes-9-menor`.
   - `eco.js` + `gaucho.js` + `css/eco.css`: o RepeTCHÊ. `ecoFase()` diz em que momento o jogo está (sala, contagem, ouvir, vez, entre, fim)
     e o resto da tela segue; `criarGaucho(canvas)` desenha o personagem e só trabalha enquanto ele está à vista. A revisão das fases é
     `progress.ecoRev['música:fase'] = dia*10 + degrau`, como a das aulas.

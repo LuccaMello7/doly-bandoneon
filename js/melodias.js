@@ -326,6 +326,7 @@ function loadMelody(id){
 function onLayoutChange(){
   rep.pronta = false; rep.cache = null; if(currentView==='melodias' && rep.tela==='estante') repEstante();
   if(mel.cur){ if(mel.cur.guide){ stopMelody(); fingerMelody(mel.cur); renderMelPlayer(); } else repRefaz(); }
+  if(typeof mpRedesenha==='function') mpRedesenha(); // os mapas pintam o mapa novo
   if(typeof acadAoMudarMapa==='function') acadAoMudarMapa(); // a Academia refaz os exercícios com o mapa novo
 }
 

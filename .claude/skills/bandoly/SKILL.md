@@ -65,10 +65,11 @@ Seja honesto sobre o que não foi testado (celular real, MIDI real, microfone re
   Omar Caccia e Matías Gobbo.
 
 ### Navegação
-- Início + 4 áreas, em `AREAS` (navegacao.js). Organização de 2026-11-11: cada coisa num lugar só.
+- Início + 5 áreas no menu e a da conta, em `AREAS` (navegacao.js). Organização de 2026-11-11: cada coisa num lugar só.
   - **aprender:** indice (Índice de estudos, js/indice.js), estudo (Meu estudo: caminho, rotina, recordes e, no fim, as **Conquistas** com o mapa de acertos,
     `#conquistas`), academia (o nível 7 é **Minhas músicas**; tem atalho para as Escalas guiadas), licoes, teoria (aba própria);
   - **tocar:** teclado, melodias (com as Escalas guiadas), acordes (exploração e treino), microfone (aba **Afinador**);
+  - **mapas:** mapas (uma sala só, sem abas; ver "Mapas" abaixo);
   - **treinar:** desafios (Encontre a nota, Leitura na pauta, Pauta no bandoneon e um atalho "Acordes" que começa o treino em
     Tocar → Acordes), qualnota (aba **Ouvido**: modos "Qual é a nota?" e "Ache pelo som", `ouvidoModo('nome'|'som')`; o Ache
     pelo som é o js/ouvido.js), eco (RepeTCHÊ, a primeira aba: o gaúcho toca, você repete), ritmo;
@@ -186,6 +187,13 @@ Teclado novo no celular: `esticar` diz quanto as fileiras se afastam (`medidaTec
 - `IND_MUSICAS`: as paradas até cada música saem do que a partitura dela pede. São uma proposta: falta a revisão de um professor.
 - `IND_PROVAS[assunto]`: algo para experimentar. Teclado: `indTeclado(prova, mão)`, sempre com o nome das notas (pedido do dono).
   A prova de prega fechada fica com `hidden`, para o teclado do computador tocar só a que está à vista.
+
+### Mapas (js/mapas.js, css/mapas.css)
+- Estado em `mp` (modo, fole, nota ou bot, pc, tipo, harm, pos, mao, repete); `mpPinta()` redesenha tudo. As classes `mp-open/close/raiz/quieto/agora`
+  ficam nos botões do `kb()`; elas se perdem em `build()`, então quem refaz o teclado chama `mpPinta()` (`mpMede`, `mpRedesenha`).
+- `mpToca()` toca os passos de `mpPassos()` por um relógio que soma (não atrasa); `mpVel()` é lida a cada passo e fica em `tcVels.mapas`.
+- Endereços: `#mapa-notas`, `#mapa-acordes-<pc>-<maior|menor|dom7>`, `#mapa-escalas-<pc>-<maior|menor|harmonica>`; no HTML, `data-mapa-ir="acordes"`.
+- Mudou a tela? Regrave: `node ferramentas/gravar_telas.js pt mapas` e `python ferramentas/montar_telas.py pt mapas`.
 
 ### Tocar no pampa (js/tocar.js, css/tocar.css)
 - O palco das abas Livre (`teclado`), Melodias, Acordes e Afinador (`microfone`). `#tcCeu` e `#tcFaixa` são um só: `tcAtualiza()` os leva

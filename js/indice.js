@@ -126,7 +126,7 @@ const IND_IR = {
   desafio: a=>{ if(a==='chords') go('acordes'); else abrirDesafio(a); }, aba: a=>go(a), ouvido: a=>{ go('qualnota'); ouvidoModo(a); },
   mel: a=>{ go('melodias'); loadMelody(a); },
   esc: a=>{ go('melodias'); loadScale(a, 0, 'right', 1, validStarts(a, 0, 'right', 1)[0], 'updown'); },
-  ref: a=>{ location.href = a + (location.protocol==='file:' ? 'index.html' : ''); },
+  ref: a=>mpPeloEndereco('mapa-' + {'notas-do-bandoneon/':'notas', 'acordes/':'acordes', 'escalas/':'escalas'}[a]), // no app, o mapa que toca; na página indice/, a página aberta
 };
 const indFeito = x => !!IND_FEITO[x.tipo](x.alvo);
 function indAbrirEstudo(id){ const x = indItens[id]; if(x){ indParar(); IND_IR[x.tipo](x.alvo); } } // também pelo endereço: #ir-licao-3 (js/init.js)

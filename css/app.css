@@ -54,6 +54,7 @@ nav button.active svg{transform:scale(1.12)}
   .app-shell>header nav button{padding:8px 12px;font-weight:500;font-size:.92rem;color:var(--cinza-2)}
   .app-shell>header nav button svg[aria-hidden]{display:none}
   .app-shell>header .sug-btn{margin-left:auto}
+  @media (max-width:1240px){.app-shell>header{gap:12px;padding:0 24px}.app-shell>header nav button{padding:8px}.app-shell>header .sug-btn span,header .topo-cta svg[aria-hidden]{display:none}}
   .app-shell>header .langs{margin:0}
 }
 #langs{gap:2px}
@@ -69,14 +70,14 @@ nav button.active svg{transform:scale(1.12)}
   header .topo-cta{min-height:40px;padding:8px 12px}
   header .topo-cta svg[aria-hidden]{display:none}
 }
-/* celular e tablet: as cinco áreas numa barra embaixo */
+/* celular e tablet: as seis áreas numa barra embaixo; cada coluna tem a largura do seu nome */
 @media (max-width:999px){
   .app-shell>header{padding:8px 16px;gap:8px;flex-wrap:nowrap}
   .app-shell>header .brand img{width:36px;height:36px}
   .app-shell>header .brand-name{font-size:1.25rem}
   .app-shell>header .brand-sub{display:none}
-  .app-shell #nav{position:fixed;left:10px;right:10px;bottom:10px;display:grid;grid-template-columns:repeat(5,1fr);gap:2px;background:rgba(28,22,36,.9);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:22px;padding:8px;box-shadow:0 10px 30px #000a;z-index:30}
-  .app-shell #nav button{flex-direction:column;gap:2px;padding:8px 2px;font-size:.7rem;border-radius:16px}
+  .app-shell #nav{position:fixed;left:10px;right:10px;bottom:10px;display:flex;gap:2px;background:rgba(28,22,36,.9);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:22px;padding:8px;box-shadow:0 10px 30px #000a;z-index:30}
+  .app-shell #nav button{flex:1 1 auto;min-width:44px;flex-direction:column;gap:2px;padding:8px 2px;font-size:.7rem;border-radius:16px}
   .app-shell #nav button svg[aria-hidden]{width:24px;height:24px}
   .app-shell #nav .nav-ind{border-radius:16px}
   .app-shell main{padding-bottom:104px}
@@ -355,7 +356,8 @@ details>summary{cursor:pointer}
 .ref-legenda .ab{color:var(--open)} .ref-legenda .fe{color:var(--close)}
 .ref-mapas{display:grid;grid-template-columns:1fr;gap:16px;margin:16px 0}
 @media (min-width:640px){.ref-mapas{grid-template-columns:1fr 1fr}}
-.ref-mapa .ch-rel-mapa text{font-size:.24px}
+.ref-mapa .ch-rel-mapa text{font-size:.24px} .ref-mapa .ch-rel-mapa .q{font-size:.18px;font-weight:500;fill:var(--cinza-2)}
+.ref-mapa .ch-rel-mapa .n{font-size:.2px} .ref-mapa .ch-rel-mapa .k{font-size:.16px;font-weight:600}
 .ref-mapas.ref-mapas-notas{grid-template-columns:1fr}
 .ref-mapa{margin:0;padding:16px;border-radius:16px;background:var(--ameixa);box-shadow:inset 0 0 0 1px var(--borda);min-width:0}
 .ref-mapa figcaption{margin:0 0 12px}
@@ -376,7 +378,6 @@ details>summary{cursor:pointer}
 .ref-tons a:hover{background:var(--line)}
 .ref-tons a[aria-current]{background:var(--gold);color:var(--ameixa)}
 .ch-rel-mapa circle.anel{fill:none;stroke-width:.06} .ch-rel-mapa circle.anel.open{stroke:var(--open)} .ch-rel-mapa circle.anel.close{stroke:var(--close)}
-.ref-mapa .ch-rel-mapa text.dois{font-size:.17px}
 .ref-passos{list-style:none;padding:0;margin:12px 0 0;display:flex;flex-wrap:wrap;gap:4px}
 .ref-passos li{display:inline-flex;align-items:baseline;gap:4px;padding:4px 8px;border-radius:8px;background:var(--ameixa-3);font-size:14px}
 .ref-passos small{color:var(--muted);font-size:12px}

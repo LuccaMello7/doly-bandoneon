@@ -1,9 +1,10 @@
 /* ================== Navegação ================== */
-// Além do Início, o app tem 4 áreas: Aprender, Tocar, Treinar e Perfil. Cada área junta algumas
+// Além do Início, o app tem 5 áreas no menu: Aprender, Tocar, Mapas, Treinar e Professores. Cada área junta algumas
 // abas (as <section id="v-…">), que aparecem como pílulas no topo (#subnav). No computador as áreas
 // ficam no menu lateral; no celular, na barra de baixo. Tocar numa área volta à última aba usada nela.
 const AREAS = {
   inicio:['inicio'], aprender:['indice','estudo','academia','licoes','teoria'], tocar:['teclado','melodias','acordes','microfone'],
+  mapas:['mapas'], // uma sala só, com os três mapas dentro (js/mapas.js): não tem abas
   treinar:['eco','desafios','qualnota','ritmo'], professores:['professor','relatorios','turmas'],
   perfil:['conta','ajustes'], // as Conquistas ficam no Meu estudo (go('perfil') leva até elas) // "Você": sem botão no menu; abre pelo Entrar / círculo da conta no topo (js/conta.js)
 };
@@ -74,7 +75,7 @@ function rerenderTextos(){
   refreshAll(); if(palcoLicoes) palcoLicoes.redesenha(); renderStaffAnswers(); if(fq.active) showFindTarget();
   if(mel.cur && !mel.running){ const g=mel.cur.guide, tela=rep.tela; if(g){ loadScale(g.type,g.pc,g.hand,g.octs,g.start,g.dirMode); repTela(tela); } else renderMelPlayer(); }
   if(currentView==='melodias' && rep.tela==='estante') repEstante();
-  renderMelList(); fillScaleTonics(); fillChordSelects(); showChord(); renderProgress(); tcAtualiza();
+  renderMelList(); fillScaleTonics(); fillChordSelects(); showChord(); renderProgress(); tcAtualiza(); mpRedesenha();
   if(typeof palcoTeoria!=='undefined' && palcoTeoria) palcoTeoria.redesenha(); // a teoria escreve no idioma atual (teoria-frases.js)
 }
 $('#namesSel').onchange=e=>{ state.names=e.target.value; store.set('names',state.names); rerenderTextos(); };

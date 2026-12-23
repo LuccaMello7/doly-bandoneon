@@ -771,7 +771,7 @@ topicoT({id:'escalas',
       return {tipo:'opcoes', cat:catT('conceito'), q:tf('esc.q.grau', nomeTonT(TONS_MAIOR[k]), ordGrau(i)), ...opcoesT(nm, errs),
         pq:{contas:[{tipo:'cadeia', titulo:nomeTonT(TONS_MAIOR[k]), itens:ns.map(x=>nomeG(x, false)), lig:ligPassosT('maior'), destaque:[i], res:tf('esc.g.res', ordGrau(i), nm)}], texto:tf('esc.g.pq'), ouvir:()=>tocaEscT(ns.slice(0, i+1)), ouvirRot:tf('ui.ouvir.escala'), lab:{ton:k}}}; },
   ],
-  pratica:[['ui.p.escalas', ()=>{ go('melodias'); $('#scaleOpen').click(); }], ['ui.p.mapaesc', ()=>{ location.href = 'escalas/'; }]]});
+  pratica:[['ui.p.escalas', ()=>{ go('melodias'); $('#scaleOpen').click(); }], ['ui.p.mapaesc', ()=>mpPeloEndereco('mapa-escalas')]]});
 
 /* ---------- 10. As três escalas menores ---------- */
 const TONS_MENOR = {la:TON.la4, re:TON.re4, mi:TON.mi4, si:TON.si3, sol:TON.sol4, do:TON.do4, fa:TON.fa4};
@@ -815,7 +815,7 @@ topicoT({id:'menores',
       pq:{contas:[{tipo:'pontos', titulo:nomeG(escalaQ('la', 'harmonica')[5], false) + ' → ' + nomeG(escalaQ('la', 'harmonica')[6], false), n:3, res:semN(3)}], texto:tf('men.sa.pq'),
         ouvir:()=>{ const ns = escalaQ('la', 'harmonica'); tSom(ns[5].m, 0, .6); tSom(ns[6].m, .6, .6); tSom(ns[7].m, 1.2, .9); }, ouvirRot:tf('ui.ouvir.trecho'), lab:{ton:'la', tipo:'harmonica'}}}),
   ],
-  pratica:[['ui.p.escalas', ()=>{ go('melodias'); $('#scaleOpen').click(); }], ['ui.p.mapaesc', ()=>{ location.href = 'escalas/'; }]]});
+  pratica:[['ui.p.escalas', ()=>{ go('melodias'); $('#scaleOpen').click(); }], ['ui.p.mapaesc', ()=>mpPeloEndereco('mapa-escalas')]]});
 
 /* ---------- 11. Armadura e ciclo das quintas ---------- */
 // as 12 casas do ciclo (sentido horário = uma quinta acima); n > 0 sustenidos, n < 0 bemóis
@@ -898,7 +898,7 @@ topicoT({id:'armadura',
         mostra:tec=>{ const bs = L.filter(b=>pcDe(b[dir])===pc); bs.forEach(b=>tec.rotulo(b.id, nomeTon(tonCiclo(c)) + (Math.floor(b[dir]/12) - 1))); tec.acende(bs.map(b=>b.id), 'ok'); bs.forEach(b=>tec.onda(b.id, T_COR.ok)); },
         pq:{texto:regraArmT(c) + ' ' + tf('arm.t.pq'), contas:[{tipo:'cadeia', titulo:tf(c.n > 0 ? 'arm.ordem.s' : 'arm.ordem.b'), itens:armLista(c.n), destaque:[Math.abs(c.n) - (c.n < -1 ? 2 : 1)]}], ouvir:()=>tocaEscT(escalaT('maior', tonCiclo(c))), ouvirRot:tf('ui.ouvir.escala'), lab:{pos}}}; },
   ],
-  pratica:[['ui.p.mapaesc', ()=>{ location.href = 'escalas/'; }], ['ui.p.escalas', ()=>{ go('melodias'); $('#scaleOpen').click(); }]]});
+  pratica:[['ui.p.mapaesc', ()=>mpPeloEndereco('mapa-escalas')], ['ui.p.escalas', ()=>{ go('melodias'); $('#scaleOpen').click(); }]]});
 
 /* ---------- 12. Os graus da escala ---------- */
 const TONS_GRAU = {do:TON.do4, sol:TON.sol4, fa:TON.fa4, re:TON.re4};
@@ -1044,7 +1044,7 @@ topicoT({id:'acordes',
         ...opcoesT(tf('ac.b.certa'), [{v:tf('ac.b.menor'), e:tf('ac.b.e.menor')}, {v:tf('ac.b.sem'), e:tf('ac.b.e.sem')}, {v:tf('ac.b.igual'), e:tf('ac.b.e.igual')}]),
         pq:{contas:[{tipo:'pontos', titulo:tf('ac.b.pt'), n:iguais, total:L.length, res:tf('ac.b.res', iguais, L.length)}], texto:tf('ac.b.pq'), lab:{raiz:0, tipo:'maior', mao:'left', dir:'close'}}}; },
   ],
-  pratica:[['ui.p.acordes', ()=>go('acordes')], ['ui.p.mapaac', ()=>{ location.href = 'acordes/'; }]]});
+  pratica:[['ui.p.acordes', ()=>go('acordes')], ['ui.p.mapaac', ()=>mpPeloEndereco('mapa-acordes')]]});
 
 /* ---------- 14. Sétima e inversões ---------- */
 const RAIZES7 = [TON.sol4, TON.do4, TON.re4, TON.la4, TON.mi4];

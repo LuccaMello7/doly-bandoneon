@@ -350,7 +350,7 @@ Uma ideia por tela: um título enorme, uma ou duas frases e uma coisa grande par
 
 ### Navigation
 - **Barra do topo, em vidro:** sticky, 64px no computador, fundo ameixa a 82% com `backdrop-filter: blur(16px) saturate(140%)` e borda inferior a 8%. Marca à esquerda (logo de 32px, BanDoly em 650), áreas em texto cinza-2 500 a .92rem, sem ícones; a área ativa fica em osso sobre um indicador translúcido que desliza até ela. Idiomas (PT ES EN) em 13px cinza, o ativo em osso. Botão verde compacto à direita.
-- **Celular e tablet (até 999px):** a barra do topo mostra marca, idiomas, a conta e o botão verde; as cinco áreas descem para uma barra flutuante embaixo, com ícones sobre rótulos de .7rem.
+- **Celular e tablet (até 999px):** a barra do topo mostra marca, idiomas, a conta e o botão verde; as seis áreas descem para uma barra flutuante embaixo, com ícones sobre rótulos de .7rem; cada coluna tem a largura do seu nome, no mínimo 44px.
 - **Áreas (desde 2026-11-10):** Início, Aprender, Tocar, Treinar e Professores. Conquistas, Ajustes e Conta formam a área da conta, sem botão no menu: no canto direito do topo fica "Entrar" (fantasma; só o ícone no celular) ou o círculo com a inicial (ameixa-3, contorno lavanda, pontinho lavanda quando está tudo salvo), que abre um menu em painel ameixa-2.
 - **Entrar:** um cartão de 440px centralizado sob um brilho violeta, um passo por vez (escolher Google ou e-mail → "Confira o seu e-mail"); campo com rótulo que sobe; a caixa dos 18 anos acende em vermelho de erro só quando falta marcar.
 
@@ -430,6 +430,19 @@ As quatro abas de Tocar (Livre, Melodias, Acordes, Afinador) são um palco só, 
 - **O fole nunca corta uma nota.** Com "Fole vira sozinho", ele só vira quando a pessoa solta a última nota, e a tela diz que no bandoneon de verdade não é assim.
 - **O resto fica abaixo da dobra** (`.tc-mais`): partitura inteira, "Deixar mais fácil", lista de formas. As opções raras ficam na engrenagem de cada aba.
 - **No celular** aparece uma mão por vez, a velocidade é uma lista e "Ouvir" é só o ícone.
+
+## Mapas (desde 2026-12-23)
+
+Uma sala para os três mapas: mão esquerda | meio | mão direita, com um piano embaixo (`js/mapas.js`, `css/mapas.css`). É uma área do menu, e não uma aba, porque é para onde se volta a toda hora.
+- **Os dois teclados nunca saem do lugar.** Trocar de mapa, de tom ou de fole muda o que acende, não onde as coisas estão.
+- **Acende só o que responde à pergunta.** O resto fica em madrepérola escura, com o nome à vista. Traços e fios passam por trás dos botões: nada cobre um nome.
+- **Azul abrindo, laranja fechando,** também nos fios, nos traços e no piano. Um botão que serve aos dois lados fica metade de cada cor.
+- **O anel claro é a fundamental** (ou a primeira nota da escala). **O botão branco é a nota da vez** enquanto a escala toca.
+- **A roda** põe os tons em quintas; as linhas ligam o acorde escolhido aos dois que mais andam com ele. "Ouvir a volta" toca os três e volta para casa.
+- **Para tocar junto:** velocidade em cinco passos (os de Tocar) e "Repetir". Mudar a velocidade no meio vale já na próxima nota.
+- **Sem verde:** aqui nada começa nem é avaliado; "Ouvir" é o botão claro.
+- **No celular:** nome, roda, controles, uma mão por vez e o piano, que rola de lado. Ao ouvir, a tela desce até a mão caber inteira.
+- **As páginas abertas** mostram o nome em todos os botões e levam ao mapa que toca. Só as imagens de compartilhar ficam sem nome nos botões apagados.
 
 ## Início: o bandoneon entra na sua tela (desde 2026-12-23)
 
